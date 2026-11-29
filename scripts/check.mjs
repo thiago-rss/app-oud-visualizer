@@ -315,6 +315,17 @@ async function runCoreAndCurriculumTests() {
     ok("studioProfiles.js (4 Perfis de Estúdio declarativos) OK");
   }
 
+  // 5.5g rhythmTransport.js (Tap Tempo, Speed Trainer & Mixer)
+  const { computeTapTempoFromTaps, computeSpeedTrainerBpm, clampGainLevel } =
+    await import(`file://${path.join(ROOT, "js/core/rhythmTransport.js")}`);
+  const tapRes = computeTapTempoFromTaps([1000, 1600, 2200]); // 600 ms por pulso = 100 BPM
+  const stBpm = computeSpeedTrainerBpm({ enabled: true, startBpm: 80, targetBpm: 110, stepBpm: 5, cyclesPerStep: 2, completedCycles: 4 });
+  if (tapRes.bpm !== 100 || stBpm !== 90 || clampGainLevel(2.5, 1) !== 1.5) {
+    fail("rhythmTransport.js falhou no Tap Tempo, Speed Trainer ou clampGainLevel");
+  } else {
+    ok("rhythmTransport.js (Tap Tempo, Speed Trainer & Mixer) OK");
+  }
+
   // 5.6 Integridade Referencial das 51 Lições & Dossiês
   const lessons = getAllStudyLessons();
   const seenIds = new Set();

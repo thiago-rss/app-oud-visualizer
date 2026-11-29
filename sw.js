@@ -1,5 +1,5 @@
 // @ts-nocheck
-const CACHE_NAME = "oud-visualizer-v3.28.0";
+const CACHE_NAME = "oud-visualizer-v3.29.0";
 
 const CORE_ASSETS = [
   "./",
@@ -50,7 +50,8 @@ const CORE_ASSETS = [
   "./js/ui/modalLabView.js",
   "./js/core/midiExporter.js",
   "./js/core/scalaTuning.js",
-  "./js/core/studioProfiles.js"
+  "./js/core/studioProfiles.js",
+  "./js/core/rhythmTransport.js"
 ];
 
 self.addEventListener("install", (event) => {

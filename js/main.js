@@ -12,6 +12,8 @@ import {
 } from "./core/modalEngine.js";
 import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getCustomMaqamParamFromHash , getMotifParamFromHash } from "./core/urlState.js";
 import { executeStudioWorkflowPreset } from "./core/studioProfiles.js";
+import { loadMixerLevels, saveMixerLevels, computeTapTempoFromTaps, computeSpeedTrainerBpm } from "./core/rhythmTransport.js";
+import { setStudioMixerLevels } from "./audio/synthEngine.js";
 import { mergeCustomMaqamatIntoDb, decodeCustomMaqamParam, encodeCustomMaqamParam } from "./core/modalLab.js";
 import { createFrameBudgetTracker, collectStudioDiagnostics } from "./core/diagnostics.js";
 import {
@@ -799,6 +801,67 @@ function copyStudyLessonLink(lessonId) {
  * Aplica um dos 4 Perfis de Estúdio (Afinação, Taqsim, Ritmo & Ouvido ou Palco/Zen).
  * @param {string} profileId
  */
+let studioMixerState = loadMixerLevels();
+setStudioMixerLevels(studioMixerState);
+let tapTempoHistory = [];
+let speedTrainerCfg = { enabled: false, startBpm: 80, targetBpm: 120, stepBpm: 4, cyclesPerStep: 2, completedCycles: 0 };
+
+function applyStudioBpmValue(nextBpm) {
+  const clamped = Math.max(50, Math.min(175, Math.round(Number(nextBpm) || 96)));
+  const sliderBpm = /** @type {HTMLInputElement | null} */ (document.getElementById("slider-bpm"));
+  if (sliderBpm) sliderBpm.value = String(clamped);
+  commitStatePatch({ bpm: clamped }, { syncControls: true, refresh: true });
+  if (state.iqaPlaying && typeof toggleIqaPlayback === "function") {
+    // Reinicia o ciclo no novo BPM sem desligar definitivamente
+    stopIqaEngine();
+    state.iqaPlaying = false;
+    toggleIqaPlayback();
+  }
+}
+
+function handleTapTempoAction() {
+  const res = computeTapTempoFromTaps([...tapTempoHistory, Date.now()]);
+  tapTempoHistory = res.nextTimestamps;
+  if (res.bpm !== null) {
+    applyStudioBpmValue(res.bpm);
+    showToast(
+      state.lang === "en" ? `Tap Tempo: ${res.bpm} BPM` : `Tap Tempo: ${res.bpm} BPM`,
+      { type: "info", icon: "🥁", durationMs: 1100 }
+    );
+  }
+}
+
+function getSpeedTrainerState() {
+  return { ...speedTrainerCfg };
+}
+
+function configureSpeedTrainerState(patch) {
+  speedTrainerCfg = {
+    ...speedTrainerCfg,
+    ...(patch || {}),
+    startBpm: Math.max(50, Math.min(175, Math.round(Number(patch?.startBpm ?? speedTrainerCfg.startBpm) || 80))),
+    targetBpm: Math.max(50, Math.min(175, Math.round(Number(patch?.targetBpm ?? speedTrainerCfg.targetBpm) || 120))),
+    stepBpm: Math.max(1, Math.min(25, Math.round(Number(patch?.stepBpm ?? speedTrainerCfg.stepBpm) || 4))),
+    cyclesPerStep: Math.max(1, Math.min(16, Math.round(Number(patch?.cyclesPerStep ?? speedTrainerCfg.cyclesPerStep) || 2))),
+    completedCycles: Math.max(0, Math.trunc(Number(patch?.completedCycles ?? speedTrainerCfg.completedCycles) || 0))
+  };
+  if (speedTrainerCfg.enabled) {
+    const nextBpm = computeSpeedTrainerBpm(speedTrainerCfg);
+    applyStudioBpmValue(nextBpm);
+  }
+  return getSpeedTrainerState();
+}
+
+function advanceSpeedTrainerCycle() {
+  if (!speedTrainerCfg.enabled) return null;
+  speedTrainerCfg.completedCycles += 1;
+  const nextBpm = computeSpeedTrainerBpm(speedTrainerCfg);
+  if (nextBpm !== state.bpm) {
+    applyStudioBpmValue(nextBpm);
+  }
+  return nextBpm;
+}
+
 function applyStudioWorkflowPreset(profileId) {
   executeStudioWorkflowPreset(profileId, {
     toggleZenMode,
@@ -3189,6 +3252,15 @@ function ensureStringAtlasBridge() {
       }
     },
     onRequestRefresh: () => refreshAll(),
+    getMixerLevels: () => ({ ...studioMixerState }),
+    onMixerChange: (next) => {
+      studioMixerState = saveMixerLevels({ ...studioMixerState, ...(next || {}) });
+      setStudioMixerLevels(studioMixerState);
+    },
+    onTapTempo: () => handleTapTempoAction(),
+    getSpeedTrainer: () => getSpeedTrainerState(),
+    onConfigureSpeedTrainer: (patch) => configureSpeedTrainerState(patch),
+    onAdvanceSpeedTrainer: () => advanceSpeedTrainerCycle(),
     onApplyDulabContext: (dulab) => {
       if (!dulab) return;
       commitStatePatch(

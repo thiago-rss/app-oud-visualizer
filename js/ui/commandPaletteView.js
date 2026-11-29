@@ -278,6 +278,15 @@ export function createCommandPaletteController(deps) {
         run: () => deps.onOpenModalLab?.("diff")
       },
       {
+        id: "act_tap_tempo",
+        category: catAct,
+        icon: "⏱",
+        title: en ? "Tap Tempo (Set BPM by Tapping)" : "Tap Tempo (Definir BPM por Toque)",
+        subtitle: en ? "Tap repeatedly to set active Iqa' / Studio BPM" : "Toque repetidamente para ajustar o BPM do estúdio",
+        keywords: "tap tempo bpm andamento ritmo iqa velocidade",
+        run: () => deps.onTapTempo?.()
+      },
+      {
         id: "act_dulab_studio",
         category: catAct,
         icon: "🎵",

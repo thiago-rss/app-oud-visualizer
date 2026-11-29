@@ -328,6 +328,11 @@ export function initStringAtlasBridge(deps) {
         <button type="button" id="sa-btn-dulab-studio" class="sa-pill-btn" title="${en ? "Classic Dulab Loop & Motif Recorder" : "Estúdio de Dulab em Loop & Gravador de Motivos"}">
           🎵 ${en ? "Dulab" : "Dulab"}
         </button>
+        <div class="sa-mixer-inline" title="${en ? "Independent Studio Mixer: Oud · Drone · Iqa'" : "Mixer Independente: Oud · Drone · Iqa'"}">
+          <label>🎚 Oud<input type="range" id="sa-mixer-oud" min="0" max="1.4" step="0.05" value="${(deps.getMixerLevels?.()?.oud ?? 1).toFixed(2)}" /></label>
+          <label>Drone<input type="range" id="sa-mixer-drone" min="0" max="1.4" step="0.05" value="${(deps.getMixerLevels?.()?.drone ?? 1).toFixed(2)}" /></label>
+          <label>Iqa'<input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${(deps.getMixerLevels?.()?.iqa ?? 1).toFixed(2)}" /></label>
+        </div>
         <button type="button" id="sa-btn-save-tuning" class="sa-pill-btn" title="${en ? "Save or manage custom Oud tunings" : "Salvar ou gerenciar afinações customizadas do Oud"}">
           ✦ ${en ? "Scordaturas" : "Afinações Salvas"}
         </button>
@@ -428,6 +433,16 @@ export function initStringAtlasBridge(deps) {
         applyWorkflowFromBridge(wfId);
       });
     });
+
+    const bindMix = (id, key) => {
+      const inp = /** @type {HTMLInputElement | null} */ (document.getElementById(id));
+      inp?.addEventListener("input", () => {
+        deps.onMixerChange?.({ [key]: parseFloat(inp.value) });
+      });
+    };
+    bindMix("sa-mixer-oud", "oud");
+    bindMix("sa-mixer-drone", "drone");
+    bindMix("sa-mixer-iqa", "iqa");
 
     const btnDulab = document.getElementById("sa-btn-dulab-studio");
     if (btnDulab) {

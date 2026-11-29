@@ -255,6 +255,7 @@ export function createMotifStudioController(deps) {
           </button>
           <button type="button" id="sa-mot-loop-btn" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}" aria-pressed="${loopEnabled ? "true" : "false"}">🔁 Loop</button>
           <button type="button" id="sa-mot-iqa-btn" class="sa-mini-chip ${isIqaOn ? "is-active" : ""}">🥁 Iqa'</button>
+          <button type="button" id="sa-mot-tap-btn" class="sa-mini-chip" title="${en ? "Tap Tempo (BPM)" : "Marcar BPM no toque (Tap Tempo)"}">⏱ Tap (${st.bpm || 92})</button>
         </div>
         <div class="sa-motif-dock-controls">
           <span class="sa-toolbar-label">${en ? "Beat" : "Duração"}:</span>
@@ -286,6 +287,10 @@ export function createMotifStudioController(deps) {
     dock.querySelector("#sa-mot-loop-btn")?.addEventListener("click", () => {
       loopEnabled = !loopEnabled;
       renderMotifDock();
+    });
+    dock.querySelector("#sa-mot-tap-btn")?.addEventListener("click", () => {
+      deps.onTapTempo?.();
+      window.setTimeout(renderMotifDock, 30);
     });
     dock.querySelector("#sa-mot-iqa-btn")?.addEventListener("click", () => {
       deps.onToggleIqa?.();
@@ -422,6 +427,8 @@ export function createMotifStudioController(deps) {
               ${speedBtns}
               <button type="button" id="sa-dulab-loop-toggle" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}">🔁 Loop</button>
               <button type="button" id="sa-dulab-iqa-toggle" class="sa-mini-chip ${deps.getIsIqaPlaying?.() ? "is-active" : ""}">🥁 Iqa'</button>
+              <button type="button" id="sa-dulab-tap-btn" class="sa-mini-chip">⏱ Tap</button>
+              <button type="button" id="sa-speed-trainer-toggle" class="sa-mini-chip ${deps.getSpeedTrainer?.()?.enabled ? "is-active" : ""}" title="${en ? "Auto-accelerate BPM every 2 loops (+4 BPM up to +24)" : "Acelera o BPM automaticamente a cada 2 loops (+4 BPM até +24)"}">⚡ Speed +4</button>
             </div>
             <div class="sa-cr-speeds">
               <button type="button" id="sa-dulab-midi-btn" class="sa-pill-btn">🎹 .mid</button>
@@ -512,6 +519,30 @@ export function createMotifStudioController(deps) {
         modal.querySelector("#sa-dulab-loop-toggle")?.addEventListener("click", () => {
           loopEnabled = !loopEnabled;
           render();
+        });
+        modal.querySelector("#sa-dulab-tap-btn")?.addEventListener("click", () => {
+          deps.onTapTempo?.();
+          window.setTimeout(render, 30);
+        });
+        modal.querySelector("#sa-speed-trainer-toggle")?.addEventListener("click", () => {
+          const cur = deps.getSpeedTrainer?.() || {};
+          const nextEn = !cur.enabled;
+          const base = Number(st.bpm) || cur.startBpm || 88;
+          deps.onConfigureSpeedTrainer?.({
+            enabled: nextEn,
+            startBpm: base,
+            targetBpm: Math.min(175, base + 24),
+            stepBpm: 4,
+            cyclesPerStep: 2,
+            completedCycles: 0
+          });
+          render();
+          showToast(
+            nextEn
+              ? (en ? `Speed Trainer ON (${base} → ${Math.min(175, base + 24)} BPM)` : `Speed Trainer ATIVO (${base} → ${Math.min(175, base + 24)} BPM)`)
+              : (en ? "Speed Trainer OFF" : "Speed Trainer desligado"),
+            { type: "info", icon: "⚡", durationMs: 1600 }
+          );
         });
         modal.querySelector("#sa-dulab-iqa-toggle")?.addEventListener("click", () => {
           deps.onToggleIqa?.();

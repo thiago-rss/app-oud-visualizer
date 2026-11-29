@@ -1182,7 +1182,7 @@ function startDroneNodes(rootQ) {
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(0.11, now + 0.25);
+    gain.gain.linearRampToValueAtTime(Math.max(0.0001, 0.11 * studioDroneMixGain), now + 0.25);
 
     osc1.connect(filter);
     osc2.connect(filter);
@@ -1264,7 +1264,7 @@ function playIqaStroke(stroke) {
       osc.frequency.exponentialRampToValueAtTime(78, now + 0.16);
 
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(0.48, now + 0.006);
+      env.gain.linearRampToValueAtTime(Math.max(0.0001, 0.48 * studioIqaMixGain), now + 0.006);
       env.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
 
       osc.connect(env);
@@ -1282,7 +1282,7 @@ function playIqaStroke(stroke) {
     toneOsc.frequency.exponentialRampToValueAtTime(isTak ? 290 : 220, now + 0.055);
 
     toneEnv.gain.setValueAtTime(0.0001, now);
-    toneEnv.gain.linearRampToValueAtTime(isTak ? 0.26 : 0.15, now + 0.003);
+    toneEnv.gain.linearRampToValueAtTime(Math.max(0.0001, (isTak ? 0.26 : 0.15) * studioIqaMixGain), now + 0.003);
     toneEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
 
     toneOsc.connect(toneEnv);
@@ -1306,7 +1306,7 @@ function playIqaStroke(stroke) {
     hp.Q.setValueAtTime(1.6, now);
 
     const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(isTak ? 0.22 : 0.12, now);
+    nGain.gain.setValueAtTime(Math.max(0.0001, (isTak ? 0.22 : 0.12) * studioIqaMixGain), now);
     nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
 
     noiseSrc.connect(hp);
@@ -1386,4 +1386,36 @@ export function getAudioEngineDiagnostics() {
     micSessionActive: Boolean(isMicSessionActive),
     needsRebuild: Boolean(needsContextRebuild)
   };
+}
+
+// --- Mixer Independente de Estúdio (Oud · Drone · Iqa' — v3.29.0) ---
+let studioOudMixGain = 1.0;
+let studioDroneMixGain = 1.0;
+let studioIqaMixGain = 1.0;
+
+/**
+ * Atualiza os multiplicadores independentes do Mixer (Oud · Drone · Iqa').
+ * @param {{ oud?: number, drone?: number, iqa?: number }} [levels]
+ */
+export function setStudioMixerLevels(levels = {}) {
+  if (!levels || typeof levels !== "object") return getStudioMixerLevels();
+  if (typeof levels.oud === "number" && Number.isFinite(levels.oud)) {
+    studioOudMixGain = Math.max(0, Math.min(1.5, levels.oud));
+  }
+  if (typeof levels.drone === "number" && Number.isFinite(levels.drone)) {
+    studioDroneMixGain = Math.max(0, Math.min(1.5, levels.drone));
+    if (typeof droneNodes !== "undefined" && droneNodes && typeof audioCtx !== "undefined" && audioCtx) {
+      const now = audioCtx.currentTime;
+      droneNodes.gain.gain.cancelScheduledValues(now);
+      droneNodes.gain.gain.setTargetAtTime(0.11 * studioDroneMixGain, now, 0.04);
+    }
+  }
+  if (typeof levels.iqa === "number" && Number.isFinite(levels.iqa)) {
+    studioIqaMixGain = Math.max(0, Math.min(1.5, levels.iqa));
+  }
+  return getStudioMixerLevels();
+}
+
+export function getStudioMixerLevels() {
+  return { oud: studioOudMixGain, drone: studioDroneMixGain, iqa: studioIqaMixGain };
 }
