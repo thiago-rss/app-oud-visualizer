@@ -1,4 +1,4 @@
-# App Oud Visualizer — v3.26.0 Studio & PWA
+# App Oud Visualizer — v3.28.0 Studio & PWA
 
 Estúdio interativo 24-TET para Oud com guia de estudos progressivo (17 capítulos, 51 lições, 51 dossiês bilíngues, estudos técnicos procedurais e tutor ativo), detector de intonação em tempo real (microfone e modo linha DI), afinador de 6 ordens, diapasão A4 configurável (415–446 Hz), estabilizador de graves e modo estroboscópico (±4¢).
 
@@ -41,6 +41,11 @@ Acesso online (GitHub Pages): https://thiago-rss.github.io/app-oud-visualizer/
 - Service Worker (sw.js) com cache versionado (oud-visualizer-v3.21.0) e script de validação pré-commit (scripts/check.mjs).
 
 
+
+
+## Novidades da v3.27.0 – v3.28.0 (Tratado Expandido: 21 Capítulos · 63 Lições)
+- **Cap. 18 & 19 (Lições 52–57 · v3.27.0):** *Maqamat* compostos (*Suznak, Hijaz Kar, Bayati Shuri, Nahawand Murassah, Athar Kurd, Jiharkah, Saba Zamzam*), ritmos ímpares (*Jurjina 10/8, Aqsaq 9/8, Masmudi Kabir 8/4, Wahda 4/4*), escolas **53-TET Otomana** e **Justa/Zalzal (`11/9`)**, com traduções `DB_EN` completas.
+- **Cap. 20 & 21 (Lições 58–63 · v3.28.0):** Rota da Seda, Magrebe e Índia (*Dastgah Shur*, *Raga Bhairav / Chahargah* e ciclo *Chaabi / Gnawa 6/8*) + oficina prática de **Dulab (`↓`/`↑`)**, **Gravador de Motivos**, **Melógrafo (CSV/JSON)**, **Ear Trainer YIN** e **MIDI 24-TET (`.mid`)**.
 
 ## Novidades da v3.22.0 – v3.26.0 (Laboratório Modal, Dulab, MIDI 24-TET, 53-TET & CI)
 - **Laboratório Modal (`modalLab.js`, `modalLabView.js` — v3.22.0):** Comparador Visual (*Diff* A vs. B na mesma tônica com destaque ao vivo no braço e alternância ⇄) e Construtor **Jins + Jins** salvando Maqamat customizados no catálogo e compartilháveis via URL (`#cmq=...`).

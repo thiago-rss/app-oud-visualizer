@@ -1056,6 +1056,28 @@ export const DB = {
       ghammaz_q: [10],
       bridge_maqam: "maqam_hijaz",
       bridge_text: "Maqam Hijaz"
+    },
+    {
+      id: "scale_persian_shur",
+      name: "Dastgah Shur / Raga Kafi (Persa / Microtonal)",
+      description: "Matriz modal persa com 2º grau koron (2-) e caráter meditativo (1 – 2- – b3 – 4 – 5 – b6 – b7), parente histórico do Maqam Bayati no Barbat/Oud.",
+      traditional_root_q: 4,
+      intervals_q: [0, 3, 6, 10, 14, 16, 20, 24],
+      degrees: ["1", "2-", "b3", "4", "5", "b6", "b7", "8"],
+      ghammaz_q: [10],
+      bridge_maqam: "maqam_bayati",
+      bridge_text: "Maqam Bayati"
+    },
+    {
+      id: "scale_raga_bhairav_chahargah",
+      name: "Raga Bhairav / Dastgah Chahargah (Índia / Pérsia)",
+      description: "Escala dupla harmônica devocional (1 – b2 – 3 – 4 – 5 – b6 – 7), ponte entre a música clássica indiana (Thaat Bhairav), o Dastgah persa e o Maqam Hijaz Kar.",
+      traditional_root_q: 0,
+      intervals_q: [0, 2, 8, 10, 14, 16, 22, 24],
+      degrees: ["1", "b2", "3", "4", "5", "b6", "7", "8"],
+      ghammaz_q: [14],
+      bridge_maqam: "maqam_hijaz_kar",
+      bridge_text: "Maqam Hijaz Kar"
     }
   ],
 
@@ -1434,6 +1456,19 @@ export const DB = {
     {
       id: "iqa_aqsaq", name: "Aqsaq / Aksak (9/8) — Turco", default_bpm: 118,
       pattern: [{ stroke: "DUM", label: "D" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }, { stroke: "DUM", label: "D" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }]
+    },
+    {
+      id: "iqa_chaabi_68",
+      name: "Chaabi / Gnawa (6/8 — Magrebe)",
+      default_bpm: 114,
+      pattern: [
+        { stroke: "DUM", label: "D" },
+        { stroke: "REST", label: "·" },
+        { stroke: "TAK", label: "T" },
+        { stroke: "DUM", label: "D" },
+        { stroke: "TAK", label: "T" },
+        { stroke: "REST", label: "·" }
+      ]
     }
   ]
 };

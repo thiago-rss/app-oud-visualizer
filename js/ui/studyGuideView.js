@@ -392,8 +392,8 @@ function renderStudyGuidePane() {
     { id: "foundation", pt: "🌱 Base (1–2)", en: "🌱 Base (1–2)" },
     { id: "intermediate", pt: "✨ Interm. (3–4)", en: "✨ Interm. (3–4)" },
     { id: "advanced", pt: "🪶 Avanç. (5–8)", en: "🪶 Adv. (5–8)" },
-    { id: "mastery", pt: "👑 Mestre (9–10)", en: "👑 Master (9–10)" },
-    { id: "world", pt: "🌍 Mundo & Fusão (11–16)", en: "🌍 World & Fusion (11–16)" }
+    { id: "mastery", pt: "👑 Mestre (9–10 · 18–19)", en: "👑 Master (9–10 · 18–19)" },
+    { id: "world", pt: "🌍 Mundo & Estúdio (11–17 · 20–21)", en: "🌍 World & Studio (11–17 · 20–21)" }
   ];
 
   const levelFilterHtml = levelFilters.map(lf => `

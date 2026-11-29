@@ -713,7 +713,86 @@ export const DB_EN = {
   iqa_chiftetelli: { name: "Chiftetelli / Tsifteteli (8/4 — Aegean & Levant)", description: "Slow, swaying 8/4 cycle shared by Greek Rebetiko, Anatolian, and Levantine traditions." },
   iqa_rumba_flamenca: { name: "Tangos / Rumba Flamenca (4/4 — Andalusia)", description: "Driving 4/4 Andalusian compás suited to Flamenco phrasing and Oud-guitar fusion." },
   iqa_baiao: { name: "Baião / Zabumba (2/4 — Northeastern Brazil)", description: "Syncopated 2/4 zabumba pulse from Northeastern Brazil, pairing naturally with Lydian b7." },
-  iqa_waltz_34: { name: "Triple Pulse / Waltz (3/4 — Universal)", description: "Balanced 3/4 cycle for European folk, Renaissance dance forms, and contemporary Jazz waltzes." }
+  iqa_waltz_34: { name: "Triple Pulse / Waltz (3/4 — Universal)", description: "Balanced 3/4 cycle for European folk, Renaissance dance forms, and contemporary Jazz waltzes." },
+
+  // v3.25.0–v3.27.0 — 7 Compound Maqamat & 4 Classic Iqa'at
+  maqam_hijaz_kar: {
+    name: "Maqam Hijaz Kar",
+    lower_jins: "Jins Hijaz (1 – b2 – 3 – 4)",
+    upper_jins_asc: "Upper Jins Hijaz (5 – b6 – 7 – 8)",
+    upper_jins_desc: "Upper Jins Hijaz (5 – b6 – 7 – 8)",
+    description: "Symmetrical dramatic Maqam mirroring Jins Hijaz on both Qarar (C) and Ghammaz (G) with twin augmented-second leaps.",
+    sayr_phrases: [
+      { title: "1. Double Hijaz Symmetry", summary: "Establishes lower Jins Hijaz and illuminates the upper Hijaz on Ghammaz G." }
+    ]
+  },
+  maqam_bayati_shuri: {
+    name: "Maqam Bayati Shuri",
+    lower_jins: "Jins Bayati (1 – 2- – b3 – 4)",
+    upper_jins_asc: "Jins Hijaz on 4th (4 – b5 – 6 – b7)",
+    upper_jins_desc: "Jins Hijaz on 4th (4 – b5 – 6 – b7)",
+    description: "Passionate Bayati cousin pairing lower Jins Bayati (D) with upper Jins Hijaz starting on the 4th degree (G).",
+    sayr_phrases: [
+      { title: "1. Bayati → Hijaz on Ghammaz", summary: "Opens on the neutral 2nd (2-) and contrasts sharply with the Hijaz leap above the 4th." }
+    ]
+  },
+  maqam_suznak: {
+    name: "Maqam Suznak",
+    lower_jins: "Jins Rast (1 – 2 – 3- – 4 – 5)",
+    upper_jins_asc: "Jins Hijaz on 5th (5 – b6 – 7 – 8)",
+    upper_jins_desc: "Jins Hijaz on 5th (5 – b6 – 7 – 8)",
+    description: "Celebrated Rast family member combining the noble lower Rast pentachord (C) with dramatic upper Jins Hijaz on the 5th (G).",
+    sayr_phrases: [
+      { title: "1. Rast → Hijaz on 5th", summary: "Establishes the neutral 3rd (3-) and opens the Hijaz color above Ghammaz G." }
+    ]
+  },
+  maqam_jiharkah: {
+    name: "Maqam Jiharkah",
+    lower_jins: "Jins Jiharkah (1 – 2 – 3 – 4 – 5)",
+    upper_jins_asc: "Upper Jins Rast (5 – 6 – 7- – 8)",
+    upper_jins_desc: "Jins Nahawand (5 – 6 – b7 – 8)",
+    description: "Bright, serene Maqam centered on F (Jaharkah), uniting a major lower pentachord with a neutral 7th (7-) ascending.",
+    sayr_phrases: [
+      { title: "1. Solar Opening on Jaharkah", summary: "Presents the major pentachord shaded by a microtonal neutral 7th ascending." }
+    ]
+  },
+  maqam_athar_kurd: {
+    name: "Maqam Athar Kurd",
+    lower_jins: "Jins Athar Kurd (1 – b2 – b3 – #4 – 5)",
+    upper_jins_asc: "Upper Jins Hijaz (5 – b6 – 7 – 8)",
+    upper_jins_desc: "Upper Jins Hijaz (5 – b6 – 7 – 8)",
+    description: "Modern cinematic Maqam combining a Kurd opening with a raised 4th (#4) and upper Jins Hijaz.",
+    sayr_phrases: [
+      { title: "1. b3 – #4 – 5 Leap", summary: "Highlights the dramatic chromaticism across b2, b3, and #4 before settling on the 5th." }
+    ]
+  },
+  maqam_nahawand_murassah: {
+    name: "Maqam Nahawand Murassah",
+    lower_jins: "Jins Nahawand (1 – 2 – b3 – 4)",
+    upper_jins_asc: "Jins Hijaz on 4th (4 – b5 – 6 – b7)",
+    upper_jins_desc: "Jins Hijaz on 4th (4 – b5 – 6 – b7)",
+    description: "Jewel-inlaid Nahawand with a diminished 5th (Gb): classic minor lower tetrachord plus Jins Hijaz on the 4th.",
+    sayr_phrases: [
+      { title: "1. Nahawand Murassah (b5)", summary: "Rises through minor and illuminates the b5–6 Hijaz leap over the 4th degree." }
+    ]
+  },
+  maqam_saba_zamzam: {
+    name: "Maqam Saba Zamzam",
+    lower_jins: "Jins Saba Zamzam (1 – b2 – b3 – b4)",
+    upper_jins_asc: "Jins Hijaz on b3 (b3 – b4 – 5 – b6)",
+    upper_jins_desc: "Jins Hijaz on b3 (b3 – b4 – 5 – b6)",
+    description: "12-TET sibling of Maqam Saba replacing the neutral 2nd with b2 while preserving the poignant diminished 4th (b4).",
+    sayr_phrases: [
+      { title: "1. Saba Zamzam Lament", summary: "Alternates between b3 and the diminished 4th (b4) before resolving b2 → 1." }
+    ]
+  },
+  iqa_wahda: { name: "Wahda (4/4) — Classic Lyrical", description: "Spacious 4/4 cycle anchored by a single deep opening Dum for vocal improvisation and Tarab." },
+  iqa_masmudi_kabir: { name: "Masmudi Kabir (8/4) — Majestic", description: "Grand 16-subdivision cycle opening with twin Dums for stately Muwashahat and classical Egyptian repertoire." },
+  iqa_jurjina: { name: "Jurjina (10/8) — Iraq / Baghdad", description: "Signature Iraqi 10/8 asymmetric groove with spacious trailing rests." },
+  iqa_aqsaq: { name: "Aqsaq / Aksak (9/8) — Turkish", description: "Limping 9/8 (2+2+2+3) Ottoman rhythmic cycle for Semai and Anatolian melodies." },
+  scale_persian_shur: { name: "Dastgah Shur / Raga Kafi (Persian Microtonal)", bridge_text: "Maqam Bayati", description: "Foundational Persian mode featuring a koron neutral 2nd (2-) and meditative b6–b7 upper color, closely linked to Maqam Bayati." },
+  scale_raga_bhairav_chahargah: { name: "Raga Bhairav / Dastgah Chahargah (India / Persia)", bridge_text: "Maqam Hijaz Kar", description: "Devotional double-harmonic mode (1 – b2 – 3 – 4 – 5 – b6 – 7) bridging Hindustani Raga Bhairav, Persian Chahargah, and Maqam Hijaz Kar." },
+  iqa_chaabi_68: { name: "Chaabi / Gnawa (6/8 — Maghreb)", description: "Hypnotic North African 6/8 ternary groove bridging Andalusian Oud, Chaabi, and Gnawa bass ostinatos." }
 };
 
 /**
