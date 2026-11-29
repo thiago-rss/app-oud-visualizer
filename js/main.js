@@ -10,7 +10,9 @@ import {
   computePositionRegionSequence,
   computeAnchoredOctavePath
 } from "./core/modalEngine.js";
-import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash } from "./core/urlState.js";
+import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getCustomMaqamParamFromHash , getMotifParamFromHash } from "./core/urlState.js";
+import { executeStudioWorkflowPreset } from "./core/studioProfiles.js";
+import { mergeCustomMaqamatIntoDb, decodeCustomMaqamParam, encodeCustomMaqamParam } from "./core/modalLab.js";
 import { createFrameBudgetTracker, collectStudioDiagnostics } from "./core/diagnostics.js";
 import {
   normalizeStudyKey,
@@ -89,7 +91,14 @@ import { initStringAtlasBridge } from "./ui/stringAtlasBridge.js";
 import { setReferenceA4Hz } from "./audio/synthEngine.js";
 import { setPitchReferenceA4Hz } from "./audio/pitchEngine.js";
 
+const urlCustomMaqam = decodeCustomMaqamParam(getCustomMaqamParamFromHash(), DB.ajnas);
+mergeCustomMaqamatIntoDb(DB.maqamat, DB.ajnas, urlCustomMaqam);
+
 const state = getInitialStateFromUrl();
+if (urlCustomMaqam) {
+  state.mode = "MAQAM";
+  state.entityId = urlCustomMaqam.id;
+}
 
 let userOverrodeSidebar = false;
 let desktopPreferredOrientation = state.orientation;
@@ -329,6 +338,7 @@ function clearAllActivePlayback() {
   stopRegionPlayback(false);
   highlightedSequenceStep = -1;
   stringAtlasBridge?.stopCoachPractice?.();
+  stringAtlasBridge?.stopMotifStudio?.();
 }
 
 // ==========================================================================
@@ -790,34 +800,12 @@ function copyStudyLessonLink(lessonId) {
  * @param {string} profileId
  */
 function applyStudioWorkflowPreset(profileId) {
-  if (profileId === "TUNING") {
-    toggleZenMode(false);
-    commitStatePatch({ showStaff: false, showSayr: false }, { syncControls: true, refresh: true });
-    openLiveTunerBar("TUNER_6", true);
-    return;
-  }
-  if (profileId === "TAQSIM") {
-    toggleZenMode(false);
-    commitStatePatch(
-      { showStaff: true, staffMode: "SAYR", showSayr: true, showPositionsMap: true },
-      { syncControls: true, refresh: true }
-    );
-    setActiveDeckTab("theory");
-    return;
-  }
-  if (profileId === "RHYTHM_EAR") {
-    toggleZenMode(false);
-    commitStatePatch(
-      { showStaff: true, staffMode: "SCALE", showPositionsMap: true },
-      { syncControls: true, refresh: true }
-    );
-    setActiveDeckTab("study");
-    return;
-  }
-  if (profileId === "ZEN") {
-    commitStatePatch({ showPositionsMap: true }, { syncControls: true, refresh: true });
-    toggleZenMode(true);
-  }
+  executeStudioWorkflowPreset(profileId, {
+    toggleZenMode,
+    commitStatePatch,
+    openLiveTunerBar,
+    setActiveDeckTab
+  });
 }
 
 function applyStudyLessonPreset(lessonId, opts = {}) {
@@ -2176,6 +2164,21 @@ function syncControlsWithState() {
   renderGlossaryList();
 }
 
+function buildUrlSyncOpts(extra = {}) {
+  /** @type {Record<string, any>} */
+  const opts = { ...extra };
+  if (!opts.lessonId && appliedStudyLessonId) {
+    opts.lessonId = appliedStudyLessonId;
+  }
+  if (state.mode === "MAQAM") {
+    const curM = DB.maqamat.find((m) => m.id === state.entityId);
+    if (curM?.isCustom && curM.customSpec) {
+      opts.customMaqamParam = encodeCustomMaqamParam(curM.customSpec);
+    }
+  }
+  return opts;
+}
+
 function refreshAll() {
   if (isMobileViewport()) {
     commitStatePatch({ orientation: "VERTICAL" }, { syncControls: false, refresh: false });
@@ -2240,7 +2243,7 @@ function refreshAll() {
   syncLiveTunerUI();
   const droneBtn = document.getElementById("btn-drone");
   if (droneBtn) updateDronePitch(state.droneActive, state.rootQ, droneBtn);
-  syncStateToUrl(state, appliedStudyLessonId ? { lessonId: appliedStudyLessonId } : undefined);
+  syncStateToUrl(state, buildUrlSyncOpts());
   stringAtlasBridge?.refreshUi?.();
 }
 
@@ -2729,7 +2732,7 @@ function initApp() {
     activeIqaBeatIdx = -1;
     restartIqaIfPlaying();
     syncCommandBarSummaries();
-    syncStateToUrl(state, appliedStudyLessonId ? { lessonId: appliedStudyLessonId } : undefined);
+    syncStateToUrl(state, buildUrlSyncOpts());
   });
 
   sliderBpm?.addEventListener("input", (e) => {
@@ -2737,7 +2740,7 @@ function initApp() {
     if (labelBpm) labelBpm.textContent = String(state.bpm);
     restartIqaIfPlaying();
     syncCommandBarSummaries();
-    syncStateToUrl(state, appliedStudyLessonId ? { lessonId: appliedStudyLessonId } : undefined);
+    syncStateToUrl(state, buildUrlSyncOpts());
   });
 
   document.getElementById("btn-toggle-iqa")?.addEventListener("click", () => {
@@ -2927,7 +2930,7 @@ function initApp() {
 
   const btnShare = document.getElementById("btn-share");
   btnShare?.addEventListener("click", async () => {
-    const shareUrl = syncStateToUrl(state, appliedStudyLessonId ? { lessonId: appliedStudyLessonId } : undefined);
+    const shareUrl = syncStateToUrl(state, buildUrlSyncOpts());
     try {
       await navigator.clipboard.writeText(shareUrl);
       btnShare.textContent = t(state.lang, "btnShareCopied");
@@ -3023,14 +3026,14 @@ if ("serviceWorker" in navigator && !isLocalhost) {
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (swReloading) return;
       swReloading = true;
-      syncStateToUrl(state, appliedStudyLessonId ? { lessonId: appliedStudyLessonId } : undefined);
+      syncStateToUrl(state, buildUrlSyncOpts());
       window.location.reload();
     });
 
     const promptWaitingWorker = (worker) => {
       if (!worker) return;
       ensureStringAtlasBridge()?.notifyPwaUpdateAvailable?.(() => {
-        syncStateToUrl(state, appliedStudyLessonId ? { lessonId: appliedStudyLessonId } : undefined);
+        syncStateToUrl(state, buildUrlSyncOpts());
         worker.postMessage({ type: "SKIP_WAITING" });
       });
     };
@@ -3164,6 +3167,7 @@ function commitStatePatch(patch, options = {}) {
 let stringAtlasBridge = null;
 function ensureStringAtlasBridge() {
   if (stringAtlasBridge) return stringAtlasBridge;
+  const initialMotifHash = getMotifParamFromHash();
   stringAtlasBridge = initStringAtlasBridge({
     getState: () => state,
     DB,
@@ -3183,6 +3187,24 @@ function ensureStringAtlasBridge() {
       } else {
         refreshAll();
       }
+    },
+    onRequestRefresh: () => refreshAll(),
+    onApplyDulabContext: (dulab) => {
+      if (!dulab) return;
+      commitStatePatch(
+        {
+          mode: "MAQAM",
+          entityId: dulab.maqamId,
+          rootQ: dulab.rootQ,
+          iqaId: dulab.iqaId || state.iqaId,
+          bpm: dulab.defaultBpm || state.bpm
+        },
+        { syncControls: true, refresh: true }
+      );
+    },
+    onCopyMotifLink: (motifParam) => {
+      const url = syncStateToUrl(state, typeof buildUrlSyncOpts === "function" ? buildUrlSyncOpts({ motifParam }) : { motifParam });
+      navigator.clipboard?.writeText?.(url).catch(() => {});
     },
     onCustomTuningsChanged: (selectedId) => {
       if (selectedId) {
@@ -3314,6 +3336,9 @@ function ensureStringAtlasBridge() {
       mic: Boolean(typeof isPitchListening === "function" && isPitchListening())
     })
   });
+  if (initialMotifHash) {
+    window.setTimeout(() => stringAtlasBridge?.loadMotifFromHash?.(initialMotifHash), 180);
+  }
   return stringAtlasBridge;
 }
 

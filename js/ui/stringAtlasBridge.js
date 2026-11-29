@@ -36,9 +36,12 @@ import {
 } from "../core/customTunings.js";
 import { showToast, showActionToast } from "./toastView.js";
 import { createOnboardingController } from "./onboardingView.js";
+import { createModalLabController } from "./modalLabView.js";
+import { createMotifStudioController } from "./motifStudioView.js";
 import { createMobileSessionGuard } from "../core/mobileAudioGuard.js";
 import { createCommandPaletteController } from "./commandPaletteView.js";
 import { createEarTrainerController } from "./earTrainerView.js";
+import { buildMicrotonalMidiBytes, buildMidiEventsFromEntity, downloadMidiFile } from "../core/midiExporter.js";
 import { createStudyCoachController } from "./studyCoachView.js";
 import { createMelographController } from "./melographView.js";
 import { createLiveNeckFxController } from "./liveNeckFx.js";
@@ -112,6 +115,8 @@ export function initStringAtlasBridge(deps) {
   let a4PopoverOpen = false;
   let workflowPopoverOpen = false;
   let onboardingCtrl = null;
+  let modalLabCtrl = null;
+  let motifCtrl = null;
   let controlsDrawerOpen = false;
   /** @type {boolean | null} */
   let staffUserOverride = null;
@@ -317,6 +322,12 @@ export function initStringAtlasBridge(deps) {
         </div>
       </div>
       <div class="sa-toolbar-group">
+        <button type="button" id="sa-btn-modal-lab" class="sa-pill-btn" title="${en ? "Visual Diff (A vs B) & Jins + Jins Builder" : "Comparador Visual (Diff) & Construtor Jins + Jins"}">
+          ⚗️ ${en ? "Modal Lab" : "Lab Modal"}
+        </button>
+        <button type="button" id="sa-btn-dulab-studio" class="sa-pill-btn" title="${en ? "Classic Dulab Loop & Motif Recorder" : "Estúdio de Dulab em Loop & Gravador de Motivos"}">
+          🎵 ${en ? "Dulab" : "Dulab"}
+        </button>
         <button type="button" id="sa-btn-save-tuning" class="sa-pill-btn" title="${en ? "Save or manage custom Oud tunings" : "Salvar ou gerenciar afinações customizadas do Oud"}">
           ✦ ${en ? "Scordaturas" : "Afinações Salvas"}
         </button>
@@ -418,6 +429,14 @@ export function initStringAtlasBridge(deps) {
       });
     });
 
+    const btnDulab = document.getElementById("sa-btn-dulab-studio");
+    if (btnDulab) {
+      btnDulab.addEventListener("click", () => motifCtrl?.openModal?.("dulab"));
+    }
+    const btnModalLab = document.getElementById("sa-btn-modal-lab");
+    if (btnModalLab) {
+      btnModalLab.addEventListener("click", () => modalLabCtrl?.openModal?.());
+    }
     const btnSaveTuning = document.getElementById("sa-btn-save-tuning");
     if (btnSaveTuning) {
       btnSaveTuning.addEventListener("click", openCustomTuningsDrawer);
@@ -589,6 +608,7 @@ export function initStringAtlasBridge(deps) {
     renderTrailChips(trailEl, trail.getAll());
     coachCtrl?.onLiveDetection?.(detection);
     meloCtrl?.onLiveDetection?.(detection);
+    earCtrl?.onLiveDetection?.(detection);
   }
 
   /**
@@ -744,6 +764,32 @@ export function initStringAtlasBridge(deps) {
     await renderData();
   }
 
+  function triggerExportMidi(useSayr = false) {
+    const st = deps.getState?.() || {};
+    let list = deps.DB?.maqamat || [];
+    if (st.mode === "JINS") list = deps.DB?.ajnas || [];
+    else if (st.mode === "SCALE") list = deps.DB?.scales || [];
+    else if (st.mode === "CHORD") list = deps.DB?.chords || [];
+    const entity = list.find((x) => x.id === st.entityId) || list[0];
+    if (!entity) return;
+    const events = buildMidiEventsFromEntity(entity, {
+      rootQ: st.rootQ || 0,
+      direction: st.direction || "ASC",
+      useSayr,
+      sayrPhraseIndex: st.sayrPhraseIndex || 0
+    });
+    const bytes = buildMicrotonalMidiBytes(events, {
+      bpm: st.bpm || 92,
+      trackName: `${entity.name || entity.id}${useSayr ? " Sayr" : ""}`
+    });
+    const suffix = useSayr ? "-sayr" : "-scale";
+    downloadMidiFile(bytes, `${entity.id || "oud-24tet"}${suffix}.mid`);
+    showToast(
+      isEn() ? "24-TET microtonal MIDI downloaded (.mid)" : "MIDI Microtonal 24-TET exportado (.mid)!",
+      { type: "success", icon: "🎹", durationMs: 2000 }
+    );
+  }
+
   function openExportAndSnapshotsModal() {
     if (typeof document === "undefined") return;
     let modal = document.getElementById("sa-export-snapshots-modal");
@@ -789,6 +835,8 @@ export function initStringAtlasBridge(deps) {
             <div class="sa-export-btn-row">
               <button type="button" id="sa-do-export-png" class="sa-pill-btn is-active">🖼 ${en ? "Download PNG (2× Retina)" : "Baixar PNG (2× Retina)"}</button>
               <button type="button" id="sa-do-export-svg" class="sa-pill-btn">📐 ${en ? "Download Vector SVG" : "Baixar SVG Vetorial"}</button>
+              <button type="button" id="sa-do-export-midi-scale" class="sa-pill-btn">🎹 ${en ? "MIDI 24-TET (Scale)" : "MIDI 24-TET (Escala)"}</button>
+              <button type="button" id="sa-do-export-midi-sayr" class="sa-pill-btn">🎼 ${en ? "MIDI 24-TET (Sayr)" : "MIDI 24-TET (Sayr)"}</button>
             </div>
           </div>
 
@@ -821,6 +869,8 @@ export function initStringAtlasBridge(deps) {
 
       modal.querySelector("#sa-do-export-png")?.addEventListener("click", triggerExportPng);
       modal.querySelector("#sa-do-export-svg")?.addEventListener("click", triggerExportSvg);
+      modal.querySelector("#sa-do-export-midi-scale")?.addEventListener("click", () => triggerExportMidi(false));
+      modal.querySelector("#sa-do-export-midi-sayr")?.addEventListener("click", () => triggerExportMidi(true));
 
       modal.querySelector("#sa-btn-save-snap")?.addEventListener("click", () => {
         const inp = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-new-snap-name"));
@@ -1216,6 +1266,46 @@ export function initStringAtlasBridge(deps) {
     onApplyLesson: (lessonId) => deps.onApplyLesson?.(lessonId)
   });
 
+  motifCtrl = createMotifStudioController({
+    getState: deps.getState,
+    DB: deps.DB,
+    getPitchClasses24: deps.getPitchClasses24,
+    getA4Hz: () => currentA4,
+    playFreq: (freqHz, durSec = 0.6) => deps.onPlayFreq?.(freqHz, durSec),
+    onSuspendPitch: (ms) => deps.onSuspendPitch?.(ms),
+    onApplyDulabContext: (dulab) => {
+      if (currentClarity === NECK_CLARITY_MODES.FREE) {
+        setClarityProgrammatically(NECK_CLARITY_MODES.POSITION);
+      }
+      deps.onApplyDulabContext?.(dulab);
+    },
+    onToggleIqa: () => deps.onToggleIqa?.(),
+    getIsIqaPlaying: () => Boolean(deps.getAudioActivity?.()?.iqa),
+    onCopyMotifLink: (motifParam) => deps.onCopyMotifLink?.(motifParam)
+  });
+
+  modalLabCtrl = createModalLabController({
+    getState: deps.getState,
+    DB: deps.DB,
+    getPitchClasses24: deps.getPitchClasses24,
+    getA4Hz: () => currentA4,
+    playFreq: (freqHz, durSec = 0.7) => deps.onPlayFreq?.(freqHz, durSec),
+    onApplyMaqam: (maqamId) => {
+      if (currentClarity === NECK_CLARITY_MODES.FREE) {
+        setClarityProgrammatically(NECK_CLARITY_MODES.POSITION);
+      }
+      deps.onApplyEntity?.("MAQAM", maqamId);
+    },
+    onCustomMaqamatChanged: (selectedId) => {
+      if (selectedId && currentClarity === NECK_CLARITY_MODES.FREE) {
+        setClarityProgrammatically(NECK_CLARITY_MODES.POSITION);
+      }
+      deps.onCustomMaqamatChanged?.(selectedId);
+    },
+    onCopyCustomMaqamLink: (maqamObj) => deps.onCopyCustomMaqamLink?.(maqamObj),
+    onTemperamentChanged: () => deps.onRequestRefresh?.()
+  });
+
   onboardingCtrl = createOnboardingController({
     getState: deps.getState,
     onOpenLivePitch: () => deps.onOpenLivePitch?.(),
@@ -1226,7 +1316,10 @@ export function initStringAtlasBridge(deps) {
   earCtrl = createEarTrainerController({
     getState: deps.getState,
     getPitchClasses24: deps.getPitchClasses24,
-    playFreq: (freqHz, durSec = 0.8) => deps.onPlayFreq?.(freqHz, durSec)
+    getA4Hz: () => currentA4,
+    playFreq: (freqHz, durSec = 0.8) => deps.onPlayFreq?.(freqHz, durSec),
+    onSuspendPitch: (ms) => deps.onSuspendPitch?.(ms),
+    onEnsureLivePitch: () => deps.onOpenLivePitch?.()
   });
 
   paletteCtrl = createCommandPaletteController({
@@ -1260,10 +1353,14 @@ export function initStringAtlasBridge(deps) {
       showToast(isEn() ? `Clarity: ${mode}` : `Clareza: ${mode}`, { type: "info", durationMs: 1600 });
     },
     onApplyWorkflowPreset: (profileId) => applyWorkflowFromBridge(profileId),
+    onOpenMotifStudio: (tab) => motifCtrl?.openModal?.(tab),
+    onOpenMotifRecorder: () => motifCtrl?.openRecorderDock?.(),
+    onOpenModalLab: (tab) => modalLabCtrl?.openModal?.(tab),
     onOpenOnboarding: () => onboardingCtrl?.open(0),
     onOpenDiagnostics: openStudioDiagnosticsModal,
     onOpenCustomTunings: openCustomTuningsDrawer,
     onOpenExportSnapshots: openExportAndSnapshotsModal,
+    onExportMidi24: () => triggerExportMidi(false),
     onOpenEarTrainer: () => earCtrl?.openModal(),
     onStartWarmup10Min: () => coachCtrl?.startWarmup10Min(),
     onToggleMelograph: () => meloCtrl?.toggleRecording(),
@@ -1361,6 +1458,8 @@ export function initStringAtlasBridge(deps) {
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape") {
         document.getElementById("sa-diagnostics-modal")?.remove();
+        modalLabCtrl?.closeModal?.();
+        motifCtrl?.closeModal?.();
         onboardingCtrl?.close(true);
         return;
       }
@@ -1393,6 +1492,10 @@ export function initStringAtlasBridge(deps) {
     updateLiveTelemetry,
     stopCoachPractice: () => coachCtrl?.stopCallResponse?.(true),
     refreshCoach: () => coachCtrl?.renderCoachStrip?.(),
+    syncModalDiffOverlay: () => modalLabCtrl?.syncDiffOverlayOnStage?.(),
+    stopMotifStudio: () => motifCtrl?.stopPlayback?.(true),
+    loadMotifFromHash: (raw) => motifCtrl?.loadMotifFromHashParam?.(raw),
+    getMotifController: () => motifCtrl,
     notifyPwaUpdateAvailable: (onApplyUpdate) => {
       const en = isEn();
       showActionToast(

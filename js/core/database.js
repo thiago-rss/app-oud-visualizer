@@ -740,6 +740,83 @@ export const DB = {
           ]
         }
       ]
+    },
+    {
+      id: "maqam_hijaz_kar", name: "Maqam Hijaz Kar",
+      description: "Maqam simétrico que espelha Jins Hijaz na base (C) e no Ghammaz (G), com dois saltos de 2ª aumentada na oitava.",
+      traditional_root_q: 0, ghammaz_q: 14,
+      lower_jins: "Jins Hijaz (1 – b2 – 3 – 4)", upper_jins_asc: "Jins Hijaz Superior (5 – b6 – 7 – 8)", upper_jins_desc: "Jins Hijaz Superior (5 – b6 – 7 – 8)",
+      intervals_asc: [0, 2, 8, 10, 14, 16, 22, 24], degrees_asc: ["1", "b2", "3", "4", "5", "b6", "7", "8"],
+      intervals_desc: [0, 2, 8, 10, 14, 16, 22, 24], degrees_desc: ["1", "b2", "3", "4", "5", "b6", "7", "8"],
+      cents_dev: { 2: -10, 8: 8, 16: -10, 22: 8 },
+      sayr_phrases: [{ title: "1. Simetria Dupla de Hijaz", summary: "Apresenta o Jins Hijaz inferior e ilumina o segundo Hijaz no Ghammaz G.",
+        steps: [{ interval_q: 0, dur_ms: 440, accent: true }, { interval_q: 2, dur_ms: 340 }, { interval_q: 8, dur_ms: 420, accent: true }, { interval_q: 10, dur_ms: 320 }, { interval_q: 14, dur_ms: 460, accent: true }, { interval_q: 16, dur_ms: 340 }, { interval_q: 22, dur_ms: 420 }, { interval_q: 24, dur_ms: 620, accent: true }] }]
+    },
+    {
+      id: "maqam_bayati_shuri", name: "Maqam Bayati Shuri",
+      description: "Variação apaixonada do Bayati que combina Jins Bayati na base (D) com Jins Hijaz sobre o 4º grau (G).",
+      traditional_root_q: 4, ghammaz_q: 10,
+      lower_jins: "Jins Bayati (1 – 2- – b3 – 4)", upper_jins_asc: "Jins Hijaz na 4ª (4 – b5 – 6 – b7)", upper_jins_desc: "Jins Hijaz na 4ª (4 – b5 – 6 – b7)",
+      intervals_asc: [0, 3, 6, 10, 12, 18, 20, 24], degrees_asc: ["1", "2-", "b3", "4", "b5", "6", "b7", "8"],
+      intervals_desc: [0, 3, 6, 10, 12, 18, 20, 24], degrees_desc: ["1", "2-", "b3", "4", "b5", "6", "b7", "8"],
+      cents_dev: { 3: -12, 12: -10, 18: 8 },
+      sayr_phrases: [{ title: "1. Bayati → Hijaz no Ghammaz", summary: "Abre na 2ª neutra (2-) e contrasta com o salto Hijaz sobre a quarta justa.",
+        steps: [{ interval_q: 0, dur_ms: 420, accent: true }, { interval_q: 3, dur_ms: 360 }, { interval_q: 6, dur_ms: 340 }, { interval_q: 10, dur_ms: 460, accent: true }, { interval_q: 12, dur_ms: 340 }, { interval_q: 18, dur_ms: 440, accent: true }, { interval_q: 10, dur_ms: 380 }, { interval_q: 3, dur_ms: 360 }, { interval_q: 0, dur_ms: 660, accent: true }] }]
+    },
+    {
+      id: "maqam_suznak", name: "Maqam Suznak",
+      description: "Membro nobre da família Rast: combina o pentacorde Rast na base (C) com o brilho do Jins Hijaz a partir da quinta (G).",
+      traditional_root_q: 0, ghammaz_q: 14,
+      lower_jins: "Jins Rast (1 – 2 – 3- – 4 – 5)", upper_jins_asc: "Jins Hijaz na 5ª (5 – b6 – 7 – 8)", upper_jins_desc: "Jins Hijaz na 5ª (5 – b6 – 7 – 8)",
+      intervals_asc: [0, 4, 7, 10, 14, 16, 22, 24], degrees_asc: ["1", "2", "3-", "4", "5", "b6", "7", "8"],
+      intervals_desc: [0, 4, 7, 10, 14, 16, 22, 24], degrees_desc: ["1", "2", "3-", "4", "5", "b6", "7", "8"],
+      cents_dev: { 7: -8, 16: -10, 22: 8 },
+      sayr_phrases: [{ title: "1. Rast → Hijaz na 5ª", summary: "Estabelece a terça neutra 3- e abre o colorido Hijaz sobre o Ghammaz G.",
+        steps: [{ interval_q: 0, dur_ms: 420, accent: true }, { interval_q: 4, dur_ms: 320 }, { interval_q: 7, dur_ms: 400, accent: true }, { interval_q: 10, dur_ms: 320 }, { interval_q: 14, dur_ms: 480, accent: true }, { interval_q: 16, dur_ms: 340 }, { interval_q: 22, dur_ms: 420 }, { interval_q: 24, dur_ms: 580, accent: true }] }]
+    },
+    {
+      id: "maqam_jiharkah", name: "Maqam Jiharkah",
+      description: "Modo alegre centrado em Fá (Jaharkah), com base diatônica maior e 7º grau neutro (7-) na subida.",
+      traditional_root_q: 10, ghammaz_q: 14,
+      lower_jins: "Jins Jiharkah (1 – 2 – 3 – 4 – 5)", upper_jins_asc: "Jins Rast Superior (5 – 6 – 7- – 8)", upper_jins_desc: "Jins Nahawand (5 – 6 – b7 – 8)",
+      intervals_asc: [0, 4, 8, 10, 14, 18, 21, 24], degrees_asc: ["1", "2", "3", "4", "5", "6", "7-", "8"],
+      intervals_desc: [0, 4, 8, 10, 14, 18, 20, 24], degrees_desc: ["1", "2", "3", "4", "5", "6", "b7", "8"],
+      cents_dev: { 21: -8 },
+      sayr_phrases: [{ title: "1. Abertura Solar em Jaharkah", summary: "Expõe o pentacorde maior com leve coloração microtonal no 7º grau ascendente.",
+        steps: [{ interval_q: 0, dur_ms: 420, accent: true }, { interval_q: 4, dur_ms: 320 }, { interval_q: 8, dur_ms: 400, accent: true }, { interval_q: 10, dur_ms: 320 }, { interval_q: 14, dur_ms: 460, accent: true }, { interval_q: 18, dur_ms: 340 }, { interval_q: 21, dur_ms: 420 }, { interval_q: 24, dur_ms: 580, accent: true }] }]
+    },
+    {
+      id: "maqam_athar_kurd", name: "Maqam Athar Kurd",
+      description: "Modo moderno cinematográfico que une base Kurd com 4ª aumentada (#4) e Jins Hijaz superior.",
+      traditional_root_q: 0, ghammaz_q: 14,
+      lower_jins: "Jins Athar Kurd (1 – b2 – b3 – #4 – 5)", upper_jins_asc: "Jins Hijaz Superior (5 – b6 – 7 – 8)", upper_jins_desc: "Jins Hijaz Superior (5 – b6 – 7 – 8)",
+      intervals_asc: [0, 2, 6, 12, 14, 16, 22, 24], degrees_asc: ["1", "b2", "b3", "#4", "5", "b6", "7", "8"],
+      intervals_desc: [0, 2, 6, 12, 14, 16, 22, 24], degrees_desc: ["1", "b2", "b3", "#4", "5", "b6", "7", "8"],
+      cents_dev: { 16: -8, 22: 6 },
+      sayr_phrases: [{ title: "1. Salto b3 – #4 – 5", summary: "Destaca o cromatismo dramático entre b2, b3 e #4 antes de resolver na quinta.",
+        steps: [{ interval_q: 0, dur_ms: 440, accent: true }, { interval_q: 2, dur_ms: 320 }, { interval_q: 6, dur_ms: 380 }, { interval_q: 12, dur_ms: 420, accent: true }, { interval_q: 14, dur_ms: 500, accent: true }, { interval_q: 6, dur_ms: 340 }, { interval_q: 2, dur_ms: 340 }, { interval_q: 0, dur_ms: 660, accent: true }] }]
+    },
+    {
+      id: "maqam_nahawand_murassah", name: "Maqam Nahawand Murassah",
+      description: "Nahawand com 5ª diminuta (Gb): base menor clássica + Jins Hijaz no 4º grau.",
+      traditional_root_q: 0, ghammaz_q: 10,
+      lower_jins: "Jins Nahawand (1 – 2 – b3 – 4)", upper_jins_asc: "Jins Hijaz na 4ª (4 – b5 – 6 – b7)", upper_jins_desc: "Jins Hijaz na 4ª (4 – b5 – 6 – b7)",
+      intervals_asc: [0, 4, 6, 10, 12, 18, 20, 24], degrees_asc: ["1", "2", "b3", "4", "b5", "6", "b7", "8"],
+      intervals_desc: [0, 4, 6, 10, 12, 18, 20, 24], degrees_desc: ["1", "2", "b3", "4", "b5", "6", "b7", "8"],
+      cents_dev: { 12: -8, 18: 6 },
+      sayr_phrases: [{ title: "1. Nahawand Murassah (b5)", summary: "Sobe pelo modo menor e ilumina o salto b5–6 sobre o 4º grau.",
+        steps: [{ interval_q: 0, dur_ms: 420, accent: true }, { interval_q: 4, dur_ms: 320 }, { interval_q: 6, dur_ms: 360 }, { interval_q: 10, dur_ms: 460, accent: true }, { interval_q: 12, dur_ms: 360 }, { interval_q: 18, dur_ms: 440, accent: true }, { interval_q: 10, dur_ms: 380 }, { interval_q: 0, dur_ms: 660, accent: true }] }]
+    },
+    {
+      id: "maqam_saba_zamzam", name: "Maqam Saba Zamzam",
+      description: "Irmão 12-TET do Maqam Saba: substitui a 2ª neutra por b2 mantendo o caráter íntimo da quarta diminuta (b4).",
+      traditional_root_q: 4, ghammaz_q: 6,
+      lower_jins: "Jins Saba Zamzam (1 – b2 – b3 – b4)", upper_jins_asc: "Jins Hijaz na b3 (b3 – b4 – 5 – b6)", upper_jins_desc: "Jins Hijaz na b3 (b3 – b4 – 5 – b6)",
+      intervals_asc: [0, 2, 6, 8, 14, 16, 20, 24], degrees_asc: ["1", "b2", "b3", "b4", "5", "b6", "b7", "8"],
+      intervals_desc: [0, 2, 6, 8, 14, 16, 20, 24], degrees_desc: ["1", "b2", "b3", "b4", "5", "b6", "b7", "8"],
+      cents_dev: {},
+      sayr_phrases: [{ title: "1. Lamento de Saba Zamzam", summary: "Alterna entre b3 e a quarta diminuta (b4) antes de repousar em b2 → 1.",
+        steps: [{ interval_q: 0, dur_ms: 420, accent: true }, { interval_q: 2, dur_ms: 340 }, { interval_q: 6, dur_ms: 440, accent: true }, { interval_q: 8, dur_ms: 400 }, { interval_q: 14, dur_ms: 460, accent: true }, { interval_q: 8, dur_ms: 360 }, { interval_q: 6, dur_ms: 380 }, { interval_q: 2, dur_ms: 360 }, { interval_q: 0, dur_ms: 680, accent: true }] }]
     }
   ],
 
@@ -1341,6 +1418,22 @@ export const DB = {
         { stroke: "KAH", label: "K" },
         { stroke: "REST", label: "·" }
       ]
+    },
+    {
+      id: "iqa_wahda", name: "Wahda (4/4) — Clássico Lírico", default_bpm: 84,
+      pattern: [{ stroke: "DUM", label: "D" }, { stroke: "REST", label: "·" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }]
+    },
+    {
+      id: "iqa_masmudi_kabir", name: "Masmudi Kabir (8/4) — Majestoso", default_bpm: 96,
+      pattern: [{ stroke: "DUM", label: "D" }, { stroke: "REST", label: "·" }, { stroke: "DUM", label: "D" }, { stroke: "REST", label: "·" }, { stroke: "REST", label: "·" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }, { stroke: "DUM", label: "D" }, { stroke: "REST", label: "·" }, { stroke: "REST", label: "·" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }]
+    },
+    {
+      id: "iqa_jurjina", name: "Jurjina (10/8) — Iraque / Bagdá", default_bpm: 112,
+      pattern: [{ stroke: "DUM", label: "D" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "DUM", label: "D" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }, { stroke: "REST", label: "·" }]
+    },
+    {
+      id: "iqa_aqsaq", name: "Aqsaq / Aksak (9/8) — Turco", default_bpm: 118,
+      pattern: [{ stroke: "DUM", label: "D" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }, { stroke: "DUM", label: "D" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }, { stroke: "REST", label: "·" }, { stroke: "TAK", label: "T" }]
     }
   ]
 };

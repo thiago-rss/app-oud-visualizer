@@ -203,6 +203,32 @@ return state;
  * Extrai o identificador de lição (?/#les=...) do hash atual, se presente.
  * @returns {string | null}
  */
+/**
+ * Extrai receita customizada de Maqam Jins + Jins (#cmq=...) do hash atual, se presente.
+ * @returns {string | null}
+ */
+export function getMotifParamFromHash() {
+  if (typeof window === "undefined" || !window.location?.hash) return null;
+  const rawHash = window.location.hash.replace(/^#/, "");
+  if (!rawHash) return null;
+  const p = new URLSearchParams(rawHash);
+  const mot = p.get("mot");
+  if (!mot) return null;
+  const clean = mot.trim();
+  return clean.length > 0 && clean.length <= 400 ? clean : null;
+}
+
+export function getCustomMaqamParamFromHash() {
+  if (typeof window === "undefined" || !window.location?.hash) return null;
+  const rawHash = window.location.hash.replace(/^#/, "");
+  if (!rawHash) return null;
+  const p = new URLSearchParams(rawHash);
+  const cmq = p.get("cmq");
+  if (!cmq) return null;
+  const clean = cmq.trim();
+  return clean.length > 0 && clean.length <= 160 ? clean : null;
+}
+
 export function getStudyLessonIdFromHash() {
   if (typeof window === "undefined" || !window.location?.hash) return null;
   const rawHash = window.location.hash.replace(/^#/, "");
@@ -251,6 +277,12 @@ p.set("sm", state.staffMode);
 if (state.leftHanded) p.set("lh", "1");
 if (opts?.lessonId && typeof opts.lessonId === "string" && opts.lessonId.trim().length > 0) {
   p.set("les", opts.lessonId.trim().slice(0, 80));
+}
+if (opts?.customMaqamParam && typeof opts.customMaqamParam === "string" && opts.customMaqamParam.trim().length > 0) {
+  p.set("cmq", opts.customMaqamParam.trim().slice(0, 160));
+}
+if (opts?.motifParam && typeof opts.motifParam === "string" && opts.motifParam.trim().length > 0) {
+  p.set("mot", opts.motifParam.trim().slice(0, 400));
 }
 
 const fullHash = `#${p.toString()}`;

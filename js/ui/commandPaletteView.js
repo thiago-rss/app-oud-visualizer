@@ -161,6 +161,15 @@ export function createCommandPaletteController(deps) {
         run: () => deps.onStartWarmup10Min?.()
       },
       {
+        id: "act_export_midi24",
+        category: catAct,
+        icon: "🎹",
+        title: en ? "Export Microtonal 24-TET MIDI (.mid)" : "Exportar MIDI Microtonal 24-TET (.mid)",
+        subtitle: en ? "With 14-bit Pitch Bend (±50¢) for DAWs" : "Com Pitch Bend 14-bit (±50¢) para DAWs",
+        keywords: "midi mid export exportar daw microtonal pitch bend",
+        run: () => deps.onExportMidi24?.()
+      },
+      {
         id: "act_ear_trainer",
         category: catAct,
         icon: "🎧",
@@ -249,6 +258,51 @@ export function createCommandPaletteController(deps) {
         subtitle: en ? "Position Clarity + Zen Stage (F)" : "Posição + Modo Imersivo (F)",
         keywords: "perfil studio palco stage zen foco",
         run: () => deps.onApplyWorkflowPreset?.("ZEN")
+      },
+      {
+        id: "act_scala_53tet",
+        category: catAct,
+        icon: "🎼",
+        title: en ? "Historical Tuning: 53-TET Ottoman / Scala (.scl)" : "Entonação Histórica: 53-TET Otomano / Scala (.scl)",
+        subtitle: en ? "Switch koma tuning, Zalzal 11/9 or import .scl" : "Alternar 53-TET (komas), Zalzal 11/9 ou importar .scl",
+        keywords: "53tet 53-tet koma otomano turco scala scl entonacao microtonal temperamento",
+        run: () => deps.onOpenModalLab?.("tuning")
+      },
+      {
+        id: "act_modal_diff",
+        category: catAct,
+        icon: "⚖️",
+        title: en ? "Modal Lab: Visual Maqam Diff (A vs B)" : "Laboratório Modal: Comparador Visual (Diff A vs B)",
+        subtitle: en ? "Compare 2 Maqamat on the same tonic" : "Sobrepor 2 Maqamat na mesma tônica",
+        keywords: "diff comparador comparar maqam contraste lab laboratorio",
+        run: () => deps.onOpenModalLab?.("diff")
+      },
+      {
+        id: "act_dulab_studio",
+        category: catAct,
+        icon: "🎵",
+        title: en ? "Dulab Loop Studio (with Risha ↓/↑)" : "Estúdio de Dulab em Loop (com Risha ↓/↑)",
+        subtitle: en ? "Classic Rast, Bayati, Hijaz, Nahawand, Kurd, Huzam" : "Rast, Bayati, Hijaz, Nahawand, Kurd e Huzam",
+        keywords: "dulab repertorio loop risha frase classico",
+        run: () => deps.onOpenMotifStudio?.("dulab")
+      },
+      {
+        id: "act_motif_recorder",
+        category: catAct,
+        icon: "⏺",
+        title: en ? "Motif Recorder & Phrase Looper" : "Gravador & Sequenciador de Frases no Braço",
+        subtitle: en ? "Record jewels on neck, loop over Iqa' & share #mot" : "Gravar joias no braço, loop sobre Iqa' e link #mot",
+        keywords: "gravar gravador motivo frase sequenciador loop recorder",
+        run: () => deps.onOpenMotifRecorder?.()
+      },
+      {
+        id: "act_modal_builder",
+        category: catAct,
+        icon: "🧩",
+        title: en ? "Modal Lab: Jins + Jins Builder" : "Laboratório Modal: Construtor Jins + Jins",
+        subtitle: en ? "Combine Lower Jins + Ghammaz + Upper Jins" : "Combinar 1º Jins + Pivô + 2º Jins",
+        keywords: "construtor builder jins maqam custom criar lab laboratorio",
+        run: () => deps.onOpenModalLab?.("builder")
       },
       {
         id: "act_onboarding",

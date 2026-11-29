@@ -11,6 +11,37 @@ import { showToast } from "./toastView.js";
 /**
  * @param {any} deps
  */
+/**
+ * Formata amostras capturadas do Melógrafo em CSV (UTF-8) para análise externa.
+ * @param {Array<{ ts: number, pcq: number, label: string, cents: number, status: string, freqHz: number }>} samplesList
+ */
+export function formatMelographCsv(samplesList) {
+  const rows = ["index,elapsed_ms,note_24tet,pcq,freq_hz,cents_off,status"];
+  const list = Array.isArray(samplesList) ? samplesList : [];
+  const t0 = list.length ? list[0].ts : 0;
+  list.forEach((s, idx) => {
+    const elapsed = Math.max(0, Math.round((Number(s.ts) || t0) - t0));
+    const hz = Number.isFinite(s.freqHz) ? Number(s.freqHz).toFixed(2) : "0.00";
+    const cents = Number.isFinite(s.cents) ? Number(s.cents).toFixed(1) : "0.0";
+    const lbl = String(s.label || "").replace(/,/g, "");
+    rows.push(`${idx + 1},${elapsed},${lbl},${s.pcq},${hz},${cents},${s.status || "CLOSE"}`);
+  });
+  return rows.join("\n");
+}
+
+function triggerTextDownload(content, mime, filename) {
+  if (typeof document === "undefined" || typeof Blob === "undefined") return;
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
 export function createMelographController(deps) {
   let recording = false;
   let startedAt = 0;
@@ -51,6 +82,48 @@ export function createMelographController(deps) {
         { type: "info", icon: "■", durationMs: 2000 }
       );
     }
+  }
+
+  function exportCsv() {
+    if (!samples.length) {
+      showToast(isEn() ? "Record some Taqsim samples first" : "Grave algumas amostras no Raio-X antes de exportar", { type: "warn", durationMs: 1800 });
+      return;
+    }
+    const csv = formatMelographCsv(samples);
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    triggerTextDownload(csv, "text/csv;charset=utf-8", `oud-melograph-${stamp}.csv`);
+    showToast(isEn() ? "Melograph CSV exported" : "Melógrafo exportado em .csv!", { type: "success", icon: "⬇", durationMs: 1800 });
+  }
+
+  function exportJson() {
+    if (!samples.length) {
+      showToast(isEn() ? "Record some Taqsim samples first" : "Grave algumas amostras no Raio-X antes de exportar", { type: "warn", durationMs: 1800 });
+      return;
+    }
+    const st = deps.getState?.() || {};
+    const inTuneHits = samples.filter((s) => s.status === "IN_TUNE").length;
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      a4Hz: deps.getA4Hz?.() || 440,
+      session: { mode: st.mode, entityId: st.entityId, rootQ: st.rootQ, tuningId: st.tuningId },
+      summary: {
+        totalSamples: samples.length,
+        inTunePct: Math.round((inTuneHits / samples.length) * 100),
+        meanAbsCents: Number((samples.reduce((acc, s) => acc + Math.abs(s.cents), 0) / samples.length).toFixed(2))
+      },
+      heatmap: Array.from(heatMap.entries()).map(([pcq, info]) => ({
+        pcq,
+        label: info.label,
+        micro: info.micro,
+        count: info.count,
+        avgCents: Number((info.sumCents / Math.max(1, info.count)).toFixed(2)),
+        inTuneCount: info.inTuneCount
+      })),
+      samples
+    };
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    triggerTextDownload(JSON.stringify(payload, null, 2), "application/json;charset=utf-8", `oud-melograph-${stamp}.json`);
+    showToast(isEn() ? "Melograph JSON exported" : "Melógrafo exportado em .json!", { type: "success", icon: "⬇", durationMs: 1800 });
   }
 
   function clearSession() {
@@ -197,6 +270,8 @@ export function createMelographController(deps) {
           <button type="button" id="sa-btn-melo-rec" class="sa-mini-chip ${recording ? "is-active" : ""}">
             ${recording ? (en ? "■ Stop X-Ray" : "■ Pausar Raio-X") : (en ? "● Record X-Ray" : "● Gravar Raio-X")}
           </button>
+          <button type="button" id="sa-btn-melo-csv" class="sa-mini-chip" title="${en ? "Export samples as CSV" : "Exportar amostras em CSV"}">⬇ CSV</button>
+          <button type="button" id="sa-btn-melo-json" class="sa-mini-chip" title="${en ? "Export full report as JSON" : "Exportar relatório JSON"}">⬇ JSON</button>
           <button type="button" id="sa-btn-melo-clear" class="sa-mini-chip">✕</button>
         </div>
       </div>
@@ -208,6 +283,8 @@ export function createMelographController(deps) {
     `;
 
     bar.querySelector("#sa-btn-melo-rec")?.addEventListener("click", toggleRecording);
+    bar.querySelector("#sa-btn-melo-csv")?.addEventListener("click", exportCsv);
+    bar.querySelector("#sa-btn-melo-json")?.addEventListener("click", exportJson);
     bar.querySelector("#sa-btn-melo-clear")?.addEventListener("click", clearSession);
   }
 
@@ -217,6 +294,8 @@ export function createMelographController(deps) {
     renderMelographBar,
     onLiveDetection,
     toggleRecording,
-    clearSession
+    clearSession,
+    exportCsv,
+    exportJson
   };
 }

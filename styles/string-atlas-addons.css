@@ -1749,3 +1749,81 @@ body.theme-light .sa-onb-dot {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ==========================================================================
+   v3.23.0 — Estúdio de Dulab em Loop (Risha ↓/↑) & Gravador de Motivos
+   ========================================================================== */
+.sa-dulab-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.sa-risha-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.sa-risha-step {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 8px; border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--text-main, #f4ece0);
+  font-size: 0.76rem; cursor: pointer;
+  transition: transform 0.1s ease, border-color 0.12s ease, background 0.12s ease;
+}
+body.theme-light .sa-risha-step {
+  border-color: rgba(84, 58, 28, 0.2);
+  background: rgba(84, 58, 28, 0.06);
+  color: #352514;
+}
+.sa-risha-step.is-accent { border-color: rgba(201, 154, 73, 0.45); }
+.sa-risha-step.is-playing {
+  transform: scale(1.08);
+  background: rgba(201, 154, 73, 0.3);
+  border-color: #c99a49; color: #fff;
+}
+body.theme-light .sa-risha-step.is-playing { color: #2c1905; }
+.sa-risha-arrow { font-weight: 900; color: var(--brass, #c99a49); font-size: 0.82rem; }
+.sa-risha-step small { font-size: 0.66rem; opacity: 0.72; }
+.sa-motif-dock {
+  margin: 0 auto 8px; padding: 9px 12px; border-radius: 11px;
+  border: 1px solid rgba(201, 154, 73, 0.42);
+  background: rgba(201, 154, 73, 0.09);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.sa-motif-dock-head {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+}
+.sa-motif-dock-title, .sa-motif-dock-controls {
+  display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap;
+}
+.sa-mini-chip.is-recording {
+  background: rgba(216, 74, 74, 0.25);
+  border-color: rgba(235, 92, 92, 0.8);
+  color: #ffb8b8;
+}
+body.theme-light .sa-mini-chip.is-recording { color: #9b1c1c; }
+.note-node.sa-motif-active-jewel circle {
+  stroke: #ffffff !important; stroke-width: 3px !important;
+  filter: drop-shadow(0 0 8px rgba(243, 200, 106, 0.95));
+}
+
+
+/* ==========================================================================
+   v3.24.0 — Ear Trainer Respondido no Oud (YIN) & Exportações DAW/CSV
+   ========================================================================== */
+.sa-ear-live-bar {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(201, 154, 73, 0.48);
+  background: rgba(201, 154, 73, 0.12);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.76rem;
+}
+
+.sa-ear-live-bar strong {
+  color: var(--brass, #c99a49);
+  font-variant-numeric: tabular-nums;
+}
+
+.sa-workflow-item.is-active-temp { border-color: rgba(201, 154, 73, 0.72); background: rgba(201, 154, 73, 0.16); }
+.sa-scl-textarea { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.28); color: var(--text-main, #f4ece0); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.74rem; resize: vertical; }
+body.theme-light .sa-scl-textarea { border-color: rgba(84,58,28,0.24); background: #fffdf8; color: #2e1d09; }

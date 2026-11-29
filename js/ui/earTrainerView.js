@@ -65,13 +65,18 @@ export function createEarTrainerController(deps) {
   /** @type {{ ok: boolean, text: string, pickedId?: string } | null} */
   let lastFeedback = null;
   let isPlayingPrompt = false;
+  let oudAnswerMode = false;
+  let lastLiveNoteLabel = "";
+  let liveHoldRelQ = null;
+  let liveHoldCount = 0;
 
   const isEn = () => deps.getState?.()?.lang === "en";
 
   function getRootFreqHz() {
     const st = deps.getState?.() || {};
     const rq = ((Number(st.rootQ) || 0) % 24 + 24) % 24;
-    return BASE_C3_HZ * Math.pow(2, rq / 24);
+    const a4Scale = (Number(deps.getA4Hz?.()) || 440) / 440;
+    return BASE_C3_HZ * a4Scale * Math.pow(2, rq / 24);
   }
 
   function pickNextQuestion() {
@@ -93,6 +98,9 @@ export function createEarTrainerController(deps) {
     if (!currentQuestion) pickNextQuestion();
     if (isPlayingPrompt || !currentQuestion) return;
     isPlayingPrompt = true;
+    deps.onSuspendPitch?.(Array.isArray(currentQuestion.motifQ) ? 2400 : 1550);
+    liveHoldRelQ = null;
+    liveHoldCount = 0;
     try {
       const rootHz = getRootFreqHz();
       deps.playFreq?.(rootHz, 0.75);
@@ -149,6 +157,58 @@ export function createEarTrainerController(deps) {
       }
     }
     renderModal();
+  }
+
+  /**
+   * Permite responder aos desafios do Treinador Auditivo tocando diretamente no Oud (via YIN).
+   * @param {any} detection
+   */
+  function onLiveDetection(detection) {
+    if (!oudAnswerMode || isPlayingPrompt || !currentQuestion || currentQuestion.answered) return;
+    const modal = document.getElementById("sa-ear-trainer-modal");
+    if (!modal || !detection || !detection.active) return;
+
+    const st = deps.getState?.() || {};
+    const rootQ = ((Number(st.rootQ) || 0) % 24 + 24) % 24;
+    const pcqRaw = Number.isFinite(detection.pitchClassQ)
+      ? Number(detection.pitchClassQ)
+      : (Number.isFinite(detection.absQ) ? ((Number(detection.absQ) % 24) + 24) % 24 : null);
+    if (pcqRaw === null) return;
+
+    const pcq = ((Math.round(pcqRaw) % 24) + 24) % 24;
+    const relQ = ((pcq - rootQ) % 24 + 24) % 24;
+    const cents = Number.isFinite(detection.centsOff) ? Math.round(detection.centsOff) : 0;
+    lastLiveNoteLabel = `${detection.noteName || `Q${pcq}`} (${cents >= 0 ? "+" : ""}${cents}¢)`;
+
+    const liveBadge = modal.querySelector("#sa-ear-live-readout");
+    if (liveBadge) liveBadge.textContent = lastLiveNoteLabel;
+
+    if (Math.abs(cents) > 22) return;
+
+    if (liveHoldRelQ === relQ) liveHoldCount += 1;
+    else {
+      liveHoldRelQ = relQ;
+      liveHoldCount = 1;
+    }
+    if (liveHoldCount < 2) return;
+
+    const drill = EAR_DRILLS.find((d) => d.id === drillId) || EAR_DRILLS[0];
+    let matchedOpt = null;
+
+    if (drill.id === "ajnas_signature") {
+      // Notas distintivas da 2ª nota de cada Jins: Bayati=3q (2-), Hijaz=2q (b2) ou 8q (3), Rast=4q (2) ou 7q (3-)
+      if (relQ === 3) matchedOpt = drill.options.find((o) => o.id === "jins_bayati");
+      else if (relQ === 2 || relQ === 8) matchedOpt = drill.options.find((o) => o.id === "jins_hijaz");
+      else if (relQ === 4 || relQ === 7) matchedOpt = drill.options.find((o) => o.id === "jins_rast");
+    } else {
+      matchedOpt = drill.options.find((o) => /** @type {any} */ (o).intervalQ === relQ) || null;
+    }
+
+    if (matchedOpt) {
+      liveHoldRelQ = null;
+      liveHoldCount = 0;
+      submitAnswer(matchedOpt.id);
+    }
   }
 
   function openModal() {
@@ -219,7 +279,16 @@ export function createEarTrainerController(deps) {
           <div class="sa-export-btn-row">
             <button type="button" id="sa-ear-play-btn" class="sa-pill-btn is-active">▶ ${en ? "Play Prompt" : "Ouvir Pergunta"}</button>
             <button type="button" id="sa-ear-next-btn" class="sa-pill-btn">↻ ${en ? "Next & Play" : "Próxima e Ouvir"}</button>
+            <button type="button" id="sa-ear-yin-toggle" class="sa-pill-btn ${oudAnswerMode ? "is-active" : ""}" aria-pressed="${oudAnswerMode ? "true" : "false"}">
+              🎙 ${oudAnswerMode ? (en ? "Oud YIN: ON" : "Responder no Oud: ON") : (en ? "Answer on Oud (YIN)" : "Responder no Oud (YIN)")}
+            </button>
           </div>
+          ${oudAnswerMode ? `
+            <div class="sa-ear-live-bar">
+              <span>🎙 ${en ? "Play the matching interval/Jins on your Oud..." : "Toque no Oud o intervalo/Jins ouvido..."}</span>
+              <strong id="sa-ear-live-readout">${lastLiveNoteLabel || "—"}</strong>
+            </div>
+          ` : ""}
 
           <div class="sa-ear-options-grid">${optionsHtml}</div>
 
@@ -243,6 +312,19 @@ export function createEarTrainerController(deps) {
     });
 
     modal.querySelector("#sa-ear-play-btn")?.addEventListener("click", playCurrentPrompt);
+    modal.querySelector("#sa-ear-yin-toggle")?.addEventListener("click", () => {
+      oudAnswerMode = !oudAnswerMode;
+      liveHoldRelQ = null;
+      liveHoldCount = 0;
+      if (oudAnswerMode) {
+        deps.onEnsureLivePitch?.();
+        showToast(
+          en ? "Oud YIN answer mode ON — play the interval on your Oud!" : "Resposta no Oud (YIN) ativa — toque a resposta no seu Oud!",
+          { type: "success", icon: "🎙", durationMs: 2200 }
+        );
+      }
+      renderModal();
+    });
     modal.querySelector("#sa-ear-next-btn")?.addEventListener("click", () => {
       pickNextQuestion();
       renderModal();
@@ -264,6 +346,7 @@ export function createEarTrainerController(deps) {
   return {
     openModal,
     closeModal,
-    playCurrentPrompt
+    playCurrentPrompt,
+    onLiveDetection
   };
 }

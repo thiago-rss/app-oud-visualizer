@@ -1,4 +1,4 @@
-# App Oud Visualizer — v3.21.0 Studio & PWA
+# App Oud Visualizer — v3.26.0 Studio & PWA
 
 Estúdio interativo 24-TET para Oud com guia de estudos progressivo (17 capítulos, 51 lições, 51 dossiês bilíngues, estudos técnicos procedurais e tutor ativo), detector de intonação em tempo real (microfone e modo linha DI), afinador de 6 ordens, diapasão A4 configurável (415–446 Hz), estabilizador de graves e modo estroboscópico (±4¢).
 
@@ -40,6 +40,14 @@ Acesso online (GitHub Pages): https://thiago-rss.github.io/app-oud-visualizer/
 - Guardião mobile (js/core/mobileAudioGuard.js) com Screen Wake Lock, recuperação ao voltar da visibilidade/bloqueio e botão de reativação rápida de áudio.
 - Service Worker (sw.js) com cache versionado (oud-visualizer-v3.21.0) e script de validação pré-commit (scripts/check.mjs).
 
+
+
+## Novidades da v3.22.0 – v3.26.0 (Laboratório Modal, Dulab, MIDI 24-TET, 53-TET & CI)
+- **Laboratório Modal (`modalLab.js`, `modalLabView.js` — v3.22.0):** Comparador Visual (*Diff* A vs. B na mesma tônica com destaque ao vivo no braço e alternância ⇄) e Construtor **Jins + Jins** salvando Maqamat customizados no catálogo e compartilháveis via URL (`#cmq=...`).
+- **Estúdio de Dulab & Gravador de Motivos (`dulabRepertoire.js`, `motifStudioView.js` — v3.23.0):** 6 *Dulabs* clássicos em loop com marcação de palhetada *Risha* (`↓`/`↑`) em 4 velocidades (`0.5×–1.0×`) + Dock flutuante para gravar frases clicando nas joias do Oud, tocar sobre o *Iqa'* e compartilhar via URL (`#mot=...`).
+- **Sinergia Acústica & Exportação DAW (`midiExporter.js`, `earTrainerView.js`, `melographView.js` — v3.24.0):** Treinador Auditivo respondido ao vivo no Oud físico via YIN, exportador **MIDI Microtonal 24-TET (`.mid`)** com *Pitch Bend* de 14 bits (`±50¢`) e exportação do Melógrafo em `.csv` e `.json`.
+- **Catálogo Expandido & Entonação Histórica (`database.js`, `scalaTuning.js` — v3.25.0):** 18 *Maqamat* clássicos (+ *Hijaz Kar, Bayati Shuri, Suznak, Jiharkah, Athar Kurd, Nahawand Murassah, Saba Zamzam*), 14 *Iqa'at* (+ *Wahda, Masmudi Kabir, Jurjina, Aqsaq*) e alternância em tempo real entre **24-TET Árabe**, **53-TET Otomano (komas)**, **Justo/Zalzal (11/9)** e importador **Scala `.scl`**.
+- **Qualidade Contínua & Arquitetura (`.github/workflows/ci.yml`, `studioProfiles.js` — v3.26.0):** pipeline **GitHub Actions CI** executando `node scripts/check.mjs` em todo *push*/*PR*, extração modular dos 4 Perfis de Estúdio e pré-cache PWA (`oud-visualizer-v3.26.0`, 49 assets offline).
 
 ## Novidades da v3.21.0 (Studio & PWA)
 - **Prática Deliberada no Instrumento (`studyCoachView.js`, `studyGuideView.js`):** trava de afinação física no Guia (`🔒 Afinação Travada`), modo *Call & Response* em 3 velocidades (`0.65×`, `0.85×`, `1.0×`) com avaliação YIN ao vivo e Checkpoints YIN com precisão média em *cents*.

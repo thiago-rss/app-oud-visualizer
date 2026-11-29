@@ -246,6 +246,75 @@ async function runCoreAndCurriculumTests() {
     ok("diagnostics.js (formatBytes e FrameBudgetTracker) OK");
   }
 
+  // 5.5c dulabRepertoire.js (Catálogo Dulab, timeline Risha e codec #mot)
+  const { getDulabList, computeDulabTimeline, encodeMotifParam, decodeMotifParam } =
+    await import(`file://${path.join(ROOT, "js/core/dulabRepertoire.js")}`);
+  const dulabs = getDulabList();
+  const tl = computeDulabTimeline(dulabs[0], { bpm: 90, speed: 0.5, a4Hz: 440 });
+  const encMot = encodeMotifParam([
+    { absQ: 24, beats: 1, risha: "↓" },
+    { absQ: 31, beats: 0.5, risha: "↑" },
+    { absQ: 38, beats: 2, risha: "↓" }
+  ]);
+  const decMot = decodeMotifParam(encMot);
+  if (dulabs.length < 6 || !tl.events.length || tl.totalMs <= 0 || decMot.length !== 3 || decMot[1].risha !== "↑" || decMot[1].beats !== 0.5) {
+    fail("dulabRepertoire.js falhou no catálogo, timeline ou codec #mot");
+  } else {
+    ok(`dulabRepertoire.js (${dulabs.length} Dulabs c/ Risha ↓/↑ e codec #mot) OK`);
+  }
+
+  // 5.5d midiExporter.js (SMF 24-TET Pitch Bend) & Melograph CSV
+  const { absQToMidiAndBend, buildMicrotonalMidiBytes } =
+    await import(`file://${path.join(ROOT, "js/core/midiExporter.js")}`);
+  const { formatMelographCsv } =
+    await import(`file://${path.join(ROOT, "js/ui/melographView.js")}`);
+  const qTone = absQToMidiAndBend(25, 0);
+  const midiBytes = buildMicrotonalMidiBytes([{ absQ: 24, beats: 1 }, { absQ: 31, beats: 1, centsDev: -8 }], { bpm: 96 });
+  const hdr = String.fromCharCode(midiBytes[0], midiBytes[1], midiBytes[2], midiBytes[3]);
+  const csvOut = formatMelographCsv([{ ts: 1000, pcq: 7, label: "E-", cents: -4.2, status: "IN_TUNE", freqHz: 160.1 }]);
+  if (
+    hdr !== "MThd" ||
+    midiBytes.length < 40 ||
+    Math.abs(qTone.pitchBend14 - 8192) < 1500 ||
+    !csvOut.includes("E-,7,160.10,-4.2,IN_TUNE")
+  ) {
+    fail("midiExporter.js ou formatMelographCsv falhou na geração binária/CSV");
+  } else {
+    ok("midiExporter.js (SMF MThd + Pitch Bend 24-TET) & Melograph CSV OK");
+  }
+
+  // 5.5e scalaTuning.js (53-TET Otomano, Parser .scl) & Catálogo Expandido
+  const { parseScalaScl, SAMPLE_SCALA_TEXT, getTemperamentOffsetForRelQ, applyTemperamentToCentsMap } =
+    await import(`file://${path.join(ROOT, "js/core/scalaTuning.js")}`);
+  const parsedScl = parseScalaScl(SAMPLE_SCALA_TEXT);
+  const segah53 = getTemperamentOffsetForRelQ(7, "ottoman_53tet");
+  const fifth53 = getTemperamentOffsetForRelQ(14, "ottoman_53tet");
+  const sclMap = applyTemperamentToCentsMap({}, [0, 4, 7, 10, 14], "custom_scl", parsedScl);
+  if (DB.maqamat.length < 18 || DB.iqaat.length < 14 || !parsedScl || parsedScl.noteCount !== 7 || !(segah53 > 25 && segah53 < 45) || !(fifth53 > 1 && fifth53 < 3) || typeof sclMap[7] !== "number") {
+    fail("scalaTuning.js (53-TET / .scl) ou catálogo expandido falhou");
+  } else {
+    ok(`scalaTuning.js (53-TET komas + Parser .scl) & Catálogo (${DB.maqamat.length} Maqamat, ${DB.iqaat.length} Iqa'at) OK`);
+  }
+
+  // 5.5f studioProfiles.js (Planos declarativos dos 4 Perfis de Estúdio)
+  const { resolveStudioProfilePlan, executeStudioWorkflowPreset } =
+    await import(`file://${path.join(ROOT, "js/core/studioProfiles.js")}`);
+  const tuningPlan = resolveStudioProfilePlan("TUNING");
+  const taqsimPlan = resolveStudioProfilePlan("TAQSIM");
+  let zenTriggered = false;
+  const ranZen = executeStudioWorkflowPreset("ZEN", { toggleZenMode: (v) => { zenTriggered = v; } });
+  if (
+    tuningPlan?.liveTunerMode !== "TUNER_6" ||
+    taqsimPlan?.deckTab !== "theory" ||
+    !ranZen ||
+    !zenTriggered ||
+    resolveStudioProfilePlan("INVALIDO") !== null
+  ) {
+    fail("studioProfiles.js falhou na resolução ou execução dos perfis");
+  } else {
+    ok("studioProfiles.js (4 Perfis de Estúdio declarativos) OK");
+  }
+
   // 5.6 Integridade Referencial das 51 Lições & Dossiês
   const lessons = getAllStudyLessons();
   const seenIds = new Set();

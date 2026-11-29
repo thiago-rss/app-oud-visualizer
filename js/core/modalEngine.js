@@ -1,5 +1,6 @@
 // @ts-check
 import { DB } from "./database.js";
+import { applyTemperamentToCentsMap } from "./scalaTuning.js";
 
 export const MAX_NECK_Q = 16;
 
@@ -239,7 +240,7 @@ export function getActiveStructure(state) {
       intervals: entity.intervals_q,
       degrees: entity.degrees,
       ghammazOffsets: [entity.ghammaz_q],
-      centsMap
+      centsMap: applyTemperamentToCentsMap(centsMap, entity.intervals_q)
     };
   }
 
@@ -251,7 +252,7 @@ export function getActiveStructure(state) {
       intervals: entity.intervals_q,
       degrees: entity.degrees,
       ghammazOffsets: entity.ghammaz_q || [],
-      centsMap: /** @type {Record<number, number>} */ ({})
+      centsMap: applyTemperamentToCentsMap(/** @type {Record<number, number>} */ ({}), entity.intervals_q)
     };
   }
 
@@ -263,7 +264,7 @@ export function getActiveStructure(state) {
       intervals: entity.intervals_q,
       degrees: entity.degrees,
       ghammazOffsets: [14],
-      centsMap: entity.cents_dev || /** @type {Record<number, number>} */ ({})
+      centsMap: applyTemperamentToCentsMap(entity.cents_dev || /** @type {Record<number, number>} */ ({}), rawIntervals)
     };
   }
 
