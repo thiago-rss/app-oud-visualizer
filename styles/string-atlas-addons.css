@@ -3676,3 +3676,16 @@ body[data-theme="light"] .study-teacher-assignment-banner {
 body[data-theme="light"] .tuner-calibrate-btn.is-calibrating {
   color: var(--accent-strong, #8a5c18) !important;
 }
+
+/* === MOBILE STUDIO HUB POPOVER SAFE BOUNDS ===
+@media (max-width: 768px) {
+  .sa-studio-hub-popover,
+  .sa-tools-compact-popover {
+    max-width: calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+    width: min(310px, calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+    max-height: calc(100dvh - 110px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box;
+  }
+}
