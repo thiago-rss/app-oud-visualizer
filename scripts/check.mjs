@@ -93,6 +93,19 @@ if (fs.existsSync(swPath)) {
     if (missingAssets === 0) {
       ok(`${assetMatches.length} assets em CORE_ASSETS verificados no disco`);
     }
+    const assetSet = new Set(assetMatches.filter((a) => a !== "./").map((a) => a.slice(2)));
+    const cssFilesOnDisk = fs.existsSync(path.join(ROOT, "styles"))
+      ? fs.readdirSync(path.join(ROOT, "styles")).filter((f) => f.endsWith(".css")).map((f) => `styles/${f}`)
+      : [];
+    const jsFilesOnDisk = walkJsFiles(path.join(ROOT, "js"))
+      .filter((f) => f.endsWith(".js"))
+      .map((f) => path.relative(ROOT, f).replace(/\\/g, "/"));
+    const unlistedAssets = [...jsFilesOnDisk, ...cssFilesOnDisk].filter((rel) => !assetSet.has(rel));
+    if (unlistedAssets.length > 0) {
+      fail(`Arquivos fora do CORE_ASSETS no sw.js (risco offline): ${unlistedAssets.join(", ")}`);
+    } else {
+      ok(`Cobertura offline 100%: todos os ${jsFilesOnDisk.length} módulos JS e ${cssFilesOnDisk.length} folhas CSS listados no sw.js`);
+    }
   }
 } else {
   fail("sw.js não encontrado na raiz");
@@ -423,8 +436,154 @@ async function runCoreAndCurriculumTests() {
 
 }
 
+
+async function runEngineeringAndMobileGuards() {
+  console.log("\n=== 6. Blindagem Mobile, Áudio & Coerência de Versão (v4.5) ===");
+
+  // 6.1 mobileAudioGuard.js (race-safe Wake Lock + anti-burst)
+  const { createMobileSessionGuard, hasWakeLockSupport } =
+    await import(`file://${path.join(ROOT, "js/core/mobileAudioGuard.js")}`);
+  let reqCount = 0;
+  let releasedCount = 0;
+  let resolveReq = null;
+  const mockNav = {
+    wakeLock: {
+      request: () => {
+        reqCount += 1;
+        return new Promise((res) => {
+          resolveReq = () => res({
+            released: false,
+            addEventListener: () => {},
+            release: async () => { releasedCount += 1; }
+          });
+        });
+      }
+    }
+  };
+  const mockDoc = { visibilityState: "visible" };
+  const store = new Map();
+  const mockStore = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)); }
+  };
+  const guard = createMobileSessionGuard({ navigatorRef: mockNav, documentRef: mockDoc, storageRef: mockStore });
+  const p1 = guard.requestWakeLockIfNeeded(true);
+  const p2 = guard.requestWakeLockIfNeeded(true); // chamada concorrente não deve disparar 2º request
+  resolveReq();
+  await Promise.all([p1, p2]);
+  const wasActive = guard.isWakeLockActive();
+  await guard.releaseWakeLock();
+  guard.markResumedNow(1000);
+  const inBurst = guard.isInAntiBurstWindow(1120, 260);
+  const outBurst = guard.isInAntiBurstWindow(1400, 260);
+  if (!hasWakeLockSupport(mockNav) || reqCount !== 1 || !wasActive || guard.isWakeLockActive() || releasedCount !== 1 || !inBurst || outBurst) {
+    fail("mobileAudioGuard.js falhou no teste de concorrência Wake Lock / anti-burst");
+  } else {
+    ok("mobileAudioGuard.js (Wake Lock race-safe + anti-burst) OK");
+  }
+
+  // 6.2 tunerController.js (gateRmsToVuPct)
+  const { gateRmsToVuPct } = await import(`file://${path.join(ROOT, "js/ui/tunerController.js")}`);
+  const vuLow = gateRmsToVuPct(0.004);
+  const vuHigh = gateRmsToVuPct(0.018);
+  if (!(vuLow > 0 && vuHigh > vuLow && vuHigh < 100)) {
+    fail("tunerController.js falhou na escala VU de Noise Gate");
+  } else {
+    ok("tunerController.js (gateRmsToVuPct) OK");
+  }
+
+  // 6.3 manifest.json válido
+  const manifestPath = path.join(ROOT, "manifest.json");
+  try {
+    const mf = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
+    if (!mf.name || !mf.short_name || !Array.isArray(mf.icons) || mf.icons.length === 0) {
+      fail("manifest.json incompleto (name, short_name ou icons ausentes)");
+    } else {
+      ok(`manifest.json válido (${mf.short_name})`);
+    }
+  } catch (err) {
+    fail(`manifest.json inválido: ${err.message}`);
+  }
+
+  // 6.4 Sincronia de versão entre index.html, sw.js e README.md
+  const htmlSrc = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const swSrc = fs.readFileSync(path.join(ROOT, "sw.js"), "utf8");
+  const readmeSrc = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
+  const vHtml = htmlSrc.match(/<span class="badge">(v\d+\.\d+\.\d+)<\/span>/)?.[1];
+  const vSw = swSrc.match(/CACHE_NAME\s*=\s*["']oud-visualizer-(v\d+\.\d+\.\d+)["']/)?.[1];
+  const vReadme = readmeSrc.match(/# 🪕 Oud Visualizer — (v\d+\.\d+\.\d+)/)?.[1];
+  if (!vHtml || vHtml !== vSw || vHtml !== vReadme) {
+    fail(`Versões dessincronizadas: index.html=${vHtml}, sw.js=${vSw}, README.md=${vReadme}`);
+  } else {
+    ok(`Versão sincronizada em index.html, sw.js e README.md (${vHtml})`);
+  }
+
+  console.log("\n=== 7. Auditoria Estática de CSS, Temas & IDs do DOM ===");
+
+  // 7.1 Balanceamento de chaves e variáveis CSS indefinidas
+  const mainCss = fs.readFileSync(path.join(ROOT, "styles/main.css"), "utf8");
+  const addonsCss = fs.readFileSync(path.join(ROOT, "styles/string-atlas-addons.css"), "utf8");
+  const themesSrc = fs.readFileSync(path.join(ROOT, "js/core/themes.js"), "utf8");
+
+  for (const [label, cssBody] of [["styles/main.css", mainCss], ["styles/string-atlas-addons.css", addonsCss]]) {
+    const stripped = cssBody.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(["'])(?:\\.|(?!\1).)*\1/g, "");
+    const opens = (stripped.match(/\{/g) || []).length;
+    const closes = (stripped.match(/\}/g) || []).length;
+    if (opens !== closes) {
+      fail(`${label}: chaves CSS desbalanceadas ({=${opens}, }=${closes})`);
+    } else {
+      ok(`${label}: sintaxe de blocos balanceada (${opens} blocos)`);
+    }
+  }
+
+  const definedCssVars = new Set([
+    ...[...(mainCss + "\n" + addonsCss).matchAll(/(--[a-zA-Z0-9_-]+)\s*:/g)].map((m) => m[1]),
+    ...[...themesSrc.matchAll(/["'](--[a-zA-Z0-9_-]+)["']/g)].map((m) => m[1])
+  ]);
+  const usedAddonsVars = [...addonsCss.matchAll(/var\(\s*(--[a-zA-Z0-9_-]+)\s*(?:,[^)]+)?\)/g)].map((m) => m[1]);
+  const undefinedCssVars = [...new Set(usedAddonsVars.filter((v) => !definedCssVars.has(v)))];
+  if (undefinedCssVars.length > 0) {
+    fail(`Variáveis CSS indefinidas em string-atlas-addons.css: ${undefinedCssVars.join(", ")}`);
+  } else {
+    ok(`Auditoria de variáveis CSS: 100% das variáveis em string-atlas-addons.css definidas nos 7 temas`);
+  }
+
+  // 7.2 Integridade de getElementById() contra index.html + IDs criados dinamicamente em js/
+  const allJsSources = walkJsFiles(path.join(ROOT, "js")).map((f) => fs.readFileSync(f, "utf8")).join("\n");
+  const knownIds = new Set([
+    ...[...htmlSrc.matchAll(/\bid=["']([a-zA-Z0-9_-]+)["']/g)].map((m) => m[1]),
+    ...[...allJsSources.matchAll(/(?:\bid=["']|\.id\s*=\s*["']|setAttribute\(\s*["']id["']\s*,\s*["'])([a-zA-Z0-9_-]+)["']/g)].map((m) => m[1])
+  ]);
+  const queriedIds = [...new Set([...allJsSources.matchAll(/getElementById\(\s*["']([a-zA-Z0-9_-]+)["']\s*\)/g)].map((m) => m[1]))];
+  const orphanIds = queriedIds.filter((id) => !knownIds.has(id));
+  if (orphanIds.length > 0) {
+    fail(`getElementById() sem elemento correspondente no HTML/JS: ${orphanIds.join(", ")}`);
+  } else {
+    ok(`Integridade DOM: ${queriedIds.length} chamadas getElementById() validadas sem IDs órfãos`);
+  }
+
+  // 7.3 Garante que toda chamada a showToast() tenha import ou declaração local
+  const missingShowToastFiles = [];
+  for (const f of walkJsFiles(path.join(ROOT, "js"))) {
+    const src = fs.readFileSync(f, "utf8");
+    if (/(?<!\.)\bshowToast\s*\(/.test(src)) {
+      const hasImp = /\bimport\b[\s\S]*?\bshowToast\b[\s\S]*?\bfrom\b/.test(src);
+      const hasDecl = /\b(?:export\s+)?(?:function|const|let|var)\s+showToast\b/.test(src);
+      if (!hasImp && !hasDecl) {
+        missingShowToastFiles.push(path.relative(ROOT, f));
+      }
+    }
+  }
+  if (missingShowToastFiles.length > 0) {
+    fail(`Chamada a showToast() sem import/declaração em: ${missingShowToastFiles.join(", ")}`);
+  } else {
+    ok("Integridade de notificações: todas as chamadas showToast() com import verificado");
+  }
+}
+
 await runUnitChecks();
 await runCoreAndCurriculumTests();
+await runEngineeringAndMobileGuards();
 
 console.log("");
 if (failures > 0) {

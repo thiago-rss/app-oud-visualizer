@@ -10,7 +10,7 @@ import {
   computePositionRegionSequence,
   computeAnchoredOctavePath
 } from "./core/modalEngine.js";
-import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getCustomMaqamParamFromHash , getMotifParamFromHash } from "./core/urlState.js";
+import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getAssignmentFromHash, getCustomMaqamParamFromHash , getMotifParamFromHash } from "./core/urlState.js";
 import { executeStudioWorkflowPreset } from "./core/studioProfiles.js";
 import { loadMixerLevels, saveMixerLevels, computeTapTempoFromTaps, computeSpeedTrainerBpm } from "./core/rhythmTransport.js";
 import { STUDIO_THEMES, resolveStudioTheme, loadSavedThemePalette, saveThemePalette, applyStudioThemeToDom } from "./core/themes.js";
@@ -94,6 +94,7 @@ import { applyStatePatch } from "./core/stateTransitions.js";
 import { initStringAtlasBridge } from "./ui/stringAtlasBridge.js";
 import { setReferenceA4Hz } from "./audio/synthEngine.js";
 import { setPitchReferenceA4Hz } from "./audio/pitchEngine.js";
+import { showToast } from "./ui/toastView.js";
 
 const urlCustomMaqam = decodeCustomMaqamParam(getCustomMaqamParamFromHash(), DB.ajnas);
 mergeCustomMaqamatIntoDb(DB.maqamat, DB.ajnas, urlCustomMaqam);
@@ -229,6 +230,8 @@ let clipHoldTimer;
 // Estado e Persistência do Guia de Estudos (v3.3 — 10 Capítulos / 30 Lições)
 // ==========================================================================
 const STORAGE_STUDY_DONE = "oud_study_completed_v3";
+/** @type {{ note: string, targetBpm: number | null, teacherName: string, lessonId: string | null } | null} */
+let activeTeacherAssignment = null;
 const STORAGE_STUDY_ACTIVE = "oud_study_active_v3";
 const STORAGE_STUDY_VISITED = "oud_study_visited_v3";
 
@@ -261,6 +264,13 @@ function loadStudyProgress() {
     }
 
     const urlLessonId = getStudyLessonIdFromHash();
+    const urlAssignment = getAssignmentFromHash();
+    if (urlAssignment) {
+      activeTeacherAssignment = urlAssignment;
+      if (urlAssignment.targetBpm) {
+        state.bpm = urlAssignment.targetBpm;
+      }
+    }
     const urlLesson = urlLessonId ? getStudyLessonById(urlLessonId) : null;
     const savedActive = localStorage.getItem(STORAGE_STUDY_ACTIVE);
     const savedLesson = urlLesson || (savedActive ? getStudyLessonById(savedActive) : null);
@@ -1412,6 +1422,15 @@ const studyGuideView = createStudyGuideView({
     try { localStorage.setItem(STUDY_LOCK_TUNING_KEY, lockStudyPhysicalTuning ? "1" : "0"); } catch {}
   },
   copyStudyLessonLink: (lessonId) => copyStudyLessonLink(lessonId),
+  getTeacherAssignment: () => activeTeacherAssignment,
+  dismissTeacherAssignment: () => {
+    activeTeacherAssignment = null;
+    renderStudyGuidePane();
+  },
+  onApplyAssignmentBpm: (bpmVal) => {
+    const safeBpm = Math.max(50, Math.min(175, Math.round(Number(bpmVal) || 96)));
+    commitStatePatch({ bpm: safeBpm }, { syncControls: true, refresh: true });
+  },
   getCompletedStudyLessons: () => completedStudyLessons,
   getEtudePlaybackTimers: () => etudePlaybackTimers,
   setEtudePlaybackTimers: (v) => { etudePlaybackTimers = v; },
