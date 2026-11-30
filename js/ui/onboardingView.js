@@ -52,14 +52,31 @@ export function createOnboardingController(deps) {
 
   /**
    * @param {string | null} selector
+   * @param {string | null} [fallbackSelector=null]
    */
-  function applyTargetHighlight(selector) {
+  function applyTargetHighlight(selector, fallbackSelector = null) {
     clearTargetHighlight();
-    if (!selector || typeof document === "undefined") return;
-    const el = document.querySelector(selector);
-    if (!el) return;
+    if (typeof document === "undefined") return;
+    const isVisible = (node) => {
+      if (!node || !(node instanceof HTMLElement || node instanceof SVGElement)) return false;
+      const cs = window.getComputedStyle(node);
+      if (cs.display === "none" || cs.visibility === "hidden") return false;
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    };
+    let el = selector ? document.querySelector(selector) : null;
+    if (!isVisible(el) && fallbackSelector) {
+      el = document.querySelector(fallbackSelector);
+    }
+    if (!isVisible(el)) return;
     highlightedEl = el;
     el.classList.add("sa-tutorial-highlight");
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    try {
+      el.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center", inline: "nearest" });
+    } catch {
+      // fallback silencioso
+    }
   }
 
   function getSteps() {
@@ -104,6 +121,7 @@ export function createOnboardingController(deps) {
           ? "Click a note directly on the staff to highlight every place it appears on the neck."
           : "Clique em uma nota na partitura para destacar automaticamente todos os lugares onde ela aparece no braço.",
         highlightSelector: "#staff-stage-box",
+        fallbackSelector: "#sa-btn-staff-toggle",
         ctaLabel: null,
         ctaAction: null
       },
@@ -180,7 +198,7 @@ export function createOnboardingController(deps) {
       const step = steps[stepIdx] || steps[0];
       const pct = Math.round(((stepIdx + 1) / steps.length) * 100);
 
-      applyTargetHighlight(step.highlightSelector);
+      applyTargetHighlight(step.highlightSelector, /** @type {any} */ (step).fallbackSelector || null);
 
       const stepPillsHtml = steps
         .map((st, idx) => `

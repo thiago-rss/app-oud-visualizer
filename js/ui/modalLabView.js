@@ -129,7 +129,7 @@ export function createModalLabController(deps) {
       <div class="sa-diff-banner-actions">
         <button type="button" class="sa-mini-chip" id="sa-diff-swap">⇄ ${en ? "Swap A ↔ B" : "Trocar A ↔ B"}</button>
         <button type="button" class="sa-mini-chip" id="sa-diff-reopen">⚗️ ${en ? "Lab" : "Lab"}</button>
-        <button type="button" class="sa-mini-chip" id="sa-diff-clear">✕ ${en ? "Exit Diff" : "Sair Diff"}</button>
+        <button type="button" class="sa-mini-chip" id="sa-diff-clear">✕ ${en ? "Exit Compare" : "Sair da Comparação"}</button>
       </div>
     `;
 
@@ -229,7 +229,7 @@ export function createModalLabController(deps) {
           </div>
 
           <div class="sa-lab-subhead">
-            <span>${en ? `24-TET Chromatic Comparison on Qarar ${rootName}` : `Mapa Comparativo 24-TET sobre Qarar ${rootName}`}</span>
+            <span>${en ? `Scale Comparison on Root ${rootName}` : `Mapa Comparativo sobre Nota Base ${rootName}`}</span>
             <div class="sa-lab-legend">
               <span class="sa-diff-pill is-shared">${en ? "Shared" : "Comuns"} (${diff.summary.shared})</span>
               <span class="sa-diff-pill is-a">${en ? "Only A" : "Só A"} (${diff.summary.onlyA})</span>
@@ -240,14 +240,14 @@ export function createModalLabController(deps) {
           <div class="sa-diff-24-strip">${stripCells.join("")}</div>
 
           <div class="sa-lab-shifts">
-            <strong>${en ? "Exact Pitch Shifts (A → B):" : "Deslocamentos Exatos (A → B):"}</strong>
+            <strong>${en ? "Notes That Change (A → B):" : "Notas que Mudam (A → B):"}</strong>
             <div class="sa-lab-shifts-list">${shiftsHtml}</div>
           </div>
 
           <div class="sa-diag-actions">
             <button type="button" class="sa-pill-btn" id="sa-diff-play-a">▶ ${en ? "Hear A" : "Ouvir A"}</button>
             <button type="button" class="sa-pill-btn" id="sa-diff-play-b">▶ ${en ? "Hear B" : "Ouvir B"}</button>
-            <button type="button" class="sa-pill-btn is-active" id="sa-diff-apply-stage">⚖️ ${en ? "Apply Diff on Neck" : "Aplicar Diff no Braço"}</button>
+            <button type="button" class="sa-pill-btn is-active" id="sa-diff-apply-stage">⚖️ ${en ? "Compare on Neck" : "Comparar no Braço"}</button>
           </div>
         `;
       } else if (tab === "tuning") {
@@ -269,19 +269,19 @@ export function createModalLabController(deps) {
           <div class="sa-workflow-list">${profileCards}</div>
           <div class="sa-lab-preview-box">
             <div class="sa-lab-subhead" style="margin-top:0;">
-              <strong>${en ? "Active Offsets (vs 24-TET)" : "Desvios de Entonação Ativos (vs 24-TET)"}</strong>
+              <strong>${en ? "Active Tuning Adjustments" : "Ajustes de Afinação Ativos"}</strong>
               <span>${savedScl && activeTemp === "custom_scl" ? savedScl.description : activeTemp}</span>
             </div>
             <div class="sa-risha-strip" style="margin-top:8px;">${previewChips}</div>
           </div>
           <div class="sa-lab-saved-block" style="margin-top:12px;">
             <div class="sa-lab-subhead" style="margin-top:0;">
-              <strong>${en ? "Import Scala (.scl) File or Paste Text" : "Importar Arquivo Scala (.scl) ou Colar Texto"}</strong>
+              <strong>${en ? "Import Tuning File (.scl) or Paste Text" : "Importar Arquivo de Afinação (.scl) ou Colar Texto"}</strong>
               <label class="sa-mini-chip" style="cursor:pointer;">📂 .scl<input type="file" id="sa-scl-file-input" accept=".scl,text/plain" hidden /></label>
             </div>
             <textarea id="sa-scl-textarea" class="sa-scl-textarea" rows="5">${sclTextVal}</textarea>
             <div class="sa-diag-actions">
-              <button type="button" id="sa-scl-apply-btn" class="sa-pill-btn is-active">🎼 ${en ? "Parse & Activate Scala (.scl)" : "Aplicar Escala Scala (.scl)"}</button>
+              <button type="button" id="sa-scl-apply-btn" class="sa-pill-btn is-active">🎼 ${en ? "Load Tuning (.scl)" : "Carregar Afinação (.scl)"}</button>
             </div>
           </div>`;
       } else {
@@ -334,20 +334,20 @@ export function createModalLabController(deps) {
                 </div>
               `;
             }).join("")
-          : `<p class="sa-empty-hint">${en ? "No custom Jins + Jins Maqamat saved yet." : "Nenhum Maqam customizado salvo ainda."}</p>`;
+          : `<p class="sa-empty-hint">${en ? "No custom scales saved yet." : "Nenhuma escala personalizada salva ainda."}</p>`;
 
         bodyHtml = `
           <div class="sa-lab-builder-grid">
             <label class="sa-lab-field">
-              <span>${en ? "1st Jins (Lower)" : "1º Jins (Base / Inferior)"}</span>
+              <span>${en ? "1st Block (Lower Jins)" : "1º Bloco (Base / Jins)"}</span>
               <select id="sa-bld-lower" class="sa-lab-select">${lowerOpts}</select>
             </label>
             <label class="sa-lab-field">
-              <span>${en ? "Ghammaz Pivot" : "Pivô (Ghammaz)"}</span>
+              <span>${en ? "Pivot Note (Ghammaz)" : "Nota de Apoio (Ghammaz)"}</span>
               <select id="sa-bld-pivot" class="sa-lab-select">${pivotOpts}</select>
             </label>
             <label class="sa-lab-field">
-              <span>${en ? "2nd Jins (Upper)" : "2º Jins (Superior)"}</span>
+              <span>${en ? "2nd Block (Upper Jins)" : "2º Bloco (Agudo / Jins)"}</span>
               <select id="sa-bld-upper" class="sa-lab-select">${upperOpts}</select>
             </label>
             <label class="sa-lab-field">
@@ -378,20 +378,20 @@ export function createModalLabController(deps) {
       }
 
       modal.innerHTML = `
-        <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Modal Laboratory" : "Laboratório Modal"}">
+        <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Scale Laboratory" : "Laboratório de Escalas"}">
           <div class="sa-modal-header">
-            <h3>⚗️ ${en ? "Modal Laboratory" : "Laboratório Modal"}</h3>
+            <h3>⚗️ ${en ? "Scale Laboratory" : "Laboratório de Escalas"}</h3>
             <button type="button" class="sa-modal-close" id="sa-lab-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
           </div>
           <div class="sa-lab-tabs" role="tablist">
             <button type="button" role="tab" aria-selected="${tab === "diff" ? "true" : "false"}" class="sa-pill-btn ${tab === "diff" ? "is-active" : ""}" data-sa-lab-tab="diff">
-              ⚖️ ${en ? "Visual Diff (A vs B)" : "Comparador Visual (Diff)"}
+              ⚖️ ${en ? "Compare Scales (A vs B)" : "Comparar Escalas (A vs B)"}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "builder" ? "true" : "false"}" class="sa-pill-btn ${tab === "builder" ? "is-active" : ""}" data-sa-lab-tab="builder">
-              🧩 ${en ? "Jins + Jins Builder" : "Construtor Jins + Jins"}
+              🧩 ${en ? "Build Scale (Blocks)" : "Criar Escala (Blocos)"}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "tuning" ? "true" : "false"}" class="sa-pill-btn ${tab === "tuning" ? "is-active" : ""}" data-sa-lab-tab="tuning">
-              🎼 ${en ? "53-TET / Scala .scl" : "53-TET / Scala .scl"}
+              🎼 ${en ? "Historical Tunings (.scl)" : "Afinações Históricas (.scl)"}
             </button>
           </div>
           <div class="sa-modal-body">${bodyHtml}</div>
@@ -436,7 +436,7 @@ export function createModalLabController(deps) {
           deps.onApplyMaqam?.(selA);
           closeModal();
           window.setTimeout(syncDiffOverlayOnStage, 35);
-          showToast(en ? "Visual Diff active on neck" : "Comparador Diff ativo no braço", { type: "success", icon: "⚖️", durationMs: 2000 });
+          showToast(en ? "Scale comparison active on neck" : "Comparação de escalas ativa no braço", { type: "success", icon: "⚖️", durationMs: 2000 });
         });
       } else if (tab === "tuning") {
         modal.querySelectorAll("[data-sa-temp-id]").forEach((btn) => {
@@ -554,7 +554,7 @@ export function createModalLabController(deps) {
             mergeCustomMaqamatIntoDb(deps.DB.maqamat, deps.DB.ajnas);
             deps.onCustomMaqamatChanged?.(null);
             render();
-            showToast(en ? "Custom Maqam deleted" : "Maqam customizado removido", { type: "info", durationMs: 1500 });
+            showToast(en ? "Custom scale deleted" : "Escala personalizada removida", { type: "info", durationMs: 1500 });
           });
         });
       }

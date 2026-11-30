@@ -340,7 +340,7 @@ export function createMotifStudioController(deps) {
     dock.innerHTML = `
       <div class="sa-motif-dock-head">
         <div class="sa-motif-dock-title">
-          <strong>🎙 ${en ? "Motif Recorder" : "Gravador de Motivos"}</strong>
+          <strong>🎙 ${en ? "Phrase Recorder" : "Gravador de Frases"}</strong>
           <button type="button" id="sa-mot-rec-btn" class="sa-mini-chip ${isRecording ? "is-recording" : ""}" aria-pressed="${isRecording ? "true" : "false"}">
             ${isRecording ? (en ? "● Recording..." : "● Gravando...") : (en ? "⏺ Record" : "⏺ Gravar")}
           </button>
@@ -348,7 +348,7 @@ export function createMotifStudioController(deps) {
             ${playingKind === "MOTIF" ? (en ? "⏹ Stop" : "⏹ Parar") : (en ? "▶ Play" : "▶ Tocar")}
           </button>
           <button type="button" id="sa-mot-loop-btn" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}" aria-pressed="${loopEnabled ? "true" : "false"}">🔁 Loop</button>
-          <button type="button" id="sa-mot-iqa-btn" class="sa-mini-chip ${isIqaOn ? "is-active" : ""}">🥁 Iqa'</button>
+          <button type="button" id="sa-mot-iqa-btn" class="sa-mini-chip ${isIqaOn ? "is-active" : ""}">🥁 ${en ? "Rhythm" : "Ritmo"}</button>
           <button type="button" id="sa-mot-tap-btn" class="sa-mini-chip" title="${en ? "Tap Tempo (BPM)" : "Marcar BPM no toque (Tap Tempo)"}">⏱ Tap (${st.bpm || 92})</button>
         </div>
         <div class="sa-motif-dock-controls">
@@ -358,10 +358,10 @@ export function createMotifStudioController(deps) {
           <button type="button" class="sa-mini-chip ${defaultStepBeats === 2 ? "is-active" : ""}" data-sa-mot-beat="2">2</button>
           ${speedsHtml}
           <button type="button" id="sa-mot-undo" class="sa-mini-chip" title="${en ? "Undo last note" : "Desfazer última nota"}">⌫</button>
-          <button type="button" id="sa-mot-clear" class="sa-mini-chip" title="${en ? "Clear motif" : "Limpar frase"}">🗑</button>
-          <button type="button" id="sa-mot-save" class="sa-mini-chip" title="${en ? "Save motif" : "Salvar motivo"}">💾</button>
-          <button type="button" id="sa-mot-midi" class="sa-mini-chip" title="${en ? "Export 24-TET MIDI (.mid)" : "Exportar MIDI 24-TET (.mid)"}">🎹 .mid</button>
-          <button type="button" id="sa-mot-musicxml" class="sa-mini-chip" title="${en ? "Export 24-TET Score (.musicxml)" : "Exportar Partitura 24-TET (.musicxml)"}">📄 .xml</button>
+          <button type="button" id="sa-mot-clear" class="sa-mini-chip" title="${en ? "Clear phrase" : "Limpar frase"}">🗑</button>
+          <button type="button" id="sa-mot-save" class="sa-mini-chip" title="${en ? "Save phrase" : "Salvar frase"}">💾</button>
+          <button type="button" id="sa-mot-midi" class="sa-mini-chip" title="${en ? "Export MIDI (.mid)" : "Exportar MIDI (.mid)"}">🎹 .mid</button>
+          <button type="button" id="sa-mot-musicxml" class="sa-mini-chip" title="${en ? "Export Sheet Music (.musicxml)" : "Exportar Partitura (.musicxml)"}">📄 .xml</button>
           <button type="button" id="sa-mot-link" class="sa-mini-chip" title="${en ? "Copy shareable URL (#mot=...)" : "Copiar link direto (#mot=...)"}">🔗</button>
           <button type="button" id="sa-mot-open-studio" class="sa-mini-chip">🎵 Dulab</button>
           <button type="button" id="sa-mot-close" class="sa-mini-chip" aria-label="${en ? "Close" : "Fechar"}">✕</button>
@@ -438,7 +438,7 @@ export function createMotifStudioController(deps) {
         { title: motifName || "Oud Motif 24-TET", bpm: deps.getState?.()?.bpm || 92 }
       );
       downloadMusicXmlFile(xml, `${(motifName || "oud-motif").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.musicxml`);
-      showToast(en ? "24-TET MusicXML exported (.musicxml)" : "Partitura MusicXML 24-TET exportada!", { type: "success", icon: "📄", durationMs: 1800 });
+      showToast(en ? "Sheet music exported (.musicxml)" : "Partitura exportada (.musicxml)!", { type: "success", icon: "📄", durationMs: 1800 });
     });
     dock.querySelector("#sa-mot-midi")?.addEventListener("click", () => {
       if (!recordedSteps.length) return;
@@ -447,12 +447,12 @@ export function createMotifStudioController(deps) {
         { bpm: deps.getState?.()?.bpm || 92, trackName: motifName || "Oud Motif 24-TET" }
       );
       downloadMidiFile(bytes, `${motifName || "oud-motif-24tet"}.mid`);
-      showToast(en ? "24-TET MIDI exported (.mid)" : "MIDI Microtonal 24-TET exportado (.mid)!", { type: "success", icon: "🎹", durationMs: 1800 });
+      showToast(en ? "MIDI file exported (.mid)" : "Arquivo MIDI exportado (.mid)!", { type: "success", icon: "🎹", durationMs: 1800 });
     });
     dock.querySelector("#sa-mot-link")?.addEventListener("click", () => {
       if (!recordedSteps.length) return;
       deps.onCopyMotifLink?.(encodeMotifParam(recordedSteps));
-      showToast(en ? "Direct motif link copied (#mot=...)" : "Link direto do motivo copiado (#mot=...)", { type: "success", icon: "🔗", durationMs: 2000 });
+      showToast(en ? "Phrase link copied" : "Link da frase copiado!", { type: "success", icon: "🔗", durationMs: 2000 });
     });
     dock.querySelector("#sa-mot-open-studio")?.addEventListener("click", () => openModal("dulab"));
     dock.querySelector("#sa-mot-close")?.addEventListener("click", () => {
@@ -530,15 +530,15 @@ export function createMotifStudioController(deps) {
               <span class="sa-toolbar-label">${en ? "Speed" : "Velocidade"}:</span>
               ${speedBtns}
               <button type="button" id="sa-dulab-loop-toggle" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}">🔁 Loop</button>
-              <button type="button" id="sa-dulab-iqa-toggle" class="sa-mini-chip ${deps.getIsIqaPlaying?.() ? "is-active" : ""}">🥁 Iqa'</button>
+              <button type="button" id="sa-dulab-iqa-toggle" class="sa-mini-chip ${deps.getIsIqaPlaying?.() ? "is-active" : ""}">🥁 ${en ? "Rhythm" : "Ritmo"}</button>
               <button type="button" id="sa-dulab-tap-btn" class="sa-mini-chip">⏱ Tap</button>
               <button type="button" id="sa-dulab-countin-btn" class="sa-mini-chip ${countInBeats > 0 ? "is-active" : ""}" title="${en ? "Audible Count-in (0 / 2 / 4 beats)" : "Contagem prévia audível (0 / 2 / 4 pulsos)"}">🔔 ${countInBeats ? `${countInBeats}t` : "Count"}</button>
-              <button type="button" id="sa-speed-trainer-toggle" class="sa-mini-chip ${deps.getSpeedTrainer?.()?.enabled ? "is-active" : ""}" title="${en ? "Auto-accelerate BPM every 2 loops (+4 BPM up to +24)" : "Acelera o BPM automaticamente a cada 2 loops (+4 BPM até +24)"}">⚡ Speed +4</button>
+              <button type="button" id="sa-speed-trainer-toggle" class="sa-mini-chip ${deps.getSpeedTrainer?.()?.enabled ? "is-active" : ""}" title="${en ? "Auto-accelerate BPM every 2 loops (+4 BPM up to +24)" : "Acelera o BPM automaticamente a cada 2 loops (+4 BPM até +24)"}">⚡ ${en ? "Auto +4 BPM" : "Acelerar +4"}</button>
             </div>
             <div class="sa-cr-speeds">
               <button type="button" id="sa-dulab-midi-btn" class="sa-pill-btn">🎹 .mid</button>
               <button type="button" id="sa-dulab-xml-btn" class="sa-pill-btn">📄 .musicxml</button>
-              <button type="button" id="sa-dulab-apply-neck" class="sa-pill-btn">🪕 ${en ? "Apply Maqam" : "Aplicar Maqam"}</button>
+              <button type="button" id="sa-dulab-apply-neck" class="sa-pill-btn">🪕 ${en ? "Apply Scale" : "Aplicar Escala"}</button>
               <button type="button" id="sa-dulab-play-btn" class="sa-pill-btn is-active">
                 ${playingKind === "DULAB" ? (en ? "⏹ Stop Dulab" : "⏹ Parar Dulab") : (en ? "▶ Play Dulab" : "▶ Tocar Dulab")}
               </button>
@@ -575,7 +575,7 @@ export function createMotifStudioController(deps) {
             </button>
           </div>
           <div class="sa-lab-saved-block">
-            <h4 style="margin:12px 0 6px; font-size:0.78rem; color:var(--brass,#c99a49);">${en ? "Saved Motifs" : "Motivos & Frases Salvos"}</h4>
+            <h4 style="margin:12px 0 6px; font-size:0.78rem; color:var(--brass,#c99a49);">${en ? "Saved Phrases" : "Minhas Frases Salvas"}</h4>
             <div class="sa-lab-saved-list">${savedHtml}</div>
           </div>
         `;
@@ -637,15 +637,15 @@ export function createMotifStudioController(deps) {
             <div class="sa-cr-speeds">
               ${pSpeedsHtml}
               <button type="button" id="sa-piece-loop-toggle" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}">🔁 Loop</button>
-              <button type="button" id="sa-piece-iqa-toggle" class="sa-mini-chip ${deps.getIsIqaPlaying?.() ? "is-active" : ""}">🥁 Iqa'</button>
+              <button type="button" id="sa-piece-iqa-toggle" class="sa-mini-chip ${deps.getIsIqaPlaying?.() ? "is-active" : ""}">🥁 ${en ? "Rhythm" : "Ritmo"}</button>
               <button type="button" id="sa-piece-tap-btn" class="sa-mini-chip">⏱ Tap</button>
               <button type="button" id="sa-piece-countin-btn" class="sa-mini-chip ${countInBeats > 0 ? "is-active" : ""}">🔔 ${countInBeats ? `${countInBeats}t` : "Count"}</button>
-              <button type="button" id="sa-piece-speed-trainer" class="sa-mini-chip ${deps.getSpeedTrainer?.()?.enabled ? "is-active" : ""}">⚡ Speed +4</button>
+              <button type="button" id="sa-piece-speed-trainer" class="sa-mini-chip ${deps.getSpeedTrainer?.()?.enabled ? "is-active" : ""}">⚡ ${en ? "Auto +4 BPM" : "Acelerar +4"}</button>
             </div>
             <div class="sa-cr-speeds">
               <button type="button" id="sa-piece-midi-btn" class="sa-pill-btn">🎹 .mid</button>
               <button type="button" id="sa-piece-xml-btn" class="sa-pill-btn">📄 .musicxml</button>
-              <button type="button" id="sa-piece-apply-neck" class="sa-pill-btn">🪕 ${en ? "Apply Maqam" : "Aplicar Maqam"}</button>
+              <button type="button" id="sa-piece-apply-neck" class="sa-pill-btn">🪕 ${en ? "Apply Scale" : "Aplicar Escala"}</button>
               <button type="button" id="sa-piece-play-btn" class="sa-pill-btn is-active">
                 ${playingKind === "PIECE" ? (en ? "⏹ Stop" : "⏹ Parar") : (en ? "▶ Play Section" : "▶ Tocar Seção")}
               </button>
@@ -655,20 +655,20 @@ export function createMotifStudioController(deps) {
       }
 
       modal.innerHTML = `
-        <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Dulab & Motif Studio" : "Estúdio de Dulab & Motivos"}">
+        <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Repertoire & Phrase Studio" : "Repertório & Gravador de Frases"}">
           <div class="sa-modal-header">
-            <h3>🎵 ${en ? "Dulab & Motif Studio" : "Estúdio de Dulab & Motivos"}</h3>
+            <h3>🎵 ${en ? "Repertoire & Phrase Studio" : "Repertório & Gravador de Frases"}</h3>
             <button type="button" class="sa-modal-close" id="sa-dulab-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
           </div>
           <div class="sa-lab-tabs" role="tablist">
             <button type="button" role="tab" aria-selected="${tab === "dulab" ? "true" : "false"}" class="sa-pill-btn ${tab === "dulab" ? "is-active" : ""}" data-sa-dulab-tab="dulab">
-              🎵 ${en ? "Classic Dulab Loop" : "Dulab Clássico em Loop"}
+              🎵 ${en ? "Classic Dulabs" : "Dulabs em Loop"}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "repertoire" ? "true" : "false"}" class="sa-pill-btn ${tab === "repertoire" ? "is-active" : ""}" data-sa-dulab-tab="repertoire">
               🎼 ${en ? "Sama'i & Longa" : "Sama'i & Longa"}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "motifs" ? "true" : "false"}" class="sa-pill-btn ${tab === "motifs" ? "is-active" : ""}" data-sa-dulab-tab="motifs">
-              ⏺ ${en ? "Motif Recorder" : "Gravador de Motivos"}
+              ⏺ ${en ? "Phrase Recorder" : "Gravador de Frases"}
             </button>
           </div>
           <div class="sa-modal-body">${bodyHtml}</div>
@@ -725,8 +725,8 @@ export function createMotifStudioController(deps) {
           render();
           showToast(
             nextEn
-              ? (en ? `Speed Trainer ON (${base} → ${Math.min(175, base + 24)} BPM)` : `Speed Trainer ATIVO (${base} → ${Math.min(175, base + 24)} BPM)`)
-              : (en ? "Speed Trainer OFF" : "Speed Trainer desligado"),
+              ? (en ? `Auto-speed ON (${base} → ${Math.min(175, base + 24)} BPM)` : `Aceleração automática ATIVA (${base} → ${Math.min(175, base + 24)} BPM)`)
+              : (en ? "Auto-speed OFF" : "Aceleração automática desligada"),
             { type: "info", icon: "⚡", durationMs: 1600 }
           );
         });
@@ -841,7 +841,7 @@ export function createMotifStudioController(deps) {
           isRecording = true;
           closeModal();
           renderMotifDock();
-          showToast(en ? "Click jewels on the Oud neck to record" : "Clique nas joias do braço para gravar notas", { type: "info", icon: "⏺", durationMs: 2200 });
+          showToast(en ? "Click notes on the Oud neck to record" : "Clique nas notas do braço para gravar sua frase", { type: "info", icon: "⏺", durationMs: 2200 });
         });
         modal.querySelectorAll("[data-sa-load-motif]").forEach((btn) => {
           btn.addEventListener("click", () => {

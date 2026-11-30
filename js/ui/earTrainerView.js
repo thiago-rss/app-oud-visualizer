@@ -12,8 +12,8 @@ const EAR_DRILLS = Object.freeze([
     id: "thirds_quality",
     titlePt: "Terças: Menor (b3) · Neutra (3-) · Maior (3)",
     titleEn: "Thirds: Minor (b3) · Neutral (3-) · Major (3)",
-    descPt: "Ouça o Qarar seguido da terça e identifique o caráter (b3 = 6q / 300¢, 3- = 7q / 350¢ Sikah/Bayati, 3 = 8q / 400¢).",
-    descEn: "Hear Qarar then the third and identify the quality (b3 = 6q / 300¢, 3- = 7q / 350¢ Sikah/Bayati, 3 = 8q / 400¢).",
+    descPt: "Ouça a Nota Base seguida da terça e identifique o som: menor (b3), neutra com 1/4 de tom (3-) ou maior (3).",
+    descEn: "Hear the Root Note followed by the third and identify its color: minor (b3), neutral quarter-tone (3-), or major (3).",
     options: [
       { id: "m3", intervalQ: 6, labelPt: "Terça Menor (b3 · 300¢)", labelEn: "Minor Third (b3 · 300¢)" },
       { id: "n3", intervalQ: 7, labelPt: "Terça Neutra (3- · 350¢)", labelEn: "Neutral Third (3- · 350¢)" },
@@ -22,8 +22,8 @@ const EAR_DRILLS = Object.freeze([
   },
   {
     id: "quarter_tone_colors",
-    titlePt: "Microtons 24-TET: 2ª Neutra (3q) · 4ª · 6ª Neutra (17q)",
-    titleEn: "24-TET Microtones: Neutral 2nd (3q) · 4th · Neutral 6th (17q)",
+    titlePt: "Microtons: 2ª Neutra · 4ª Justa · 6ª Neutra",
+    titleEn: "Microtones: Neutral 2nd · 4th · Neutral 6th",
     descPt: "Diferencie intervalos neutros característicos do Maqam frente a graus diatônicos estáveis.",
     descEn: "Distinguish characteristic neutral Maqam intervals from stable diatonic degrees.",
     options: [
@@ -34,10 +34,10 @@ const EAR_DRILLS = Object.freeze([
   },
   {
     id: "ajnas_signature",
-    titlePt: "Assinatura de Jins: Bayati · Hijaz · Rast",
-    titleEn: "Jins Signature: Bayati · Hijaz · Rast",
-    descPt: "Reconheça o perfil intervalar de abertura do Jins a partir do Qarar.",
-    descEn: "Recognize the opening intervallic signature of each Jins from Qarar.",
+    titlePt: "Blocos Melódicos: Bayati · Hijaz · Rast",
+    titleEn: "Scale Blocks (Ajnas): Bayati · Hijaz · Rast",
+    descPt: "Reconheça a sonoridade de cada bloco melódico (Jins) a partir da Nota Base.",
+    descEn: "Recognize the characteristic sound of each scale block (Jins) from the Root Note.",
     options: [
       { id: "jins_bayati", motifQ: [0, 3, 6, 10], labelPt: "Jins Bayati (3q – 3q – 4q)", labelEn: "Jins Bayati (3q – 3q – 4q)" },
       { id: "jins_hijaz", motifQ: [0, 2, 8, 10], labelPt: "Jins Hijaz (2q – 6q – 2q)", labelEn: "Jins Hijaz (2q – 6q – 2q)" },
@@ -258,16 +258,16 @@ export function createEarTrainerController(deps) {
     const accPct = scoreTotal > 0 ? Math.round((scoreCorrect / scoreTotal) * 100) : 0;
 
     modal.innerHTML = `
-      <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${en ? "24-TET Ear Trainer" : "Treinador Auditivo 24-TET"}">
+      <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${en ? "Ear Trainer" : "Treino de Ouvido"}">
         <div class="sa-modal-header">
-          <h3>🎧 ${en ? "24-TET Ear Training Lab" : "Treinador Auditivo 24-TET"}</h3>
+          <h3>🎧 ${en ? "Ear Trainer" : "Treino de Ouvido"}</h3>
           <button type="button" id="sa-close-ear-modal" class="sa-mini-chip">✕</button>
         </div>
 
         <div class="sa-ear-stats-bar">
           <span>${en ? "Score" : "Pontuação"}: <strong>${scoreCorrect}/${scoreTotal}</strong> (${accPct}%)</span>
           <span>🔥 ${en ? "Streak" : "Sequência"}: <strong>${streak}</strong></span>
-          <span>Qarar: <strong>${rootName}</strong></span>
+          <span>${en ? "Root Note" : "Nota Base"}: <strong>${rootName}</strong></span>
         </div>
 
         <div class="sa-ear-drill-pills">${drillTabsHtml}</div>
@@ -280,7 +280,7 @@ export function createEarTrainerController(deps) {
             <button type="button" id="sa-ear-play-btn" class="sa-pill-btn is-active">▶ ${en ? "Play Prompt" : "Ouvir Pergunta"}</button>
             <button type="button" id="sa-ear-next-btn" class="sa-pill-btn">↻ ${en ? "Next & Play" : "Próxima e Ouvir"}</button>
             <button type="button" id="sa-ear-yin-toggle" class="sa-pill-btn ${oudAnswerMode ? "is-active" : ""}" aria-pressed="${oudAnswerMode ? "true" : "false"}">
-              🎙 ${oudAnswerMode ? (en ? "Oud YIN: ON" : "Responder no Oud: ON") : (en ? "Answer on Oud (YIN)" : "Responder no Oud (YIN)")}
+              🎙 ${oudAnswerMode ? (en ? "Oud Listener: ON" : "Escuta no Oud: ATIVA") : (en ? "Answer on Oud" : "Responder no Oud")}
             </button>
           </div>
           ${oudAnswerMode ? `
@@ -319,7 +319,7 @@ export function createEarTrainerController(deps) {
       if (oudAnswerMode) {
         deps.onEnsureLivePitch?.();
         showToast(
-          en ? "Oud YIN answer mode ON — play the interval on your Oud!" : "Resposta no Oud (YIN) ativa — toque a resposta no seu Oud!",
+          en ? "Oud answer mode ON — play what you hear on your Oud!" : "Escuta ativa — toque a resposta no seu Oud!",
           { type: "success", icon: "🎙", durationMs: 2200 }
         );
       }

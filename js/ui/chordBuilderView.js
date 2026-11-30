@@ -171,7 +171,7 @@ export function createChordBuilderController(deps) {
 
       const compatHtml = compat.length
         ? compat.map((m) => `<span class="sa-heat-chip">${m.name}</span>`).join("")
-        : `<span style="font-size:0.75rem; color:var(--text-muted);">${en ? "Free / chromatic voicing" : "Voicing livre / cromático"}</span>`;
+        : `<span style="font-size:0.75rem; color:var(--text-muted);">${en ? "Free / open chord" : "Acorde livre / aberto"}</span>`;
 
       const savedHtml = savedList.length
         ? savedList.map((c) => `
@@ -186,9 +186,9 @@ export function createChordBuilderController(deps) {
         : `<p class="sa-empty-hint" style="margin:4px 0;">${en ? "No custom chords saved yet." : "Nenhum acorde customizado salvo ainda."}</p>`;
 
       modal.innerHTML = `
-        <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "24-TET Chord Builder" : "Assistente de Construção de Acordes 24-TET"}">
+        <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Chord Builder" : "Construtor de Acordes"}">
           <div class="sa-modal-header">
-            <h3>🎹 ${en ? "24-TET Chord Builder" : "Assistente de Construção de Acordes 24-TET"}</h3>
+            <h3>🎹 ${en ? "Chord Builder" : "Construtor de Acordes"}</h3>
             <button type="button" class="sa-modal-close" id="sa-cb-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
           </div>
           <div class="sa-modal-body">
@@ -205,7 +205,7 @@ export function createChordBuilderController(deps) {
 
             <div class="sa-cb-grid">
               <div class="sa-cb-row">
-                <label for="sa-cb-root">${en ? "Root (Qarar)" : "Tônica (Qarar)"}</label>
+                <label for="sa-cb-root">${en ? "Root Note (Qarar)" : "Nota Base (Qarar)"}</label>
                 <select id="sa-cb-root" class="study-chapter-select">${rootOptions}</select>
               </div>
               <div class="sa-cb-row">
@@ -296,7 +296,7 @@ export function createChordBuilderController(deps) {
           id,
           name: `✦ ${info.symbol} — ${en ? info.nameEn : info.namePt}`,
           short_symbol: info.shortSymbol,
-          description: `${en ? "Custom 24-TET chord" : "Acorde customizado 24-TET"} (${info.degrees.join(" – ")}).`,
+          description: `${en ? "Custom chord" : "Acorde personalizado"} (${info.degrees.join(" – ")}).`,
           traditional_root_q: rootQ,
           intervals_q: info.intervalsQ,
           degrees: info.degrees,

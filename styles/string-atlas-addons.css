@@ -2579,33 +2579,7 @@ body[data-theme="light"] .study-mission-label {
   margin-top: 12px;
 }
 
-/* Integração nativa de Prática & YIN e Dossiê nas suas sub-abas */
-.study-subpane-coach .study-coach-host-slot {
-  margin: 0;
-}
-.study-subpane-coach .sa-study-coach-strip {
-  padding: 0;
-  border: none;
-  background: transparent;
-}
-.study-subpane-coach .sa-coach-accordion-head {
-  display: none !important;
-}
-.study-subpane-coach .sa-coach-accordion-body {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: none;
-  display: block !important;
-}
 
-.study-subpane-dossier .study-dossier-shell {
-  margin-top: 0;
-  border: none;
-  background: transparent;
-}
-.study-subpane-dossier .study-dossier-toggle {
-  display: none !important;
-}
 
 @media (max-width: 820px) {
   .study-lesson-stepper,
@@ -2719,19 +2693,6 @@ body[data-theme="light"] .sa-cb-symbol {
   margin-bottom: 10px;
 }
 
-.sa-drill-switcher {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.sa-drill-stage {
-  padding: 12px;
-  border-radius: 10px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-}
 
 .sa-drill-panel[hidden],
 .study-etude-host-slot[hidden] {
@@ -2745,20 +2706,6 @@ body[data-theme="light"] .sa-cb-symbol {
   flex-wrap: wrap;
 }
 
-.sa-coach-progress-box {
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-}
-
-.sa-coach-mastery-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
 
 @media (max-width: 768px) {
   .study-quick-pills {

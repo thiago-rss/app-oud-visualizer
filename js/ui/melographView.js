@@ -73,8 +73,8 @@ export function createMelographController(deps) {
       renderMelographBar();
       showToast(
         isEn()
-          ? "Taqsim X-Ray recording started — play on your Oud!"
-          : "Raio-X de Taqsim gravando — improvise no Oud!",
+          ? "Pitch graph recording started — play on your Oud!"
+          : "Gráfico de afinação gravando — toque no seu Oud!",
         { type: "success", icon: "📈", durationMs: 1900 }
       );
     } else {
@@ -92,7 +92,7 @@ export function createMelographController(deps) {
 
   function exportCsv() {
     if (!samples.length) {
-      showToast(isEn() ? "Record some Taqsim samples first" : "Grave algumas amostras no Raio-X antes de exportar", { type: "warn", durationMs: 1800 });
+      showToast(isEn() ? "Record a few seconds before exporting" : "Toque e grave alguns segundos antes de exportar", { type: "warn", durationMs: 1800 });
       return;
     }
     const csv = formatMelographCsv(samples);
@@ -103,7 +103,7 @@ export function createMelographController(deps) {
 
   function exportJson() {
     if (!samples.length) {
-      showToast(isEn() ? "Record some Taqsim samples first" : "Grave algumas amostras no Raio-X antes de exportar", { type: "warn", durationMs: 1800 });
+      showToast(isEn() ? "Record a few seconds before exporting" : "Toque e grave alguns segundos antes de exportar", { type: "warn", durationMs: 1800 });
       return;
     }
     const st = deps.getState?.() || {};
@@ -136,7 +136,7 @@ export function createMelographController(deps) {
     recording = false;
     resetSession();
     renderMelographBar();
-    showToast(isEn() ? "X-Ray data cleared" : "Dados do Raio-X limpos", { type: "info", durationMs: 1400 });
+    showToast(isEn() ? "Pitch graph cleared" : "Gráfico de afinação limpo", { type: "info", durationMs: 1400 });
   }
 
   /**
@@ -270,11 +270,11 @@ export function createMelographController(deps) {
     bar.innerHTML = `
       <div class="sa-melo-header">
         <div class="sa-melo-title-group">
-          <span class="sa-toolbar-label">📈 ${en ? "Taqsim X-Ray & Melograph" : "Raio-X de Taqsim & Melógrafo"}</span>
+          <span class="sa-toolbar-label">📈 ${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</span>
           <span class="sa-melo-metrics">
             ${en ? "Samples" : "Amostras"}: <strong>${totalHits}</strong> ·
             ${en ? "In-tune" : "Na afinação"}: <strong>${accPct}%</strong> ·
-            ${en ? "Mean |¢|" : "Média |¢|"}: <strong>${avgAbsCents}¢</strong>
+            ${en ? "Avg offset" : "Desvio médio"}: <strong>${avgAbsCents}¢</strong>
             ${recording ? ` · <strong>${elapsedSec}s</strong>` : ""}
           </span>
         </div>
@@ -285,7 +285,7 @@ export function createMelographController(deps) {
           <button type="button" id="sa-btn-melo-csv" class="sa-mini-chip" title="${en ? "Export samples as CSV" : "Exportar amostras em CSV"}">⬇ CSV</button>
           <button type="button" id="sa-btn-melo-json" class="sa-mini-chip" title="${en ? "Export full report as JSON" : "Exportar relatório JSON"}">⬇ JSON</button>
           <button type="button" id="sa-btn-melo-clear" class="sa-mini-chip" title="${en ? "Clear samples" : "Limpar amostras"}">🗑</button>
-          <button type="button" id="sa-btn-melo-hide" class="sa-mini-chip" title="${en ? "Hide X-Ray panel" : "Ocultar Raio-X"}">✕</button>
+          <button type="button" id="sa-btn-melo-hide" class="sa-mini-chip" title="${en ? "Close pitch graph" : "Fechar gráfico"}">✕</button>
         </div>
       </div>
 

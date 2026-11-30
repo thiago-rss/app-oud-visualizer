@@ -473,8 +473,7 @@ function syncCommandBarSummaries() {
   setKicker('[data-i18n="deckTabGuide"]', "Guia de Estudos", "Study Guide");
 
   const studyCountBadge =
-    document.getElementById("deck-study-count") ||
-    document.getElementById("deck-guide-count");
+    document.getElementById("deck-study-count");
   if (studyCountBadge) {
     studyCountBadge.textContent = `${completedStudyLessons.size}/${getAllStudyLessons().length}`;
   }

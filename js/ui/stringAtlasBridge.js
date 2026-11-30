@@ -167,8 +167,6 @@ export function initStringAtlasBridge(deps) {
       cmdShell.classList.remove("sa-controls-collapsed");
     }
 
-    const legacyHeaderBtn = document.getElementById("sa-btn-header-controls");
-    if (legacyHeaderBtn) legacyHeaderBtn.remove();
 
     const appState = typeof deps?.getState === "function" ? deps.getState() : null;
     const shouldHideStaff = appState
@@ -192,7 +190,6 @@ export function initStringAtlasBridge(deps) {
    */
   function mountHeaderControlsButton() {
     if (typeof document === "undefined") return;
-    document.getElementById("sa-btn-header-controls")?.remove();
   }
 
   function getStageHeaderLabels() {
@@ -456,10 +453,8 @@ export function initStringAtlasBridge(deps) {
 
     const commitA4 = (hzValue, silent = false) => {
       currentA4 = saveA4Hz(clampA4Hz(hzValue));
-      const readout = document.getElementById("sa-a4-readout");
       const slider = /** @type {HTMLInputElement | null} */ (document.getElementById("sa-a4-slider"));
       const hzTxt = `${currentA4.toFixed(1).replace(/\.0$/, "")} Hz`;
-      if (readout) readout.textContent = hzTxt;
       const popVal = document.getElementById("sa-a4-pop-val");
       if (popVal) popVal.textContent = hzTxt;
       liveFxCtrl?.renderInspectorStrip?.();
@@ -488,40 +483,6 @@ export function initStringAtlasBridge(deps) {
       a4Slider.addEventListener("change", () => commitA4(Number(a4Slider.value), false));
     }
 
-    bar.querySelector("#sa-btn-workflow-toggle")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      workflowPopoverOpen = !workflowPopoverOpen;
-      if (workflowPopoverOpen) a4PopoverOpen = false;
-      const wPop = document.getElementById("sa-workflow-popover");
-      const wBtn = document.getElementById("sa-btn-workflow-toggle");
-      const aPop = document.getElementById("sa-a4-popover");
-      const aBtn = document.getElementById("sa-btn-a4-toggle");
-      if (wPop) wPop.hidden = !workflowPopoverOpen;
-      if (wBtn) {
-        wBtn.classList.toggle("is-active", workflowPopoverOpen);
-        wBtn.setAttribute("aria-expanded", workflowPopoverOpen ? "true" : "false");
-      }
-      if (aPop && workflowPopoverOpen) aPop.hidden = true;
-      if (aBtn && workflowPopoverOpen) {
-        aBtn.classList.remove("is-active");
-        aBtn.setAttribute("aria-expanded", "false");
-      }
-    });
-
-    bar.querySelectorAll("[data-sa-workflow]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const wfId = btn.getAttribute("data-sa-workflow") || "TAQSIM";
-        workflowPopoverOpen = false;
-        const wPop = document.getElementById("sa-workflow-popover");
-        const wBtn = document.getElementById("sa-btn-workflow-toggle");
-        if (wPop) wPop.hidden = true;
-        if (wBtn) {
-          wBtn.classList.remove("is-active");
-          wBtn.setAttribute("aria-expanded", "false");
-        }
-        applyWorkflowFromBridge(wfId);
-      });
-    });
 
     const bindMix = (id, key) => {
       const inp = /** @type {HTMLInputElement | null} */ (document.getElementById(id));
@@ -545,18 +506,6 @@ export function initStringAtlasBridge(deps) {
     if (btnSaveTuning) {
       btnSaveTuning.addEventListener("click", openCustomTuningsDrawer);
     }
-    const btnEarLab = document.getElementById("sa-btn-ear-trainer");
-    if (btnEarLab) {
-      btnEarLab.addEventListener("click", () => earCtrl?.openModal());
-    }
-    const btnExportSess = document.getElementById("sa-btn-export-sessions");
-    if (btnExportSess) {
-      btnExportSess.addEventListener("click", openExportAndSnapshotsModal);
-    }
-    const btnStageTrigger = document.getElementById("sa-stage-scale-trigger");
-    if (btnStageTrigger) {
-      btnStageTrigger.addEventListener("click", () => toggleControlsDrawer());
-    }
     const btnStaffToggle = document.getElementById("sa-btn-staff-toggle");
     if (btnStaffToggle) {
       btnStaffToggle.addEventListener("click", () => {
@@ -572,43 +521,15 @@ export function initStringAtlasBridge(deps) {
         syncFocusedStageLayout();
         showToast(
           nextVisible
-            ? (isEn() ? "24-TET Staff visible" : "Pauta 24-TET visível")
-            : (isEn() ? "24-TET Staff hidden" : "Pauta 24-TET oculta"),
+            ? (isEn() ? "Sheet music visible" : "Partitura visível")
+            : (isEn() ? "Sheet music hidden" : "Partitura oculta"),
           { type: "info", durationMs: 1500 }
         );
-      });
-    }
-    const btnRearm = document.getElementById("sa-btn-rearm-audio");
-    if (btnRearm) {
-      btnRearm.addEventListener("click", () => {
-        deps.onRearmAudio?.();
-        syncSessionWakeLock();
-        paletteCtrl?.updateAudioTransportDock?.();
-        showToast(isEn() ? "Audio session re-armed" : "Sessão de áudio reativada", { type: "success", icon: "↻", durationMs: 1700 });
       });
     }
     const btnPalette = document.getElementById("sa-btn-palette");
     if (btnPalette) {
       btnPalette.addEventListener("click", () => paletteCtrl?.openPalette());
-    }
-    const btnDiag = document.getElementById("sa-btn-diagnostics");
-    if (btnDiag) {
-      btnDiag.addEventListener("click", () => openStudioDiagnosticsModal());
-    }
-    const btnShortcuts = document.getElementById("sa-btn-shortcuts");
-    if (btnShortcuts) {
-      btnShortcuts.addEventListener("click", () => paletteCtrl?.openShortcutsModal());
-    }
-    const btnA4Toggle = document.getElementById("sa-btn-a4-toggle");
-    const popA4 = document.getElementById("sa-a4-popover");
-    if (btnA4Toggle && popA4) {
-      btnA4Toggle.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        a4PopoverOpen = !a4PopoverOpen;
-        popA4.hidden = !a4PopoverOpen;
-        btnA4Toggle.classList.toggle("is-active", a4PopoverOpen);
-        btnA4Toggle.setAttribute("aria-expanded", a4PopoverOpen ? "true" : "false");
-      });
     }
   }
 
@@ -1548,26 +1469,6 @@ export function initStringAtlasBridge(deps) {
         if (hBtn) {
           hBtn.classList.remove("is-active");
           hBtn.setAttribute("aria-expanded", "false");
-        }
-      }
-      if (a4PopoverOpen && !target?.closest?.(".sa-a4-popover-wrap")) {
-        a4PopoverOpen = false;
-        const pop = document.getElementById("sa-a4-popover");
-        const btn = document.getElementById("sa-btn-a4-toggle");
-        if (pop) pop.hidden = true;
-        if (btn) {
-          btn.classList.remove("is-active");
-          btn.setAttribute("aria-expanded", "false");
-        }
-      }
-      if (workflowPopoverOpen && !target?.closest?.(".sa-workflow-popover-wrap")) {
-        workflowPopoverOpen = false;
-        const wPop = document.getElementById("sa-workflow-popover");
-        const wBtn = document.getElementById("sa-btn-workflow-toggle");
-        if (wPop) wPop.hidden = true;
-        if (wBtn) {
-          wBtn.classList.remove("is-active");
-          wBtn.setAttribute("aria-expanded", "false");
         }
       }
 

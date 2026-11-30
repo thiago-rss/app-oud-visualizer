@@ -1167,18 +1167,6 @@ export const DB = {
       bridge_text: "Maqam Kurd"
     },
     {
-      id: "chord_power_5",
-      name: "Quinta Aberta / Power Voicing (1 – 5)",
-      short_symbol: "5",
-      description: "Voicing aberto sem terça (1 – 5), universal para Folk, Rock modal e acompanhamento sem conflito microtonal.",
-      traditional_root_q: 4,
-      intervals_q: [0, 14],
-      degrees: ["1", "5"],
-      cents_dev: {},
-      bridge_maqam: "maqam_kurd",
-      bridge_text: "Maqam Kurd"
-    },
-    {
       id: "chord_maj7",
       name: "Tétrade Maior com 7ª (Maj7)",
       short_symbol: "maj7",

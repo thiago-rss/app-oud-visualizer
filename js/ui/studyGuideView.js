@@ -55,9 +55,9 @@ export function createStudyGuideView(deps) {
     escapeHtml,
     safeT,
   } = deps;
-  let activeEtudeKind = typeof deps?.getActiveEtudeKind === "function" ? deps.getActiveEtudeKind() : (deps?.activeEtudeKind ?? "ALL");
-  let activeStudyLevelFilter = typeof deps?.getActiveStudyLevelFilter === "function" ? deps.getActiveStudyLevelFilter() : (deps?.activeStudyLevelFilter ?? "ALL");
-  const STUDY_MODULES = typeof deps?.getStudyModules === "function" ? deps.getStudyModules() : (deps?.STUDY_MODULES || []);
+  let activeEtudeKind = typeof deps?.getActiveEtudeKind === "function" ? deps.getActiveEtudeKind() : "ALL";
+  let activeStudyLevelFilter = typeof deps?.getActiveStudyLevelFilter === "function" ? deps.getActiveStudyLevelFilter() : "ALL";
+  const STUDY_MODULES = typeof deps?.getStudyModules === "function" ? deps.getStudyModules() : [];
 
   const state = new Proxy({}, {
     get(_, prop) {
@@ -108,12 +108,11 @@ export function createStudyGuideView(deps) {
     let activeStudySubTab = "lesson";
   let lessonReadMode = "mission"; // "mission" | "dossier"
   let courseDrawerOpen = false;
-  let isStudyDossierOpen = typeof deps?.getIsStudyDossierOpen === "function" ? Boolean(deps.getIsStudyDossierOpen()) : Boolean(deps?.isStudyDossierOpen ?? false);
+  let isStudyDossierOpen = typeof deps?.getIsStudyDossierOpen === "function" ? Boolean(deps.getIsStudyDossierOpen()) : false;
   function getStudyPaneElement() {
     return /** @type {HTMLElement | null} */ (
       document.getElementById("deck-pane-study") ||
       document.querySelector('[data-deck-pane="study"]') ||
-      document.getElementById("deck-pane-guide") ||
       document.querySelector('[data-deck-pane="guide"]')
     );
   }
@@ -364,8 +363,7 @@ function renderStudyGuidePane() {
   const dueReviews = getDueReviews(allLessons, practiceStatsMap, masteryStageMap, completedStudyLessons);
 
   const studyCountBadge =
-    document.getElementById("deck-study-count") ||
-    document.getElementById("deck-guide-count");
+    document.getElementById("deck-study-count");
   if (studyCountBadge) {
     studyCountBadge.textContent = `${doneCount}/${totalCount}`;
   }
@@ -394,8 +392,8 @@ function renderStudyGuidePane() {
     { id: "ALL", pt: `Todos os níveis (${STUDY_MODULES.length} caps.)`, en: `All levels (${STUDY_MODULES.length} ch.)` },
     { id: "foundation", pt: "🌱 Base (Cap. 1–2)", en: "🌱 Foundation (Ch. 1–2)" },
     { id: "intermediate", pt: "✨ Intermediário (Cap. 3–4)", en: "✨ Intermediate (Ch. 3–4)" },
-    { id: "advanced", pt: "🪶 Avançado (Cap. 5–8)", en: "🪶 Advanced (Ch. 5–8)" },
-    { id: "mastery", pt: "👑 Mestre (Cap. 9–10 · 18–19)", en: "👑 Mastery (Ch. 9–10 · 18–19)" },
+    { id: "advanced", pt: "🪶 Avançado (Cap. 5–7)", en: "🪶 Advanced (Ch. 5–7)" },
+    { id: "mastery", pt: "👑 Mestre (Cap. 8–10 · 18–19)", en: "👑 Mastery (Ch. 8–10 · 18–19)" },
     { id: "world", pt: "🌍 Mundo & Estúdio (Cap. 11–17 · 20–21)", en: "🌍 World & Studio (Ch. 11–17 · 20–21)" }
   ];
 
