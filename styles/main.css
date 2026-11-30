@@ -3002,8 +3002,16 @@ body[data-palette="manuscript"] {
     box-sizing: border-box;
   }
 
-  .theme-picker-popover {
-    min-width: min(248px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  .theme-picker-popover.open {
+    position: fixed;
+    top: calc(58px + env(safe-area-inset-top, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    bottom: auto;
+    min-width: 0;
     width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 76px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    z-index: 120;
   }
 }

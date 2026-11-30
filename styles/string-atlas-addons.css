@@ -3679,13 +3679,19 @@ body[data-theme="light"] .tuner-calibrate-btn.is-calibrating {
 
 /* === MOBILE STUDIO HUB POPOVER SAFE BOUNDS ===
 @media (max-width: 768px) {
-  .sa-studio-hub-popover,
-  .sa-tools-compact-popover {
-    max-width: calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-    width: min(310px, calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-    max-height: calc(100dvh - 110px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  .sa-studio-hub-popover:not([hidden]),
+  .sa-tools-compact-popover:not([hidden]) {
+    position: fixed;
+    top: auto;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    left: calc(10px + env(safe-area-inset-left, 0px));
+    right: calc(10px + env(safe-area-inset-right, 0px));
+    width: auto;
+    max-width: none;
+    max-height: min(66dvh, calc(100dvh - 96px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     box-sizing: border-box;
+    z-index: 120;
   }
 }
