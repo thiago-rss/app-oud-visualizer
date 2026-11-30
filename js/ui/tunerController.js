@@ -238,8 +238,8 @@ export function createTunerController(deps) {
       } else {
         noteSub.textContent = isEn ? "Play a note on your Oud" : "Toque uma nota no Oud";
         dirHint.textContent = isLine
-          ? (isEn ? "Listening via Interface (24-TET)..." : "Escutando via Interface (24-TET)...")
-          : (isEn ? "Listening in 24-TET..." : "Escutando em 24-TET...");
+          ? (isEn ? "Listening via Cable / Interface..." : "Escutando pelo cabo / interface...")
+          : (isEn ? "Listening to your Oud..." : "Escutando seu Oud...");
       }
 
       if (mode === "TUNER") {
@@ -351,8 +351,8 @@ export function createTunerController(deps) {
       btnMenuTuner.textContent = listeningNow
         ? (isLine
           ? (isEn ? "🔌 Line Input: ON" : "🔌 Escuta Linha: ATIVA")
-          : (isEn ? "🎙 Live Tuner: ON" : "🎙 Escuta 24-TET: ATIVA"))
-        : (isEn ? "🎙 24-TET Listener & Tuner" : "🎙 Escuta 24-TET & Afinador");
+          : (isEn ? "🎙 Live Tuner: ON" : "🎙 Escuta ao Vivo: ATIVA"))
+        : (isEn ? "🎙 Tuner & Live Pitch" : "🎙 Afinador & Escuta ao Vivo");
     }
 
     const btnPopoverTuner = document.getElementById("btn-popover-open-tuner");
@@ -403,9 +403,9 @@ export function createTunerController(deps) {
       const btnMode = btn.dataset.tunerMode;
       btn.classList.toggle("selected", btnMode === mode);
       if (btnMode === "MAQAM_24TET") {
-        btn.textContent = isEn ? "🎯 Active Maqam" : "🎯 Maqam 24-TET";
+        btn.textContent = isEn ? "🎯 Active Scale" : "🎯 Escala Ativa";
       } else if (btnMode === "CHROMATIC_24TET") {
-        btn.textContent = isEn ? "📏 Pure 24-TET" : "📏 24-TET Puro";
+        btn.textContent = isEn ? "📏 Chromatic (1/4 Tone)" : "📏 Cromático (1/4 Tom)";
       } else if (btnMode === "TUNER") {
         btn.textContent = isEn ? "🪕 6-Course Tuner" : "🪕 Afinador 6 Ordens";
       }
@@ -418,7 +418,7 @@ export function createTunerController(deps) {
       if (p === "MIC") {
         btn.textContent = "🎙 Mic";
       } else if (p === "LINE") {
-        btn.textContent = isEn ? "🔌 Line (DI)" : "🔌 Linha (DI)";
+        btn.textContent = isEn ? "🔌 Cable / Interface" : "🔌 Cabo / Interface";
       }
     });
 
@@ -468,15 +468,15 @@ export function createTunerController(deps) {
       } else if (listeningNow && isLine) {
         feedbackEl.textContent = isEn
           ? "🔌 Line (Interface) mode: piezo sidechain filter active and continuous tracking over Drone & Iqa'."
-          : "🔌 Modo Linha (Interface): filtro anti-piezo ativo e leitura contínua sobre Drone e Iqa' (use fones na interface).";
+          : "🔌 Modo Cabo / Interface: filtro para captador ativo; funciona junto com Drone e Ritmo (use fones).";
       } else if (listeningNow && (st.droneActive || isIqaPlaying)) {
         feedbackEl.textContent = isEn
           ? "🎧 Tip: use headphones (or switch to Line DI with an interface) when combining Drone/Iqa' with pitch detection."
-          : "🎧 Dica: use fones de ouvido (ou mude para Linha DI com interface) ao combinar Drone/Iqa' com a escuta.";
+          : "🎧 Dica: use fones de ouvido (ou mude para Cabo / Interface) ao combinar Drone ou Ritmo com o afinador.";
       } else if (listeningNow && mode === "MAQAM_24TET") {
         feedbackEl.textContent = isEn
           ? "Target follows the active Maqam/Jins intervals including traditional microtonal deviations (cents_dev)."
-          : "Alvo calibrado pelo Maqam/Jins ativo, incluindo desvios microtonais tradicionais (cents_dev).";
+          : "O afinador acompanha as notas e quartos de tom da escala selecionada.";
       } else {
         feedbackEl.textContent = "";
       }

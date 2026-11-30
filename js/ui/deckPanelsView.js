@@ -144,12 +144,12 @@ function renderModulationRadarCard() {
 
   const isEn = state.lang === "en";
   if (radarHeaderEl) {
-    radarHeaderEl.textContent = safeT("symmetryCardTitle", "🧭 Radar de Modulação & Ajnas (Intiqal)", "🧭 Modulation & Ajnas Radar (Intiqal)");
+    radarHeaderEl.textContent = safeT("symmetryCardTitle", "🧭 Escalas Vizinhas & Modulação", "🧭 Related Scales & Modulation");
   }
 
   radarDescEl.textContent = safeT(
     "modRadarSubtitle",
-    "Rotas tradicionais sobre o Ghammaz e graus-pivô. Ouça a prévia ou module em 1 clique.",
+    "Caminhos musicais para mudar de clima a partir da escala atual. Ouça a prévia ou aplique em 1 clique.",
     "Traditional routes via the Ghammaz and pivot degrees. Preview or modulate in 1 click."
   );
   radarListEl.innerHTML = "";
@@ -460,14 +460,14 @@ function syncCommandBarSummaries() {
   setKicker('[data-i18n="menuSecStudy"]', "Áudio & Estudo", "Audio & Study");
   setKicker('[data-i18n="menuSecPrefs"]', "Preferências", "Preferences");
   setKicker('[data-i18n="menuSecApp"]', "Aplicativo", "App");
-  setKicker('[data-i18n="cmdKickerMizan"]', "Afinação & Qarar", "Tuning & Qarar");
+  setKicker('[data-i18n="cmdKickerMizan"]', "Afinação & Nota Base", "Tuning & Root");
   setKicker('[data-i18n="cmdKickerMode"]', "Modalidade", "Mode / Maqam");
   setKicker('[data-i18n="cmdKickerNeck"]', "Espelho & Guias", "Fingerboard & Guides");
-  setKicker('[data-i18n="cmdKickerIqa"]', "Ritmo (Iqa')", "Rhythm (Iqa')");
+  setKicker('[data-i18n="cmdKickerIqa"]', "Ritmo & Som", "Rhythm & Audio");
   setKicker('[data-i18n="popoverNeckTitle"]', "Espelho, Posições & Visualização", "Fingerboard, Positions & View");
   setKicker('[data-i18n="lblTradition"]', "Escola de Luthieria", "Luthierie Tradition");
   setKicker('[data-i18n="lblVisualLayers"]', "Camadas & Ergonomia", "Layers & Ergonomics");
-  setKicker('[data-i18n="deckTabTheory"]', "Teoria & Sayr", "Theory & Sayr");
+  setKicker('[data-i18n="deckTabTheory"]', "Sobre a Escala", "Scale Guide");
   setKicker('[data-i18n="deckTabModulation"]', "Radar de Modulação", "Modulation Radar");
   setKicker('[data-i18n="deckTabStudy"]', "Guia de Estudos", "Study Guide");
   setKicker('[data-i18n="deckTabGuide"]', "Guia de Estudos", "Study Guide");
@@ -532,7 +532,7 @@ function syncCommandBarSummaries() {
   const btnZenIqa = document.getElementById("btn-zen-iqa");
   if (btnZenIqa) {
     btnZenIqa.classList.toggle("active-toggle", isIqaPlaying);
-    btnZenIqa.textContent = isIqaPlaying ? "⏹ Iqa'" : "▶ Iqa'";
+    btnZenIqa.textContent = isIqaPlaying ? "⏹ Ritmo" : "▶ Ritmo";
   }
 
   const btnZenExit = document.getElementById("btn-zen-exit");

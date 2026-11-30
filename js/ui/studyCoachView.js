@@ -210,7 +210,7 @@ export function createStudyCoachController(deps) {
     showToast(
       isEn()
         ? (kind === "A" ? "Playing A: Minor / Reference (300¢)" : "Playing B: Neutral Quarter-Tone (350¢)")
-        : (kind === "A" ? "Tocando A: Terça Menor / Referência (300¢)" : "Tocando B: Terça Neutra 24-TET (350¢)"),
+        : (kind === "A" ? "Tocando A: Terça Menor (referência padrão)" : "Tocando B: Terça Neutra (com quarto de tom)"),
       { type: "info", icon: kind === "A" ? "A" : "B", durationMs: 1600 }
     );
   }
@@ -347,7 +347,7 @@ export function createStudyCoachController(deps) {
     showToast(
       isEn()
         ? `Call & Response started (${callResp.speed}×) — listen, then reply on your Oud`
-        : `Call & Response iniciado (${callResp.speed}×) — ouça e responda no Oud`,
+        : `Ouça e Repita iniciado (${callResp.speed}×) — escute e toque no Oud`,
       { type: "info", icon: "🔁", durationMs: 2000 }
     );
   }
@@ -360,7 +360,7 @@ export function createStudyCoachController(deps) {
     callResp.activeCallIdx = -1;
     if (!silent) {
       showToast(
-        isEn() ? "Call & Response stopped" : "Call & Response pausado",
+        isEn() ? "Listen & Repeat paused" : "Ouça e Repita pausado",
         { type: "info", icon: "⏹", durationMs: 1400 }
       );
     }
@@ -381,8 +381,8 @@ export function createStudyCoachController(deps) {
     checkpointErrors = [];
     showToast(
       isEn()
-        ? "Live YIN Checkpoints armed — play on your Oud!"
-        : "Checkpoints ao vivo (YIN) armados — toque no Oud!",
+        ? "Live pitch check ready — play on your Oud!"
+        : "Teste de afinação pronto — toque no seu Oud!",
       { type: "success", icon: "🎯", durationMs: 2000 }
     );
   }
@@ -434,7 +434,7 @@ export function createStudyCoachController(deps) {
         showToast(
           isEn()
             ? `Checkpoints done! Avg precision ±${avg.toFixed(1)}¢`
-            : `Checkpoints concluídos! Precisão média ±${avg.toFixed(1)}¢`,
+            : `Teste concluído! Precisão média ±${avg.toFixed(1)}¢`,
           { type: "success", icon: "✓", durationMs: 2600 }
         );
       }
@@ -518,12 +518,12 @@ export function createStudyCoachController(deps) {
     const listeningNow = Boolean(deps.isPitchListening?.());
     const savedStat = statsMap[lesId] || null;
 
-    const phasesPt = ["1/3 Afinação & Escala (3m)", "2/3 Posição & Técnica (4m)", "3/3 Sayr & Improviso (3m)"];
+    const phasesPt = ["1/3 Afinação & Escala (3m)", "2/3 Posição & Risha (4m)", "3/3 Fraseado & Improviso (3m)"];
     const phasesEn = ["1/3 Tuning & Scale (3m)", "2/3 Position & Technique (4m)", "3/3 Sayr & Improvisation (3m)"];
     const phaseLbl = en ? phasesEn[warmup.phaseIdx] : phasesPt[warmup.phaseIdx];
 
-    const cpLabelsPt = ["Qarar", "Microtom / 3ª", "Frase / Cadência"];
-    const cpLabelsEn = ["Qarar", "Microtone / 3rd", "Phrase / Cadence"];
+    const cpLabelsPt = ["Nota Base", "Microtom / 3ª", "Frase Final"];
+    const cpLabelsEn = ["Root Note", "Microtone / 3rd", "Closing Phrase"];
     const cpLabels = en ? cpLabelsEn : cpLabelsPt;
 
     const cpAvg = checkpointErrors.length
@@ -541,7 +541,7 @@ export function createStudyCoachController(deps) {
     const cpMetaHtml = cpAvg !== null
       ? `<span class="sa-cp-metric">±${cpAvg.toFixed(1)}¢ ${en ? "avg" : "méd."}</span>`
       : (!listeningNow
-        ? `<button type="button" id="sa-btn-open-mic-from-cp" class="sa-mini-chip">🎙 ${en ? "Enable YIN" : "Ligar YIN"}</button>`
+        ? `<button type="button" id="sa-btn-open-mic-from-cp" class="sa-mini-chip">🎙 ${en ? "Enable Mic" : "Ligar Escuta"}</button>`
         : "");
 
     const speedButtonsHtml = CALL_RESP_SPEEDS.map((sp) => `
@@ -565,7 +565,7 @@ export function createStudyCoachController(deps) {
       const summaryHtml = callResp.lastSummary
         ? `<span class="sa-cp-metric">${en ? "Last" : "Último"}: ${callResp.lastSummary.hits}/${callResp.lastSummary.total}${callResp.lastSummary.avgCents !== null ? ` · ±${callResp.lastSummary.avgCents.toFixed(1)}¢` : ""}</span>`
         : (!listeningNow
-          ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">🎙 ${en ? "Score with YIN" : "Pontuar c/ YIN"}</button>`
+          ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">🎙 ${en ? "Score Live" : "Avaliar ao Vivo"}</button>`
           : "");
 
       callRespBarHtml = `
@@ -587,7 +587,7 @@ export function createStudyCoachController(deps) {
     }
 
     const statBadgeHtml = savedStat && savedStat.bestAvgCents !== null
-      ? `<span class="sa-coach-stat-pill" title="${en ? "Best YIN average precision on this lesson" : "Melhor precisão média YIN nesta lição"}">🎯 ±${savedStat.bestAvgCents}¢</span>`
+      ? `<span class="sa-coach-stat-pill" title="${en ? "Best live pitch precision on this lesson" : "Melhor precisão de afinação nesta lição"}">🎯 ±${savedStat.bestAvgCents}¢</span>`
       : "";
 
     const isCoachOpen = coachExpanded || cpArmed || Boolean(callResp?.active) || Boolean(warmup?.active);
@@ -600,17 +600,21 @@ export function createStudyCoachController(deps) {
       : (cpArmed ? "yin" : (warmup?.active ? "warmup" : activeDrillTab));
 
     const drillTabs = [
-      { id: "etude", icon: "🏋️", pt: "Estudo de Risha", en: "Risha Etude" },
-      { id: "callresp", icon: "🔁", pt: "Call & Response", en: "Call & Response" },
-      { id: "yin", icon: "🎙", pt: "Checkpoints YIN", en: "YIN Checkpoints" },
-      { id: "warmup", icon: "🎧", pt: "A/B & Aquecimento", en: "A/B & Warm-up" }
+      { id: "etude", icon: "🪶", pt: "Treino de Risha", en: "Risha Practice", subPt: "Padrões ↓/↑ e ritmo", subEn: "Down/up Risha patterns" },
+      { id: "callresp", icon: "🔁", pt: "Ouça e Repita", en: "Listen & Repeat", subPt: "Imite frases no Oud", subEn: "Echo short phrases" },
+      { id: "yin", icon: "🎙", pt: "Testar Afinação", en: "Live Pitch Check", subPt: "Checagem ao vivo", subEn: "Real-time intonation" },
+      { id: "warmup", icon: "🎧", pt: "Ouvido & Aquecimento", en: "Ear & Warm-up", subPt: "Contraste A/B e 10m", subEn: "A/B ear & 10m routine" }
     ];
 
     const drillSwitcherHtml = `
       <div class="sa-drill-switcher" role="tablist" aria-label="${en ? "Guided practice exercise" : "Exercício de prática guiada"}">
         ${drillTabs.map((dt) => `
-          <button type="button" class="sa-mini-chip ${curDrill === dt.id ? "is-active" : ""}" data-sa-drill="${dt.id}" role="tab" aria-selected="${curDrill === dt.id ? "true" : "false"}">
-            ${dt.icon} ${en ? dt.en : dt.pt}
+          <button type="button" class="sa-drill-card-btn ${curDrill === dt.id ? "is-active" : ""}" data-sa-drill="${dt.id}" role="tab" aria-selected="${curDrill === dt.id ? "true" : "false"}">
+            <span class="sa-drill-card-icon" aria-hidden="true">${dt.icon}</span>
+            <span class="sa-drill-card-meta">
+              <strong>${en ? dt.en : dt.pt}</strong>
+              <small>${en ? dt.subEn : dt.subPt}</small>
+            </span>
           </button>
         `).join("")}
       </div>
@@ -620,64 +624,104 @@ export function createStudyCoachController(deps) {
 
     const callRespPanelHtml = `
       <div class="sa-drill-panel" ${curDrill === "callresp" ? "" : "hidden"}>
-        <div class="sa-cr-controls-row">
-          <button type="button" id="sa-btn-call-resp" class="sa-mini-chip ${callResp.active ? "is-active" : ""}">
-            ${callResp.active ? (en ? "⏹ Stop Call & Response" : "⏹ Parar Call & Response") : (en ? "🔁 Start Call & Response" : "🔁 Iniciar Call & Response")}
-          </button>
-          <div class="sa-cr-speeds" role="group" aria-label="${en ? "Call and Response speed" : "Velocidade"}">
-            ${speedButtonsHtml}
+        <div class="sa-drill-panel-head">
+          <div class="sa-drill-panel-title">
+            <strong>🔁 ${en ? "Listen & Repeat" : "Ouça e Repita"}</strong>
+            <small>${en ? "Listen to a short phrase from this lesson and play it back on your Oud." : "Ouça uma frase curta desta lição e responda no seu Oud no tempo indicado."}</small>
           </div>
-          ${!listeningNow ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">🎙 ${en ? "Score with YIN" : "Pontuar c/ YIN"}</button>` : ""}
+          <div class="sa-cr-controls-row">
+            <button type="button" id="sa-btn-call-resp" class="sa-drill-primary-btn ${callResp.active ? "is-active" : ""}">
+              ${callResp.active ? (en ? "⏹ Stop" : "⏹ Parar") : (en ? "▶ Start Exercise" : "▶ Iniciar Exercício")}
+            </button>
+            <div class="sa-cr-speeds" role="group" aria-label="${en ? "Playback speed" : "Velocidade"}">
+              ${speedButtonsHtml}
+            </div>
+            ${!listeningNow ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">🎙 ${en ? "Score Live" : "Avaliar ao Vivo"}</button>` : ""}
+          </div>
         </div>
-        ${callRespBarHtml || `<p class="sa-empty-hint" style="margin:6px 0 0;">${en ? "Plays a 4-note modal motif and opens a timed response window on your Oud." : "Toca um motivo modal curto e abre uma janela de resposta no seu Oud."}</p>`}
+        ${callRespBarHtml || ""}
       </div>
     `;
 
     const yinPanelHtml = `
       <div class="sa-drill-panel" ${curDrill === "yin" ? "" : "hidden"}>
-        <div class="sa-cr-controls-row">
-          <button type="button" id="sa-btn-cp-live" class="sa-mini-chip ${cpArmed ? "is-active" : ""}">
-            🎯 ${cpArmed ? (en ? "⏹ Stop YIN Check" : "⏹ Parar Checagem") : (en ? "🎯 Arm YIN Checkpoints" : "🎯 Armar Checkpoints YIN")}
-          </button>
-          ${cpMetaHtml}
-          ${statBadgeHtml}
+        <div class="sa-drill-panel-head">
+          <div class="sa-drill-panel-title">
+            <strong>🎙 ${en ? "Live Pitch Check" : "Testar Afinação ao Vivo"}</strong>
+            <small>${en ? "Play the 3 key checkpoints of this lesson and check your average accuracy." : "Toque os 3 pontos-chave desta lição para acompanhar sua precisão em tempo real."}</small>
+          </div>
+          <div class="sa-cr-controls-row">
+            <button type="button" id="sa-btn-cp-live" class="sa-drill-primary-btn ${cpArmed ? "is-active" : ""}">
+              ${cpArmed ? (en ? "⏹ Stop Check" : "⏹ Parar Teste") : (en ? "🎯 Start Check" : "🎯 Iniciar Teste")}
+            </button>
+            ${cpMetaHtml}
+            ${statBadgeHtml}
+          </div>
         </div>
-        <div class="sa-cp-bar" style="margin-top:8px;">${cpChipsHtml}</div>
+        <div class="sa-cp-bar">${cpChipsHtml}</div>
       </div>
     `;
 
     const warmupPanelHtml = `
       <div class="sa-drill-panel" ${curDrill === "warmup" ? "" : "hidden"}>
-        <div class="sa-cr-controls-row">
-          <button type="button" class="sa-mini-chip" data-sa-ab="A">🔊 A · b3</button>
-          <button type="button" class="sa-mini-chip" data-sa-ab="B">🔊 B · 3-</button>
-          <button type="button" id="sa-btn-warmup-10" class="sa-mini-chip ${warmup.active ? "is-active" : ""}">
-            ⏱ ${warmup.active ? `${formatMmSs(warmup.remainingSec)} · ${phaseLbl}` : (en ? "Start 10m Warm-up" : "Iniciar Aquecimento 10m")}
-          </button>
+        <div class="sa-drill-panel-head">
+          <div class="sa-drill-panel-title">
+            <strong>🎧 ${en ? "Ear Comparison & 10-Minute Warm-up" : "Comparação de Ouvido & Aquecimento (10 min)"}</strong>
+            <small>${en ? "Compare a minor 3rd (A) against a neutral quarter-tone 3rd (B), or run the guided 10-minute session." : "Compare a terça menor (A) com a terça neutra microtonal (B) ou siga o aquecimento guiado em 3 blocos."}</small>
+          </div>
+          <div class="sa-cr-controls-row">
+            <button type="button" class="sa-mini-chip" data-sa-ab="A">🔊 A · b3</button>
+            <button type="button" class="sa-mini-chip" data-sa-ab="B">🔊 B · 3-</button>
+            <button type="button" id="sa-btn-warmup-10" class="sa-drill-primary-btn ${warmup.active ? "is-active" : ""}">
+              ⏱ ${warmup.active ? `${formatMmSs(warmup.remainingSec)} · ${phaseLbl}` : (en ? "Start 10m Warm-up" : "Iniciar Aquecimento 10m")}
+            </button>
+          </div>
         </div>
       </div>
     `;
 
+    const safeNoteHtml = String(noteText)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+
     const masteryAndNoteHtml = `
-      <div class="sa-coach-progress-box">
-        <div class="sa-coach-mastery-row">
-          <span class="sa-toolbar-label">${en ? "Mastery" : "Domínio"}</span>
-          <div class="sa-coach-mastery-group" role="group" aria-label="${en ? "Mastery stage" : "Estágio de domínio"}">
-            <button type="button" class="sa-mini-chip ${stage === MASTERY_STAGES.STARTED ? "is-active" : ""}" data-sa-mastery="STARTED">${en ? "Started" : "Iniciado"}</button>
-            <button type="button" class="sa-mini-chip ${stage === MASTERY_STAGES.PRACTICING ? "is-active" : ""}" data-sa-mastery="PRACTICING">${en ? "Practicing" : "Em Prática"}</button>
-            <button type="button" class="sa-mini-chip ${stage === MASTERY_STAGES.MASTERED ? "is-active" : ""}" data-sa-mastery="MASTERED">${en ? "Mastered" : "Dominado"}</button>
+      <div class="sa-progress-layout">
+        <div class="sa-progress-col sa-progress-col-status">
+          <div class="sa-progress-heading">
+            <strong>${en ? "Mastery Stage" : "Meu Nível nesta Lição"}</strong>
+            <small>${en ? "Track how comfortable you feel playing this lesson." : "Marque em que etapa você está para acompanhar sua evolução."}</small>
           </div>
-          ${statBadgeHtml}
+          <div class="sa-mastery-segmented" role="group" aria-label="${en ? "Mastery stage" : "Estágio de domínio"}">
+            <button type="button" class="sa-mastery-seg-btn ${stage === MASTERY_STAGES.STARTED ? "is-active" : ""}" data-sa-mastery="STARTED">
+              <span>🌱</span><span>${en ? "Started" : "Iniciado"}</span>
+            </button>
+            <button type="button" class="sa-mastery-seg-btn ${stage === MASTERY_STAGES.PRACTICING ? "is-active" : ""}" data-sa-mastery="PRACTICING">
+              <span>🪕</span><span>${en ? "Practicing" : "Em Prática"}</span>
+            </button>
+            <button type="button" class="sa-mastery-seg-btn ${stage === MASTERY_STAGES.MASTERED ? "is-active" : ""}" data-sa-mastery="MASTERED">
+              <span>✦</span><span>${en ? "Mastered" : "Dominado"}</span>
+            </button>
+          </div>
+          <div class="sa-progress-stat-row">
+            ${statBadgeHtml || `<span class="sa-progress-stat-muted">${en ? "Complete a live pitch check in Practice to log your accuracy here." : "Faça um teste de afinação na aba Praticar para registrar sua precisão aqui."}</span>`}
+          </div>
         </div>
-        <div class="sa-coach-note-row" style="margin-top:8px;">
-          <input
-            type="text"
+
+        <div class="sa-progress-col sa-progress-col-notes">
+          <div class="sa-progress-heading sa-progress-heading-inline">
+            <div>
+              <label for="sa-lesson-note-input"><strong>✎ ${en ? "Personal Lesson Notes" : "Minhas Anotações da Lição"}</strong></label>
+              <small>${en ? "Saved automatically on this device." : "Salvo automaticamente neste dispositivo."}</small>
+            </div>
+          </div>
+          <textarea
             id="sa-lesson-note-input"
-            class="sa-coach-note-input"
-            maxlength="400"
-            value="${String(noteText).replace(/"/g, "&quot;")}"
-            placeholder="${en ? "Personal practice note for this lesson..." : "Anotação pessoal desta lição (ex.: BPM, dedo 2 no quarto de tom)..."}"
-          />
+            class="sa-coach-note-textarea"
+            rows="4"
+            maxlength="600"
+            placeholder="${en ? "Write your tempo, Risha observations, fingerings, or reminders for next practice..." : "Anote seu BPM ideal, observações de Risha, dedilhado ou lembretes para o próximo estudo..."}"
+          >${safeNoteHtml}</textarea>
         </div>
       </div>
     `;
@@ -751,7 +795,7 @@ export function createStudyCoachController(deps) {
       deps.onOpenLivePitch?.();
     });
 
-    const noteInp = /** @type {HTMLInputElement | null} */ (strip.querySelector("#sa-lesson-note-input"));
+    const noteInp = /** @type {HTMLTextAreaElement | HTMLInputElement | null} */ (strip.querySelector("#sa-lesson-note-input"));
     if (noteInp) {
       noteInp.addEventListener("change", () => {
         setLessonNote(lesId, noteInp.value);
@@ -831,7 +875,7 @@ export function buildLessonAcousticCheckpoints(lesson, struct, rootQ = 0) {
   return [
     {
       id: "cp_qarar",
-      labelPt: `Sustentar Qarar (${degrees[0] || "1"})`,
+      labelPt: `Sustentar Nota Base (${degrees[0] || "1"})`,
       labelEn: `Hold Qarar (${degrees[0] || "1"})`,
       targetPcq: toPcq(intervals[0] ?? 0),
       toleranceCents: 15,
@@ -853,7 +897,7 @@ export function buildLessonAcousticCheckpoints(lesson, struct, rootQ = 0) {
     },
     {
       id: "cp_ghammaz",
-      labelPt: `Alcançar pivô / Ghammaz (+${ghammazQ}q)`,
+      labelPt: `Alcançar nota de apoio / Ghammaz (+${ghammazQ}q)`,
       labelEn: `Reach pivot / Ghammaz (+${ghammazQ}q)`,
       targetPcq: toPcq(ghammazQ),
       toleranceCents: 18,

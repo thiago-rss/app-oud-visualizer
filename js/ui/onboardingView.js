@@ -1,11 +1,9 @@
 // @ts-check
 /**
- * onboardingView.js — Tour Opcional de 3 Passos na Primeira Visita (v3.21.0)
+ * onboardingView.js — Tutorial Interativo do Oud Visualizer (6 Passos · PT / EN)
  *
- * Apresenta os 3 fluxos centrais do Estúdio 24-TET sem poluir a tela inicial:
- * 1. Braço Vivo, Cravelhas & 4 Modos de Clareza
- * 2. Escuta 24-TET (Mic / Linha DI), Estrobo ±4¢ & Call & Response
- * 3. Guia de Estudos (51 lições), Perfis de Estúdio & Busca ⌘K
+ * Acessível na primeira visita e a qualquer momento pelo menu ⋯ ("Como usar o app").
+ * Apresenta o estúdio em linguagem acessível, preservando o termo Risha.
  */
 
 export const ONBOARDING_STORAGE_KEY = "oud_onboarding_done_v1";
@@ -38,85 +36,210 @@ function markOnboardingCompleted() {
  */
 export function createOnboardingController(deps) {
   let stepIdx = 0;
+  /** @type {Element | null} */
+  let highlightedEl = null;
+  /** @type {((ev: KeyboardEvent) => void) | null} */
+  let keydownHandler = null;
 
   const isEn = () => deps.getState?.()?.lang === "en";
+
+  function clearTargetHighlight() {
+    if (highlightedEl) {
+      highlightedEl.classList.remove("sa-tutorial-highlight");
+      highlightedEl = null;
+    }
+  }
+
+  /**
+   * @param {string | null} selector
+   */
+  function applyTargetHighlight(selector) {
+    clearTargetHighlight();
+    if (!selector || typeof document === "undefined") return;
+    const el = document.querySelector(selector);
+    if (!el) return;
+    highlightedEl = el;
+    el.classList.add("sa-tutorial-highlight");
+  }
 
   function getSteps() {
     const en = isEn();
     return [
       {
-        icon: "🪕",
-        title: en ? "1/3 · Interactive Neck & Clarity" : "1/3 · Braço Vivo & Clareza",
+        icon: "🎛️",
+        shortLabel: en ? "Controls" : "Controles",
+        title: en ? "Choose Tuning, Scale & Rhythm" : "Escolha Afinação, Escala e Ritmo",
         body: en
-          ? "Click any string or peg on the Oud to hear 24-TET physical synthesis. Double-click a note to set it as your new Qarar (tonic) and switch between Free, Position, 1st Octave and Full Neck."
-          : "Clique em qualquer ponto do braço ou nas cravelhas do cabeçote para ouvir a síntese física 24-TET. Dê duplo clique em uma nota para defini-la como tônica (Qarar) e alterne entre Livre, Posição, 1ª Oitava e Espelho Todo.",
+          ? "Use the top control bar to pick your Oud tuning, choose a root note, explore scales (Maqamat), blocks (Ajnas) or chords, adjust hand position, and turn on rhythmic accompaniment."
+          : "Na barra superior de controles você escolhe a afinação do seu Oud, define a Nota Base, explora escalas (Maqamat), blocos ou acordes, ajusta a posição da mão e liga o ritmo de acompanhamento.",
+        tip: en
+          ? "Click any of the 4 cards in the top bar to open its options without leaving the neck."
+          : "Clique em qualquer um dos 4 blocos da barra superior para abrir as opções sem sair da visão do braço.",
+        highlightSelector: ".command-bar-shell",
+        ctaLabel: null,
+        ctaAction: null
+      },
+      {
+        icon: "🪕",
+        shortLabel: en ? "Neck" : "Braço",
+        title: en ? "Explore the Interactive Neck & Pegs" : "Explore o Braço Interativo e as Cravelhas",
+        body: en
+          ? "Click any note on the neck or any tuning peg on the headstock to hear the Oud sound. Double-click any note to set it as the new Root Note and isolate a 1-octave path."
+          : "Clique em qualquer nota no braço ou nas cravelhas do cabeçote para ouvir o som do Oud. Dê duplo clique em uma nota para defini-la como nova Nota Base e ver um caminho claro de 1 oitava.",
+        tip: en
+          ? "Use the bar above the neck to switch between Free Mode, Position, 1st Octave, and Full Neck."
+          : "Use os botões acima do braço para alternar entre Modo Livre, Posição, 1ª Oitava e Espelho Todo.",
+        highlightSelector: "#oud-neck",
+        ctaLabel: null,
+        ctaAction: null
+      },
+      {
+        icon: "🎼",
+        shortLabel: en ? "Staff & Audio" : "Partitura & Som",
+        title: en ? "Sheet Music, Drone & Rhythms" : "Partitura, Drone e Acompanhamento Rítmico",
+        body: en
+          ? "Toggle the interactive sheet music whenever you want to connect notes on the staff with fingerings on the neck. Turn on the continuous reference note (Drone) and rhythmic cycles to train your ear and timing."
+          : "Ative ou oculte a partitura interativa quando quiser relacionar cada nota escrita com o ponto exato no braço. Ligue o Drone (nota contínua de referência) e os ritmos para treinar ouvido e pulsação.",
+        tip: en
+          ? "Click a note directly on the staff to highlight every place it appears on the neck."
+          : "Clique em uma nota na partitura para destacar automaticamente todos os lugares onde ela aparece no braço.",
+        highlightSelector: "#staff-stage-box",
         ctaLabel: null,
         ctaAction: null
       },
       {
         icon: "🎙",
-        title: en ? "2/3 · Live 24-TET Pitch, Line DI & Call & Response" : "2/3 · Escuta 24-TET, Linha DI & Call & Response",
+        shortLabel: en ? "Tuner" : "Afinador",
+        title: en ? "Tuner & Real-Time Pitch Listener" : "Afinador e Escuta ao Vivo do Seu Oud",
         body: en
-          ? "Play your real Oud via microphone or USB interface (Line DI). Track quarter-tones with the ±4¢ Strobe, low-string stabilizer, and live YIN Checkpoints + Call & Response."
-          : "Toque seu Oud real pelo microfone ou interface USB (Modo Linha DI). Valide quartos de tom no Estrobo ±4¢ com estabilizador de bordões, Checkpoints YIN e Call & Response em 3 velocidades.",
-        ctaLabel: en ? "Open Live Pitch / Tuner" : "Abrir Escuta 24-TET",
+          ? "Play your real Oud using your microphone or a cable/audio interface. Tune all 6 courses, check quarter-tones against the active scale, and use the fine precision gauge (±4¢) for accurate intonation."
+          : "Toque seu Oud real pelo microfone ou por cabo/interface de áudio. Afine as 6 ordens, confira a afinação dos quartos de tom na escala escolhida e acompanhe o indicador de precisão fina (±4¢).",
+        tip: en
+          ? "Using headphones helps keep the Drone and Rhythm from bleeding into the microphone."
+          : "Se estiver usando microfone junto com Drone ou Ritmo, prefira fones de ouvido para leitura mais limpa.",
+        highlightSelector: "#btn-header-menu",
+        ctaLabel: en ? "Open Tuner & Live Pitch" : "Abrir Afinador ao Vivo",
         ctaAction: () => deps.onOpenLivePitch?.()
       },
       {
         icon: "🎓",
-        title: en ? "3/3 · 51-Lesson Study Guide, Studio Profiles & ⌘K" : "3/3 · Guia (51 Lições), Perfis de Estúdio & ⌘K",
+        shortLabel: en ? "Study" : "Estudos",
+        title: en ? "Guided Lessons, Risha Practice & Notes" : "Guia de Estudos, Treino de Risha e Progresso",
         body: en
-          ? "Follow the 17-chapter progressive curriculum with physical tuning lock, spaced review and direct lesson links. Press ⌘K (or /) anytime to jump to any Maqam, profile, or diagnostics."
-          : "Explore os 17 capítulos progressivos com trava de afinação física, revisão espaçada e links diretos de aula. Use ⌘K (ou /) a qualquer momento para saltar para qualquer Maqam, Perfil de Estúdio ou Diagnóstico.",
-        ctaLabel: en ? "Open Study Guide" : "Ir para o Guia de Estudos",
+          ? "In the Study Guide at the bottom, each lesson has 3 organized tabs: Lesson Guide (mission and deep dive), Practice (Risha patterns, Listen & Repeat, Live Pitch Check, and 10m warm-up), and My Progress (mastery stage and personal notes)."
+          : "No Guia de Estudos abaixo do braço, cada lição reúne 3 abas: Guia da Lição (missão e aprofundamento), Praticar (Treino de Risha, Ouça e Repita, Testar Afinação e aquecimento) e Meu Progresso (nível e anotações pessoais).",
+        tip: en
+          ? "Click '▶ Apply to Oud' in any lesson to set up the scale, position, and rhythm automatically."
+          : "Clique em '▶ Aplicar no Oud' em qualquer lição para configurar escala, posição e ritmo automaticamente.",
+        highlightSelector: ".studio-deck",
+        ctaLabel: en ? "Go to Study Guide" : "Ir para o Guia de Estudos",
         ctaAction: () => deps.onOpenStudyTab?.()
+      },
+      {
+        icon: "✨",
+        shortLabel: en ? "Shortcuts" : "Atalhos",
+        title: en ? "Quick Search, Focus Mode & Menu ⋯" : "Busca Rápida, Modo Imersivo e Menu ⋯",
+        body: en
+          ? "Press ⌘K (or /) anytime to jump straight to any scale, lesson, or tool. Press F for distraction-free Focus Mode, or Esc to stop all audio immediately. You can reopen this tutorial anytime from the ⋯ menu at the top right."
+          : "Pressione ⌘K (ou /) para ir direto a qualquer escala, lição ou ferramenta. Use F para entrar no Modo Imersivo sem distrações e Esc para parar todo o áudio. Sempre que quiser rever este guia, abra o menu ⋯ no canto superior direito.",
+        tip: en
+          ? "In the ⋯ menu you also find the Glossary, Themes, Language (PT | EN), and Keyboard Shortcuts."
+          : "No menu ⋯ você também encontra o Glossário Musical, Temas, Idioma (PT | EN) e Atalhos de Teclado.",
+        highlightSelector: "#btn-header-menu",
+        ctaLabel: en ? "Open Quick Search (⌘K)" : "Abrir Busca Rápida (⌘K)",
+        ctaAction: () => deps.onOpenPalette?.()
       }
     ];
   }
 
   function close(markDone = true) {
     if (markDone) markOnboardingCompleted();
+    clearTargetHighlight();
+    if (keydownHandler && typeof document !== "undefined") {
+      document.removeEventListener("keydown", keydownHandler);
+      keydownHandler = null;
+    }
     document.getElementById("sa-onboarding-modal")?.remove();
   }
 
   function open(startAt = 0) {
     if (typeof document === "undefined" || !document.body) return;
-    stepIdx = Math.max(0, Math.min(2, startAt));
-    document.getElementById("sa-onboarding-modal")?.remove();
+    close(false);
+
+    const totalSteps = getSteps().length;
+    stepIdx = Math.max(0, Math.min(totalSteps - 1, startAt));
 
     const modal = document.createElement("div");
     modal.id = "sa-onboarding-modal";
-    modal.className = "sa-modal-backdrop";
+    modal.className = "sa-modal-backdrop sa-tutorial-backdrop";
     document.body.appendChild(modal);
 
     const render = () => {
       const en = isEn();
       const steps = getSteps();
-      const step = steps[stepIdx];
-      const dotsHtml = steps
-        .map((_, idx) => `<span class="sa-onb-dot ${idx === stepIdx ? "is-active" : ""}" aria-hidden="true"></span>`)
+      const step = steps[stepIdx] || steps[0];
+      const pct = Math.round(((stepIdx + 1) / steps.length) * 100);
+
+      applyTargetHighlight(step.highlightSelector);
+
+      const stepPillsHtml = steps
+        .map((st, idx) => `
+          <button
+            type="button"
+            class="sa-tut-step-pill ${idx === stepIdx ? "is-active" : ""} ${idx < stepIdx ? "is-visited" : ""}"
+            data-tut-step="${idx}"
+            aria-current="${idx === stepIdx ? "step" : "false"}"
+          >
+            <span class="sa-tut-step-num">${idx + 1}</span>
+            <span class="sa-tut-step-lbl">${st.shortLabel}</span>
+          </button>
+        `)
         .join("");
 
       modal.innerHTML = `
-        <div class="sa-modal-card sa-onb-card" role="dialog" aria-modal="true" aria-labelledby="sa-onb-title">
-          <div class="sa-modal-header">
-            <h3 id="sa-onb-title">${step.icon} ${step.title}</h3>
+        <div class="sa-modal-card sa-onb-card sa-tutorial-card" role="dialog" aria-modal="true" aria-labelledby="sa-onb-title">
+          <div class="sa-modal-header sa-tutorial-header">
+            <div class="sa-tutorial-title-wrap">
+              <span class="sa-tutorial-kicker">
+                🧭 ${en ? "Interactive Tutorial" : "Tutorial Interativo"} · ${stepIdx + 1}/${steps.length}
+              </span>
+              <h3 id="sa-onb-title">${step.icon} ${step.title}</h3>
+            </div>
             <button type="button" class="sa-modal-close" id="sa-onb-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
           </div>
-          <div class="sa-modal-body sa-onb-body">
+
+          <div class="sa-tutorial-progress-track" aria-hidden="true">
+            <div class="sa-tutorial-progress-fill" style="width:${pct}%"></div>
+          </div>
+
+          <div class="sa-tutorial-steps-nav" role="tablist" aria-label="${en ? "Tutorial steps" : "Passos do tutorial"}">
+            ${stepPillsHtml}
+          </div>
+
+          <div class="sa-modal-body sa-onb-body sa-tutorial-body">
             <p class="sa-onb-text">${step.body}</p>
+
+            ${step.tip ? `
+              <div class="sa-tutorial-tip">
+                <strong>💡 ${en ? "Tip:" : "Dica:"}</strong> ${step.tip}
+              </div>
+            ` : ""}
+
             ${step.ctaLabel ? `
               <div class="sa-onb-quick">
                 <button type="button" class="sa-pill-btn" id="sa-onb-cta">${step.ctaLabel}</button>
               </div>
             ` : ""}
+
             <div class="sa-onb-footer">
-              <div class="sa-onb-dots">${dotsHtml}</div>
+              <span class="sa-tutorial-kbd-hint">
+                ${en ? "Use ← → keys or Esc to close" : "Use as setas ← → ou Esc para fechar"}
+              </span>
               <div class="sa-onb-nav">
-                <button type="button" class="sa-mini-chip" id="sa-onb-skip">${en ? "Skip" : "Pular"}</button>
+                <button type="button" class="sa-mini-chip" id="sa-onb-skip">${en ? "Close" : "Fechar"}</button>
                 ${stepIdx > 0 ? `<button type="button" class="sa-mini-chip" id="sa-onb-prev">← ${en ? "Back" : "Voltar"}</button>` : ""}
                 <button type="button" class="sa-pill-btn is-active" id="sa-onb-next">
-                  ${stepIdx < steps.length - 1 ? (en ? "Next →" : "Próximo →") : (en ? "Start Playing" : "Começar a Tocar")}
+                  ${stepIdx < steps.length - 1 ? (en ? "Next →" : "Próximo →") : (en ? "Start Exploring" : "Começar a Explorar")}
                 </button>
               </div>
             </div>
@@ -143,10 +266,41 @@ export function createOnboardingController(deps) {
         close(true);
         fn?.();
       });
+      modal.querySelectorAll("[data-tut-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const nextIdx = Number(btn.getAttribute("data-tut-step"));
+          if (Number.isInteger(nextIdx) && nextIdx >= 0 && nextIdx < steps.length) {
+            stepIdx = nextIdx;
+            render();
+          }
+        });
+      });
 
       const primaryBtn = /** @type {HTMLElement | null} */ (modal.querySelector("#sa-onb-next"));
       primaryBtn?.focus();
     };
+
+    keydownHandler = (ev) => {
+      if (!document.getElementById("sa-onboarding-modal")) return;
+      if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        const maxIdx = getSteps().length - 1;
+        if (stepIdx < maxIdx) {
+          stepIdx += 1;
+          render();
+        }
+      } else if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        if (stepIdx > 0) {
+          stepIdx -= 1;
+          render();
+        }
+      } else if (ev.key === "Escape") {
+        ev.preventDefault();
+        close(true);
+      }
+    };
+    document.addEventListener("keydown", keydownHandler);
 
     modal.addEventListener("click", (ev) => {
       if (ev.target === modal) close(true);

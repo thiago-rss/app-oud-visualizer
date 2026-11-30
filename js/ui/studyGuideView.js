@@ -312,7 +312,7 @@ function buildTechnicalEtudesHtml(lesson, isEn) {
     <div class="study-etude-box">
       <div class="study-etude-top">
         <div>
-          <div class="study-etude-kicker">🏋️ ${isEn ? "Procedural Technical Etude" : "Estudo Técnico Procedural"} · ${spec.title}</div>
+          <div class="study-etude-kicker">🏋️ ${isEn ? "Risha Exercise" : "Exercício de Risha"} · ${spec.title}</div>
           <div class="study-etude-sub">${spec.subtitle}</div>
         </div>
         <div class="segmented-pills">
@@ -444,9 +444,9 @@ function renderStudyGuidePane() {
   isStudyDossierOpen = prevDossierOpen;
 
   const mainTabsMeta = [
-    { id: "lesson", icon: "📖", pt: "Aula & Dossiê", en: "Lesson & Dossier" },
-    { id: "practice", icon: "🎯", pt: "Prática Guiada", en: "Guided Practice" },
-    { id: "notes", icon: "✎", pt: "Progresso & Notas", en: "Progress & Notes" }
+    { id: "lesson", icon: "📖", pt: "Guia da Lição", en: "Lesson Guide" },
+    { id: "practice", icon: "🎯", pt: "Praticar", en: "Practice" },
+    { id: "notes", icon: "✎", pt: "Meu Progresso", en: "My Progress" }
   ];
   const mainTabsHtml = mainTabsMeta.map(tb => `
     <button type="button" class="study-subtab-btn ${activeStudySubTab === tb.id ? "is-active" : ""}" data-study-subtab="${tb.id}" role="tab" aria-selected="${activeStudySubTab === tb.id ? "true" : "false"}">
@@ -456,35 +456,37 @@ function renderStudyGuidePane() {
   `).join("");
 
   const lessonBodyHtml = locLesson && currentLesson ? `
-    <div class="study-read-switch">
-      <button type="button" class="sa-mini-chip ${lessonReadMode === "mission" ? "is-active" : ""}" data-lesson-read="mission">
-        🪕 ${isEn ? "Practical Mission" : "Missão Prática"}
-      </button>
-      <button type="button" class="sa-mini-chip ${lessonReadMode === "dossier" ? "is-active" : ""}" data-lesson-read="dossier">
-        📚 ${isEn ? "Theory Dossier" : "Dossiê Teórico"}
-      </button>
+    <div class="study-read-toolbar">
+      <div class="study-read-switch" role="tablist" aria-label="${isEn ? "Lesson reading view" : "Modo de leitura da lição"}">
+        <button type="button" class="study-read-pill ${lessonReadMode === "mission" ? "is-active" : ""}" data-lesson-read="mission" role="tab" aria-selected="${lessonReadMode === "mission" ? "true" : "false"}">
+          <span>🪕</span> <span>${isEn ? "Practical Mission" : "Missão Prática"}</span>
+        </button>
+        <button type="button" class="study-read-pill ${lessonReadMode === "dossier" ? "is-active" : ""}" data-lesson-read="dossier" role="tab" aria-selected="${lessonReadMode === "dossier" ? "true" : "false"}">
+          <span>📚</span> <span>${isEn ? "Deep Dive" : "Aprofundamento"}</span>
+        </button>
+      </div>
+      <div class="study-read-links">
+        <button type="button" class="ghost-btn compact-btn btn-study-glossary" data-term="${currentLesson.glossaryTerm}">
+          📖 ${isEn ? "Glossary" : "Ver no Glossário"}
+        </button>
+        ${currentLesson.openRadarHint ? `
+          <button type="button" class="ghost-btn compact-btn btn-study-open-radar">
+            🧭 ${isEn ? "Related Scales" : "Escalas Vizinhas"}
+          </button>
+        ` : ""}
+      </div>
     </div>
 
     ${lessonReadMode === "mission" ? `
       <div class="study-mission-grid">
-        <div class="study-mission-card">
-          <div class="study-mission-label">🪕 ${isEn ? "What to practice on the Oud" : "O que praticar no espelho"}</div>
+        <article class="study-mission-card is-task">
+          <div class="study-mission-label">🪕 ${isEn ? "What to practice on the Oud" : "O que praticar no braço"}</div>
           <p>${locLesson.task}</p>
-        </div>
-        <div class="study-mission-card">
-          <div class="study-mission-label">👂 ${isEn ? "Ear & technique tip" : "Dica de ouvido & técnica"}</div>
+        </article>
+        <article class="study-mission-card is-ear">
+          <div class="study-mission-label">👂 ${isEn ? "Ear & technique tip" : "Dica de ouvido e técnica"}</div>
           <p>${locLesson.earTip}</p>
-        </div>
-      </div>
-      <div class="study-mission-footer">
-        <button type="button" class="ghost-btn compact-btn btn-study-glossary" data-term="${currentLesson.glossaryTerm}">
-          📖 ${isEn ? "Glossary Term" : "Ver no Glossário"}
-        </button>
-        ${currentLesson.openRadarHint ? `
-          <button type="button" class="ghost-btn compact-btn btn-study-open-radar">
-            🧭 ${isEn ? "Modulation Radar" : "Radar de Modulação"}
-          </button>
-        ` : ""}
+        </article>
       </div>
     ` : `
       <div class="study-dossier-clean-wrap">${dossierContentHtml}</div>

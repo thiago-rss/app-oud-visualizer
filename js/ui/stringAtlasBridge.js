@@ -205,7 +205,7 @@ export function initStringAtlasBridge(deps) {
 
     if (currentClarity === NECK_CLARITY_MODES.FREE) {
       return {
-        title: en ? "Free Exploration · 24-TET" : "Exploração Livre · 24-TET",
+        title: en ? "Free Exploration" : "Exploração Livre",
         tuning: tuningShort
       };
     }
@@ -284,19 +284,19 @@ export function initStringAtlasBridge(deps) {
               <small>${en ? "Classical repertoire in sections + loop recorder" : "Repertório clássico em seções + gravador"}</small>
             </button>
             <button type="button" id="sa-btn-chord-builder" class="sa-tool-row-btn">
-              <span>🎹 <strong>${en ? "24-TET Chord Builder" : "Construtor de Acordes 24-TET"}</strong></span>
+              <span>🎹 <strong>${en ? "Chord Builder" : "Construtor de Acordes"}</strong></span>
               <small>${en ? "Build, audition, match Maqamat & save chords" : "Monte, ouça, ache Maqamat compatíveis e salve"}</small>
             </button>
             <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn">
               <span>⚗️ <strong>${en ? "Modal Lab (Diff & 53-TET)" : "Lab Modal (Diff & 53-TET)"}</strong></span>
-              <small>${en ? "Compare Maqamat side by side & Jins + Jins builder" : "Comparar Maqamat, Jins + Jins e Scala .scl"}</small>
+              <small>${en ? "Compare scales side by side & build custom scales" : "Comparar escalas, combinar blocos e afinações"}</small>
             </button>
             <button type="button" id="sa-btn-hub-ear" class="sa-tool-row-btn">
-              <span>🎧 <strong>${en ? "24-TET Ear Trainer" : "Treinador Auditivo 24-TET"}</strong></span>
-              <small>${en ? "Neutral 3rds, quarter-tones & Ajnas quiz" : "Terças neutras, quartos de tom e Ajnas"}</small>
+              <span>🎧 <strong>${en ? "Ear Trainer" : "Treino de Ouvido"}</strong></span>
+              <small>${en ? "Neutral 3rds, quarter-tones & scale blocks" : "Terças neutras, quartos de tom e blocos"}</small>
             </button>
             <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn">
-              <span>📈 <strong>${en ? "Taqsim X-Ray (Melograph)" : "Raio-X de Taqsim (Melógrafo)"}</strong></span>
+              <span>📈 <strong>${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</strong></span>
               <small>${en ? "Show/hide live pitch curve & cents heatmap" : "Exibir/ocultar curva de intonação ao vivo"}</small>
             </button>
             <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
@@ -321,13 +321,13 @@ export function initStringAtlasBridge(deps) {
     if (p3Slot) {
       p3Slot.innerHTML = `
         <div class="sa-popover-studio-title">
-          <span>🎚 ${en ? "Studio Mixer (Oud · Drone · Iqa')" : "Mixer do Estúdio (Oud · Drone · Iqa')"}</span>
+          <span>🎚 ${en ? "Studio Mixer (Oud · Drone · Rhythm)" : "Mixer do Estúdio (Oud · Drone · Ritmo)"}</span>
           <button type="button" id="sa-btn-popover-tap" class="sa-mini-chip" title="${en ? "Tap Tempo (BPM)" : "Marcar andamento por toque"}">⏱ Tap Tempo</button>
         </div>
         <div class="sa-popover-mixer-grid">
           <label><span>Oud</span><input type="range" id="sa-mixer-oud" min="0" max="1.4" step="0.05" value="${Number(mixLevels.oud ?? 1).toFixed(2)}" /></label>
           <label><span>Drone</span><input type="range" id="sa-mixer-drone" min="0" max="1.4" step="0.05" value="${Number(mixLevels.drone ?? 1).toFixed(2)}" /></label>
-          <label><span>Iqa'</span><input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${Number(mixLevels.iqa ?? 1).toFixed(2)}" /></label>
+          <label><span>Ritmo</span><input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${Number(mixLevels.iqa ?? 1).toFixed(2)}" /></label>
         </div>
 
         <div class="sa-popover-studio-title" style="margin-top:4px;">
@@ -405,6 +405,14 @@ export function initStringAtlasBridge(deps) {
       document.getElementById("btn-menu-diagnostics")?.addEventListener("click", () => {
         openDiagnosticsModal();
       });
+      document.getElementById("btn-menu-tutorial")?.addEventListener("click", () => {
+        const headerDrop = document.getElementById("header-menu-popover");
+        const headerBtn = document.getElementById("btn-header-menu");
+        if (headerDrop?.classList.contains("open")) {
+          headerBtn?.click();
+        }
+        onboardingCtrl?.open?.(0);
+      });
       document.getElementById("btn-menu-shortcuts")?.addEventListener("click", () => {
         paletteCtrl?.openShortcuts?.();
       });
@@ -414,9 +422,11 @@ export function initStringAtlasBridge(deps) {
         paletteCtrl?.updateAudioTransportDock?.();
       });
     }
+    const btnMenuTut = document.getElementById("btn-menu-tutorial");
     const btnMenuDiag = document.getElementById("btn-menu-diagnostics");
     const btnMenuShort = document.getElementById("btn-menu-shortcuts");
     const btnMenuRearm = document.getElementById("btn-menu-rearm-audio");
+    if (btnMenuTut) btnMenuTut.textContent = en ? "🧭 How to Use (Tutorial)" : "🧭 Como usar o app (Tutorial)";
     if (btnMenuDiag) btnMenuDiag.textContent = en ? "🩺 Studio Diagnostics" : "🩺 Diagnóstico do Estúdio";
     if (btnMenuShort) btnMenuShort.textContent = en ? "⌨️ Keyboard Shortcuts (?)" : "⌨️ Atalhos de Teclado (?)";
     if (btnMenuRearm) btnMenuRearm.textContent = en ? "↻ Re-arm Audio" : "↻ Reativar Áudio";
@@ -624,7 +634,7 @@ export function initStringAtlasBridge(deps) {
       addon.innerHTML = `
         <div class="sa-strobe-row">
           <button type="button" id="sa-btn-strobe-toggle" class="sa-mini-chip ${strobeEnabled ? "is-active" : ""}">
-            ◎ ${en ? "Strobe ±4¢" : "Estrobo ±4¢"}
+            ◎ ${en ? "Fine Tuning ±4¢" : "Precisão Fina (±4¢)"}
           </button>
           <div id="sa-strobe-track" class="sa-strobe-track ${strobeEnabled ? "" : "is-hidden"}" aria-hidden="true">
             <div id="sa-strobe-bands" class="sa-strobe-bands"></div>
@@ -1249,7 +1259,7 @@ export function initStringAtlasBridge(deps) {
     const en = isEn();
     if (currentClarity === NECK_CLARITY_MODES.FREE) {
       leg.innerHTML = `
-        <span class="sa-legend-item"><i class="sa-dot sa-dot--free-semi"></i>${en ? "Free 24-TET · Semitones (click any note)" : "Livre 24-TET · Semitons (clique em qualquer nota)"}</span>
+        <span class="sa-legend-item"><i class="sa-dot sa-dot--free-semi"></i>${en ? "Free Mode · Semitones (click any note)" : "Modo Livre · Semitons (clique em qualquer nota)"}</span>
         <span class="sa-legend-item"><i class="sa-dot sa-dot--free-micro"></i>${en ? "Quarter-tones (50¢)" : "Quartos de tom (50¢)"}</span>
         <span class="sa-legend-item">${en ? "Pick a Maqam/Lesson or click Position to map a mode" : "Escolha um Maqam/Lição ou clique em Posição para mapear um modo"}</span>
       `;
@@ -1257,8 +1267,8 @@ export function initStringAtlasBridge(deps) {
     }
     const showGhostItem = currentClarity === NECK_CLARITY_MODES.POSITION;
     leg.innerHTML = `
-      <span class="sa-legend-item"><i class="sa-dot sa-dot--t1"></i>${en ? "Tier 1 · Qarar (Root)" : "Nível 1 · Qarar (Tônica)"}</span>
-      <span class="sa-legend-item"><i class="sa-dot sa-dot--t2"></i>${en ? "Tier 2 · Ghammaz / Microtone" : "Nível 2 · Ghammaz / Microtom"}</span>
+      <span class="sa-legend-item"><i class="sa-dot sa-dot--t1"></i>${en ? "Root Note (Qarar)" : "Nota Base (Qarar)"}</span>
+      <span class="sa-legend-item"><i class="sa-dot sa-dot--t2"></i>${en ? "Pivot / Microtone" : "Nota de Apoio / Microtom"}</span>
       <span class="sa-legend-item"><i class="sa-dot sa-dot--t3"></i>${en ? "Tier 3 · Scale Degrees" : "Nível 3 · Demais Graus"}</span>
       ${showGhostItem ? `<span class="sa-legend-item"><i class="sa-dot sa-dot--ghost"></i>${en ? "Outside Position" : "Fora da Posição"}</span>` : ""}
     `;
@@ -1273,14 +1283,14 @@ export function initStringAtlasBridge(deps) {
     if (typeof document === "undefined") return;
     if (currentClarity !== NECK_CLARITY_MODES.FREE) return;
     const en = isEn();
-    const shortFree = en ? "Free · 24-TET" : "Livre · 24-TET";
-    const fullFree = en ? "Free Exploration • 24-TET" : "Exploração Livre • 24-TET";
+    const shortFree = en ? "Free Mode" : "Modo Livre";
+    const fullFree = en ? "Free Exploration" : "Exploração Livre";
 
     const v1 = document.getElementById("cmd-val-1");
     if (v1) v1.textContent = shortFree;
 
     const v2 = document.getElementById("cmd-val-2");
-    if (v2) v2.textContent = en ? "Clean • 24-TET" : "Livre • 24-TET";
+    if (v2) v2.textContent = en ? "Free Exploration" : "Exploração Livre";
 
     const deckStatus = document.getElementById("deck-mini-status");
     if (deckStatus) deckStatus.textContent = fullFree;
@@ -1602,7 +1612,7 @@ export function initStringAtlasBridge(deps) {
         mountTierMicroLegend();
       }
       deps.onMakeRootFromInspector?.(info);
-      showToast(isEn() ? "New Qarar (Root) set" : "Nova Tônica (Qarar) definida", { type: "success", icon: "🎯", durationMs: 1800 });
+      showToast(isEn() ? "New Root Note set" : "Nova Nota Base definida", { type: "success", icon: "🎯", durationMs: 1800 });
     },
     onClearSelection: () => deps.onClearSelection?.()
   });
