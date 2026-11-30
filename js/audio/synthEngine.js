@@ -955,10 +955,13 @@ function synthesizeDoubleCourseOudBuffer(ctx, freq, durationSec) {
  * @param {number} freq
  * @param {number} [duration=1.45]
  * @param {number} [volume=0.38]
+ * @param {{ risha?: "DOWN" | "UP" | null }} [opts]
  */
-export function playPluckedNote(freq, duration = 1.45, volume = 0.38) {
+export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {}) {
   freq = scaleFreqToA4(freq, currentReferenceA4Hz);
   if (!Number.isFinite(freq) || freq <= 20) return;
+
+  const rishaDir = opts && (opts.risha === "UP" || opts.risha === "DOWN") ? opts.risha : null;
 
   withReadyAudio((ctx, _masterDest, bodyDest) => {
     const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
@@ -967,18 +970,30 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38) {
     const volJitter = 0.95 + Math.random() * 0.10;
     const safeVol = Math.max(0.02, volume * volJitter);
 
+    // Dinâmica de ataque da Risha: ↓ Sadda (mais firme/encorpada) vs ↑ Radda (mais leve/ágil)
+    const isUp = rishaDir === "UP";
+    const isDown = rishaDir === "DOWN";
+    const bodyMult = isUp ? 1.03 : (isDown ? 1.16 : 1.12);
+    const rishaLevelMult = isUp ? 0.76 : (isDown ? 1.10 : 1.0);
+    const rishaBrightMult = isUp ? 1.18 : (isDown ? 0.94 : 1.0);
+    const rishaDecaySec = isUp ? 0.013 : (isDown ? 0.018 : 0.017);
+
     // 1. Corda física dupla (Extended Karplus-Strong)
     const stringBuf = synthesizeDoubleCourseOudBuffer(ctx, freq, safeDur);
     const stringSrc = ctx.createBufferSource();
     stringSrc.buffer = stringBuf;
 
-    // Micro-queda de tensão no ataque (corda de baixa tensão puxada pela risha)
-    const tensionOvershoot = freq < 115 ? 1.0065 : 1.0050;
+    // Micro-queda de tensão no ataque (corda de baixa tensão puxada pela Risha)
+    const tensionOvershoot = isUp
+      ? (freq < 115 ? 1.0044 : 1.0032)
+      : (isDown
+        ? (freq < 115 ? 1.0072 : 1.0056)
+        : (freq < 115 ? 1.0065 : 1.0050));
     stringSrc.playbackRate.setValueAtTime(tensionOvershoot, now);
-    stringSrc.playbackRate.exponentialRampToValueAtTime(1.0, now + 0.030);
+    stringSrc.playbackRate.exponentialRampToValueAtTime(1.0, now + (isUp ? 0.024 : 0.030));
 
     const noteGain = ctx.createGain();
-    noteGain.gain.setValueAtTime(safeVol * 1.12, now);
+    noteGain.gain.setValueAtTime(safeVol * bodyMult, now);
 
     stringSrc.connect(noteGain);
     noteGain.connect(bodyDest);
@@ -986,23 +1001,25 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38) {
     stringSrc.start(now);
     stringSrc.stop(now + safeDur + 0.02);
 
-    // 2. Golpe da risha de celuloide no ataque
+    // 2. Golpe da Risha no ataque
     if (rishaThumpBuffer) {
       const rishaSrc = ctx.createBufferSource();
       rishaSrc.buffer = rishaThumpBuffer;
-      rishaSrc.playbackRate.setValueAtTime(0.92 + Math.random() * 0.18, now);
+      const rateBase = isUp ? 1.04 : (isDown ? 0.88 : 0.92);
+      rishaSrc.playbackRate.setValueAtTime(rateBase + Math.random() * 0.16, now);
 
       const rishaBP = ctx.createBiquadFilter();
       rishaBP.type = "bandpass";
+      const baseRishaFreq = Math.min(cfg.rishaFreqMax, Math.max(cfg.rishaFreqMin, freq * cfg.rishaFreqMult));
       rishaBP.frequency.setValueAtTime(
-        Math.min(cfg.rishaFreqMax, Math.max(cfg.rishaFreqMin, freq * cfg.rishaFreqMult)),
+        Math.min(3400, Math.max(850, baseRishaFreq * rishaBrightMult)),
         now
       );
-      rishaBP.Q.setValueAtTime(cfg.rishaQ, now);
+      rishaBP.Q.setValueAtTime(isUp ? cfg.rishaQ * 1.15 : cfg.rishaQ, now);
 
       const rishaGain = ctx.createGain();
-      rishaGain.gain.setValueAtTime(safeVol * cfg.rishaLevel, now);
-      rishaGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.017);
+      rishaGain.gain.setValueAtTime(safeVol * cfg.rishaLevel * rishaLevelMult, now);
+      rishaGain.gain.exponentialRampToValueAtTime(0.0001, now + rishaDecaySec);
 
       rishaSrc.connect(rishaBP);
       rishaBP.connect(rishaGain);
@@ -1011,6 +1028,33 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38) {
       rishaSrc.start(now);
       rishaSrc.stop(now + 0.024);
     }
+  });
+}
+
+/**
+ * Clique discreto de contagem prévia (Count-in) para exercícios de Risha e prática guiada.
+ * @param {boolean} [isAccent=false]
+ */
+export function playCountInClick(isAccent = false) {
+  if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+  withReadyAudio((ctx, masterDest) => {
+    const now = ctx.currentTime + 0.01;
+    const osc = ctx.createOscillator();
+    const env = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(isAccent ? 1180 : 840, now);
+    osc.frequency.exponentialRampToValueAtTime(isAccent ? 620 : 480, now + 0.038);
+
+    const mix = typeof studioIqaMixGain === "number" ? studioIqaMixGain : 0.85;
+    const peak = Math.max(0.02, (isAccent ? 0.24 : 0.14) * mix);
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(peak, now + 0.003);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + 0.048);
+
+    osc.connect(env);
+    env.connect(masterDest);
+    osc.start(now);
+    osc.stop(now + 0.055);
   });
 }
 
@@ -1231,13 +1275,12 @@ export function toggleDroneAudio(currentlyActive, rootQ, btnEl) {
  * @param {HTMLElement | null} btnEl
  */
 export function updateDronePitch(isActive, rootQ, btnEl) {
-  isActive = scaleFreqToA4(isActive, currentReferenceA4Hz);
   updateDroneButtonUI(isActive, rootQ, btnEl);
   if (!isActive || !droneNodes || !audioCtx) return;
 
   const safeRootQ = ((rootQ % 24) + 24) % 24;
   lastDroneRootQ = safeRootQ;
-  const rootFreq = 130.81278 * Math.pow(2, safeRootQ / 24);
+  const rootFreq = scaleFreqToA4(130.81278 * Math.pow(2, safeRootQ / 24), currentReferenceA4Hz);
   const fifthFreq = rootFreq * 1.498307;
   const now = audioCtx.currentTime;
 

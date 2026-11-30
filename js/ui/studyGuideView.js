@@ -50,6 +50,7 @@ export function createStudyGuideView(deps) {
     setActiveDeckTab,
     openGlossary,
     playPluckedNote,
+    playCountInClick,
     clearSequenceTimers,
     suspendPitchDetection,
     escapeHtml,
@@ -92,6 +93,11 @@ export function createStudyGuideView(deps) {
   };
   let isEtudeLoopPlaying = typeof deps?.getIsEtudeLoopPlaying === "function" ? deps.getIsEtudeLoopPlaying() : false;
   let activeEtudeSpeed = typeof deps?.getActiveEtudeSpeed === "function" ? deps.getActiveEtudeSpeed() : 0.85;
+  let etudeCountInEnabled = true;
+  let etudeAutoRampEnabled = false;
+  let etudeRampCycleCount = 0;
+  let etudeEffectiveSpeed = activeEtudeSpeed;
+  let etudeCountInBeat = 0;
 
   const isPitchListening = typeof deps?.isPitchListening === "function" ? deps.isPitchListening : () => false;
   const getOudTimbreProfile = typeof deps?.getOudTimbreProfile === "function" ? deps.getOudTimbreProfile : () => "syrian";
@@ -216,6 +222,27 @@ function getEtudeKindLabel(kind, isEn) {
   return isEn ? "Microtonal Focus" : "Foco Microtonal";
 }
 
+function syncEtudeCountInBadge(beatNum) {
+  etudeCountInBeat = beatNum;
+  document.querySelectorAll(".study-etude-live-status").forEach((el) => {
+    const isEn = state.lang === "en";
+    if (beatNum > 0) {
+      el.textContent = isEn ? `🔔 Count-in: ${beatNum} / 4` : `🔔 Contagem: ${beatNum} / 4`;
+      el.classList.add("is-counting");
+      el.classList.remove("is-ramping");
+    } else if (isEtudeLoopPlaying && etudeAutoRampEnabled) {
+      el.textContent = isEn
+        ? `⚡ Auto-speed active: ${etudeEffectiveSpeed.toFixed(2)}×`
+        : `⚡ Aceleração ativa: ${etudeEffectiveSpeed.toFixed(2)}×`;
+      el.classList.remove("is-counting");
+      el.classList.add("is-ramping");
+    } else {
+      el.textContent = "";
+      el.classList.remove("is-counting", "is-ramping");
+    }
+  });
+}
+
 function playTechnicalEtudeSequence(lessonId, loop = false) {
   const lesson = getStudyLessonById(lessonId);
   if (!lesson) return;
@@ -234,22 +261,27 @@ function playTechnicalEtudeSequence(lessonId, loop = false) {
 
   isEtudeLoopPlaying = Boolean(loop);
   if (typeof deps?.setIsEtudeLoopPlaying === "function") deps.setIsEtudeLoopPlaying(isEtudeLoopPlaying);
-  const speedFactor = Math.max(0.4, Math.min(1.5, activeEtudeSpeed || 0.85));
+  etudeRampCycleCount = 0;
+  etudeEffectiveSpeed = Math.max(0.45, Math.min(1.4, activeEtudeSpeed || 0.85));
 
   const runCycle = () => {
     const prevTimers = getEtudePlaybackTimers() || [];
     prevTimers.forEach(id => window.clearTimeout(id));
     const nextTimers = [];
     setEtudePlaybackTimers(nextTimers);
+
+    const speedFactor = Math.max(0.45, Math.min(1.4, etudeEffectiveSpeed));
+    syncEtudeCountInBadge(0);
     let elapsedMs = 0;
+
     spec.steps.forEach((st, idx) => {
-      const dur = Math.max(150, Math.round(st.baseDurMs / speedFactor));
+      const dur = Math.max(135, Math.round(st.baseDurMs / speedFactor));
       const tId = window.setTimeout(() => {
         writeHighlightedStep(idx);
         syncEtudeStepChips(idx);
         const freq = 65.41 * Math.pow(2, (st.absQ * 50 + st.centsDev) / 1200);
-        const vel = st.risha === "UP" ? 0.24 : 0.34;
-        playPluckedNote(freq, Math.max(0.55, dur / 320), vel);
+        const vel = st.risha === "UP" ? 0.25 : 0.35;
+        playPluckedNote(freq, Math.max(0.55, dur / 320), vel, { risha: st.risha });
         refreshAll();
       }, elapsedMs);
       nextTimers.push(tId);
@@ -261,10 +293,15 @@ function playTechnicalEtudeSequence(lessonId, loop = false) {
 
     const endId = window.setTimeout(() => {
       if (isEtudeLoopPlaying) {
+        etudeRampCycleCount += 1;
+        if (etudeAutoRampEnabled && etudeRampCycleCount % 2 === 0 && etudeEffectiveSpeed < 1.35) {
+          etudeEffectiveSpeed = Number(Math.min(1.35, etudeEffectiveSpeed + 0.05).toFixed(2));
+        }
         runCycle();
       } else {
         writeHighlightedStep(-1);
         syncEtudeStepChips(-1);
+        syncEtudeCountInBadge(0);
         refreshAll();
       }
     }, totalMs);
@@ -273,7 +310,31 @@ function playTechnicalEtudeSequence(lessonId, loop = false) {
 
   syncControlsWithState();
   renderStudyGuidePane();
-  runCycle();
+
+  if (etudeCountInEnabled) {
+    const firstBase = spec.steps[0]?.baseDurMs || 380;
+    const beatMs = Math.max(260, Math.min(680, Math.round(firstBase / Math.max(0.5, etudeEffectiveSpeed))));
+    const countTimers = [];
+    setEtudePlaybackTimers(countTimers);
+    suspendPitchDetection(beatMs * 4 + 300);
+
+    for (let b = 0; b < 4; b++) {
+      const tId = window.setTimeout(() => {
+        syncEtudeCountInBadge(b + 1);
+        if (typeof playCountInClick === "function") {
+          playCountInClick(b === 0);
+        }
+      }, b * beatMs);
+      countTimers.push(tId);
+    }
+
+    const startId = window.setTimeout(() => {
+      runCycle();
+    }, beatMs * 4);
+    countTimers.push(startId);
+  } else {
+    runCycle();
+  }
 }
 
 function buildTechnicalEtudesHtml(lesson, isEn) {
@@ -324,11 +385,20 @@ function buildTechnicalEtudesHtml(lesson, isEn) {
           <button type="button" class="ghost-btn compact-btn btn-etude-loop ${isEtudeLoopPlaying ? "active-toggle" : ""}">
             ${isEtudeLoopPlaying ? (isEn ? "⏹ Stop Loop" : "⏹ Parar Loop") : "🔁 Loop"}
           </button>
+          <button type="button" class="ghost-btn compact-btn btn-etude-countin ${etudeCountInEnabled ? "active-toggle" : ""}" title="${isEn ? "Audible 4-beat count-in before starting" : "Contagem prévia audível de 4 tempos antes de começar"}">
+            🔔 ${isEn ? "Count-in" : "Contagem"}
+          </button>
+          <button type="button" class="ghost-btn compact-btn btn-etude-ramp ${etudeAutoRampEnabled ? "active-toggle" : ""}" title="${isEn ? "Gradually increase speed (+5% every 2 loops)" : "Aumentar velocidade gradualmente (+5% a cada 2 loops)"}">
+            ⚡ ${isEn ? "Auto-Speed" : "Acelerar"}
+          </button>
         </div>
       </div>
 
-      <div class="segmented-pills" style="margin-top:8px;">
-        ${kindBtnsHtml}
+      <div class="study-etude-subrow">
+        <div class="segmented-pills">
+          ${kindBtnsHtml}
+        </div>
+        <span class="study-etude-live-status" aria-live="polite"></span>
       </div>
 
       ${stepsStripHtml ? `<div class="study-etude-steps">${stepsStripHtml}</div>` : ""}
@@ -648,6 +718,16 @@ function renderStudyGuidePane() {
     }
   });
 
+  pane.querySelector(".btn-etude-countin")?.addEventListener("click", () => {
+    etudeCountInEnabled = !etudeCountInEnabled;
+    renderStudyGuidePane();
+  });
+
+  pane.querySelector(".btn-etude-ramp")?.addEventListener("click", () => {
+    etudeAutoRampEnabled = !etudeAutoRampEnabled;
+    renderStudyGuidePane();
+  });
+
   pane.querySelector("#study-level-select")?.addEventListener("change", (ev) => {
     const sel = /** @type {HTMLSelectElement} */ (ev.currentTarget);
     const lvl = /** @type {any} */ (sel.value || "ALL");
@@ -797,6 +877,16 @@ function renderStudyGuidePane() {
       } else {
         playTechnicalEtudeSequence(currentLesson.id, true);
       }
+    });
+
+    target.querySelector(".btn-etude-countin")?.addEventListener("click", () => {
+      etudeCountInEnabled = !etudeCountInEnabled;
+      renderStudyGuidePane();
+    });
+
+    target.querySelector(".btn-etude-ramp")?.addEventListener("click", () => {
+      etudeAutoRampEnabled = !etudeAutoRampEnabled;
+      renderStudyGuidePane();
     });
   };
 

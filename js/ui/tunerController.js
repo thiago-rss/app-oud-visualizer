@@ -16,6 +16,13 @@ export function gateRmsToVuPct(gateRms) {
  */
 export function createTunerController(deps) {
   let clipHoldTimer = 0;
+  let micCalActive = false;
+  /** @type {number[]} */
+  let micCalSamples = [];
+  let micCalTimer = 0;
+  let micCalTickTimer = 0;
+  let micCalEndsAt = 0;
+  let micCalNotice = "";
 
   /**
    * @param {string} code
@@ -118,6 +125,9 @@ export function createTunerController(deps) {
       return;
     }
 
+    if (micCalActive && Number.isFinite(level.rms)) {
+      micCalSamples.push(level.rms);
+    }
     fillEl.style.width = `${level.pct.toFixed(1)}%`;
     dbEl.textContent = level.db <= -58 ? "-∞ dB" : `${Math.round(level.db)} dB`;
 
@@ -436,8 +446,23 @@ export function createTunerController(deps) {
         opts[1].textContent = isEn ? "Sens: Medium (Default)" : "Sens: Média (Padrão)";
         opts[2].textContent = isEn ? "Sens: Low (Noisy Room)" : "Sens: Baixa (Ambiente)";
       }
-      const closest = curGate <= 0.006 ? "0.004" : (curGate >= 0.013 ? "0.018" : "0.008");
-      gateSel.value = closest;
+      const stdVals = [0.004, 0.008, 0.018];
+      const matchedStd = stdVals.find((v) => Math.abs(v - curGate) < 0.0006);
+      let autoOpt = /** @type {HTMLOptionElement | null} */ (gateSel.querySelector('option[data-auto-gate="1"]'));
+      if (matchedStd !== undefined) {
+        if (autoOpt) autoOpt.remove();
+        gateSel.value = String(matchedStd);
+      } else {
+        if (!autoOpt) {
+          autoOpt = document.createElement("option");
+          autoOpt.dataset.autoGate = "1";
+          gateSel.appendChild(autoOpt);
+        }
+        const gateDb = Math.round(20 * Math.log10(Math.max(1e-5, curGate)));
+        autoOpt.value = curGate.toFixed(4);
+        autoOpt.textContent = isEn ? `Sens: Calibrated (${gateDb} dB)` : `Sens: Calibrada (${gateDb} dB)`;
+        gateSel.value = autoOpt.value;
+      }
     }
 
     const gateMarkEl = document.getElementById("tuner-vu-gate-mark");
@@ -455,6 +480,17 @@ export function createTunerController(deps) {
       renderTunerCoursesList();
     }
 
+    const btnCal = document.getElementById("btn-tuner-calibrate");
+    if (btnCal) {
+      btnCal.classList.toggle("is-calibrating", micCalActive);
+      if (micCalActive) {
+        const secsLeft = Math.max(1, Math.ceil((micCalEndsAt - Date.now()) / 1000));
+        btnCal.textContent = isEn ? `🎚 Calibrating (${secsLeft}s)...` : `🎚 Calibrando (${secsLeft}s)...`;
+      } else {
+        btnCal.textContent = isEn ? "🎚 Calibrate Mic" : "🎚 Calibrar Mic";
+      }
+    }
+
     const btnRefTone = document.getElementById("btn-tuner-ref-tone");
     if (btnRefTone) {
       btnRefTone.textContent = isEn ? "🔊 Reference Tone" : "🔊 Ouvir Referência";
@@ -465,6 +501,13 @@ export function createTunerController(deps) {
       feedbackEl.classList.toggle("is-error", Boolean(errCode));
       if (errCode) {
         feedbackEl.textContent = `⚠ ${getTunerErrorText(errCode)}`;
+      } else if (micCalActive) {
+        const secsLeft = Math.max(1, Math.ceil((micCalEndsAt - Date.now()) / 1000));
+        feedbackEl.textContent = isEn
+          ? `🎚 Measuring room noise (${secsLeft}s)... Keep your Oud quiet for a moment.`
+          : `🎚 Medindo o ruído da sala (${secsLeft}s)... Deixe o Oud em silêncio por um instante.`;
+      } else if (micCalNotice) {
+        feedbackEl.textContent = micCalNotice;
       } else if (listeningNow && isLine) {
         feedbackEl.textContent = isEn
           ? "🔌 Line (Interface) mode: piezo sidechain filter active and continuous tracking over Drone & Iqa'."
@@ -488,6 +531,87 @@ export function createTunerController(deps) {
     renderLiveTunerReadout(latestDet);
   }
 
+
+  function cancelMicCalibration() {
+    micCalActive = false;
+    micCalSamples = [];
+    window.clearTimeout(micCalTimer);
+    window.clearInterval(micCalTickTimer);
+    syncLiveTunerUI();
+  }
+
+  async function startMicCalibration() {
+    if (micCalActive) {
+      cancelMicCalibration();
+      return;
+    }
+
+    micCalNotice = "";
+    if (!deps.isPitchListening()) {
+      if (typeof deps.startLiveMicCapture === "function") {
+        await deps.startLiveMicCapture();
+      }
+      if (!deps.isPitchListening()) {
+        syncLiveTunerUI();
+        return;
+      }
+    }
+
+    micCalActive = true;
+    micCalSamples = [];
+    const durationMs = 2800;
+    micCalEndsAt = Date.now() + durationMs;
+    syncLiveTunerUI();
+
+    window.clearInterval(micCalTickTimer);
+    micCalTickTimer = window.setInterval(() => {
+      if (!micCalActive) return;
+      syncLiveTunerUI();
+    }, 350);
+
+    window.clearTimeout(micCalTimer);
+    micCalTimer = window.setTimeout(() => {
+      window.clearInterval(micCalTickTimer);
+      micCalActive = false;
+
+      const isEn = deps.getState().lang === "en";
+      const valid = micCalSamples.filter((x) => Number.isFinite(x) && x >= 0).sort((a, b) => a - b);
+      if (valid.length < 4) {
+        micCalNotice = isEn
+          ? "⚠ Could not read enough audio samples. Check your microphone input and try again."
+          : "⚠ Não foi possível medir o sinal do microfone. Verifique a entrada de áudio e tente novamente.";
+        syncLiveTunerUI();
+        return;
+      }
+
+      // Usa percentil 85 do ruído ambiente + margem de segurança para evitar falsos disparos
+      const p85 = valid[Math.min(valid.length - 1, Math.floor(valid.length * 0.85))];
+      const recommended = Number(Math.max(0.004, Math.min(0.045, p85 * 2.15 + 0.0025)).toFixed(4));
+      if (typeof deps.setPitchNoiseGate === "function") {
+        deps.setPitchNoiseGate(recommended);
+      }
+      try {
+        window.localStorage?.setItem("oud_input_gate_pref", String(recommended));
+      } catch {
+        // modo privado
+      }
+
+      const noiseDb = Math.round(20 * Math.log10(Math.max(1e-5, p85)));
+      const gateDb = Math.round(20 * Math.log10(Math.max(1e-5, recommended)));
+      micCalNotice = isEn
+        ? `✓ Calibrated! Room noise: ${noiseDb} dB → sensitivity threshold set to ${gateDb} dB.`
+        : `✓ Calibrado! Ruído da sala: ${noiseDb} dB → limiar ajustado para ${gateDb} dB.`;
+      syncLiveTunerUI();
+
+      window.setTimeout(() => {
+        if (!micCalActive) {
+          micCalNotice = "";
+          syncLiveTunerUI();
+        }
+      }, 6500);
+    }, durationMs);
+  }
+
   return {
     getTunerErrorText,
     renderAudioInputDeviceOptions,
@@ -497,5 +621,7 @@ export function createTunerController(deps) {
     renderTunerCoursesList,
     renderLiveTunerReadout,
     syncLiveTunerUI,
+    startMicCalibration,
+    cancelMicCalibration,
   };
 }

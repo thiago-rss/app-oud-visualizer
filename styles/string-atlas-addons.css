@@ -3464,3 +3464,53 @@ body[data-experience-mode="beginner"] .sa-beginner-tools-note {
   align-items: center;
   gap: 4px;
 }
+
+/* === FRENTE 2 PRACTICE & AUDIO ENGINE v4.3 === */
+.tuner-calibrate-btn {
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.tuner-calibrate-btn.is-calibrating {
+  border-color: var(--gold, #c99a49) !important;
+  color: var(--gold, #c99a49) !important;
+  background: color-mix(in srgb, var(--gold, #c99a49) 14%, var(--bg-surface)) !important;
+  animation: studyPulseCount 0.9s ease-in-out infinite;
+}
+
+.study-etude-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.study-etude-live-status {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  min-height: 1.1em;
+}
+
+.study-etude-live-status.is-counting {
+  color: var(--gold, #c99a49);
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--gold, #c99a49) 14%, var(--bg-surface));
+  border: 1px solid color-mix(in srgb, var(--gold, #c99a49) 45%, transparent);
+}
+
+.study-etude-live-status.is-ramping {
+  color: #34d399;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #34d399 12%, var(--bg-surface));
+  border: 1px solid color-mix(in srgb, #34d399 42%, transparent);
+}
+
+@keyframes studyPulseCount {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.65; }
+}

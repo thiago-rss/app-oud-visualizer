@@ -53,6 +53,7 @@ import {
   getOudTimbreProfile,
   clearSequenceTimers,
   playPluckedNote,
+  playCountInClick,
   strumChordVoicing,
   arpeggiateChordVoicing,
   playScaleSequence,
@@ -404,6 +405,8 @@ const tunerController = createTunerController({
   listAudioInputDevices: (...args) => listAudioInputDevices(...args),
   getPitchInputDeviceId,
   getPitchNoiseGate,
+  setPitchNoiseGate: (...args) => setPitchNoiseGate(...args),
+  startLiveMicCapture: (...args) => startLiveMicCapture(...args),
   isPitchListening: (...args) => isPitchListening(...args),
   getPitchInputProfile,
   getPitchDetectionMode,
@@ -420,6 +423,7 @@ const {
   renderTunerCoursesList,
   renderLiveTunerReadout,
   syncLiveTunerUI,
+  startMicCalibration,
 } = tunerController;
 
 const livePitchBudget = createFrameBudgetTracker(40);
@@ -1436,6 +1440,7 @@ const studyGuideView = createStudyGuideView({
   setActiveDeckTab,
   openGlossary: (...args) => openGlossary(...args),
   playPluckedNote: (...args) => playPluckedNote(...args),
+  playCountInClick: (...args) => playCountInClick(...args),
   clearSequenceTimers: (...args) => clearSequenceTimers(...args),
   suspendPitchDetection: (...args) => suspendPitchDetection(...args),
   escapeHtml: (...args) => escapeHtml(...args),
@@ -2773,6 +2778,10 @@ function initApp() {
       // Ignora
     }
     syncLiveTunerUI();
+  });
+
+  document.getElementById("btn-tuner-calibrate")?.addEventListener("click", () => {
+    startMicCalibration();
   });
 
   const selTradition = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-tradition"));
