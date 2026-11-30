@@ -13,6 +13,7 @@
 
 import { showToast } from "./toastView.js";
 import { buildFullBackupJson, importFullBackupJson } from "../core/sessionSnapshots.js";
+import { getAllStudyLessons, localizeStudyLesson } from "../core/studyGuide.js";
 
 export const MASTERY_STORAGE_KEY = "oud_study_mastery_v1";
 export const NOTES_STORAGE_KEY = "oud_study_lesson_notes_v1";
@@ -775,6 +776,9 @@ export function createStudyCoachController(deps) {
           </button>
         </div>
         <div class="sa-backup-actions">
+          <button type="button" id="sa-btn-study-report" class="sa-mini-chip" title="${en ? "Open printable study report / Save as PDF" : "Abrir relatório de estudo imprimível / Salvar em PDF"}">
+            🖨 ${en ? "Report (PDF)" : "Relatório (PDF)"}
+          </button>
           <button type="button" id="sa-btn-export-student-backup" class="sa-mini-chip" title="${en ? "Download all progress, notes, and tunings (.json)" : "Baixar todo seu progresso, anotações e afinações (.json)"}">
             ⬇ ${en ? "Save Backup" : "Salvar Backup"}
           </button>
@@ -872,6 +876,10 @@ export function createStudyCoachController(deps) {
       );
     });
 
+    strip.querySelector("#sa-btn-study-report")?.addEventListener("click", () => {
+      openPrintableStudyReport();
+    });
+
     strip.querySelector("#sa-btn-export-student-backup")?.addEventListener("click", () => {
       try {
         const json = buildFullBackupJson();
@@ -921,6 +929,135 @@ export function createStudyCoachController(deps) {
     }
   }
 
+
+
+  function openPrintableStudyReport() {
+    const en = isEn();
+    const st = deps.getState?.() || {};
+    const allLessons = getAllStudyLessons();
+    /** @type {Set<string>} */
+    const completedSet = new Set();
+    try {
+      const rawDone = window.localStorage?.getItem("oud_study_completed_v3");
+      const arr = rawDone ? JSON.parse(rawDone) : [];
+      if (Array.isArray(arr)) arr.forEach((id) => completedSet.add(String(id)));
+    } catch {
+      // ignora
+    }
+
+    const journal = loadPracticeJournal();
+    const masteredCount = Object.values(masteryMap).filter((v) => v === MASTERY_STAGES.MASTERED).length;
+    const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const dateStr = new Date().toLocaleDateString(en ? "en-US" : "pt-BR", { year: "numeric", month: "long", day: "numeric" });
+
+    const stageLabel = (s) => {
+      if (s === MASTERY_STAGES.MASTERED) return en ? "Mastered" : "Dominado";
+      if (s === MASTERY_STAGES.PRACTICING) return en ? "Practicing" : "Em Prática";
+      if (s === MASTERY_STAGES.STARTED) return en ? "Started" : "Iniciado";
+      return "—";
+    };
+
+    const rowsHtml = allLessons.map((les) => {
+      const done = completedSet.has(les.id);
+      const m = masteryMap[les.id] || "";
+      const note = String(notesMap[les.id] || "").trim();
+      const stat = statsMap[les.id];
+      if (!done && !m && !note && !stat) return "";
+      const loc = localizeStudyLesson(st.lang || "pt", les);
+      const accTxt = stat && Number.isFinite(Number(stat.bestAccuracyPct))
+        ? `${Math.round(Number(stat.bestAccuracyPct))}%`
+        : "—";
+      return `
+        <tr>
+          <td><strong>#${loc.number}</strong> ${esc(loc.title)}</td>
+          <td>${done ? (en ? "Completed" : "Concluída") : (en ? "In progress" : "Em andamento")}</td>
+          <td>${esc(stageLabel(m))}</td>
+          <td>${accTxt}</td>
+          <td>${note ? esc(note) : "—"}</td>
+        </tr>
+      `;
+    }).filter(Boolean).join("");
+
+    const reportHtml = `<!doctype html>
+<html lang="${en ? "en" : "pt-BR"}">
+<head>
+  <meta charset="utf-8" />
+  <title>${en ? "Oud Visualizer — Study Report" : "Oud Visualizer — Relatório de Estudo"}</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1b2430; max-width: 860px; margin: 28px auto; padding: 0 20px 40px; line-height: 1.5; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #c99a49; padding-bottom: 14px; margin-bottom: 20px; gap: 16px; }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    .sub { color: #5b6574; font-size: 0.9rem; margin: 0; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .kpi { border: 1px solid #d9dfe8; border-radius: 10px; padding: 12px; background: #f8f9fb; }
+    .kpi strong { display: block; font-size: 1.35rem; color: #1b2430; }
+    .kpi span { font-size: 0.78rem; color: #5b6574; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid #e3e7ee; vertical-align: top; }
+    th { background: #f3f5f8; font-weight: 700; }
+    .print-bar { display: flex; gap: 10px; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #c99a49; background: #c99a49; color: #fff; font-weight: 700; cursor: pointer; }
+    .empty { padding: 18px; border: 1px dashed #cbd5e1; border-radius: 10px; color: #5b6574; }
+    @media print { .no-print { display: none !important; } body { margin: 0; padding: 0; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🪕 ${en ? "Oud Visualizer — Study Report" : "Oud Visualizer — Relatório de Estudo"}</h1>
+      <p class="sub">${esc(dateStr)} · ${en ? "Tuning" : "Afinação"}: ${esc(st.tuningId || "—")} · BPM: ${esc(st.bpm || 96)}</p>
+    </div>
+    <div class="print-bar no-print">
+      <button class="btn" onclick="window.print()">🖨 ${en ? "Print / Save PDF" : "Imprimir / Salvar PDF"}</button>
+    </div>
+  </header>
+
+  <section class="kpis">
+    <div class="kpi"><strong>${completedSet.size} / ${allLessons.length}</strong><span>${en ? "Lessons completed" : "Lições concluídas"}</span></div>
+    <div class="kpi"><strong>${masteredCount}</strong><span>${en ? "Mastered lessons" : "Lições dominadas"}</span></div>
+    <div class="kpi"><strong>${journal.days.length}</strong><span>${en ? "Study days" : "Dias estudados"}</span></div>
+    <div class="kpi"><strong>${journal.minutes} min</strong><span>${en ? "Logged practice" : "Prática registrada"}</span></div>
+  </section>
+
+  <h2>${en ? "Lesson Progress & Notes" : "Evolução por Lição & Anotações"}</h2>
+  ${rowsHtml ? `
+    <table>
+      <thead>
+        <tr>
+          <th>${en ? "Lesson" : "Lição"}</th>
+          <th>${en ? "Status" : "Situação"}</th>
+          <th>${en ? "Mastery" : "Nível"}</th>
+          <th>${en ? "Pitch Acc." : "Precisão"}</th>
+          <th>${en ? "Student Notes" : "Anotações"}</th>
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+  ` : `<div class="empty">${en ? "No lessons marked or notes recorded yet." : "Nenhuma lição marcada ou anotação registrada ainda."}</div>`}
+</body>
+</html>`;
+
+    const win = window.open("", "_blank");
+    if (win) {
+      win.document.open();
+      win.document.write(reportHtml);
+      win.document.close();
+      showToast(en ? "Study report opened — use Print to save as PDF" : "Relatório aberto — use Imprimir para salvar em PDF!", { type: "success", icon: "🖨", durationMs: 2400 });
+      return;
+    }
+
+    // Fallback se pop-up estiver bloqueado: baixa arquivo HTML imprimível
+    const blob = new Blob([reportHtml], { type: "text/html;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `oud-visualizer-relatorio-${getTodayIsoDate()}.html`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(en ? "Report downloaded (.html)" : "Relatório baixado (.html)!", { type: "success", icon: "🖨", durationMs: 2200 });
+  }
 
   return {
     renderCoachStrip,

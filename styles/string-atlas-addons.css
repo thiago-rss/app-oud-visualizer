@@ -3306,10 +3306,41 @@ body[data-theme="light"] .sa-cb-symbol {
 }
 
 /* === FRENTE 1 STUDENT UX v4.2 === */
-/* Modo Iniciante: oculta ferramentas avançadas sem remover nada do Estúdio Completo */
+/* Modo Iniciante: simplifica controles avançados na tela principal e submenus */
 body[data-experience-mode="beginner"] .sa-advanced-only,
-body[data-experience-mode="beginner"] #btn-menu-diagnostics {
+body[data-experience-mode="beginner"] #sa-btn-chord-builder,
+body[data-experience-mode="beginner"] #sa-btn-palette,
+body[data-experience-mode="beginner"] #tab-deck-modulation,
+body[data-experience-mode="beginner"] #legend-pivot-item,
+body[data-experience-mode="beginner"] #popover-0-scordatura-slot,
+body[data-experience-mode="beginner"] #btn-menu-diagnostics,
+body[data-experience-mode="beginner"] #btn-menu-shortcuts,
+body[data-experience-mode="beginner"] #btn-menu-assignment {
   display: none !important;
+}
+
+.sa-beginner-stage-pill {
+  display: none;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  color: #34d399;
+  background: color-mix(in srgb, #34d399 14%, var(--bg-surface));
+  border: 1px solid color-mix(in srgb, #34d399 48%, var(--border-subtle));
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.sa-beginner-stage-pill:hover {
+  transform: translateY(-1px);
+  border-color: #34d399;
+}
+
+body[data-experience-mode="beginner"] .sa-beginner-stage-pill {
+  display: inline-flex;
 }
 
 .sa-beginner-tools-note {
@@ -3513,4 +3544,133 @@ body[data-experience-mode="beginner"] .sa-beginner-tools-note {
 @keyframes studyPulseCount {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.65; }
+}
+
+/* === FRENTE 3 CLASSROOM & A11Y v4.4 === */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Banner Tarefa da Semana (Professor → Aluno) */
+.study-teacher-assignment-banner {
+  margin: 0 0 14px;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--gold, #c99a49) 12%, var(--bg-elevated));
+  border: 1px solid color-mix(in srgb, var(--gold, #c99a49) 55%, var(--border-subtle));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.study-assignment-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.study-assignment-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+.study-assignment-by,
+.study-assignment-bpm {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.study-assignment-bpm {
+  color: var(--gold, #c99a49);
+  border-color: color-mix(in srgb, var(--gold, #c99a49) 45%, var(--border-subtle));
+}
+
+.study-assignment-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.study-assignment-note {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-main);
+}
+
+/* Modal Criar Tarefa do Professor */
+.sa-assign-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.sa-assign-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 130px;
+  gap: 10px;
+}
+
+.sa-assign-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+}
+
+.sa-modal-actions-end {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+
+/* Legenda geométrica explícita quando o modo Daltonismo & Formas está ativo */
+body[data-colorblind="1"] .stage-legend::after {
+  content: "👁 Formas ativas: ■ Nota Base · ◆ Nota de Apoio · ✳ 1/4 Tom · ● Grau";
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-main);
+  background: color-mix(in srgb, #0072b2 16%, var(--bg-surface));
+  border: 1px solid color-mix(in srgb, #0072b2 55%, var(--border-subtle));
+}
+
+@media (max-width: 640px) {
+  .sa-assign-row-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sa-modal-backdrop[hidden] {
+  display: none !important;
 }

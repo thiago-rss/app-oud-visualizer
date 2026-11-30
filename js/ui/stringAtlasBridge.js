@@ -49,6 +49,8 @@ import { createMelographController } from "./melographView.js";
 import { createLiveNeckFxController } from "./liveNeckFx.js";
 import { exportPlateAsPng, exportPlateAsSvg } from "../core/plateExporter.js";
 import { loadSnapshots, saveSnapshot, deleteSnapshot, buildFullBackupJson, importFullBackupJson } from "../core/sessionSnapshots.js";
+import { getAllStudyLessons, localizeStudyLesson } from "../core/studyGuide.js";
+import { syncStateToUrl } from "../core/urlState.js";
 
 /**
  * @typedef {{
@@ -147,6 +149,179 @@ export function initStringAtlasBridge(deps) {
     }
   }
 
+
+  const COLORBLIND_MODE_KEY = "oud_colorblind_mode_v1";
+  const TEACHER_NAME_KEY = "oud_teacher_name_v1";
+  let colorblindMode = (() => {
+    try {
+      return window.localStorage?.getItem(COLORBLIND_MODE_KEY) === "1";
+    } catch {
+      return false;
+    }
+  })();
+
+  function applyColorblindModeToDom() {
+    if (typeof document === "undefined" || !document.body) return;
+    document.body.dataset.colorblind = colorblindMode ? "1" : "0";
+    const btn = document.getElementById("btn-menu-colorblind");
+    const en = isEn();
+    if (btn) {
+      btn.textContent = colorblindMode
+        ? (en ? "👁 Colorblind Shapes: ON" : "👁 Formas & Daltonismo: ATIVO")
+        : (en ? "👁 Colorblind Shapes: OFF" : "👁 Formas & Daltonismo: OFF");
+      btn.classList.toggle("active-toggle", colorblindMode);
+    }
+  }
+
+  function toggleColorblindMode() {
+    colorblindMode = !colorblindMode;
+    try {
+      window.localStorage?.setItem(COLORBLIND_MODE_KEY, colorblindMode ? "1" : "0");
+    } catch {
+      // modo privado
+    }
+    applyColorblindModeToDom();
+    deps.onRequestRefresh?.();
+    const en = isEn();
+    showToast(
+      colorblindMode
+        ? (en ? "Colorblind mode ON: ■ Root · ◆ Pivot · ✳ 1/4 Tone · ● Degree" : "Modo Daltonismo ATIVO: ■ Base · ◆ Apoio · ✳ 1/4 Tom · ● Grau")
+        : (en ? "Standard neck visuals restored" : "Visual padrão do braço restaurado"),
+      { type: "info", icon: "👁", durationMs: 2600 }
+    );
+  }
+
+  function openTeacherAssignmentModal() {
+    if (typeof document === "undefined") return;
+    let modal = document.getElementById("sa-teacher-assignment-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "sa-teacher-assignment-modal";
+      modal.className = "sa-modal-backdrop";
+      document.body.appendChild(modal);
+    }
+
+    const en = isEn();
+    const st = deps.getState?.() || {};
+    const lessons = getAllStudyLessons();
+    const savedTeacher = (() => {
+      try {
+        return window.localStorage?.getItem(TEACHER_NAME_KEY) || "";
+      } catch {
+        return "";
+      }
+    })();
+    const activeLesId = (() => {
+      try {
+        return window.localStorage?.getItem("oud_study_active_v3") || lessons[0]?.id || "";
+      } catch {
+        return lessons[0]?.id || "";
+      }
+    })();
+
+    const lessonOpts = [
+      `<option value="">${en ? "Current scale/setup only (no specific lesson)" : "Apenas escala/configuração atual (sem lição específica)"}</option>`,
+      ...lessons.map((l) => {
+        const loc = localizeStudyLesson(st.lang || "pt", l);
+        return `<option value="${l.id}" ${l.id === activeLesId ? "selected" : ""}>#${loc.number} — ${loc.title}</option>`;
+      })
+    ].join("");
+
+    modal.innerHTML = `
+      <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Create Teacher Assignment" : "Criar Tarefa do Professor"}">
+        <div class="sa-modal-head">
+          <h3>🎓 ${en ? "Create Weekly Assignment Link" : "Criar Link de Tarefa (Professor)"}</h3>
+          <button type="button" class="sa-modal-close" id="sa-assign-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
+        </div>
+        <p class="sa-onb-text">
+          ${en
+            ? "Build a single link with the current Oud scale/rhythm, selected lesson, target BPM, and your weekly note. When your student opens it, everything loads automatically."
+            : "Gere um link único com a escala/ritmo atuais, a lição escolhida, o BPM alvo e seu recado da semana. Ao abrir, o app do aluno configura tudo automaticamente."}
+        </p>
+
+        <div class="sa-assign-form">
+          <label class="sa-lab-field">
+            <span>${en ? "Study Guide Lesson" : "Lição do Guia de Estudos"}</span>
+            <select id="sa-assign-lesson" class="tuner-input-select">${lessonOpts}</select>
+          </label>
+
+          <div class="sa-assign-row-2">
+            <label class="sa-lab-field">
+              <span>${en ? "Teacher Name (optional)" : "Nome do Professor (opcional)"}</span>
+              <input type="text" id="sa-assign-teacher" class="sa-coach-note-input" maxlength="60" value="${savedTeacher.replace(/"/g, "&quot;")}" placeholder="${en ? "e.g. Prof. Layla" : "Ex.: Prof. Tariq"}" />
+            </label>
+            <label class="sa-lab-field">
+              <span>${en ? "Target BPM" : "BPM Alvo"}</span>
+              <input type="number" id="sa-assign-bpm" class="sa-coach-note-input" min="50" max="175" value="${Number(st.bpm) || 90}" />
+            </label>
+          </div>
+
+          <label class="sa-lab-field">
+            <span>${en ? "Weekly Instructions / Note for Student" : "Recado / Orientação da Semana para o Aluno"}</span>
+            <textarea id="sa-assign-note" class="sa-coach-note-textarea" rows="3" maxlength="280" placeholder="${en ? "e.g. Practice alternating Risha (↓↑) slowly at 76 BPM, listening carefully to the neutral 3rd." : "Ex.: Pratique a frase 1 com Risha alternada (↓↑) em 76 BPM, cuidando da afinação da terça neutra."}"></textarea>
+          </label>
+
+          <div id="sa-assign-preview-box" class="sa-assign-preview" hidden>
+            <small>${en ? "Generated assignment link:" : "Link da tarefa pronto para enviar:"}</small>
+            <input type="text" id="sa-assign-url-out" class="sa-coach-note-input" readonly />
+          </div>
+
+          <div class="sa-modal-actions-end">
+            <button type="button" class="sa-pill-btn" id="sa-assign-cancel">${en ? "Close" : "Fechar"}</button>
+            <button type="button" class="sa-pill-btn is-active" id="sa-assign-copy">🔗 ${en ? "Generate & Copy Assignment Link" : "Gerar e Copiar Link da Tarefa"}</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    modal.hidden = false;
+    const close = () => { modal.remove(); };
+    modal.querySelector("#sa-assign-close")?.addEventListener("click", close);
+    modal.querySelector("#sa-assign-cancel")?.addEventListener("click", close);
+    modal.addEventListener("click", (ev) => {
+      if (ev.target === modal) close();
+    });
+
+    modal.querySelector("#sa-assign-copy")?.addEventListener("click", () => {
+      const lesId = /** @type {HTMLSelectElement | null} */ (modal.querySelector("#sa-assign-lesson"))?.value || "";
+      const teacher = (/** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-assign-teacher"))?.value || "").trim();
+      const targetBpm = Number(/** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-assign-bpm"))?.value || st.bpm || 90);
+      const note = (/** @type {HTMLTextAreaElement | null} */ (modal.querySelector("#sa-assign-note"))?.value || "").trim();
+
+      try {
+        if (teacher) window.localStorage?.setItem(TEACHER_NAME_KEY, teacher);
+      } catch {
+        // ignora
+      }
+
+      const shareUrl = syncStateToUrl(st, {
+        lessonId: lesId || undefined,
+        assignmentNote: note || (en ? "Practice this week's scale and exercise steadily." : "Pratique a escala e o exercício desta semana com calma."),
+        assignmentBy: teacher || undefined,
+        assignmentBpm: Number.isFinite(targetBpm) ? targetBpm : undefined,
+      });
+
+      const prevBox = modal.querySelector("#sa-assign-preview-box");
+      const outInp = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-assign-url-out"));
+      if (prevBox) prevBox.hidden = false;
+      if (outInp) {
+        outInp.value = shareUrl;
+        outInp.focus();
+        outInp.select();
+      }
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          showToast(en ? "Assignment link copied!" : "Link da tarefa copiado! Pronto para enviar ao aluno.", { type: "success", icon: "🎓", durationMs: 2400 });
+        }).catch(() => {
+          showToast(en ? "Link generated — copy it from the field above" : "Link gerado — copie no campo acima", { type: "info", icon: "🔗", durationMs: 2200 });
+        });
+      } else {
+        showToast(en ? "Link generated — copy it from the field above" : "Link gerado — copie no campo acima", { type: "info", icon: "🔗", durationMs: 2200 });
+      }
+    });
+  }
+
   function toggleExperienceMode() {
     experienceMode = experienceMode === "beginner" ? "studio" : "beginner";
     try {
@@ -154,11 +329,28 @@ export function initStringAtlasBridge(deps) {
     } catch {
       // modo privado
     }
+
+    // Fecha o menu ⋯ para o aluno ver a mudança imediatamente na tela
+    const headerDrop = document.getElementById("header-menu-popover");
+    const headerBtn = document.getElementById("btn-header-menu");
+    if (headerDrop?.classList.contains("open")) {
+      headerBtn?.click();
+    }
+
+    // Se entrar no Modo Iniciante estando na aba "Escalas Vizinhas", volta para "Sobre a Escala"
+    if (experienceMode === "beginner") {
+      const modTab = document.getElementById("tab-deck-modulation");
+      if (modTab?.classList.contains("active")) {
+        document.getElementById("tab-deck-theory")?.click();
+      }
+    }
+
     applyExperienceModeToDom();
+    mountStageClarityBar();
     const en = isEn();
     showToast(
       experienceMode === "beginner"
-        ? (en ? "Beginner Mode: simplified tools active" : "Modo Iniciante: interface simplificada ativada")
+        ? (en ? "Beginner Mode: simplified view active" : "Modo Iniciante: tela simplificada ativada")
         : (en ? "Full Studio Mode: all tools visible" : "Modo Estúdio Completo: todas as ferramentas visíveis"),
       { type: "info", icon: experienceMode === "beginner" ? "🌱" : "🎛", durationMs: 2200 }
     );
@@ -346,6 +538,9 @@ export function initStringAtlasBridge(deps) {
           </div>
         </div>
 
+        <button type="button" id="sa-btn-beginner-badge" class="sa-beginner-stage-pill" title="${en ? "Beginner Mode active — click to switch back to Full Studio" : "Modo Iniciante ativo — clique para voltar ao Estúdio Completo"}">
+          🌱 ${en ? "Beginner Mode · Full Studio" : "Modo Iniciante · Estúdio"}
+        </button>
         <button type="button" id="sa-btn-palette" class="sa-mini-chip" title="${en ? "Quick Search (⌘K / /)" : "Busca Rápida (⌘K / /)"}">⌘K</button>
       </div>
     `;
@@ -434,6 +629,9 @@ export function initStringAtlasBridge(deps) {
         window.setTimeout(closeStudioHub, 0);
       });
     });
+    bar.querySelector("#sa-btn-beginner-badge")?.addEventListener("click", () => {
+      toggleExperienceMode();
+    });
     document.getElementById("sa-btn-popover-tap")?.addEventListener("click", () => {
       deps.onTapTempo?.();
     });
@@ -444,6 +642,20 @@ export function initStringAtlasBridge(deps) {
       });
       document.getElementById("btn-menu-diagnostics")?.addEventListener("click", () => {
         openDiagnosticsModal();
+      });
+      document.getElementById("btn-menu-experience-mode")?.addEventListener("click", () => {
+        toggleExperienceMode();
+      });
+      document.getElementById("btn-menu-colorblind")?.addEventListener("click", () => {
+        toggleColorblindMode();
+      });
+      document.getElementById("btn-menu-assignment")?.addEventListener("click", () => {
+        const headerDrop = document.getElementById("header-menu-popover");
+        const headerBtn = document.getElementById("btn-header-menu");
+        if (headerDrop?.classList.contains("open")) {
+          headerBtn?.click();
+        }
+        openTeacherAssignmentModal();
       });
       document.getElementById("btn-menu-tutorial")?.addEventListener("click", () => {
         const headerDrop = document.getElementById("header-menu-popover");
@@ -470,6 +682,12 @@ export function initStringAtlasBridge(deps) {
     if (btnMenuDiag) btnMenuDiag.textContent = en ? "🩺 Studio Diagnostics" : "🩺 Diagnóstico do Estúdio";
     if (btnMenuShort) btnMenuShort.textContent = en ? "⌨️ Keyboard Shortcuts (?)" : "⌨️ Atalhos de Teclado (?)";
     if (btnMenuRearm) btnMenuRearm.textContent = en ? "↻ Re-arm Audio" : "↻ Reativar Áudio";
+    applyExperienceModeToDom();
+    applyColorblindModeToDom();
+    const btnMenuAssign = document.getElementById("btn-menu-assignment");
+    if (btnMenuAssign) {
+      btnMenuAssign.textContent = en ? "🎓 Create Assignment (Teacher)" : "🎓 Criar Tarefa (Professor)";
+    }
 
 
     bar.querySelectorAll("[data-sa-clarity]").forEach((btn) => {
