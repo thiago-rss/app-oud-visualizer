@@ -1599,6 +1599,7 @@ const {
   renderGlossaryList,
   openGlossary,
   closeGlossary,
+  openTermQuickCard,
 } = overlaysAndModals;
 
 let activeThemePalette = loadSavedThemePalette(state.theme || "dark");
@@ -3112,8 +3113,13 @@ function initApp() {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
-      const termId = /** @type {HTMLElement} */ (btn).dataset.term;
-      openGlossary(termId);
+      const el = /** @type {HTMLElement} */ (btn);
+      const termId = el.dataset.term;
+      if (typeof openTermQuickCard === "function") {
+        openTermQuickCard(termId, el);
+      } else {
+        openGlossary(termId);
+      }
     });
   });
 

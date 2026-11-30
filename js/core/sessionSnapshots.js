@@ -87,13 +87,65 @@ export function deleteSnapshot(id) {
   return true;
 }
 
+const STUDENT_BACKUP_KEYS = Object.freeze({
+  completed: "oud_study_completed_v3",
+  active: "oud_study_active_v3",
+  mastery: "oud_study_mastery_v1",
+  notes: "oud_study_lesson_notes_v1",
+  stats: "oud_study_practice_stats_v1",
+  journal: "oud_practice_journal_v1"
+});
+
+function readStudentBackupData() {
+  /** @type {Record<string, any>} */
+  const out = {};
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return out;
+    for (const [field, key] of Object.entries(STUDENT_BACKUP_KEYS)) {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) continue;
+      try {
+        out[field] = JSON.parse(raw);
+      } catch {
+        out[field] = raw;
+      }
+    }
+  } catch {
+    // modo privado / ambiente sem DOM
+  }
+  return out;
+}
+
+/**
+ * @param {any} studyData
+ */
+function restoreStudentBackupData(studyData) {
+  let restoredKeys = 0;
+  if (!studyData || typeof studyData !== "object") return restoredKeys;
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return restoredKeys;
+    for (const [field, key] of Object.entries(STUDENT_BACKUP_KEYS)) {
+      if (studyData[field] === undefined || studyData[field] === null) continue;
+      const val = typeof studyData[field] === "string"
+        ? studyData[field]
+        : JSON.stringify(studyData[field]);
+      window.localStorage.setItem(key, val);
+      restoredKeys += 1;
+    }
+  } catch {
+    // quota / modo privado
+  }
+  return restoredKeys;
+}
+
 export function buildFullBackupJson() {
   return JSON.stringify(
     {
-      schema: "oud-visualizer-studio-backup/v1",
+      schema: "oud-visualizer-studio-backup/v2",
       exportedAt: new Date().toISOString(),
       snapshots: loadSnapshots(),
-      customTunings: loadCustomTunings()
+      customTunings: loadCustomTunings(),
+      studyProgress: readStudentBackupData()
     },
     null,
     2
@@ -107,6 +159,7 @@ export function importFullBackupJson(jsonText) {
   const parsed = JSON.parse(jsonText);
   let snapshotsImported = 0;
   let tuningsImported = 0;
+  let studyKeysRestored = 0;
 
   if (Array.isArray(parsed?.snapshots)) {
     const existing = loadSnapshots();
@@ -127,5 +180,9 @@ export function importFullBackupJson(jsonText) {
     tuningsImported = importCustomTuningsJson(JSON.stringify({ tunings: parsed.tunings }));
   }
 
-  return { snapshotsImported, tuningsImported };
+  if (parsed?.studyProgress && typeof parsed.studyProgress === "object") {
+    studyKeysRestored = restoreStudentBackupData(parsed.studyProgress);
+  }
+
+  return { snapshotsImported, tuningsImported, studyKeysRestored };
 }

@@ -1,4 +1,4 @@
-# 🪕 Oud Visualizer — v4.1.0
+# 🪕 Oud Visualizer — v4.2.0
 
 Estúdio interativo 24-TET para Oud com guia de estudos progressivo (17 capítulos, 51 lições, 51 dossiês bilíngues, estudos técnicos procedurais e tutor ativo), detector de intonação em tempo real (microfone e modo linha DI), afinador de 6 ordens, diapasão A4 configurável (415–446 Hz), estabilizador de graves e modo estroboscópico (±4¢).
 

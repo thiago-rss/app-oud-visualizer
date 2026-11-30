@@ -224,6 +224,100 @@ export function createOverlaysAndModals(deps) {
     backdrop?.classList.remove("open");
   }
 
+
+  function closeTermQuickCard() {
+    document.getElementById("term-quick-popover")?.remove();
+  }
+
+  /**
+   * Exibe um cartão flutuante leve ao clicar em ⓘ sem abrir a gaveta inteira do Glossário.
+   * @param {string | undefined} termId
+   * @param {HTMLElement | null} [anchorEl]
+   */
+  function openTermQuickCard(termId, anchorEl = null) {
+    if (typeof document === "undefined" || !termId) return;
+    const entries = deps.getGlossaryEntries?.() || [];
+    const rawEntry = entries.find((/** @type {any} */ item) => item.id === termId);
+    if (!rawEntry) {
+      openGlossary(termId);
+      return;
+    }
+
+    const st = deps.getState();
+    const isEn = st.lang === "en";
+    const entry = deps.localizeGlossaryEntry(st.lang, rawEntry);
+
+    closeTermQuickCard();
+
+    const card = document.createElement("aside");
+    card.id = "term-quick-popover";
+    card.className = "term-quick-popover";
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-label", entry.term);
+    card.innerHTML = `
+      <div class="term-quick-head">
+        <div class="term-quick-title-row">
+          <strong>${deps.escapeHtml(entry.term)}</strong>
+          ${entry.arabic ? `<span class="term-quick-arabic" lang="ar">${deps.escapeHtml(entry.arabic)}</span>` : ""}
+        </div>
+        <button type="button" class="term-quick-close" id="btn-close-term-quick" aria-label="${isEn ? "Close" : "Fechar"}">✕</button>
+      </div>
+      ${entry.literal ? `<div class="term-quick-literal">${deps.escapeHtml(deps.t(st.lang, "glossaryTranslationLbl"))}: "${deps.escapeHtml(entry.literal)}"</div>` : ""}
+      <p class="term-quick-def">${deps.escapeHtml(entry.definition)}</p>
+      ${entry.oudApplication ? `<div class="term-quick-app">🪕 <strong>${deps.escapeHtml(deps.t(st.lang, "glossaryAppLbl"))}:</strong> ${deps.escapeHtml(entry.oudApplication)}</div>` : ""}
+      <div class="term-quick-foot">
+        <button type="button" class="ghost-btn compact-btn" id="btn-term-quick-full">
+          📖 ${isEn ? "Open full Glossary" : "Ver no Glossário completo"}
+        </button>
+      </div>
+    `;
+    document.body.appendChild(card);
+
+    // Posiciona próximo ao botão ⓘ respeitando as bordas da janela
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (anchorEl && vw > 640) {
+      const rect = anchorEl.getBoundingClientRect();
+      const cardRect = card.getBoundingClientRect();
+      let left = rect.left + rect.width / 2 - cardRect.width / 2;
+      left = Math.max(12, Math.min(vw - cardRect.width - 12, left));
+      let top = rect.bottom + 10;
+      if (top + cardRect.height > vh - 12) {
+        top = Math.max(12, rect.top - cardRect.height - 10);
+      }
+      card.style.left = `${Math.round(left)}px`;
+      card.style.top = `${Math.round(top)}px`;
+    } else {
+      card.classList.add("is-centered");
+    }
+
+    card.querySelector("#btn-close-term-quick")?.addEventListener("click", closeTermQuickCard);
+    card.querySelector("#btn-term-quick-full")?.addEventListener("click", () => {
+      closeTermQuickCard();
+      openGlossary(termId);
+    });
+
+    const onOutside = (/** @type {MouseEvent} */ ev) => {
+      const target = ev.target instanceof Node ? ev.target : null;
+      if (!target) return;
+      if (card.contains(target) || (anchorEl && anchorEl.contains(target))) return;
+      closeTermQuickCard();
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onEsc);
+    };
+    const onEsc = (/** @type {KeyboardEvent} */ ev) => {
+      if (ev.key === "Escape") {
+        closeTermQuickCard();
+        document.removeEventListener("mousedown", onOutside);
+        document.removeEventListener("keydown", onEsc);
+      }
+    };
+    window.setTimeout(() => {
+      document.addEventListener("mousedown", onOutside);
+      document.addEventListener("keydown", onEsc);
+    }, 0);
+  }
+
   return {
     setActiveHeaderMenu,
     setActivePopover,
@@ -231,5 +325,7 @@ export function createOverlaysAndModals(deps) {
     renderGlossaryList,
     openGlossary,
     closeGlossary,
+    openTermQuickCard,
+    closeTermQuickCard,
   };
 }

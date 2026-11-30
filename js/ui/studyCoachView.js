@@ -12,10 +12,47 @@
  */
 
 import { showToast } from "./toastView.js";
+import { buildFullBackupJson, importFullBackupJson } from "../core/sessionSnapshots.js";
 
 export const MASTERY_STORAGE_KEY = "oud_study_mastery_v1";
 export const NOTES_STORAGE_KEY = "oud_study_lesson_notes_v1";
 export const PRACTICE_STATS_STORAGE_KEY = "oud_study_practice_stats_v1";
+export const PRACTICE_JOURNAL_STORAGE_KEY = "oud_practice_journal_v1";
+
+function getTodayIsoDate() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function loadPracticeJournal() {
+  const raw = loadJsonMap(PRACTICE_JOURNAL_STORAGE_KEY);
+  const days = Array.isArray(raw.days) ? raw.days.filter((x) => typeof x === "string") : [];
+  const sessions = Number.isFinite(Number(raw.sessions)) ? Math.max(0, Math.trunc(Number(raw.sessions))) : 0;
+  const minutes = Number.isFinite(Number(raw.minutes)) ? Math.max(0, Math.round(Number(raw.minutes))) : 0;
+  return { days, sessions, minutes, lastDate: typeof raw.lastDate === "string" ? raw.lastDate : "" };
+}
+
+function recordPracticeJournalActivity(addMinutes = 0, countSession = false) {
+  const j = loadPracticeJournal();
+  const today = getTodayIsoDate();
+  if (!j.days.includes(today)) {
+    j.days.push(today);
+    j.days = j.days.slice(-180);
+  }
+  if (countSession || j.lastDate !== today) {
+    j.sessions += 1;
+  }
+  if (addMinutes > 0) {
+    j.minutes += addMinutes;
+  }
+  j.lastDate = today;
+  saveJsonMap(PRACTICE_JOURNAL_STORAGE_KEY, j);
+  return j;
+}
+
 
 export const MASTERY_STAGES = Object.freeze({
   STARTED: "STARTED",
@@ -121,6 +158,7 @@ export function createStudyCoachController(deps) {
     if (!lessonId) return;
     masteryMap[lessonId] = stage;
     saveJsonMap(MASTERY_STORAGE_KEY, masteryMap);
+    recordPracticeJournalActivity(0, false);
     if (typeof window !== "undefined" && !studyPaneListenerBound) {
       studyPaneListenerBound = true;
       window.addEventListener("oud:study-pane-rendered", () => {
@@ -680,6 +718,8 @@ export function createStudyCoachController(deps) {
       </div>
     `;
 
+    const journal = loadPracticeJournal();
+    const notesCount = Object.values(notesMap).filter((v) => String(v || "").trim().length > 0).length;
     const safeNoteHtml = String(noteText)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -722,6 +762,26 @@ export function createStudyCoachController(deps) {
             maxlength="600"
             placeholder="${en ? "Write your tempo, Risha observations, fingerings, or reminders for next practice..." : "Anote seu BPM ideal, observações de Risha, dedilhado ou lembretes para o próximo estudo..."}"
           >${safeNoteHtml}</textarea>
+        </div>
+      </div>
+
+      <div class="sa-journal-backup-bar">
+        <div class="sa-journal-metrics">
+          <span class="sa-journal-pill">📅 <strong>${journal.days.length}</strong> ${en ? (journal.days.length === 1 ? "study day" : "study days") : (journal.days.length === 1 ? "dia estudado" : "dias estudados")}</span>
+          <span class="sa-journal-pill">⏱ <strong>${journal.minutes}</strong> min</span>
+          <span class="sa-journal-pill">✎ <strong>${notesCount}</strong> ${en ? (notesCount === 1 ? "note" : "notes") : (notesCount === 1 ? "anotação" : "anotações")}</span>
+          <button type="button" id="sa-btn-log-practice-10" class="sa-mini-chip" title="${en ? "Log 10 minutes of practice to your journal" : "Registrar 10 minutos de prática no seu diário"}">
+            +10 min
+          </button>
+        </div>
+        <div class="sa-backup-actions">
+          <button type="button" id="sa-btn-export-student-backup" class="sa-mini-chip" title="${en ? "Download all progress, notes, and tunings (.json)" : "Baixar todo seu progresso, anotações e afinações (.json)"}">
+            ⬇ ${en ? "Save Backup" : "Salvar Backup"}
+          </button>
+          <label class="sa-mini-chip sa-backup-upload-lbl" title="${en ? "Restore progress from a .json backup file" : "Restaurar progresso a partir de um arquivo .json"}">
+            ⬆ ${en ? "Restore" : "Restaurar"}
+            <input type="file" id="sa-input-import-student-backup" accept="application/json,.json" hidden />
+          </label>
         </div>
       </div>
     `;
@@ -800,6 +860,63 @@ export function createStudyCoachController(deps) {
       noteInp.addEventListener("change", () => {
         setLessonNote(lesId, noteInp.value);
         showToast(isEn() ? "Lesson note saved" : "Anotação salva", { type: "info", icon: "✎", durationMs: 1400 });
+      });
+    }
+
+    strip.querySelector("#sa-btn-log-practice-10")?.addEventListener("click", () => {
+      recordPracticeJournalActivity(10, true);
+      renderCoachStrip();
+      showToast(
+        isEn() ? "+10 min added to your practice journal" : "+10 min registrados no seu diário de prática!",
+        { type: "success", icon: "⏱", durationMs: 1800 }
+      );
+    });
+
+    strip.querySelector("#sa-btn-export-student-backup")?.addEventListener("click", () => {
+      try {
+        const json = buildFullBackupJson();
+        const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `oud-visualizer-backup-${getTodayIsoDate()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(
+          isEn() ? "Progress backup downloaded (.json)" : "Backup do progresso baixado (.json)!",
+          { type: "success", icon: "⬇", durationMs: 2200 }
+        );
+      } catch {
+        showToast(isEn() ? "Could not export backup" : "Não foi possível gerar o backup", { type: "error", durationMs: 2000 });
+      }
+    });
+
+    const importInp = /** @type {HTMLInputElement | null} */ (strip.querySelector("#sa-input-import-student-backup"));
+    if (importInp) {
+      importInp.addEventListener("change", () => {
+        const file = importInp.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const res = importFullBackupJson(String(reader.result || ""));
+            masteryMap = loadJsonMap(MASTERY_STORAGE_KEY);
+            notesMap = loadJsonMap(NOTES_STORAGE_KEY);
+            statsMap = loadJsonMap(PRACTICE_STATS_STORAGE_KEY);
+            renderCoachStrip();
+            showToast(
+              isEn()
+                ? `Backup restored (${res.studyKeysRestored || 0} study records, ${res.snapshotsImported} snapshots)`
+                : `Backup restaurado (${res.studyKeysRestored || 0} registros de estudo, ${res.snapshotsImported} snapshots)!`,
+              { type: "success", icon: "✓", durationMs: 2600 }
+            );
+          } catch {
+            showToast(isEn() ? "Invalid backup JSON file" : "Arquivo de backup inválido (.json)", { type: "error", durationMs: 2200 });
+          }
+        };
+        reader.readAsText(file);
       });
     }
   }

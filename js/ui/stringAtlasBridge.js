@@ -125,6 +125,46 @@ export function initStringAtlasBridge(deps) {
   /** @type {boolean | null} */
   let staffUserOverride = null;
 
+  const EXPERIENCE_MODE_KEY = "oud_experience_mode_v1";
+  let experienceMode = (() => {
+    try {
+      return window.localStorage?.getItem(EXPERIENCE_MODE_KEY) === "beginner" ? "beginner" : "studio";
+    } catch {
+      return "studio";
+    }
+  })();
+
+  function applyExperienceModeToDom() {
+    if (typeof document === "undefined" || !document.body) return;
+    document.body.dataset.experienceMode = experienceMode;
+    const btn = document.getElementById("btn-menu-experience-mode");
+    const en = isEn();
+    if (btn) {
+      btn.textContent = experienceMode === "beginner"
+        ? (en ? "🌱 Mode: Beginner" : "🌱 Modo: Iniciante")
+        : (en ? "🎛 Mode: Full Studio" : "🎛 Modo: Estúdio Completo");
+      btn.classList.toggle("active-toggle", experienceMode === "beginner");
+    }
+  }
+
+  function toggleExperienceMode() {
+    experienceMode = experienceMode === "beginner" ? "studio" : "beginner";
+    try {
+      window.localStorage?.setItem(EXPERIENCE_MODE_KEY, experienceMode);
+    } catch {
+      // modo privado
+    }
+    applyExperienceModeToDom();
+    const en = isEn();
+    showToast(
+      experienceMode === "beginner"
+        ? (en ? "Beginner Mode: simplified tools active" : "Modo Iniciante: interface simplificada ativada")
+        : (en ? "Full Studio Mode: all tools visible" : "Modo Estúdio Completo: todas as ferramentas visíveis"),
+      { type: "info", icon: experienceMode === "beginner" ? "🌱" : "🎛", durationMs: 2200 }
+    );
+  }
+
+
   const isEn = () => deps.getState?.()?.lang === "en";
 
   if (deps.DB?.tunings) {
@@ -284,7 +324,7 @@ export function initStringAtlasBridge(deps) {
               <span>🎹 <strong>${en ? "Chord Builder" : "Construtor de Acordes"}</strong></span>
               <small>${en ? "Build, audition, match Maqamat & save chords" : "Monte, ouça, ache Maqamat compatíveis e salve"}</small>
             </button>
-            <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn">
+            <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn sa-advanced-only">
               <span>⚗️ <strong>${en ? "Modal Lab (Diff & 53-TET)" : "Lab Modal (Diff & 53-TET)"}</strong></span>
               <small>${en ? "Compare scales side by side & build custom scales" : "Comparar escalas, combinar blocos e afinações"}</small>
             </button>
@@ -292,14 +332,17 @@ export function initStringAtlasBridge(deps) {
               <span>🎧 <strong>${en ? "Ear Trainer" : "Treino de Ouvido"}</strong></span>
               <small>${en ? "Neutral 3rds, quarter-tones & scale blocks" : "Terças neutras, quartos de tom e blocos"}</small>
             </button>
-            <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn">
+            <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn sa-advanced-only">
               <span>📈 <strong>${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</strong></span>
               <small>${en ? "Show/hide live pitch curve & cents heatmap" : "Exibir/ocultar curva de intonação ao vivo"}</small>
             </button>
-            <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
+            <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn sa-advanced-only">
               <span>🖼 <strong>${en ? "Export & Sessions" : "Exportar & Sessões"}</strong></span>
               <small>${en ? "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json" : "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json"}</small>
             </button>
+            <div class="sa-beginner-tools-note">
+              🌱 ${en ? "Beginner Mode active · Switch to Full Studio in menu ⋯ for advanced tools." : "Modo Iniciante ativo · Alterne para Estúdio Completo no menu ⋯ para ver ferramentas avançadas."}
+            </div>
           </div>
         </div>
 
