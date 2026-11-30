@@ -1,3 +1,4 @@
+import { STUDIO_THEMES } from "../core/themes.js";
 // @ts-check
 /**
  * Paleta de Comandos (⌘K / Ctrl+K / /), Modal de Atalhos (?) e
@@ -161,6 +162,24 @@ export function createCommandPaletteController(deps) {
         run: () => deps.onStartWarmup10Min?.()
       },
       {
+        id: "act_chord_builder",
+        category: catAct,
+        icon: "🎹",
+        title: en ? "Open 24-TET Chord Builder" : "Abrir Construtor de Acordes 24-TET",
+        subtitle: en ? "Build custom 12-TET & microtonal chords and project on Oud" : "Monte acordes 12-TET e microtonais e projete no braço do Oud",
+        keywords: "acorde chord builder construir montar voicing microtonal",
+        run: () => deps.onOpenChordBuilder?.()
+      },
+      {
+        id: "act_export_musicxml",
+        category: catAct,
+        icon: "📄",
+        title: en ? "Export 24-TET Score (.musicxml)" : "Exportar Partitura 24-TET (.musicxml)",
+        subtitle: en ? "Quarter-tone notation (<alter> ±0.5) for MuseScore/Dorico" : "Notação em quartos de tom (<alter> ±0.5) para MuseScore/Dorico",
+        keywords: "musicxml xml score partitura musescore dorico microtonal 24tet",
+        run: () => deps.onExportMusicXml?.()
+      },
+      {
         id: "act_export_midi24",
         category: catAct,
         icon: "🎹",
@@ -277,6 +296,15 @@ export function createCommandPaletteController(deps) {
         keywords: "diff comparador comparar maqam contraste lab laboratorio",
         run: () => deps.onOpenModalLab?.("diff")
       },
+      ...STUDIO_THEMES.map((th) => ({
+        id: `act_theme_palette_${th.id}`,
+        category: en ? "Themes" : "Temas",
+        icon: th.icon,
+        title: en ? `Theme: ${th.nameEn}` : `Tema: ${th.namePt}`,
+        subtitle: en ? th.subtitleEn : th.subtitlePt,
+        keywords: `tema theme paleta ${th.id} ${th.mode} ${th.namePt} ${th.nameEn}`,
+        run: () => deps.onSelectThemePalette?.(th.id)
+      })),
       {
         id: "act_tap_tempo",
         category: catAct,

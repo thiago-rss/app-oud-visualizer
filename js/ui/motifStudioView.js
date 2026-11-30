@@ -11,17 +11,24 @@ import {
   decodeMotifParam,
   loadSavedMotifs,
   saveMotifRecord,
-  deleteMotifRecord
+  deleteMotifRecord,
+  getClassicalPieceList,
+  getClassicalPieceById,
+  buildClassicalPieceSectionDulab
 } from "../core/dulabRepertoire.js";
 import { showToast } from "./toastView.js";
 import { buildMicrotonalMidiBytes, downloadMidiFile } from "../core/midiExporter.js";
+import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlExporter.js";
 
 const DULAB_SPEEDS = [0.5, 0.65, 0.85, 1.0];
 
 export function createMotifStudioController(deps) {
   let selectedDulabId = getDulabList()[0].id;
+  let selectedPieceId = getClassicalPieceList()[0].id;
+  let selectedPieceSectionId = "ALL";
   let playbackSpeed = 0.85;
   let loopEnabled = true;
+  let countInBeats = 0;
   let playingKind = "IDLE";
   let activeStepIdx = -1;
   let playTimers = [];
@@ -42,10 +49,31 @@ export function createMotifStudioController(deps) {
     });
   }
 
+  function scheduleWithCountIn(bpm, speed, expectedKind, onReady) {
+    if (!countInBeats || countInBeats <= 0) {
+      onReady();
+      return;
+    }
+    const beatMs = Math.round((60000 / Math.max(45, Math.min(180, bpm || 90))) / Math.max(0.4, Math.min(1.5, speed || 1)));
+    deps.onSuspendPitch?.(beatMs * countInBeats + 220);
+    for (let i = 0; i < countInBeats; i++) {
+      const id = window.setTimeout(() => {
+        if (playingKind !== expectedKind) return;
+        deps.playFreq?.(i === 0 ? 880 : 660, 0.06);
+      }, i * beatMs);
+      playTimers.push(id);
+    }
+    const startId = window.setTimeout(() => {
+      if (playingKind !== expectedKind) return;
+      onReady();
+    }, countInBeats * beatMs);
+    playTimers.push(startId);
+  }
+
   function highlightNeckPitch(pcQ) {
     clearNeckMotifHighlight();
     if (typeof document === "undefined" || !Number.isFinite(pcQ)) return;
-    const svg = document.getElementById("oud-neck-svg") || document.querySelector(".neck-showcase svg");
+    const svg = document.getElementById("oud-neck") || document.querySelector(".svg-stage-container svg");
     if (!svg) return;
     svg.querySelectorAll(`.note-node[data-pcq="${pcQ}"]`).forEach((el) => {
       el.classList.add("sa-motif-active-jewel");
@@ -89,7 +117,7 @@ export function createMotifStudioController(deps) {
     }
   }
 
-  function playSelectedDulab() {
+  function playSelectedDulab(skipCountIn = false) {
     clearTimers();
     const dulab = getDulabById(selectedDulabId);
     const st = deps.getState?.() || {};
@@ -124,16 +152,75 @@ export function createMotifStudioController(deps) {
       });
       const endId = window.setTimeout(() => {
         if (playingKind !== "DULAB") return;
-        if (loopEnabled) runCycle();
-        else stopPlayback(true);
+        if (loopEnabled) {
+          if (deps.getSpeedTrainer?.()?.enabled) {
+            deps.onAdvanceSpeedTrainer?.();
+            playSelectedDulab(true);
+          } else {
+            runCycle();
+          }
+        } else stopPlayback(true);
       }, timeline.totalMs + 120);
       playTimers.push(endId);
     };
 
-    runCycle();
+    if (skipCountIn) runCycle();
+    else scheduleWithCountIn(timeline.bpm, playbackSpeed, "DULAB", runCycle);
   }
 
-  function playRecordedMotif() {
+  function playSelectedClassicalPiece(skipCountIn = false) {
+    clearTimers();
+    const piece = getClassicalPieceById(selectedPieceId);
+    const secDulab = buildClassicalPieceSectionDulab(piece, selectedPieceSectionId);
+    const st = deps.getState?.() || {};
+    const maqamObj = (deps.DB?.maqamat || []).find((m) => m.id === secDulab.maqamId);
+    const timeline = computeDulabTimeline(secDulab, {
+      bpm: st.bpm || secDulab.defaultBpm,
+      speed: playbackSpeed,
+      a4Hz: deps.getA4Hz?.() || 440,
+      pitchClasses24: deps.getPitchClasses24?.() || [],
+      rootQ: secDulab.rootQ,
+      centsMap: maqamObj?.cents_dev || {}
+    });
+
+    playingKind = "PIECE";
+    activeStepIdx = -1;
+
+    const runCycle = () => {
+      if (playingKind !== "PIECE") return;
+      clearTimers();
+      deps.onSuspendPitch?.(timeline.totalMs + 180);
+      timeline.events.forEach((ev) => {
+        const tId = window.setTimeout(() => {
+          if (playingKind !== "PIECE") return;
+          activeStepIdx = ev.index;
+          deps.playFreq?.(ev.freqHz, Math.max(0.26, (ev.durMs * 0.9) / 1000));
+          highlightNeckPitch(ev.pcQ);
+          syncActiveStepDom();
+        }, ev.startMs);
+        playTimers.push(tId);
+      });
+      const endId = window.setTimeout(() => {
+        if (playingKind !== "PIECE") return;
+        if (loopEnabled) {
+          if (deps.getSpeedTrainer?.()?.enabled) {
+            deps.onAdvanceSpeedTrainer?.();
+            playSelectedClassicalPiece(true);
+          } else {
+            runCycle();
+          }
+        } else {
+          stopPlayback(true);
+        }
+      }, timeline.totalMs + 120);
+      playTimers.push(endId);
+    };
+
+    if (skipCountIn) runCycle();
+    else scheduleWithCountIn(timeline.bpm, playbackSpeed, "PIECE", runCycle);
+  }
+
+  function playRecordedMotif(skipCountIn = false) {
     if (!recordedSteps.length) {
       showToast(isEn() ? "Record at least 1 note on the Oud neck first" : "Grave ao menos 1 nota clicando no braço do Oud", { type: "warn", durationMs: 1800 });
       return;
@@ -173,13 +260,20 @@ export function createMotifStudioController(deps) {
       });
       const endId = window.setTimeout(() => {
         if (playingKind !== "MOTIF") return;
-        if (loopEnabled) runCycle();
-        else stopPlayback(true);
+        if (loopEnabled) {
+          if (deps.getSpeedTrainer?.()?.enabled) {
+            deps.onAdvanceSpeedTrainer?.();
+            playRecordedMotif(true);
+          } else {
+            runCycle();
+          }
+        } else stopPlayback(true);
       }, cursorMs + 120);
       playTimers.push(endId);
     };
 
-    runCycle();
+    if (skipCountIn) runCycle();
+    else scheduleWithCountIn(bpm, playbackSpeed, "MOTIF", runCycle);
   }
 
   function bindNeckCaptureOnce() {
@@ -267,6 +361,7 @@ export function createMotifStudioController(deps) {
           <button type="button" id="sa-mot-clear" class="sa-mini-chip" title="${en ? "Clear motif" : "Limpar frase"}">🗑</button>
           <button type="button" id="sa-mot-save" class="sa-mini-chip" title="${en ? "Save motif" : "Salvar motivo"}">💾</button>
           <button type="button" id="sa-mot-midi" class="sa-mini-chip" title="${en ? "Export 24-TET MIDI (.mid)" : "Exportar MIDI 24-TET (.mid)"}">🎹 .mid</button>
+          <button type="button" id="sa-mot-musicxml" class="sa-mini-chip" title="${en ? "Export 24-TET Score (.musicxml)" : "Exportar Partitura 24-TET (.musicxml)"}">📄 .xml</button>
           <button type="button" id="sa-mot-link" class="sa-mini-chip" title="${en ? "Copy shareable URL (#mot=...)" : "Copiar link direto (#mot=...)"}">🔗</button>
           <button type="button" id="sa-mot-open-studio" class="sa-mini-chip">🎵 Dulab</button>
           <button type="button" id="sa-mot-close" class="sa-mini-chip" aria-label="${en ? "Close" : "Fechar"}">✕</button>
@@ -335,6 +430,15 @@ export function createMotifStudioController(deps) {
       motifName = name.trim() || defaultLbl;
       saveMotifRecord(motifName, recordedSteps, deps.getState?.()?.bpm || 92);
       showToast(en ? `Motif saved: ${motifName}` : `Motivo salvo: ${motifName}`, { type: "success", icon: "💾", durationMs: 1800 });
+    });
+    dock.querySelector("#sa-mot-musicxml")?.addEventListener("click", () => {
+      if (!recordedSteps.length) return;
+      const xml = buildMicrotonalMusicXml(
+        recordedSteps.map((s) => ({ absQ: s.absQ, beats: s.beats, risha: s.risha })),
+        { title: motifName || "Oud Motif 24-TET", bpm: deps.getState?.()?.bpm || 92 }
+      );
+      downloadMusicXmlFile(xml, `${(motifName || "oud-motif").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.musicxml`);
+      showToast(en ? "24-TET MusicXML exported (.musicxml)" : "Partitura MusicXML 24-TET exportada!", { type: "success", icon: "📄", durationMs: 1800 });
     });
     dock.querySelector("#sa-mot-midi")?.addEventListener("click", () => {
       if (!recordedSteps.length) return;
@@ -428,10 +532,12 @@ export function createMotifStudioController(deps) {
               <button type="button" id="sa-dulab-loop-toggle" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}">🔁 Loop</button>
               <button type="button" id="sa-dulab-iqa-toggle" class="sa-mini-chip ${deps.getIsIqaPlaying?.() ? "is-active" : ""}">🥁 Iqa'</button>
               <button type="button" id="sa-dulab-tap-btn" class="sa-mini-chip">⏱ Tap</button>
+              <button type="button" id="sa-dulab-countin-btn" class="sa-mini-chip ${countInBeats > 0 ? "is-active" : ""}" title="${en ? "Audible Count-in (0 / 2 / 4 beats)" : "Contagem prévia audível (0 / 2 / 4 pulsos)"}">🔔 ${countInBeats ? `${countInBeats}t` : "Count"}</button>
               <button type="button" id="sa-speed-trainer-toggle" class="sa-mini-chip ${deps.getSpeedTrainer?.()?.enabled ? "is-active" : ""}" title="${en ? "Auto-accelerate BPM every 2 loops (+4 BPM up to +24)" : "Acelera o BPM automaticamente a cada 2 loops (+4 BPM até +24)"}">⚡ Speed +4</button>
             </div>
             <div class="sa-cr-speeds">
               <button type="button" id="sa-dulab-midi-btn" class="sa-pill-btn">🎹 .mid</button>
+              <button type="button" id="sa-dulab-xml-btn" class="sa-pill-btn">📄 .musicxml</button>
               <button type="button" id="sa-dulab-apply-neck" class="sa-pill-btn">🪕 ${en ? "Apply Maqam" : "Aplicar Maqam"}</button>
               <button type="button" id="sa-dulab-play-btn" class="sa-pill-btn is-active">
                 ${playingKind === "DULAB" ? (en ? "⏹ Stop Dulab" : "⏹ Parar Dulab") : (en ? "▶ Play Dulab" : "▶ Tocar Dulab")}
@@ -475,6 +581,79 @@ export function createMotifStudioController(deps) {
         `;
       }
 
+      const pieces = getClassicalPieceList();
+      const curPiece = getClassicalPieceById(selectedPieceId);
+      const curPieceSecDulab = buildClassicalPieceSectionDulab(curPiece, selectedPieceSectionId);
+      const curPieceMaqam = (deps.DB?.maqamat || []).find((m) => m.id === curPieceSecDulab.maqamId);
+      const pieceTimeline = computeDulabTimeline(curPieceSecDulab, {
+        bpm: st.bpm || curPieceSecDulab.defaultBpm,
+        speed: playbackSpeed,
+        a4Hz: deps.getA4Hz?.() || 440,
+        pitchClasses24: deps.getPitchClasses24?.() || [],
+        rootQ: curPieceSecDulab.rootQ,
+        centsMap: curPieceMaqam?.cents_dev || {}
+      });
+
+      if (tab === "repertoire") {
+        const pieceBtns = pieces.map((pc) => `
+          <button type="button" class="sa-mini-chip ${pc.id === curPiece.id ? "is-active" : ""}" data-sa-piece-id="${pc.id}">
+            ${en ? pc.titleEn : pc.titlePt} · ${pc.form}
+          </button>
+        `).join("");
+
+        const secBtns = [
+          `<button type="button" class="sa-mini-chip ${selectedPieceSectionId === "ALL" ? "is-active" : ""}" data-sa-piece-sec="ALL">${en ? "Full Piece" : "Peça Completa"}</button>`,
+          ...(curPiece.sections || []).map((sec) => `
+            <button type="button" class="sa-mini-chip ${selectedPieceSectionId === sec.id ? "is-active" : ""}" data-sa-piece-sec="${sec.id}">
+              ${en ? sec.labelEn : sec.labelPt}
+            </button>
+          `)
+        ].join("");
+
+        const pSpeedsHtml = DULAB_SPEEDS.map((sp) => `
+          <button type="button" class="sa-mini-chip ${Math.abs(playbackSpeed - sp) < 0.01 ? "is-active" : ""}" data-sa-piece-speed="${sp}">${sp}×</button>
+        `).join("");
+
+        const pStepsHtml = pieceTimeline.events.map((ev) => `
+          <div class="sa-risha-step ${activeStepIdx === ev.index && playingKind === "PIECE" ? "is-current" : ""} ${ev.accent ? "is-accent" : ""}" data-sa-step-idx="${ev.index}">
+            <span class="sa-risha-arrow">${ev.risha}</span>
+            <strong>${ev.label}</strong>
+            <small>${ev.beats === 0.5 ? "½" : ev.beats}</small>
+          </div>
+        `).join("");
+
+        bodyHtml = `
+          <div class="sa-dulab-pills">${pieceBtns}</div>
+          <div class="sa-dulab-pills" style="margin-top:8px;">${secBtns}</div>
+          <p class="sa-onb-text" style="margin-top:10px;">${en ? curPiece.summaryEn : curPiece.summaryPt}</p>
+          <div class="sa-lab-preview-box">
+            <div class="sa-lab-subhead" style="margin-top:0;">
+              <strong>${en ? curPieceSecDulab.titleEn : curPieceSecDulab.titlePt}</strong>
+              <span>Risha: ↓ Sadda · ↑ Radda · ${pieceTimeline.bpm} BPM (${playbackSpeed}×)</span>
+            </div>
+            <div class="sa-risha-strip" style="margin-top:8px;">${pStepsHtml}</div>
+          </div>
+          <div class="sa-dulab-controls">
+            <div class="sa-cr-speeds">
+              ${pSpeedsHtml}
+              <button type="button" id="sa-piece-loop-toggle" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}">🔁 Loop</button>
+              <button type="button" id="sa-piece-iqa-toggle" class="sa-mini-chip ${deps.getIsIqaPlaying?.() ? "is-active" : ""}">🥁 Iqa'</button>
+              <button type="button" id="sa-piece-tap-btn" class="sa-mini-chip">⏱ Tap</button>
+              <button type="button" id="sa-piece-countin-btn" class="sa-mini-chip ${countInBeats > 0 ? "is-active" : ""}">🔔 ${countInBeats ? `${countInBeats}t` : "Count"}</button>
+              <button type="button" id="sa-piece-speed-trainer" class="sa-mini-chip ${deps.getSpeedTrainer?.()?.enabled ? "is-active" : ""}">⚡ Speed +4</button>
+            </div>
+            <div class="sa-cr-speeds">
+              <button type="button" id="sa-piece-midi-btn" class="sa-pill-btn">🎹 .mid</button>
+              <button type="button" id="sa-piece-xml-btn" class="sa-pill-btn">📄 .musicxml</button>
+              <button type="button" id="sa-piece-apply-neck" class="sa-pill-btn">🪕 ${en ? "Apply Maqam" : "Aplicar Maqam"}</button>
+              <button type="button" id="sa-piece-play-btn" class="sa-pill-btn is-active">
+                ${playingKind === "PIECE" ? (en ? "⏹ Stop" : "⏹ Parar") : (en ? "▶ Play Section" : "▶ Tocar Seção")}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
       modal.innerHTML = `
         <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Dulab & Motif Studio" : "Estúdio de Dulab & Motivos"}">
           <div class="sa-modal-header">
@@ -484,6 +663,9 @@ export function createMotifStudioController(deps) {
           <div class="sa-lab-tabs" role="tablist">
             <button type="button" role="tab" aria-selected="${tab === "dulab" ? "true" : "false"}" class="sa-pill-btn ${tab === "dulab" ? "is-active" : ""}" data-sa-dulab-tab="dulab">
               🎵 ${en ? "Classic Dulab Loop" : "Dulab Clássico em Loop"}
+            </button>
+            <button type="button" role="tab" aria-selected="${tab === "repertoire" ? "true" : "false"}" class="sa-pill-btn ${tab === "repertoire" ? "is-active" : ""}" data-sa-dulab-tab="repertoire">
+              🎼 ${en ? "Sama'i & Longa" : "Sama'i & Longa"}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "motifs" ? "true" : "false"}" class="sa-pill-btn ${tab === "motifs" ? "is-active" : ""}" data-sa-dulab-tab="motifs">
               ⏺ ${en ? "Motif Recorder" : "Gravador de Motivos"}
@@ -496,7 +678,7 @@ export function createMotifStudioController(deps) {
       modal.querySelector("#sa-dulab-close")?.addEventListener("click", closeModal);
       modal.querySelectorAll("[data-sa-dulab-tab]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          tab = btn.getAttribute("data-sa-dulab-tab") === "motifs" ? "motifs" : "dulab";
+          const nextTab = btn.getAttribute("data-sa-dulab-tab"); tab = (nextTab === "motifs" || nextTab === "repertoire") ? nextTab : "dulab";
           render();
         });
       });
@@ -518,6 +700,10 @@ export function createMotifStudioController(deps) {
         });
         modal.querySelector("#sa-dulab-loop-toggle")?.addEventListener("click", () => {
           loopEnabled = !loopEnabled;
+          render();
+        });
+        modal.querySelector("#sa-dulab-countin-btn")?.addEventListener("click", () => {
+          countInBeats = countInBeats === 0 ? 4 : (countInBeats === 4 ? 2 : 0);
           render();
         });
         modal.querySelector("#sa-dulab-tap-btn")?.addEventListener("click", () => {
@@ -548,6 +734,14 @@ export function createMotifStudioController(deps) {
           deps.onToggleIqa?.();
           window.setTimeout(render, 40);
         });
+        modal.querySelector("#sa-dulab-xml-btn")?.addEventListener("click", () => {
+          const xml = buildMicrotonalMusicXml(
+            timeline.events.map((ev) => ({ absQ: ev.absQ, beats: ev.beats, risha: ev.risha })),
+            { title: `${curDulab.titleEn} (24-TET)`, bpm: timeline.bpm }
+          );
+          downloadMusicXmlFile(xml, `${curDulab.id}.musicxml`);
+          showToast(en ? `MusicXML exported: ${curDulab.id}.musicxml` : `MusicXML 24-TET exportado: ${curDulab.id}.musicxml`, { type: "success", icon: "📄", durationMs: 1800 });
+        });
         modal.querySelector("#sa-dulab-midi-btn")?.addEventListener("click", () => {
           const bytes = buildMicrotonalMidiBytes(
             timeline.events.map((ev) => ({ absQ: ev.absQ, beats: ev.beats, velocity: ev.accent ? 112 : 90 })),
@@ -563,6 +757,83 @@ export function createMotifStudioController(deps) {
         modal.querySelector("#sa-dulab-play-btn")?.addEventListener("click", () => {
           if (playingKind === "DULAB") stopPlayback(false);
           else { deps.onApplyDulabContext?.(curDulab); playSelectedDulab(); }
+        });
+      } else if (tab === "repertoire") {
+        modal.querySelectorAll("[data-sa-piece-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedPieceId = btn.getAttribute("data-sa-piece-id") || selectedPieceId;
+            selectedPieceSectionId = "ALL";
+            if (playingKind === "PIECE") playSelectedClassicalPiece();
+            render();
+          });
+        });
+        modal.querySelectorAll("[data-sa-piece-sec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedPieceSectionId = btn.getAttribute("data-sa-piece-sec") || "ALL";
+            if (playingKind === "PIECE") playSelectedClassicalPiece();
+            render();
+          });
+        });
+        modal.querySelectorAll("[data-sa-piece-speed]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            playbackSpeed = parseFloat(btn.getAttribute("data-sa-piece-speed") || "0.85") || 0.85;
+            if (playingKind === "PIECE") playSelectedClassicalPiece();
+            render();
+          });
+        });
+        modal.querySelector("#sa-piece-loop-toggle")?.addEventListener("click", () => {
+          loopEnabled = !loopEnabled;
+          render();
+        });
+        modal.querySelector("#sa-piece-iqa-toggle")?.addEventListener("click", () => {
+          deps.onToggleIqa?.();
+          window.setTimeout(render, 40);
+        });
+        modal.querySelector("#sa-piece-countin-btn")?.addEventListener("click", () => {
+          countInBeats = countInBeats === 0 ? 4 : (countInBeats === 4 ? 2 : 0);
+          render();
+        });
+        modal.querySelector("#sa-piece-tap-btn")?.addEventListener("click", () => {
+          deps.onTapTempo?.();
+          window.setTimeout(render, 30);
+        });
+        modal.querySelector("#sa-piece-speed-trainer")?.addEventListener("click", () => {
+          const cur = deps.getSpeedTrainer?.() || {};
+          const nextEn = !cur.enabled;
+          const base = Number(st.bpm) || cur.startBpm || curPieceSecDulab.defaultBpm;
+          deps.onConfigureSpeedTrainer?.({
+            enabled: nextEn,
+            startBpm: base,
+            targetBpm: Math.min(175, base + 24),
+            stepBpm: 4,
+            cyclesPerStep: 2,
+            completedCycles: 0
+          });
+          render();
+        });
+        modal.querySelector("#sa-piece-midi-btn")?.addEventListener("click", () => {
+          const bytes = buildMicrotonalMidiBytes(
+            pieceTimeline.events.map((ev) => ({ absQ: ev.absQ, beats: ev.beats, velocity: ev.accent ? 112 : 90 })),
+            { bpm: pieceTimeline.bpm, trackName: curPieceSecDulab.titleEn }
+          );
+          downloadMidiFile(bytes, `${curPieceSecDulab.id}.mid`);
+          showToast(en ? `MIDI exported: ${curPieceSecDulab.id}.mid` : `MIDI 24-TET exportado: ${curPieceSecDulab.id}.mid`, { type: "success", icon: "🎹", durationMs: 1800 });
+        });
+        modal.querySelector("#sa-piece-xml-btn")?.addEventListener("click", () => {
+          const xml = buildMicrotonalMusicXml(
+            pieceTimeline.events.map((ev) => ({ absQ: ev.absQ, beats: ev.beats, risha: ev.risha })),
+            { title: `${curPieceSecDulab.titleEn} (24-TET)`, bpm: pieceTimeline.bpm }
+          );
+          downloadMusicXmlFile(xml, `${curPieceSecDulab.id}.musicxml`);
+          showToast(en ? `MusicXML exported: ${curPieceSecDulab.id}.musicxml` : `MusicXML 24-TET exportado: ${curPieceSecDulab.id}.musicxml`, { type: "success", icon: "📄", durationMs: 1800 });
+        });
+        modal.querySelector("#sa-piece-apply-neck")?.addEventListener("click", () => {
+          deps.onApplyDulabContext?.(curPieceSecDulab);
+          showToast(en ? `Applied ${curPieceSecDulab.titleEn}` : `Aplicado: ${curPieceSecDulab.titlePt}`, { type: "success", icon: "🪕", durationMs: 1800 });
+        });
+        modal.querySelector("#sa-piece-play-btn")?.addEventListener("click", () => {
+          if (playingKind === "PIECE") { stopPlayback(false); render(); }
+          else { deps.onApplyDulabContext?.(curPieceSecDulab); playSelectedClassicalPiece(); render(); }
         });
       } else {
         modal.querySelector("#sa-launch-recorder-dock")?.addEventListener("click", () => {

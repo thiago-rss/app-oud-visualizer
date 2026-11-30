@@ -50,6 +50,9 @@ function saveJsonMap(key, obj) {
  * @param {any} deps
  */
 export function createStudyCoachController(deps) {
+  let activeDrillTab = "callresp";
+  let coachExpanded = true;
+  let studyPaneListenerBound = false;
   let masteryMap = loadJsonMap(MASTERY_STORAGE_KEY);
   let notesMap = loadJsonMap(NOTES_STORAGE_KEY);
   let statsMap = loadJsonMap(PRACTICE_STATS_STORAGE_KEY);
@@ -118,6 +121,12 @@ export function createStudyCoachController(deps) {
     if (!lessonId) return;
     masteryMap[lessonId] = stage;
     saveJsonMap(MASTERY_STORAGE_KEY, masteryMap);
+    if (typeof window !== "undefined" && !studyPaneListenerBound) {
+      studyPaneListenerBound = true;
+      window.addEventListener("oud:study-pane-rendered", () => {
+        renderCoachStrip();
+      });
+    }
     renderCoachStrip();
     showToast(
       isEn()
@@ -281,14 +290,12 @@ export function createStudyCoachController(deps) {
 
     // Suspende detecção YIN durante o CALL no modo microfone para evitar eco
     deps.onSuspendPitch?.(callTotalMs + 140);
-    renderCoachStrip();
 
     callResp.motif.forEach((note, idx) => {
       const tId = window.setTimeout(() => {
         if (!callResp.active) return;
         callResp.activeCallIdx = idx;
         deps.playFreq?.(note.freqHz, noteDurSec);
-        renderCoachStrip();
       }, idx * stepMs + 60);
       callResp.timers.push(tId);
     });
@@ -300,7 +307,6 @@ export function createStudyCoachController(deps) {
       callResp.activeCallIdx = -1;
       callResp.phaseStartTs = performance.now();
       callResp.phaseDurationMs = respTotalMs;
-      renderCoachStrip();
 
       callResp.progressIntervalId = window.setInterval(updateCallRespProgressDom, 80);
 
@@ -352,7 +358,6 @@ export function createStudyCoachController(deps) {
     callResp.active = false;
     callResp.phase = "IDLE";
     callResp.activeCallIdx = -1;
-    renderCoachStrip();
     if (!silent) {
       showToast(
         isEn() ? "Call & Response stopped" : "Call & Response pausado",
@@ -369,13 +374,11 @@ export function createStudyCoachController(deps) {
       checkpointLessonId = null;
       checkpointStep = 0;
       checkpointErrors = [];
-      renderCoachStrip();
       return;
     }
     checkpointLessonId = lessonId;
     checkpointStep = 0;
     checkpointErrors = [];
-    renderCoachStrip();
     showToast(
       isEn()
         ? "Live YIN Checkpoints armed — play on your Oud!"
@@ -406,7 +409,6 @@ export function createStudyCoachController(deps) {
           callResp.responseErrors.push(absOff);
           callResp.lastHitTs = now;
           callResp.lastHitPcQ = detPcQ;
-          renderCoachStrip();
         }
       }
     }
@@ -436,7 +438,6 @@ export function createStudyCoachController(deps) {
           { type: "success", icon: "✓", durationMs: 2600 }
         );
       }
-      renderCoachStrip();
     }
   }
 
@@ -447,7 +448,6 @@ export function createStudyCoachController(deps) {
     }
     if (warmup.active) {
       warmup.active = false;
-      renderCoachStrip();
       return;
     }
 
@@ -474,10 +474,8 @@ export function createStudyCoachController(deps) {
           { type: "success", icon: "⏱" }
         );
       }
-      renderCoachStrip();
     }, 1000);
 
-    renderCoachStrip();
     showToast(
       isEn() ? "10-min warm-up timer started" : "Rotina de aquecimento (10 min) iniciada",
       { type: "info", icon: "⏱", durationMs: 1800 }
@@ -496,18 +494,18 @@ export function createStudyCoachController(deps) {
 
   function renderCoachStrip() {
     if (typeof document === "undefined") return;
-    const host =
-      document.querySelector(".neck-showcase") ||
-      document.querySelector(".fretboard-panel") ||
-      document.querySelector("main");
+    const host = document.getElementById("study-coach-host-slot");
     if (!host) return;
 
-    let strip = document.getElementById("sa-study-coach-strip");
+    document.querySelectorAll("#sa-study-coach-strip").forEach((el) => {
+      if (el.parentElement !== host) el.remove();
+    });
+    let strip = host.querySelector("#sa-study-coach-strip");
     if (!strip) {
       strip = document.createElement("div");
       strip.id = "sa-study-coach-strip";
       strip.className = "sa-study-coach-strip";
-      host.insertAdjacentElement("afterend", strip);
+      host.appendChild(strip);
     }
 
     const en = isEn();
@@ -592,48 +590,122 @@ export function createStudyCoachController(deps) {
       ? `<span class="sa-coach-stat-pill" title="${en ? "Best YIN average precision on this lesson" : "Melhor precisão média YIN nesta lição"}">🎯 ±${savedStat.bestAvgCents}¢</span>`
       : "";
 
-    strip.innerHTML = `
-      <div class="sa-coach-top">
-        <div class="sa-coach-lesson-info">
-          <span class="sa-toolbar-label">${en ? "Active Lesson" : "Lição"}</span>
-          <strong class="sa-coach-title">${lesTitle}</strong>
-          ${statBadgeHtml}
-        </div>
+    const isCoachOpen = coachExpanded || cpArmed || Boolean(callResp?.active) || Boolean(warmup?.active);
+    const stageBadge = stage === MASTERY_STAGES.MASTERED
+      ? (en ? "Mastered" : "Dominado")
+      : (stage === MASTERY_STAGES.PRACTICING ? (en ? "Practicing" : "Em Prática") : (en ? "Started" : "Iniciado"));
+    const inPracticeTab = Boolean(host.closest(".study-subpane-practice")) || host.getAttribute("data-coach-tab") === "practice";
+    const curDrill = (callResp?.active)
+      ? "callresp"
+      : (cpArmed ? "yin" : (warmup?.active ? "warmup" : activeDrillTab));
 
-        <div class="sa-coach-mastery-group" role="group" aria-label="${en ? "Mastery stage" : "Estágio de domínio"}">
-          <button type="button" class="sa-mini-chip ${stage === MASTERY_STAGES.STARTED ? "is-active" : ""}" data-sa-mastery="STARTED">${en ? "Started" : "Iniciado"}</button>
-          <button type="button" class="sa-mini-chip ${stage === MASTERY_STAGES.PRACTICING ? "is-active" : ""}" data-sa-mastery="PRACTICING">${en ? "Practicing" : "Em Prática"}</button>
-          <button type="button" class="sa-mini-chip ${stage === MASTERY_STAGES.MASTERED ? "is-active" : ""}" data-sa-mastery="MASTERED">${en ? "Mastered" : "Dominado"}</button>
-        </div>
+    const drillTabs = [
+      { id: "etude", icon: "🏋️", pt: "Estudo de Risha", en: "Risha Etude" },
+      { id: "callresp", icon: "🔁", pt: "Call & Response", en: "Call & Response" },
+      { id: "yin", icon: "🎙", pt: "Checkpoints YIN", en: "YIN Checkpoints" },
+      { id: "warmup", icon: "🎧", pt: "A/B & Aquecimento", en: "A/B & Warm-up" }
+    ];
 
-        <div class="sa-coach-tools">
-          <button type="button" class="sa-mini-chip" data-sa-ab="A">A · b3</button>
-          <button type="button" class="sa-mini-chip" data-sa-ab="B">B · 3-</button>
-          <button type="button" id="sa-btn-call-resp" class="sa-mini-chip ${callResp.active ? "is-active" : ""}" aria-pressed="${callResp.active ? "true" : "false"}">
-            ${callResp.active ? (en ? "⏹ Stop C&R" : "⏹ Parar C&R") : "🔁 Call & Resp."}
+    const drillSwitcherHtml = `
+      <div class="sa-drill-switcher" role="tablist" aria-label="${en ? "Guided practice exercise" : "Exercício de prática guiada"}">
+        ${drillTabs.map((dt) => `
+          <button type="button" class="sa-mini-chip ${curDrill === dt.id ? "is-active" : ""}" data-sa-drill="${dt.id}" role="tab" aria-selected="${curDrill === dt.id ? "true" : "false"}">
+            ${dt.icon} ${en ? dt.en : dt.pt}
           </button>
-          <button type="button" id="sa-btn-cp-live" class="sa-mini-chip ${cpArmed ? "is-active" : ""}" aria-pressed="${cpArmed ? "true" : "false"}">🎯 ${en ? "YIN Check" : "Checar YIN"}</button>
-          <button type="button" id="sa-btn-warmup-10" class="sa-mini-chip ${warmup.active ? "is-active" : ""}" aria-pressed="${warmup.active ? "true" : "false"}">
-            ⏱ ${warmup.active ? `${formatMmSs(warmup.remainingSec)} · ${phaseLbl}` : (en ? "10m Warm-up" : "10m Aquecer")}
-          </button>
-        </div>
-      </div>
-
-      ${callRespBarHtml}
-
-      ${cpArmed ? `<div class="sa-cp-bar">${cpChipsHtml}${cpMetaHtml}</div>` : ""}
-
-      <div class="sa-coach-note-row">
-        <input
-          type="text"
-          id="sa-lesson-note-input"
-          class="sa-coach-note-input"
-          maxlength="400"
-          value="${String(noteText).replace(/"/g, "&quot;")}"
-          placeholder="${en ? "Personal practice note for this lesson (e.g. comfortable BPM, finger relaxation)..." : "Anotação pessoal desta lição (ex.: BPM confortável, relaxar dedo 2 no quarto de tom)..."}"
-        />
+        `).join("")}
       </div>
     `;
+
+    const etudeSlotHtml = `<div id="study-etude-host-slot" class="study-etude-host-slot" ${curDrill === "etude" ? "" : "hidden"}></div>`;
+
+    const callRespPanelHtml = `
+      <div class="sa-drill-panel" ${curDrill === "callresp" ? "" : "hidden"}>
+        <div class="sa-cr-controls-row">
+          <button type="button" id="sa-btn-call-resp" class="sa-mini-chip ${callResp.active ? "is-active" : ""}">
+            ${callResp.active ? (en ? "⏹ Stop Call & Response" : "⏹ Parar Call & Response") : (en ? "🔁 Start Call & Response" : "🔁 Iniciar Call & Response")}
+          </button>
+          <div class="sa-cr-speeds" role="group" aria-label="${en ? "Call and Response speed" : "Velocidade"}">
+            ${speedButtonsHtml}
+          </div>
+          ${!listeningNow ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">🎙 ${en ? "Score with YIN" : "Pontuar c/ YIN"}</button>` : ""}
+        </div>
+        ${callRespBarHtml || `<p class="sa-empty-hint" style="margin:6px 0 0;">${en ? "Plays a 4-note modal motif and opens a timed response window on your Oud." : "Toca um motivo modal curto e abre uma janela de resposta no seu Oud."}</p>`}
+      </div>
+    `;
+
+    const yinPanelHtml = `
+      <div class="sa-drill-panel" ${curDrill === "yin" ? "" : "hidden"}>
+        <div class="sa-cr-controls-row">
+          <button type="button" id="sa-btn-cp-live" class="sa-mini-chip ${cpArmed ? "is-active" : ""}">
+            🎯 ${cpArmed ? (en ? "⏹ Stop YIN Check" : "⏹ Parar Checagem") : (en ? "🎯 Arm YIN Checkpoints" : "🎯 Armar Checkpoints YIN")}
+          </button>
+          ${cpMetaHtml}
+          ${statBadgeHtml}
+        </div>
+        <div class="sa-cp-bar" style="margin-top:8px;">${cpChipsHtml}</div>
+      </div>
+    `;
+
+    const warmupPanelHtml = `
+      <div class="sa-drill-panel" ${curDrill === "warmup" ? "" : "hidden"}>
+        <div class="sa-cr-controls-row">
+          <button type="button" class="sa-mini-chip" data-sa-ab="A">🔊 A · b3</button>
+          <button type="button" class="sa-mini-chip" data-sa-ab="B">🔊 B · 3-</button>
+          <button type="button" id="sa-btn-warmup-10" class="sa-mini-chip ${warmup.active ? "is-active" : ""}">
+            ⏱ ${warmup.active ? `${formatMmSs(warmup.remainingSec)} · ${phaseLbl}` : (en ? "Start 10m Warm-up" : "Iniciar Aquecimento 10m")}
+          </button>
+        </div>
+      </div>
+    `;
+
+    const masteryAndNoteHtml = `
+      <div class="sa-coach-progress-box">
+        <div class="sa-coach-mastery-row">
+          <span class="sa-toolbar-label">${en ? "Mastery" : "Domínio"}</span>
+          <div class="sa-coach-mastery-group" role="group" aria-label="${en ? "Mastery stage" : "Estágio de domínio"}">
+            <button type="button" class="sa-mini-chip ${stage === MASTERY_STAGES.STARTED ? "is-active" : ""}" data-sa-mastery="STARTED">${en ? "Started" : "Iniciado"}</button>
+            <button type="button" class="sa-mini-chip ${stage === MASTERY_STAGES.PRACTICING ? "is-active" : ""}" data-sa-mastery="PRACTICING">${en ? "Practicing" : "Em Prática"}</button>
+            <button type="button" class="sa-mini-chip ${stage === MASTERY_STAGES.MASTERED ? "is-active" : ""}" data-sa-mastery="MASTERED">${en ? "Mastered" : "Dominado"}</button>
+          </div>
+          ${statBadgeHtml}
+        </div>
+        <div class="sa-coach-note-row" style="margin-top:8px;">
+          <input
+            type="text"
+            id="sa-lesson-note-input"
+            class="sa-coach-note-input"
+            maxlength="400"
+            value="${String(noteText).replace(/"/g, "&quot;")}"
+            placeholder="${en ? "Personal practice note for this lesson..." : "Anotação pessoal desta lição (ex.: BPM, dedo 2 no quarto de tom)..."}"
+          />
+        </div>
+      </div>
+    `;
+
+    strip.innerHTML = inPracticeTab
+      ? `
+        ${drillSwitcherHtml}
+        <div class="sa-drill-stage">
+          ${etudeSlotHtml}
+          ${callRespPanelHtml}
+          ${yinPanelHtml}
+          ${warmupPanelHtml}
+        </div>
+      `
+      : `
+        ${masteryAndNoteHtml}
+      `;
+
+    strip.querySelectorAll("[data-sa-drill]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeDrillTab = btn.getAttribute("data-sa-drill") || "callresp";
+        renderCoachStrip();
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("oud:study-drill-changed", { detail: { drill: activeDrillTab } }));
+        }
+      });
+    });
+
 
     strip.querySelectorAll("[data-sa-mastery]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -665,7 +737,6 @@ export function createStudyCoachController(deps) {
         if (callResp.active) {
           runCallResponseCycle();
         } else {
-          renderCoachStrip();
         }
       });
     });
@@ -689,7 +760,6 @@ export function createStudyCoachController(deps) {
     }
   }
 
-  renderCoachStrip();
 
   return {
     renderCoachStrip,
@@ -700,4 +770,97 @@ export function createStudyCoachController(deps) {
     getMastery,
     setMastery
   };
+}
+
+const COACH_STATS_KEY = "oud_study_practice_stats_v1";
+
+function loadCoachStats() {
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return {};
+    const raw = window.localStorage.getItem(COACH_STATS_KEY);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveCoachLessonStat(lessonId, avgAbsCents, hits) {
+  if (!lessonId) return;
+  try {
+    if (typeof window === "undefined" || !window.localStorage) return;
+    const all = loadCoachStats();
+    const prev = all[lessonId] || { sessions: 0, bestAbsCents: null, lastAbsCents: null, totalHits: 0 };
+    const cleanAvg = Number.isFinite(avgAbsCents) ? Math.round(avgAbsCents * 10) / 10 : prev.lastAbsCents;
+    all[lessonId] = {
+      sessions: (prev.sessions || 0) + 1,
+      bestAbsCents:
+        typeof cleanAvg === "number"
+          ? (typeof prev.bestAbsCents === "number" ? Math.min(prev.bestAbsCents, cleanAvg) : cleanAvg)
+          : prev.bestAbsCents,
+      lastAbsCents: cleanAvg,
+      totalHits: (prev.totalHits || 0) + Math.max(0, hits || 0),
+      updatedAt: new Date().toISOString()
+    };
+    window.localStorage.setItem(COACH_STATS_KEY, JSON.stringify(all));
+  } catch {}
+}
+
+/**
+ * Gera checkpoints acústicos para a lição e estrutura ativa.
+ * @param {any} lesson
+ * @param {any} struct
+ * @param {number} rootQ
+ */
+export function buildLessonAcousticCheckpoints(lesson, struct, rootQ = 0) {
+  const rq = ((Math.trunc(Number(rootQ) || 0) % 24) + 24) % 24;
+  const intervals = Array.isArray(struct?.intervals) && struct.intervals.length
+    ? struct.intervals
+    : [0, 4, 7, 10, 14];
+  const degrees = Array.isArray(struct?.degrees) && struct.degrees.length
+    ? struct.degrees
+    : intervals.map((q) => String(q));
+
+  const microIdx = degrees.findIndex((d) => typeof d === "string" && d.includes("-"));
+  const pickIdx = microIdx > 0 ? microIdx : Math.min(2, intervals.length - 1);
+  const ghammazQ = Array.isArray(struct?.ghammazOffsets) && typeof struct.ghammazOffsets[0] === "number"
+    ? struct.ghammazOffsets[0]
+    : (intervals.includes(14) ? 14 : intervals[Math.min(3, intervals.length - 1)]);
+
+  const toPcq = (relQ) => (((rq + (Number(relQ) || 0)) % 24) + 24) % 24;
+
+  return [
+    {
+      id: "cp_qarar",
+      labelPt: `Sustentar Qarar (${degrees[0] || "1"})`,
+      labelEn: `Hold Qarar (${degrees[0] || "1"})`,
+      targetPcq: toPcq(intervals[0] ?? 0),
+      toleranceCents: 15,
+      requiredHits: 2,
+      hits: 0,
+      absCentsSum: 0,
+      done: false
+    },
+    {
+      id: "cp_signature",
+      labelPt: `Cravar grau característico (${degrees[pickIdx] || "3-"})`,
+      labelEn: `Nail signature degree (${degrees[pickIdx] || "3-"})`,
+      targetPcq: toPcq(intervals[pickIdx] ?? 7),
+      toleranceCents: 15,
+      requiredHits: 2,
+      hits: 0,
+      absCentsSum: 0,
+      done: false
+    },
+    {
+      id: "cp_ghammaz",
+      labelPt: `Alcançar pivô / Ghammaz (+${ghammazQ}q)`,
+      labelEn: `Reach pivot / Ghammaz (+${ghammazQ}q)`,
+      targetPcq: toPcq(ghammazQ),
+      toleranceCents: 18,
+      requiredHits: 2,
+      hits: 0,
+      absCentsSum: 0,
+      done: Boolean(lesson && lesson.id === "__noop__")
+    }
+  ];
 }

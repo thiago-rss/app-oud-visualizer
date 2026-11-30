@@ -6,6 +6,35 @@
  */
 export function createOverlaysAndModals(deps) {
   /**
+   * Move ou limpa o foco antes de aplicar aria-hidden="true" e inert (conformidade WAI-ARIA).
+   * @param {HTMLElement | null | undefined} el
+   * @param {boolean} hidden
+   * @param {HTMLElement | null} [fallbackFocusEl=null]
+   */
+  function setOverlayAriaHidden(el, hidden, fallbackFocusEl = null) {
+    if (!el) return;
+    if (hidden) {
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && el.contains(active)) {
+        if (
+          fallbackFocusEl instanceof HTMLElement &&
+          fallbackFocusEl.isConnected &&
+          !el.contains(fallbackFocusEl)
+        ) {
+          fallbackFocusEl.focus({ preventScroll: true });
+        } else {
+          active.blur();
+        }
+      }
+      el.setAttribute("aria-hidden", "true");
+      if ("inert" in el) /** @type {any} */ (el).inert = true;
+    } else {
+      if ("inert" in el) /** @type {any} */ (el).inert = false;
+      el.setAttribute("aria-hidden", "false");
+    }
+  }
+
+  /**
    * @param {"main" | "audio" | null} menuKey
    */
   function setActiveHeaderMenu(menuKey) {
@@ -21,7 +50,7 @@ export function createOverlaysAndModals(deps) {
     const mainBtn = document.getElementById("btn-header-menu");
     if (mainDrop) {
       mainDrop.classList.toggle("open", isMainOpen);
-      mainDrop.setAttribute("aria-hidden", isMainOpen ? "false" : "true");
+      setOverlayAriaHidden(mainDrop, !(isMainOpen));
     }
     if (mainBtn) {
       mainBtn.classList.toggle("active-menu-btn", isMainOpen);
@@ -33,7 +62,7 @@ export function createOverlaysAndModals(deps) {
     const audioBtn = document.getElementById("btn-audio-menu");
     if (audioDrop) {
       audioDrop.classList.toggle("open", isAudioOpen);
-      audioDrop.setAttribute("aria-hidden", isAudioOpen ? "false" : "true");
+      setOverlayAriaHidden(audioDrop, !(isAudioOpen));
     }
     if (audioBtn) {
       audioBtn.classList.toggle("active-menu-btn", isAudioOpen);
@@ -55,7 +84,8 @@ export function createOverlaysAndModals(deps) {
       const panel = /** @type {HTMLElement} */ (el);
       const isOpen = idx !== null && Number(panel.dataset.panelId) === idx;
       panel.classList.toggle("open", isOpen);
-      panel.setAttribute("aria-hidden", isOpen ? "false" : "true");
+      const triggerForPanel = /** @type {HTMLElement | null} */ (document.querySelector(`.cmd-trigger[data-panel="${panel.dataset.panelId}"]`));
+      setOverlayAriaHidden(panel, !isOpen, idx === null ? triggerForPanel : null);
     });
 
     document.querySelectorAll(".cmd-trigger").forEach((el) => {
@@ -182,7 +212,7 @@ export function createOverlaysAndModals(deps) {
 
     renderGlossaryList(termId);
     drawer.classList.add("open");
-    drawer.setAttribute("aria-hidden", "false");
+    setOverlayAriaHidden(drawer, false);
     backdrop.classList.add("open");
   }
 
@@ -190,7 +220,7 @@ export function createOverlaysAndModals(deps) {
     const drawer = document.getElementById("glossary-drawer");
     const backdrop = document.getElementById("glossary-backdrop");
     drawer?.classList.remove("open");
-    drawer?.setAttribute("aria-hidden", "true");
+    setOverlayAriaHidden(drawer, true);
     backdrop?.classList.remove("open");
   }
 

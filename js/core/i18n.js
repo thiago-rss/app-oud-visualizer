@@ -4,7 +4,7 @@
 
 export const UI_STRINGS = {
   pt: {
-    appSubtitle: "Método Interativo 24-TET, Partitura, Sayr, Iqa'at & Luthieria",
+    appSubtitle: "Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação",
     traditionDamascus: "Damasco (Nogueira & Sadaf)",
     traditionCairo: "Cairo / Bagdá (Cedro & Raqma)",
     traditionIstanbul: "Istambul (Abeto & Ébano)",
@@ -59,7 +59,7 @@ export const UI_STRINGS = {
     filterAll: "Completo",
     filterLower: "1º Jins",
     filterUpper: "2º Jins",
-    card3Title: "Mizan al-Iqa' — Ritmos",
+    card3Title: "Ritmo, Mixer & Diapasão A4",
     lblRhythmCycle: "Ciclo Rítmico (Darbuka & Riq):",
     btnStartIqa: "▶ Iniciar Iqa'",
     btnStopIqa: "⏹ Parar Iqa'",
@@ -203,7 +203,7 @@ export const UI_STRINGS = {
     filterAll: "Full Maqam",
     filterLower: "1st Jins",
     filterUpper: "2nd Jins",
-    card3Title: "Mizan al-Iqa' — Rhythms",
+    card3Title: "Rhythm, Mixer & A4 Pitch",
     lblRhythmCycle: "Rhythmic Cycle (Darbuka & Riq):",
     btnStartIqa: "▶ Start Iqa'",
     btnStopIqa: "⏹ Stop Iqa'",
@@ -792,7 +792,29 @@ export const DB_EN = {
   iqa_aqsaq: { name: "Aqsaq / Aksak (9/8) — Turkish", description: "Limping 9/8 (2+2+2+3) Ottoman rhythmic cycle for Semai and Anatolian melodies." },
   scale_persian_shur: { name: "Dastgah Shur / Raga Kafi (Persian Microtonal)", bridge_text: "Maqam Bayati", description: "Foundational Persian mode featuring a koron neutral 2nd (2-) and meditative b6–b7 upper color, closely linked to Maqam Bayati." },
   scale_raga_bhairav_chahargah: { name: "Raga Bhairav / Dastgah Chahargah (India / Persia)", bridge_text: "Maqam Hijaz Kar", description: "Devotional double-harmonic mode (1 – b2 – 3 – 4 – 5 – b6 – 7) bridging Hindustani Raga Bhairav, Persian Chahargah, and Maqam Hijaz Kar." },
-  iqa_chaabi_68: { name: "Chaabi / Gnawa (6/8 — Maghreb)", description: "Hypnotic North African 6/8 ternary groove bridging Andalusian Oud, Chaabi, and Gnawa bass ostinatos." }
+  iqa_chaabi_68: { name: "Chaabi / Gnawa (6/8 — Maghreb)", description: "Hypnotic North African 6/8 ternary groove bridging Andalusian Oud, Chaabi, and Gnawa bass ostinatos." }  ,
+  // v4.0.0 — 100% DB_EN coverage
+  scale_ionian: { name: "Ionian Mode (Major)", bridge_text: "Maqam Ajam", description: "Diatonic major scale (12-TET), structural counterpart to Maqam Ajam." },
+  scale_dorian: { name: "Dorian Mode", bridge_text: "Maqam Nahawand / Bayati", description: "Minor mode with a raised natural 6th (1 – 2 – b3 – 4 – 5 – 6 – b7), essential for modal Jazz and folk fusion." },
+  scale_phrygian: { name: "Phrygian Mode", bridge_text: "Maqam Kurd", description: "Minor mode with a flat 2nd (1 – b2 – b3 – 4 – 5 – b6 – b7), sharing the exact lower tetrachord of Maqam Kurd." },
+  scale_aeolian: { name: "Aeolian Mode (Natural Minor)", bridge_text: "Maqam Nahawand", description: "Natural minor scale (1 – 2 – b3 – 4 – 5 – b6 – b7), corresponding to descending Maqam Nahawand." },
+  chord_neutral: { name: "Neutral Triad (Rast: 1 – 3- – 5)", bridge_text: "Maqam Rast", description: "Signature microtonal triad featuring the neutral 3rd (3-), ideal for arpeggiated Rast cadences." },
+  chord_power5: { name: "Power Voicing / Open Fifth (1 – 5)", bridge_text: "Modal Drone", description: "Open fifth dyad without a 3rd, providing a neutral modal anchor over any Maqam or global groove." },
+  iqa_ayyub: { name: "Ayyub / Zar (2/4) — Trance", description: "Hypnotic 2/4 syncopated groove (D · · K D · T ·) used in Sufi dhikr, folk dances, and energetic Longa passages." },
+  // v4.0.0 — Remaining 12-TET & 24-TET Chord Translations
+  chord_dim7: { name: "Diminished 7th (dim7)", bridge_text: "Maqam Hijaz / Nawa Athar", description: "Symmetrical stack of minor 3rds (1 – b3 – b5 – bb7) for modulations and Choro." },
+  chord_mmaj7: { name: "Minor Major 7th (mMaj7)", bridge_text: "Maqam Nahawand", description: "Dramatic minor-major tetrad (1 – b3 – 5 – 7), signature of ascending Nahawand." },
+  chord_6: { name: "Major 6th (6)", bridge_text: "Maqam Ajam", description: "Warm major sixth chord (1 – 3 – 5 – 6) for Bossa Nova, Choro, and Ajam cadences." },
+  chord_min6: { name: "Minor 6th (m6)", bridge_text: "Dorian Mode", description: "Dorian/melodic minor chord (1 – b3 – 5 – 6), expressive in Oud Trio & Brazilian music." },
+  chord_7sus4: { name: "Dominant 7sus4", bridge_text: "Maqam Rast (Ghammaz)", description: "Open modal dominant (1 – 4 – 5 – b7) offering smooth transition without 3rd clash." },
+  chord_add9: { name: "Major add9", bridge_text: "Maqam Ajam", description: "Major triad colored by the 2nd/9th (1 – 2 – 3 – 5), spacious for arpeggios." },
+  chord_madd9: { name: "Minor add9 (madd9)", bridge_text: "Maqam Nahawand", description: "Lyrical minor triad with 9th (1 – 2 – b3 – 5), modern Nahawand color." },
+  chord_7b9: { name: "Dominant 7(b9) — Hijaz / Flamenco", bridge_text: "Maqam Hijaz", description: "Dominant chord with flat 9th (1 – b2 – 3 – 5 – b7), harmonic core of Hijaz & Flamenco." },
+  chord_maj7_sharp11: { name: "Lydian Maj7(#11) — Brazilian / Jazz", bridge_text: "Lydian Mode", description: "Bright Lydian chord (1 – 3 – #4 – 5 – 7) bridging Modal Jazz and Northeastern Baião." },
+  chord_rast7: { name: "Rast Neutral 7th 24-TET (1–3-–5–7-)", bridge_text: "Maqam Rast", description: "Full microtonal Rast tetrad with neutral 3rd and 7th (1 – 3- – 5 – 7-)." },
+  chord_sikah: { name: "Sikah Microtonal Triad 24-TET (1–3-–5-)", bridge_text: "Maqam Sikah / Huzam", description: "Signature microtonal resting triad of Maqam Sikah / Huzam (1 – 3- – 5-)." },
+  chord_bayati: { name: "Bayati Modal Chord 24-TET (1–2-–4–5)", bridge_text: "Maqam Bayati", description: "Suspended modal voicing highlighting Bayati's neutral 2nd (1 – 2- – 4 – 5)." },
+  chord_hijaz: { name: "Hijaz Modal Chord (1–b2–3–5)", bridge_text: "Maqam Hijaz", description: "Modal voicing spotlighting the iconic b2–3 span of Jins Hijaz (1 – b2 – 3 – 5)." },
 };
 
 /**
@@ -925,7 +947,50 @@ export const GLOSSARY_EN = {
     categoryLabel: "Historical Degrees",
     definition: "Traditional nomenclature for each degree of the fundamental scale: Rast (C), Dukah (D), Sikah (Eb-), Jaharkah (F), Nawa (G), Husayni (A), Awj (Bb-), and Mahur (B).",
     oudApplication: "Select 'Arabic Name' in the 'Labels' menu on the instrument dock to display these names inside the jewels."
+  }  ,
+  quarter_tone: {
+    term: "Quarter Tone (Rub' al-Ton)",
+    literal: "Half of a semitone (50 cents)",
+    categoryLabel: "Modal Theory",
+    definition: "Characteristic microtonal interval of Arabic music (24-TET), situated between Western semitones. In live Oud performance it subtly shifts by regional school (Cairo, Damascus, Baghdad, Istanbul) between ~135¢ and ~165¢.",
+    oudApplication: "Practice by gently pulling the finger back from the natural pitch (or using the 24-TET YIN Detector with Drone active) to lock in 2- in Bayati and 3-/7- in Rast."
+  },
+  heterophony: {
+    term: "Heterophony",
+    literal: "Different voices on one melody",
+    categoryLabel: "Ensemble & Texture",
+    definition: "Traditional Middle Eastern ensemble texture where multiple instruments perform the same core melody simultaneously with individualized ornaments, phrasing, and rhythmic nuance.",
+    oudApplication: "In a Takht or cross-cultural ensemble, let the Oud supply subtle bass anchors and rhythmic fills around the main melodic line without cluttering the vocal or lead voice."
+  },
+  drone_pedal: {
+    term: "Drone / Pedal Point (Qarar)",
+    literal: "Sustained tonal anchor",
+    categoryLabel: "Acoustic Practice",
+    definition: "A continuous tonic (and optionally 5th) reference tone against which modal intervals and microtonal inflections are felt and tuned.",
+    oudApplication: "Use open bass courses (C, F, or D) as natural acoustic pedals while improvising Taqsim or practicing Raga/Maqam intonation."
+  },
+  open_voicing: {
+    term: "Open Voicing",
+    literal: "Spread harmonic spacing",
+    categoryLabel: "Harmony & Fusion",
+    definition: "Chord voicing that spaces notes across wider intervals (5ths, 9ths, 10ths) to preserve clarity and acoustic resonance on resonant fretless instruments.",
+    oudApplication: "Favor 2- to 3-note open voicings using open strings to keep the Oud's cedar/spruce top breathing cleanly in Jazz, Bossa Nova, or Mediterranean fusion."
+  },
+  two_voice_counterpoint: {
+    term: "Two-Voice Counterpoint",
+    literal: "Independent dual melodic lines",
+    categoryLabel: "Early Music & Technique",
+    definition: "Interweaving two independent melodic lines (bass and treble) moving in contrary or oblique motion, central to Renaissance lute and contemporary solo Oud.",
+    oudApplication: "Strike bass notes with a firm downstroke (Sadda ↓) while answering on upper courses with agile alternating Risha strokes."
+  },
+  taswir_adaptation: {
+    term: "Taswir (Modal Transposition)",
+    literal: "Depicting a Maqam on another degree",
+    categoryLabel: "Modal Theory",
+    definition: "Transposing a Maqam away from its traditional Qarar to accommodate a singer's range, another instrument's key, or an ensemble arrangement.",
+    oudApplication: "Use the app's Qarar selector and physical tuning lock to rehearse classic Maqamat (like Rast on D or Hijaz on C) while keeping authentic fingerings."
   }
+
 };
 
 /**

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>App Oud Visualizer — v3.17.0 Studio & PWA</title>
+  <title>Oud Visualizer</title>
   <meta name="description" content="Método interativo 24-TET para Oud: Guia de Estudos, Detector de Intonação Microtonal, Modo Linha/Interface, Afinador 6 Ordens, Maqamat, Ajnas, Pauta 24-TET, Sayr, Iqa'at e Luthieria." />
   <meta name="theme-color" content="#100d0b" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -35,10 +35,10 @@
         <circle cx="32" cy="32" r="3" fill="#c99a49"/>
       </svg>
       <div class="brand-titles">
-        <h1>App Oud Visualizer</h1>
+        <h1>Oud Visualizer</h1>
         <div class="brand-subtitle">
           <span data-i18n="appSubtitle">Método Interativo 24-TET, Guia de Estudos, Afinador, Partitura & Luthieria</span>
-          <span class="badge">v3.17.0 Studio & PWA</span>
+          <span class="badge">v4.0.0</span>
         </div>
       </div>
     </div>
@@ -52,6 +52,16 @@
         <div class="header-dropdown-popover audio-dropdown-popover" id="audio-dropdown" role="menu" aria-hidden="true">
           <button id="btn-play-taqsim" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnPlayTaqsim">🎶 Ouvir Taqsim</button>
           <button id="btn-arp-chord" class="menu-item-btn" type="button" role="menuitem" style="display:none;" data-i18n="btnArp">🎵 Arpejar</button>
+        </div>
+      </div>
+
+      <!-- Seletor Visual de 7 Temas Estéticos (v4.0.0) -->
+      <div class="theme-picker-shell" id="theme-picker-shell">
+        <button id="btn-theme-picker" class="header-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Temas estéticos" title="Temas Estéticos (7 paletas)">
+          <span aria-hidden="true">🎨</span>
+        </button>
+        <div class="header-dropdown-popover theme-picker-popover" id="theme-picker-popover" role="menu" aria-hidden="true">
+          <div id="theme-picker-list"></div>
         </div>
       </div>
 
@@ -79,6 +89,9 @@
           <div class="menu-divider"></div>
           <div class="menu-section-label" data-i18n="menuSecApp">Aplicativo</div>
           <button id="btn-share" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnShare">🔗 Compartilhar</button>
+          <button id="btn-menu-shortcuts" class="menu-item-btn" type="button" role="menuitem">⌨️ Atalhos de Teclado (?)</button>
+          <button id="btn-menu-diagnostics" class="menu-item-btn" type="button" role="menuitem">🩺 Diagnóstico do Estúdio</button>
+          <button id="btn-menu-rearm-audio" class="menu-item-btn" type="button" role="menuitem">↻ Reativar Áudio</button>
           <div id="header-menu-pwa-slot"></div>
         </div>
       </div>
@@ -114,7 +127,7 @@
 
       <button type="button" class="cmd-trigger" data-panel="3" aria-expanded="false">
         <span class="cmd-trigger-text">
-          <span class="cmd-kicker">🥁 <span data-i18n="cmdKickerIqa">Ritmo (Iqa')</span></span>
+          <span class="cmd-kicker">🥁 <span data-i18n="cmdKickerIqa">Ritmo & Áudio</span></span>
           <span class="cmd-val" id="cmd-val-3">Maqsum • 96 BPM</span>
         </span>
         <span class="cmd-chevron" aria-hidden="true">▾</span>
@@ -149,6 +162,7 @@
         <div class="popover-ribbon">
           <span class="ribbon-label" data-i18n="lblPopoverTuner">Afinador & Escuta</span>
           <button type="button" id="btn-popover-open-tuner" class="plum-btn compact-btn" data-i18n="btnPopoverOpenTuner">🎙 Afinar 6 Ordens</button>
+          <span id="popover-0-scordatura-slot"></span>
         </div>
       </div>
       <div class="popover-mobile-footer">
@@ -192,6 +206,7 @@
           <div id="chord-subcontrols" class="segmented-pills" style="display:none;">
             <button type="button" id="btn-chord-voicing" class="selected" data-i18n="btnVoicing">1 Nota/Ordem</button>
             <button type="button" id="btn-chord-all" data-i18n="btnArpeggioAll">Arpejo Completo</button>
+            <button type="button" id="btn-open-chord-builder" class="plum-btn compact-btn">🎹 Construir Acorde</button>
           </div>
         </div>
 
@@ -300,7 +315,7 @@
         <div class="popover-title-wrap">
           <span class="arch-ornament">🥁</span>
           <h3>
-            <span data-i18n="card3Title">Mizan al-Iqa' — Ritmos</span>
+            <span data-i18n="card3Title">Ritmo, Mixer & Diapasão A4</span>
             <button type="button" class="term-help-btn" data-term="iqa">ⓘ</button>
           </h3>
         </div>
@@ -324,6 +339,7 @@
         </div>
 
         <div class="iqa-beat-grid" id="iqa-beat-grid"></div>
+        <div id="popover-3-studio-audio-slot" class="sa-popover-studio-section"></div>
       </div>
       <div class="popover-mobile-footer">
         <button type="button" class="primary btn-close-popover">✓ Concluir</button>

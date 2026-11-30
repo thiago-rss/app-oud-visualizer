@@ -2,6 +2,7 @@
 import { PITCH_CLASSES_24 } from "../core/database.js";
 import { getActiveStructure } from "../core/modalEngine.js";
 import { playPluckedNote } from "../audio/synthEngine.js";
+import { getActiveStudioTheme } from "../core/themes.js";
 
 /**
  * Mapeamento de cada uma das 24 classes de altura para degrau diatônico (0=C..6=B)
@@ -213,7 +214,8 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
   const isEn = state.lang === "en";
 
   // Paleta v2.8 — Contenção cromática: Ébano/Pergaminho, Latão e Ameixa (zero ciano)
-  const theme = {
+  const studioStaff = getActiveStudioTheme()?.luthier?.staff;
+  const theme = studioStaff || {
     bg: isLight ? "#faf5ec" : "#15100d",
     border: isLight ? "rgba(143, 94, 28, 0.34)" : "rgba(201, 154, 73, 0.28)",
     staffLine: isLight ? "rgba(82, 60, 38, 0.42)" : "rgba(226, 217, 200, 0.32)",

@@ -171,11 +171,11 @@ export function computeDulabTimeline(dulab, opts = {}) {
   const events = (dulab.steps || []).map((step, idx) => {
     const beats = Math.max(0.25, Number(step.beats) || 1);
     const durMs = Math.round(beats * beatMs);
-    const absQ = 24 + rootQ + (Number(step.interval_q) || 0);
+    const absQ = 24 + rootQ + (Number((step.relQ ?? step.interval_q ?? step.q ?? step.offset_q ?? 0)) || 0);
     const pcQ = ((absQ % 24) + 24) % 24;
     const pc = pcs[pcQ] || { flat: `Q${pcQ}` };
-    const modQ = ((Number(step.interval_q) || 0) % 24 + 24) % 24;
-    const cDev = centsMap[step.interval_q] ?? centsMap[modQ] ?? 0;
+    const modQ = ((Number((step.relQ ?? step.interval_q ?? step.q ?? step.offset_q ?? 0)) || 0) % 24 + 24) % 24;
+    const cDev = centsMap[(step.relQ ?? step.interval_q ?? step.q ?? step.offset_q ?? 0)] ?? centsMap[modQ] ?? 0;
     const freqHz = 65.40639132514966 * a4Scale * Math.pow(2, (absQ * 50 + cDev) / 1200);
     const ev = {
       index: idx,
@@ -263,4 +263,229 @@ export function deleteMotifRecord(id) {
     window.localStorage.setItem(SAVED_MOTIFS_STORAGE_KEY, JSON.stringify(next));
   } catch {}
   return next;
+}
+
+export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
+  Object.freeze({
+    id: "piece_longa_nahawand",
+    form: "Longa (2/4)",
+    titlePt: "Longa Nahawand",
+    titleEn: "Longa Nahawand",
+    summaryPt: "Peça clássica vibrante em 2/4 (estilo Riyad Al-Sunbati / Yorgo Bacanos). Estude separadamente a Khana 1 (tema ascendente) e o refrão Taslim com palhetada alternada ↓/↑.",
+    summaryEn: "Vibrant classic 2/4 instrumental piece. Practice Khana 1 (ascending theme) and the Taslim refrain separately with alternating ↓/↑ Risha picking.",
+    maqamId: "maqam_nahawand",
+    rootQ: 0,
+    defaultRootQ: 0,
+    defaultBpm: 112,
+    bpm: 112,
+    iqaId: "iqa_ayyub",
+    sections: Object.freeze([
+      Object.freeze({
+        id: "khana1",
+        labelPt: "Khana 1 (Tema)",
+        labelEn: "Khana 1 (Theme)",
+        steps: [
+          { relQ: 0, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 4, beats: 0.5, risha: "↑" },
+          { relQ: 6, beats: 0.5, risha: "↓" },
+          { relQ: 10, beats: 0.5, risha: "↑", accent: true },
+          { relQ: 14, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 16, beats: 0.5, risha: "↑" },
+          { relQ: 14, beats: 0.5, risha: "↓" },
+          { relQ: 10, beats: 1.0, risha: "↓", accent: true }
+        ]
+      }),
+      Object.freeze({
+        id: "taslim",
+        labelPt: "Taslim (Refrão)",
+        labelEn: "Taslim (Refrain)",
+        steps: [
+          { relQ: 14, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 10, beats: 0.5, risha: "↑" },
+          { relQ: 6, beats: 0.5, risha: "↓" },
+          { relQ: 4, beats: 0.5, risha: "↑" },
+          { relQ: 6, beats: 0.5, risha: "↓" },
+          { relQ: 4, beats: 0.5, risha: "↑" },
+          { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+        ]
+      })
+    ]),
+    steps: [
+      { relQ: 0, beats: 0.5, risha: "↓", accent: true },
+      { relQ: 4, beats: 0.5, risha: "↑" },
+      { relQ: 6, beats: 0.5, risha: "↓" },
+      { relQ: 10, beats: 0.5, risha: "↑", accent: true },
+      { relQ: 14, beats: 1.0, risha: "↓", accent: true },
+      { relQ: 16, beats: 0.5, risha: "↑" },
+      { relQ: 14, beats: 0.5, risha: "↓" },
+      { relQ: 10, beats: 1.0, risha: "↓", accent: true },
+      { relQ: 14, beats: 0.5, risha: "↓", accent: true },
+      { relQ: 10, beats: 0.5, risha: "↑" },
+      { relQ: 6, beats: 0.5, risha: "↓" },
+      { relQ: 4, beats: 0.5, risha: "↑" },
+      { relQ: 6, beats: 0.5, risha: "↓" },
+      { relQ: 4, beats: 0.5, risha: "↑" },
+      { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+    ]
+  }),
+  Object.freeze({
+    id: "piece_samai_bayati",
+    form: "Sama'i (10/8)",
+    titlePt: "Sama'i Bayati",
+    titleEn: "Sama'i Bayati",
+    summaryPt: "Forma clássica em 10/8 (Sama'i Thaqil) destacando a 2ª neutra (2-) de Maqam Bayati em Ré. Pratique a Khana 1 e o refrão Taslim com respiro no final de cada ciclo.",
+    summaryEn: "Classic 10/8 Sama'i Thaqil showcasing Maqam Bayati's neutral 2nd (2-) on D. Practice Khana 1 and the Taslim refrain with clear breathing.",
+    maqamId: "maqam_bayati",
+    rootQ: 4,
+    defaultRootQ: 4,
+    defaultBpm: 104,
+    bpm: 104,
+    iqaId: "iqa_samai_thaqil",
+    sections: Object.freeze([
+      Object.freeze({
+        id: "khana1",
+        labelPt: "Khana 1 (Exposição)",
+        labelEn: "Khana 1 (Exposition)",
+        steps: [
+          { relQ: 0, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 3, beats: 0.5, risha: "↑" },
+          { relQ: 6, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 10, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 14, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 10, beats: 1.0, risha: "↑" }
+        ]
+      }),
+      Object.freeze({
+        id: "taslim",
+        labelPt: "Taslim (Refrão)",
+        labelEn: "Taslim (Refrain)",
+        steps: [
+          { relQ: 10, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 6, beats: 0.5, risha: "↑" },
+          { relQ: 3, beats: 0.5, risha: "↓" },
+          { relQ: 6, beats: 0.5, risha: "↑" },
+          { relQ: 3, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+        ]
+      })
+    ]),
+    steps: [
+      { relQ: 0, beats: 1.0, risha: "↓", accent: true },
+      { relQ: 3, beats: 0.5, risha: "↑" },
+      { relQ: 6, beats: 0.5, risha: "↓", accent: true },
+      { relQ: 10, beats: 1.0, risha: "↓", accent: true },
+      { relQ: 14, beats: 1.0, risha: "↓", accent: true },
+      { relQ: 10, beats: 1.0, risha: "↑" },
+      { relQ: 10, beats: 0.5, risha: "↓", accent: true },
+      { relQ: 6, beats: 0.5, risha: "↑" },
+      { relQ: 3, beats: 0.5, risha: "↓" },
+      { relQ: 6, beats: 0.5, risha: "↑" },
+      { relQ: 3, beats: 1.0, risha: "↓", accent: true },
+      { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+    ]
+  }),
+  Object.freeze({
+    id: "piece_samai_kurd",
+    form: "Sama'i (10/8)",
+    titlePt: "Sama'i Kurd",
+    titleEn: "Sama'i Kurd",
+    summaryPt: "Sama'i lírico em Maqam Kurd (Ré) explorando a tensão expressiva do b2 (Eb) sobre o Qarar e a resolução no Ghammaz (G).",
+    summaryEn: "Lyrical Sama'i in Maqam Kurd (D) exploring the expressive b2 (Eb) pull into Qarar and resolution onto Ghammaz (G).",
+    maqamId: "maqam_kurd",
+    rootQ: 4,
+    defaultRootQ: 4,
+    defaultBpm: 106,
+    bpm: 106,
+    iqaId: "iqa_samai_thaqil",
+    sections: Object.freeze([
+      Object.freeze({
+        id: "khana1",
+        labelPt: "Khana 1 (Lírica)",
+        labelEn: "Khana 1 (Lyrical)",
+        steps: [
+          { relQ: 0, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 2, beats: 0.5, risha: "↑" },
+          { relQ: 6, beats: 0.5, risha: "↓" },
+          { relQ: 10, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 14, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 10, beats: 1.0, risha: "↑" }
+        ]
+      }),
+      Object.freeze({
+        id: "taslim",
+        labelPt: "Taslim (Qafla)",
+        labelEn: "Taslim (Qafla)",
+        steps: [
+          { relQ: 10, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 6, beats: 0.5, risha: "↑" },
+          { relQ: 2, beats: 0.5, risha: "↓" },
+          { relQ: 6, beats: 0.5, risha: "↑" },
+          { relQ: 2, beats: 0.5, risha: "↓" },
+          { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+        ]
+      })
+    ]),
+    steps: [
+      { relQ: 0, beats: 1.0, risha: "↓", accent: true },
+      { relQ: 2, beats: 0.5, risha: "↑" },
+      { relQ: 6, beats: 0.5, risha: "↓" },
+      { relQ: 10, beats: 1.0, risha: "↓", accent: true },
+      { relQ: 14, beats: 1.0, risha: "↓", accent: true },
+      { relQ: 10, beats: 1.0, risha: "↑" },
+      { relQ: 10, beats: 0.5, risha: "↓", accent: true },
+      { relQ: 6, beats: 0.5, risha: "↑" },
+      { relQ: 2, beats: 0.5, risha: "↓" },
+      { relQ: 6, beats: 0.5, risha: "↑" },
+      { relQ: 2, beats: 0.5, risha: "↓" },
+      { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+    ]
+  })
+]);
+
+export function getClassicalPieceList() {
+  return CLASSICAL_REPERTOIRE_PIECES;
+}
+
+export function getClassicalPieceById(id) {
+  return CLASSICAL_REPERTOIRE_PIECES.find((p) => p.id === id) || CLASSICAL_REPERTOIRE_PIECES[0];
+}
+
+/**
+ * Converte uma peça clássica e seção ("ALL" | "khana1" | "taslim") em um objeto compatível com computeDulabTimeline.
+ * @param {any} piece
+ * @param {string} [sectionId="ALL"]
+ */
+function normalizePieceSteps(steps) {
+  if (!Array.isArray(steps)) return [];
+  return steps.map((s) => {
+    const rawQ = Number(s?.relQ ?? s?.interval_q ?? s?.q ?? s?.offset_q ?? 0);
+    const q = Number.isFinite(rawQ) ? rawQ : 0;
+    return {
+      ...s,
+      relQ: q,
+      interval_q: q,
+      beats: Number.isFinite(Number(s?.beats)) ? Number(s.beats) : 1,
+      risha: s?.risha === "↑" ? "↑" : "↓",
+      accent: Boolean(s?.accent)
+    };
+  });
+}
+
+export function buildClassicalPieceSectionDulab(piece, sectionId = "ALL") {
+  const base = piece || CLASSICAL_REPERTOIRE_PIECES[0];
+  const sec = sectionId && sectionId !== "ALL"
+    ? (base.sections || []).find((s) => s.id === sectionId)
+    : null;
+  return {
+    id: sec ? `${base.id}_${sec.id}` : base.id,
+    maqamId: base.maqamId,
+    rootQ: base.rootQ ?? base.defaultRootQ ?? 0,
+    defaultBpm: base.defaultBpm ?? base.bpm ?? 100,
+    iqaId: base.iqaId || "iqa_maqsum",
+    titlePt: sec ? `${base.titlePt} — ${sec.labelPt}` : `${base.titlePt} (${base.form})`,
+    titleEn: sec ? `${base.titleEn} — ${sec.labelEn}` : `${base.titleEn} (${base.form})`,
+    summaryPt: base.summaryPt,
+    summaryEn: base.summaryEn,
+    steps: normalizePieceSteps(sec ? sec.steps : base.steps)
+  };
 }

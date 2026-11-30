@@ -1,7 +1,7 @@
 {
-  "name": "App Oud Visualizer — 24-TET Studio & Luthierie",
+  "name": "Oud Visualizer",
   "short_name": "Oud Visualizer",
-  "description": "Método interativo 24-TET para Oud: Maqamat, Ajnas, Pauta 24-TET, Sayr, Iqa'at, Radar de Modulação e Luthieria.",
+  "description": "Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

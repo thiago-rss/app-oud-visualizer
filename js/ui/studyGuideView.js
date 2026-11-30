@@ -105,7 +105,10 @@ export function createStudyGuideView(deps) {
     ? deps.setAppliedStudyLessonId
     : (v) => { appliedStudyLessonId = v; };
 
-    let isStudyDossierOpen = typeof deps?.getIsStudyDossierOpen === "function" ? Boolean(deps.getIsStudyDossierOpen()) : Boolean(deps?.isStudyDossierOpen ?? false);
+    let activeStudySubTab = "lesson";
+  let lessonReadMode = "mission"; // "mission" | "dossier"
+  let courseDrawerOpen = false;
+  let isStudyDossierOpen = typeof deps?.getIsStudyDossierOpen === "function" ? Boolean(deps.getIsStudyDossierOpen()) : Boolean(deps?.isStudyDossierOpen ?? false);
   function getStudyPaneElement() {
     return /** @type {HTMLElement | null} */ (
       document.getElementById("deck-pane-study") ||
@@ -388,221 +391,221 @@ function renderStudyGuidePane() {
     : STUDY_MODULES.filter(m => m.level === activeStudyLevelFilter);
 
   const levelFilters = [
-    { id: "ALL", pt: `Todos (${STUDY_MODULES.length})`, en: `All (${STUDY_MODULES.length})` },
-    { id: "foundation", pt: "🌱 Base (1–2)", en: "🌱 Base (1–2)" },
-    { id: "intermediate", pt: "✨ Interm. (3–4)", en: "✨ Interm. (3–4)" },
-    { id: "advanced", pt: "🪶 Avanç. (5–8)", en: "🪶 Adv. (5–8)" },
-    { id: "mastery", pt: "👑 Mestre (9–10 · 18–19)", en: "👑 Master (9–10 · 18–19)" },
-    { id: "world", pt: "🌍 Mundo & Estúdio (11–17 · 20–21)", en: "🌍 World & Studio (11–17 · 20–21)" }
+    { id: "ALL", pt: `Todos os níveis (${STUDY_MODULES.length} caps.)`, en: `All levels (${STUDY_MODULES.length} ch.)` },
+    { id: "foundation", pt: "🌱 Base (Cap. 1–2)", en: "🌱 Foundation (Ch. 1–2)" },
+    { id: "intermediate", pt: "✨ Intermediário (Cap. 3–4)", en: "✨ Intermediate (Ch. 3–4)" },
+    { id: "advanced", pt: "🪶 Avançado (Cap. 5–8)", en: "🪶 Advanced (Ch. 5–8)" },
+    { id: "mastery", pt: "👑 Mestre (Cap. 9–10 · 18–19)", en: "👑 Mastery (Ch. 9–10 · 18–19)" },
+    { id: "world", pt: "🌍 Mundo & Estúdio (Cap. 11–17 · 20–21)", en: "🌍 World & Studio (Ch. 11–17 · 20–21)" }
   ];
 
-  const levelFilterHtml = levelFilters.map(lf => `
-    <button type="button" class="study-level-pill ${activeStudyLevelFilter === lf.id ? "selected" : ""}" data-study-level="${lf.id}">
-      ${isEn ? lf.en : lf.pt}
-    </button>
+  const levelOptionsHtml = levelFilters.map(lf => `
+    <option value="${lf.id}" ${activeStudyLevelFilter === lf.id ? "selected" : ""}>${isEn ? lf.en : lf.pt}</option>
   `).join("");
 
-  const modulesTabsHtml = visibleModules.map(rawMod => {
+  const curModIdx = Math.max(0, visibleModules.findIndex(m => m.id === currentMod.id));
+  const prevMod = curModIdx > 0 ? visibleModules[curModIdx - 1] : null;
+  const nextMod = curModIdx < visibleModules.length - 1 ? visibleModules[curModIdx + 1] : null;
+  const chapterOptionsHtml = visibleModules.map(rawMod => {
     const m = localizeStudyModule(state.lang, rawMod);
     const modDone = rawMod.lessons.filter(l => completedStudyLessons.has(l.id)).length;
-    const isAct = rawMod.id === currentMod.id;
-    const isAdv = rawMod.level === "advanced";
-    const isMaster = rawMod.level === "mastery";
-    const isWorld = rawMod.level === "world";
-    return `
-      <button type="button" class="study-mod-btn ${isAct ? "selected" : ""} ${isAdv ? "is-advanced-mod" : ""} ${isMaster ? "is-mastery-mod" : ""} ${isWorld ? "is-world-mod" : ""}" data-study-module="${rawMod.id}">
-        <span>${m.icon} ${m.title}</span>
-        ${isAdv ? `<span class="study-adv-tag">${isEn ? "Adv" : "Avanç."}</span>` : ""}
-        ${isMaster ? `<span class="study-master-tag">${isEn ? "Master" : "Mestre"}</span>` : ""}
-        ${isWorld ? `<span class="study-world-tag">${isEn ? "World" : "Mundo"}</span>` : ""}
-        <span class="deck-tab-count">${modDone}/${rawMod.lessons.length}</span>
-      </button>
-    `;
+    const sel = rawMod.id === currentMod.id ? "selected" : "";
+    return `<option value="${rawMod.id}" ${sel}>${m.icon || "📘"} ${m.title} (${modDone}/${rawMod.lessons.length})</option>`;
   }).join("");
 
-  const lessonCardsHtml = currentMod.lessons.map(rawLes => {
+  const lessonStepperHtml = currentMod.lessons.map(rawLes => {
     const les = localizeStudyLesson(state.lang, rawLes);
     const isSelected = currentLesson && rawLes.id === currentLesson.id;
     const isDone = completedStudyLessons.has(rawLes.id);
     const isApplied = appliedStudyLessonId === rawLes.id;
-    const revInfo = computeLessonReviewInfo(rawLes.id, practiceStatsMap, masteryStageMap, completedStudyLessons);
-    const ageLabel = formatRelativePracticeAge(revInfo.daysSince, isEn);
-    const metricsBits = [];
-    if (revInfo.isDue) {
-      metricsBits.push(`<span class="study-review-badge is-due">↻ ${isEn ? "Review" : "Revisar"}</span>`);
-    }
-    if (revInfo.bestAvgCents !== null) {
-      metricsBits.push(`<span class="study-review-badge">🎯 ±${revInfo.bestAvgCents}¢</span>`);
-    }
-    if (ageLabel) {
-      metricsBits.push(`<span class="study-review-badge is-muted">${ageLabel}</span>`);
-    }
-    const cardMetricsHtml = metricsBits.length
-      ? `<div class="study-card-metrics">${metricsBits.join("")}</div>`
-      : "";
 
     return `
-      <article class="mod-route-card study-lesson-card ${isSelected ? "is-selected-lesson" : ""} ${isDone ? "is-done-lesson" : ""} ${revInfo.isDue ? "is-due-review" : ""}" data-study-select="${rawLes.id}">
-        <div class="mod-route-top" style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-          <span class="mod-pivot-badge ${isDone ? "is-ghammaz-pivot" : ""}">
-            ${isDone ? "✓" : `#${les.number}`} · ${les.duration}
-          </span>
-          ${isApplied ? `<span class="badge">${isEn ? "Active on Neck" : "Ativa no Braço"}</span>` : ""}
-        </div>
-        ${cardMetricsHtml}
-        <div class="mod-target-title">${les.title}</div>
-        <div class="mod-route-desc">${les.summary}</div>
-        <div class="mod-route-actions">
-          <button type="button" class="${isSelected ? "primary" : "plum-btn"} btn-study-apply" data-lesson-id="${rawLes.id}">
-            ${isApplied ? (isEn ? "↺ Reapply" : "↺ Reaplicar") : (isEn ? "▶ Apply to Oud" : "▶ Aplicar no Oud")}
-          </button>
-          <button type="button" class="ghost-btn btn-study-toggle-done" data-lesson-id="${rawLes.id}" title="${isEn ? "Mark completed" : "Marcar como concluída"}">
-            ${isDone ? (isEn ? "✓ Done" : "✓ Feita") : (isEn ? "○ Complete" : "○ Concluir")}
-          </button>
-        </div>
-      </article>
+      <button type="button" class="study-lesson-pill ${isSelected ? "is-selected" : ""} ${isDone ? "is-done" : ""}" data-study-select="${rawLes.id}" aria-pressed="${isSelected ? "true" : "false"}">
+        <span class="study-pill-status ${isDone ? "is-done" : ""}">${isDone ? "✓" : `#${les.number}`}</span>
+        <span class="study-pill-text">
+          <strong>${les.title}</strong>
+          <small>${les.duration}</small>
+        </span>
+        ${isApplied ? `<span class="study-pill-live-dot" title="${isEn ? "Active on Oud" : "Ativa no Oud"}"></span>` : ""}
+      </button>
     `;
   }).join("");
 
-  const etudesHtml = currentLesson ? buildTechnicalEtudesHtml(currentLesson, isEn) : "";
-  const dossierHtml = currentLesson ? buildStudyDossierHtml(currentLesson.id, isEn) : "";
+  // Normaliza 3 abas principais ("lesson" | "practice" | "notes")
+  if (!["lesson", "practice", "notes"].includes(activeStudySubTab)) {
+    activeStudySubTab = "lesson";
+  }
 
-  const activeDetailHtml = locLesson && currentLesson ? `
-    <div class="bridge-box sayr-highlight-box study-active-detail" style="margin-top:12px; align-items:flex-start; flex-direction:column; gap:10px;">
-      <div style="display:flex; justify-content:space-between; align-items:center; width:100%; gap:10px; flex-wrap:wrap;">
-        <div>
-          <span style="font-size:0.7rem; font-weight:700; text-transform:uppercase; letter-spacing:0.6px; color:var(--plum);">
-            ${isEn ? `Step ${locLesson.number} of ${totalCount} • Practical Mission` : `Passo ${locLesson.number} de ${totalCount} • Missão Prática`}
-          </span>
-          <div style="font-size:0.96rem; font-weight:800; color:var(--text-main); margin-top:2px;">
-            ${locLesson.title}
-          </div>
+  const etudeContentHtml = currentLesson ? buildTechnicalEtudesHtml(currentLesson, isEn) : "";
+
+  const prevDossierOpen = isStudyDossierOpen;
+  isStudyDossierOpen = true;
+  const dossierContentHtml = currentLesson ? buildStudyDossierHtml(currentLesson.id, isEn) : "";
+  isStudyDossierOpen = prevDossierOpen;
+
+  const mainTabsMeta = [
+    { id: "lesson", icon: "📖", pt: "Aula & Dossiê", en: "Lesson & Dossier" },
+    { id: "practice", icon: "🎯", pt: "Prática Guiada", en: "Guided Practice" },
+    { id: "notes", icon: "✎", pt: "Progresso & Notas", en: "Progress & Notes" }
+  ];
+  const mainTabsHtml = mainTabsMeta.map(tb => `
+    <button type="button" class="study-subtab-btn ${activeStudySubTab === tb.id ? "is-active" : ""}" data-study-subtab="${tb.id}" role="tab" aria-selected="${activeStudySubTab === tb.id ? "true" : "false"}">
+      <span>${tb.icon}</span>
+      <span>${isEn ? tb.en : tb.pt}</span>
+    </button>
+  `).join("");
+
+  const lessonBodyHtml = locLesson && currentLesson ? `
+    <div class="study-read-switch">
+      <button type="button" class="sa-mini-chip ${lessonReadMode === "mission" ? "is-active" : ""}" data-lesson-read="mission">
+        🪕 ${isEn ? "Practical Mission" : "Missão Prática"}
+      </button>
+      <button type="button" class="sa-mini-chip ${lessonReadMode === "dossier" ? "is-active" : ""}" data-lesson-read="dossier">
+        📚 ${isEn ? "Theory Dossier" : "Dossiê Teórico"}
+      </button>
+    </div>
+
+    ${lessonReadMode === "mission" ? `
+      <div class="study-mission-grid">
+        <div class="study-mission-card">
+          <div class="study-mission-label">🪕 ${isEn ? "What to practice on the Oud" : "O que praticar no espelho"}</div>
+          <p>${locLesson.task}</p>
         </div>
-        <div class="segmented-pills">
-          <button type="button" class="primary compact-btn btn-study-apply" data-lesson-id="${currentLesson.id}">
-            ${isCurrentApplied ? (isEn ? "↺ Reapply Preset" : "↺ Reaplicar no Oud") : (isEn ? "▶ Apply to Oud" : "▶ Aplicar no Oud")}
+        <div class="study-mission-card">
+          <div class="study-mission-label">👂 ${isEn ? "Ear & technique tip" : "Dica de ouvido & técnica"}</div>
+          <p>${locLesson.earTip}</p>
+        </div>
+      </div>
+      <div class="study-mission-footer">
+        <button type="button" class="ghost-btn compact-btn btn-study-glossary" data-term="${currentLesson.glossaryTerm}">
+          📖 ${isEn ? "Glossary Term" : "Ver no Glossário"}
+        </button>
+        ${currentLesson.openRadarHint ? `
+          <button type="button" class="ghost-btn compact-btn btn-study-open-radar">
+            🧭 ${isEn ? "Modulation Radar" : "Radar de Modulação"}
           </button>
-          <button type="button" class="ghost-btn compact-btn btn-study-lock-tuning ${isTuningLocked ? "selected active-toggle" : ""}" aria-pressed="${isTuningLocked ? "true" : "false"}" title="${isEn ? "Keep your physical Oud tuning when applying lesson presets" : "Mantém a afinação física do seu Oud ao aplicar presets das lições"}">
-            ${isTuningLocked ? (isEn ? "🔒 Tuning Locked" : "🔒 Afinação Travada") : (isEn ? "🔓 Keep Tuning" : "🔓 Manter Afinação")}
+        ` : ""}
+      </div>
+    ` : `
+      <div class="study-dossier-clean-wrap">${dossierContentHtml}</div>
+    `}
+  ` : "";
+
+  const activeWorkspaceHtml = locLesson && currentLesson ? `
+    <section class="study-workspace-card" aria-label="${locLesson.title}">
+      <header class="study-workspace-head">
+        <div class="study-workspace-title-block">
+          <div class="study-workspace-kicker">
+            ${locMod.icon} ${locMod.title} · ${isEn ? `Lesson ${locLesson.number}/${totalCount}` : `Lição ${locLesson.number}/${totalCount}`}
+            ${isCurrentApplied ? ` · <span class="study-live-tag">${isEn ? "Active" : "Ativa"}</span>` : ""}
+          </div>
+          <h3>${locLesson.title}</h3>
+          <p class="study-workspace-summary">${locLesson.summary}</p>
+        </div>
+
+        <div class="study-workspace-actions">
+          <button type="button" class="primary compact-btn btn-study-apply" data-lesson-id="${currentLesson.id}">
+            ${isCurrentApplied ? (isEn ? "↺ Reapply" : "↺ Reaplicar") : (isEn ? "▶ Apply to Oud" : "▶ Aplicar no Oud")}
           </button>
           <button type="button" class="plum-btn compact-btn btn-study-audio" data-lesson-id="${currentLesson.id}">
-            ${isEn ? "🔊 Play Example" : "🔊 Ouvir Exemplo"}
-          </button>
-          <button type="button" class="ghost-btn compact-btn btn-study-copy-link" data-lesson-id="${currentLesson.id}" title="${isEn ? "Copy direct link to this lesson" : "Copiar link direto para esta lição"}">
-            ${isEn ? "🔗 Lesson Link" : "🔗 Link da Lição"}
+            🔊 ${isEn ? "Example" : "Exemplo"}
           </button>
           <button type="button" class="ghost-btn compact-btn btn-study-toggle-done ${isCurrentDone ? "selected" : ""}" data-lesson-id="${currentLesson.id}">
-            ${isCurrentDone ? (isEn ? "✓ Completed" : "✓ Concluída") : (isEn ? "✓ Mark Done" : "✓ Concluir Lição")}
+            ${isCurrentDone ? (isEn ? "✓ Done" : "✓ Concluída") : (isEn ? "○ Complete" : "○ Concluir")}
+          </button>
+          <span class="study-actions-sep" aria-hidden="true"></span>
+          <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-lock-tuning ${isTuningLocked ? "selected active-toggle" : ""}" aria-pressed="${isTuningLocked ? "true" : "false"}" title="${isTuningLocked ? (isEn ? "Physical tuning locked" : "Afinação física travada") : (isEn ? "Lock physical Oud tuning" : "Manter afinação física")}">
+            ${isTuningLocked ? "🔒" : "🔓"}
+          </button>
+          <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-copy-link" data-lesson-id="${currentLesson.id}" title="${isEn ? "Copy lesson link" : "Copiar link da lição"}">
+            🔗
           </button>
           ${nextLesson ? `
-            <button type="button" class="ghost-btn compact-btn btn-study-next" data-next-id="${nextLesson.id}">
-              ${isEn ? "Next →" : "Próxima →"}
+            <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-next" data-next-id="${nextLesson.id}" title="${isEn ? "Next lesson" : "Próxima lição"}">
+              →
+            </button>
+          ` : ""}
+        </div>
+      </header>
+
+      <div class="study-subtabs" role="tablist" aria-label="${isEn ? "Lesson workspace tabs" : "Abas da lição"}">
+        ${mainTabsHtml}
+      </div>
+
+      <div class="study-subpane study-subpane-${activeStudySubTab}">
+        ${activeStudySubTab === "lesson" ? lessonBodyHtml : ""}
+        ${activeStudySubTab === "practice" ? `
+          <div id="study-coach-host-slot" class="study-coach-host-slot" data-coach-tab="practice"></div>
+          <div id="study-etude-source-pool" hidden>${etudeContentHtml}</div>
+          <div id="study-etude-render-slot" class="study-etude-render-slot" hidden></div>
+        ` : ""}
+        ${activeStudySubTab === "notes" ? `
+          <div id="study-coach-host-slot" class="study-coach-host-slot" data-coach-tab="notes"></div>
+        ` : ""}
+      </div>
+    </section>
+  ` : "";
+
+  const courseDrawerHtml = courseDrawerOpen ? `
+    <div class="study-course-drawer">
+      <div class="study-nav-bar" style="margin-bottom:8px;">
+        <div class="study-nav-selectors">
+          <select id="study-level-select" class="study-level-select" aria-label="${isEn ? "Filter by level" : "Filtrar por nível"}">
+            ${levelOptionsHtml}
+          </select>
+          <div class="study-chapter-nav">
+            <button type="button" class="ghost-btn compact-btn" id="btn-study-prev-mod" ${prevMod ? `data-target-mod="${prevMod.id}"` : "disabled"} title="${isEn ? "Previous chapter" : "Capítulo anterior"}">◀</button>
+            <select id="study-chapter-select" class="study-chapter-select" aria-label="${isEn ? "Select chapter" : "Selecionar capítulo"}">
+              ${chapterOptionsHtml}
+            </select>
+            <button type="button" class="ghost-btn compact-btn" id="btn-study-next-mod" ${nextMod ? `data-target-mod="${nextMod.id}"` : "disabled"} title="${isEn ? "Next chapter" : "Próximo capítulo"}">▶</button>
+          </div>
+        </div>
+        <div class="study-nav-progress">
+          ${dueReviews.length > 0 ? `
+            <button type="button" class="plum-btn compact-btn btn-study-jump-review" data-review-lesson-id="${dueReviews[0].lesson.id}">
+              ↻ ${isEn ? `Review (${dueReviews.length})` : `Revisar (${dueReviews.length})`}
+            </button>
+          ` : ""}
+          ${doneCount > 0 ? `
+            <button type="button" class="ghost-btn compact-btn btn-study-reset" title="${isEn ? "Reset progress" : "Reiniciar progresso"}">
+              ↺ ${isEn ? "Reset" : "Zerar"}
             </button>
           ` : ""}
         </div>
       </div>
-
-      <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:10px; width:100%;">
-        <div class="meta-pill" style="margin:0;">
-          <strong>🪕 ${isEn ? "What to do on the Oud:" : "O que praticar no espelho:"}</strong>
-          <div style="margin-top:3px; color:var(--text-secondary);">${locLesson.task}</div>
-        </div>
-        <div class="meta-pill" style="margin:0;">
-          <strong>👂 ${isEn ? "Ear & Technique Tip:" : "Dica de Ouvido & Técnica:"}</strong>
-          <div style="margin-top:3px; color:var(--text-secondary);">${locLesson.earTip}</div>
-        </div>
-      </div>
-
-      ${etudesHtml}
-
-      ${dossierHtml}
-
-      <div class="segmented-pills" style="width:100%; padding-top:4px; border-top:1px solid var(--border-subtle);">
-        <button type="button" class="${currentLesson.suggestLivePitch && !isPitchListening() ? "plum-btn" : "ghost-btn"} compact-btn btn-study-live-pitch ${isPitchListening() ? "active-toggle" : ""}">
-          ${isPitchListening()
-            ? (isEn ? "🎙 Live Pitch: ON" : "🎙 Escuta 24-TET: ATIVA")
-            : (isEn ? "🎙 Check Intonation (Mic / Line)" : "🎙 Checar Afinação (Mic / Linha)")}
-        </button>
-        ${currentLesson.suggestTimbreCompare ? `
-          <button type="button" class="plum-btn compact-btn btn-study-timbre">
-            ${getOudTimbreProfile() === "egyptian"
-              ? (isEn ? "🪕 Tone: Egyptian → Syrian" : "🪕 Timbre: Egípcio → Sírio")
-              : (isEn ? "🪕 Tone: Syrian → Egyptian" : "🪕 Timbre: Sírio → Egípcio")}
-          </button>
-        ` : ""}
-        ${currentLesson.suggestDrone ? `
-          <button type="button" class="ghost-btn compact-btn btn-study-drone ${state.droneActive ? "active-toggle" : ""}">
-            ${state.droneActive
-              ? (isEn ? "🔊 Drone: ON" : "🔊 Drone: LIGADO")
-              : (isEn ? "🔊 Turn on Drone" : "🔊 Ligar Drone")}
-          </button>
-        ` : ""}
-        ${currentLesson.suggestIqa ? `
-          <button type="button" class="ghost-btn compact-btn btn-study-iqa ${isIqaPlaying ? "active-toggle" : ""}">
-            ${isIqaPlaying
-              ? (isEn ? "⏹ Stop Iqa'" : "⏹ Parar Iqa'")
-              : (isEn ? `🥁 Start Iqa' (${currentLesson.preset.bpm || 86} BPM)` : `🥁 Iniciar Iqa' (${currentLesson.preset.bpm || 86} BPM)`)}
-          </button>
-        ` : ""}
-        ${currentLesson.suggestZenMode ? `
-          <button type="button" class="plum-btn compact-btn btn-study-zen">
-            ${isEn ? "🪷 Enter Zen Stage (F)" : "🪷 Entrar no Modo Imersivo (Zen)"}
-          </button>
-        ` : ""}
-        ${currentLesson.openRadarHint ? `
-          <button type="button" class="plum-btn compact-btn btn-study-open-radar">
-            ${isEn ? "🧭 Open Modulation Radar" : "🧭 Abrir Radar de Modulação"}
-          </button>
-        ` : ""}
-        <button type="button" class="ghost-btn compact-btn btn-study-glossary" data-term="${currentLesson.glossaryTerm}">
-          ${isEn ? "📖 Related Glossary Term" : "📖 Ver Termo no Glossário"}
-        </button>
+      <div class="study-lesson-stepper" role="group" aria-label="${locMod.title}">
+        ${lessonStepperHtml}
       </div>
     </div>
   ` : "";
 
   pane.innerHTML = `
-    <div class="deck-mod-top study-guide-top">
-      <div class="deck-mod-heading">
-        <h2 class="info-subhead">${isEn ? "🎓 Guided Oud Study Path — From Zero to Taqsim" : "🎓 Guia de Estudos Progressivo — Do Zero ao Taqsim"}</h2>
-        <p class="tuning-description">${locMod.subtitle}</p>
+    <div class="study-topbar-slim">
+      <button type="button" id="btn-toggle-course-drawer" class="ghost-btn compact-btn ${courseDrawerOpen ? "is-active" : ""}" aria-expanded="${courseDrawerOpen ? "true" : "false"}">
+        📚 ${isEn ? "Chapters & Index" : "Capítulos & Índice"} ${courseDrawerOpen ? "▴" : "▾"}
+      </button>
+
+      <div class="study-quick-stepper">
+        <button type="button" class="ghost-btn compact-btn study-icon-btn" id="btn-study-prev-mod" ${prevMod ? `data-target-mod="${prevMod.id}"` : "disabled"} title="${isEn ? "Previous chapter" : "Capítulo anterior"}">◀</button>
+        <div class="study-quick-pills">${lessonStepperHtml}</div>
+        <button type="button" class="ghost-btn compact-btn study-icon-btn" id="btn-study-next-mod" ${nextMod ? `data-target-mod="${nextMod.id}"` : "disabled"} title="${isEn ? "Next chapter" : "Próximo capítulo"}">▶</button>
       </div>
-      <div class="study-progress-wrap" style="display:flex; align-items:center; gap:10px; min-width:220px; flex-wrap:wrap;">
-        <div style="flex:1; min-width:130px;">
-          <div style="display:flex; justify-content:space-between; font-size:0.73rem; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">
-            <span>${isEn ? "Progress" : "Progresso"}</span>
-            <span style="color:var(--accent);">${doneCount}/${totalCount} (${pct}%)</span>
-          </div>
-          <div style="height:7px; border-radius:999px; background:var(--bg-input); border:1px solid var(--border-subtle); overflow:hidden;">
-            <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, var(--accent), var(--plum)); transition:width 0.25s ease;"></div>
-          </div>
+
+      <div class="study-progress-meter" title="${doneCount}/${totalCount} (${pct}%)">
+        <div class="study-progress-meta">
+          <span>${doneCount}/${totalCount}</span>
+          <strong>${pct}%</strong>
         </div>
-        ${dueReviews.length > 0 ? `
-          <button type="button" class="plum-btn compact-btn btn-study-jump-review" data-review-lesson-id="${dueReviews[0].lesson.id}" title="${isEn ? "Jump to most urgent spaced-review lesson" : "Ir para a lição mais urgente na revisão espaçada"}">
-            ↻ ${isEn ? `Review (${dueReviews.length})` : `Revisar (${dueReviews.length})`}
-          </button>
-        ` : ""}
-        ${doneCount > 0 ? `
-          <button type="button" class="ghost-btn compact-btn btn-study-reset" title="${isEn ? "Reset progress" : "Reiniciar progresso"}">
-            ↺ ${isEn ? "Reset" : "Zerar"}
-          </button>
-        ` : ""}
+        <div class="study-progress-track">
+          <div class="study-progress-fill" style="width:${pct}%;"></div>
+        </div>
       </div>
     </div>
 
-    <div class="study-level-bar" role="group" aria-label="${isEn ? "Filter chapters by level" : "Filtrar capítulos por nível"}">
-      ${levelFilterHtml}
-    </div>
+    ${courseDrawerHtml}
 
-    <div class="segmented-pills study-modules-bar" style="margin-bottom:12px;">
-      ${modulesTabsHtml}
-    </div>
-
-    <div class="mod-routes-grid study-lessons-grid">
-      ${lessonCardsHtml}
-    </div>
-
-    ${activeDetailHtml}
+    ${activeWorkspaceHtml}
   `;
 
   pane.querySelectorAll(".study-etude-kind-btn").forEach(btn => {
@@ -645,6 +648,54 @@ function renderStudyGuidePane() {
     }
   });
 
+  pane.querySelector("#study-level-select")?.addEventListener("change", (ev) => {
+    const sel = /** @type {HTMLSelectElement} */ (ev.currentTarget);
+    const lvl = /** @type {any} */ (sel.value || "ALL");
+    activeStudyLevelFilter = lvl;
+    if (typeof deps?.setActiveStudyLevelFilter === "function") deps.setActiveStudyLevelFilter(activeStudyLevelFilter);
+    const matchingMods = lvl === "ALL"
+      ? STUDY_MODULES
+      : STUDY_MODULES.filter(m => m.level === lvl);
+    if (matchingMods.length && !matchingMods.some(m => m.id === activeStudyModuleId)) {
+      const nextMod = matchingMods[0];
+      setActiveStudyModuleId(nextMod.id);
+      const firstPending = nextMod.lessons.find(l => !completedStudyLessons.has(l.id)) || nextMod.lessons[0];
+      if (firstPending) setActiveStudyLessonId(firstPending.id);
+      saveStudyProgress();
+    }
+    renderStudyGuidePane();
+  });
+
+  pane.querySelectorAll(".study-lesson-pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const lesId = /** @type {HTMLElement} */ (btn).dataset.studySelect;
+      if (!lesId) return;
+      setActiveStudyLessonId(lesId);
+      saveStudyProgress();
+      renderStudyGuidePane();
+    });
+  });
+
+  pane.querySelectorAll("[data-study-subtab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const nextSub = /** @type {HTMLElement} */ (btn).dataset.studySubtab || "mission";
+      activeStudySubTab = nextSub;
+      renderStudyGuidePane();
+    });
+  pane.querySelector("#btn-toggle-course-drawer")?.addEventListener("click", () => {
+    courseDrawerOpen = !courseDrawerOpen;
+    renderStudyGuidePane();
+  });
+  pane.querySelectorAll("[data-lesson-read]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mode = btn.getAttribute("data-lesson-read");
+      lessonReadMode = mode === "dossier" ? "dossier" : "mission";
+      renderStudyGuidePane();
+    });
+  });
+
+  });
+
   pane.querySelector(".study-dossier-toggle")?.addEventListener("click", () => {
     isStudyDossierOpen = !isStudyDossierOpen;
     if (typeof deps?.setIsStudyDossierOpen === "function") deps.setIsStudyDossierOpen(isStudyDossierOpen);
@@ -673,6 +724,95 @@ function renderStudyGuidePane() {
       renderStudyGuidePane();
     });
   });
+
+  const switchStudyModule = (modId) => {
+    if (!modId) return;
+    setActiveStudyModuleId(modId);
+    const foundMod = STUDY_MODULES.find(m => m.id === modId);
+    if (foundMod && foundMod.lessons.length) {
+      const firstUnfinished = foundMod.lessons.find(l => !completedStudyLessons.has(l.id)) || foundMod.lessons[0];
+      setActiveStudyLessonId(firstUnfinished.id);
+    }
+    saveStudyProgress();
+    renderStudyGuidePane();
+  };
+
+  pane.querySelector("#study-chapter-select")?.addEventListener("change", (ev) => {
+    const sel = /** @type {HTMLSelectElement} */ (ev.currentTarget);
+    switchStudyModule(sel.value);
+  });
+  pane.querySelector("#btn-study-prev-mod")?.addEventListener("click", (ev) => {
+    const modId = /** @type {HTMLElement} */ (ev.currentTarget).dataset.targetMod;
+    if (modId) switchStudyModule(modId);
+  });
+  pane.querySelector("#btn-study-next-mod")?.addEventListener("click", (ev) => {
+    const modId = /** @type {HTMLElement} */ (ev.currentTarget).dataset.targetMod;
+    if (modId) switchStudyModule(modId);
+  });
+
+
+
+  const refreshEtudePanel = () => {
+    const curPane = getStudyPaneElement() || pane;
+    const pool = curPane.querySelector("#study-etude-source-pool");
+    const target = curPane.querySelector("#study-etude-host-slot") || curPane.querySelector("#study-etude-render-slot");
+    if (!pool || !target) return;
+    target.innerHTML = pool.innerHTML;
+
+    target.querySelectorAll(".study-etude-kind-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const k = /** @type {any} */ (/** @type {HTMLElement} */ (btn).dataset.etudeKind);
+        if (!k) return;
+        stopTechnicalEtudePlayback(false);
+        activeEtudeKind = k;
+        if (typeof deps?.setActiveEtudeKind === "function") deps.setActiveEtudeKind(activeEtudeKind);
+        renderStudyGuidePane();
+      });
+    });
+
+    target.querySelectorAll(".study-etude-speed-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sp = parseFloat(/** @type {HTMLElement} */ (btn).dataset.etudeSpeed || "0.85");
+        if (!Number.isFinite(sp)) return;
+        activeEtudeSpeed = sp;
+        if (typeof deps?.setActiveEtudeSpeed === "function") deps.setActiveEtudeSpeed(activeEtudeSpeed);
+        if (isEtudeLoopPlaying && currentLesson) {
+          playTechnicalEtudeSequence(currentLesson.id, true);
+        } else {
+          renderStudyGuidePane();
+        }
+      });
+    });
+
+    target.querySelector(".btn-etude-play")?.addEventListener("click", () => {
+      if (!currentLesson) return;
+      playTechnicalEtudeSequence(currentLesson.id, false);
+    });
+
+    target.querySelector(".btn-etude-loop")?.addEventListener("click", () => {
+      if (!currentLesson) return;
+      if (isEtudeLoopPlaying) {
+        stopTechnicalEtudePlayback(true);
+        renderStudyGuidePane();
+      } else {
+        playTechnicalEtudeSequence(currentLesson.id, true);
+      }
+    });
+  };
+
+  deps?.onRenderCoach?.();
+  if (typeof window !== "undefined") { window.requestAnimationFrame(() => deps?.onRenderCoach?.()); }
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("oud:study-pane-rendered"));
+    window.requestAnimationFrame(() => refreshEtudePanel());
+  }
+
+  if (typeof window !== "undefined" && !pane.dataset.etudeDrillSyncBound) {
+    pane.dataset.etudeDrillSyncBound = "1";
+    window.addEventListener("oud:study-drill-changed", () => {
+      window.requestAnimationFrame(() => refreshEtudePanel());
+    });
+  }
 
   pane.querySelectorAll(".study-mod-btn").forEach(btn => {
     btn.addEventListener("click", () => {

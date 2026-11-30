@@ -38,10 +38,12 @@ import { showToast, showActionToast } from "./toastView.js";
 import { createOnboardingController } from "./onboardingView.js";
 import { createModalLabController } from "./modalLabView.js";
 import { createMotifStudioController } from "./motifStudioView.js";
+import { createChordBuilderController } from "./chordBuilderView.js";
 import { createMobileSessionGuard } from "../core/mobileAudioGuard.js";
 import { createCommandPaletteController } from "./commandPaletteView.js";
 import { createEarTrainerController } from "./earTrainerView.js";
 import { buildMicrotonalMidiBytes, buildMidiEventsFromEntity, downloadMidiFile } from "../core/midiExporter.js";
+import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlExporter.js";
 import { createStudyCoachController } from "./studyCoachView.js";
 import { createMelographController } from "./melographView.js";
 import { createLiveNeckFxController } from "./liveNeckFx.js";
@@ -114,10 +116,12 @@ export function initStringAtlasBridge(deps) {
   let liveFxCtrl = null;
   let a4PopoverOpen = false;
   let workflowPopoverOpen = false;
+  let studioHubOpen = false;
   let onboardingCtrl = null;
   let modalLabCtrl = null;
   let motifCtrl = null;
-  let controlsDrawerOpen = false;
+  let chordBuilderCtrl = null;
+  let controlsDrawerOpen = true;
   /** @type {boolean | null} */
   let staffUserOverride = null;
 
@@ -156,28 +160,20 @@ export function initStringAtlasBridge(deps) {
    */
   function syncFocusedStageLayout() {
     if (typeof document === "undefined" || !document.body) return;
-    document.body.setAttribute("data-sa-controls-open", controlsDrawerOpen ? "true" : "false");
+    document.body.setAttribute("data-sa-controls-open", "true");
 
     const cmdShell = document.querySelector(".command-bar-shell");
     if (cmdShell) {
-      cmdShell.classList.toggle("sa-controls-collapsed", !controlsDrawerOpen);
+      cmdShell.classList.remove("sa-controls-collapsed");
     }
 
-    const headerBtn = document.getElementById("sa-btn-header-controls");
-    if (headerBtn) {
-      headerBtn.classList.toggle("is-active", controlsDrawerOpen);
-      headerBtn.setAttribute("aria-expanded", controlsDrawerOpen ? "true" : "false");
-    }
+    const legacyHeaderBtn = document.getElementById("sa-btn-header-controls");
+    if (legacyHeaderBtn) legacyHeaderBtn.remove();
 
-    const stagePicker = document.getElementById("sa-stage-scale-trigger");
-    if (stagePicker) {
-      stagePicker.classList.toggle("is-open", controlsDrawerOpen);
-    }
-
-    const shouldHideStaff =
-      staffUserOverride !== null
-        ? !staffUserOverride
-        : currentClarity === NECK_CLARITY_MODES.FREE;
+    const appState = typeof deps?.getState === "function" ? deps.getState() : null;
+    const shouldHideStaff = appState
+      ? appState.showStaff === false
+      : (staffUserOverride !== null ? !staffUserOverride : false);
     document.body.setAttribute("data-sa-staff-hidden", shouldHideStaff ? "true" : "false");
 
     const btnStaff = document.getElementById("sa-btn-staff-toggle");
@@ -196,23 +192,7 @@ export function initStringAtlasBridge(deps) {
    */
   function mountHeaderControlsButton() {
     if (typeof document === "undefined") return;
-    const actions = document.querySelector(".studio-header .header-actions") || document.querySelector(".header-actions");
-    if (!actions) return;
-
-    let btn = document.getElementById("sa-btn-header-controls");
-    if (!btn) {
-      btn = document.createElement("button");
-      btn.type = "button";
-      btn.id = "sa-btn-header-controls";
-      btn.className = "sa-header-controls-btn";
-      btn.setAttribute("aria-expanded", controlsDrawerOpen ? "true" : "false");
-      btn.addEventListener("click", () => toggleControlsDrawer());
-      actions.prepend(btn);
-    }
-    const en = isEn();
-    btn.textContent = en ? "⚙ Controls" : "⚙ Controles";
-    btn.title = en ? "Show or hide instrument controls" : "Exibir ou ocultar controles do instrumento";
-    btn.classList.toggle("is-active", controlsDrawerOpen);
+    document.getElementById("sa-btn-header-controls")?.remove();
   }
 
   function getStageHeaderLabels() {
@@ -277,71 +257,170 @@ export function initStringAtlasBridge(deps) {
       return `<button type="button" class="sa-mini-chip ${active}" data-sa-a4-preset="${hz}">${hz}</button>`;
     }).join("");
 
+    const mixLevels = deps.getMixerLevels?.() || { oud: 1, drone: 1, iqa: 1 };
+    const a4Label = `${currentA4.toFixed(1).replace(/\.0$/, "")} Hz`;
+
+    const staffVisible = (typeof deps?.getState === "function" ? deps.getState()?.showStaff !== false : (staffUserOverride !== false));
+
     bar.innerHTML = `
       <div class="sa-toolbar-group" role="group" aria-label="${en ? "Fingerboard clarity" : "Clareza do braço"}">
         <span class="sa-toolbar-label">${en ? "Clarity" : "Clareza"}</span>
         <div class="sa-segmented">${clarityButtonsHtml}</div>
       </div>
-      <div class="sa-toolbar-group sa-a4-popover-wrap" role="group" aria-label="${en ? "Reference pitch A4" : "Diapasão A4"}">
-        <button type="button" id="sa-btn-a4-toggle" class="sa-pill-btn ${a4PopoverOpen ? "is-active" : ""}" aria-expanded="${a4PopoverOpen ? "true" : "false"}">
-          A4 · <span id="sa-a4-readout">${currentA4.toFixed(1).replace(/\.0$/, "")} Hz</span> ▾
+
+      <div class="sa-toolbar-group sa-studio-hub-wrap">
+        <button type="button" id="sa-btn-staff-toggle" class="sa-pill-btn ${staffVisible ? "is-active" : ""}" title="${en ? "Show/Hide 24-TET Staff" : "Exibir/Ocultar Pauta 24-TET"}">
+          🎼 ${en ? "Staff" : "Pauta"}
         </button>
-        <div id="sa-a4-popover" class="sa-a4-popover" ${a4PopoverOpen ? "" : "hidden"}>
-          <div class="sa-a4-popover-title">${en ? "Concert Pitch (A4)" : "Diapasão Global (A4)"}</div>
-          <div class="sa-a4-presets">${a4PresetsHtml}</div>
-          <div class="sa-a4-slider-row">
-            <input type="range" id="sa-a4-slider" class="sa-a4-slider" min="${MIN_A4_HZ}" max="${MAX_A4_HZ}" step="0.5" value="${currentA4}" aria-label="A4 Hz" />
-            <strong id="sa-a4-pop-val">${currentA4.toFixed(1).replace(/\.0$/, "")} Hz</strong>
+
+        <button type="button" id="sa-btn-studio-hub" class="sa-pill-btn ${studioHubOpen ? "is-active" : ""}" aria-haspopup="true" aria-expanded="${studioHubOpen ? "true" : "false"}" title="${en ? "Practice & creation tools" : "Ferramentas de prática, repertório e exportação"}">
+          🧰 ${en ? "Tools" : "Ferramentas"} ▾
+        </button>
+        <div id="sa-studio-hub-popover" class="sa-studio-hub-popover sa-tools-compact-popover" ${studioHubOpen ? "" : "hidden"}>
+          <div class="sa-a4-popover-title">${en ? "Studio Tools" : "Ferramentas do Estúdio"}</div>
+          <div class="sa-studio-hub-list">
+            <button type="button" id="sa-btn-dulab-studio" class="sa-tool-row-btn">
+              <span>🎵 <strong>${en ? "Dulab, Sama'i & Motifs" : "Dulab, Sama'i & Motivos"}</strong></span>
+              <small>${en ? "Classical repertoire in sections + loop recorder" : "Repertório clássico em seções + gravador"}</small>
+            </button>
+            <button type="button" id="sa-btn-chord-builder" class="sa-tool-row-btn">
+              <span>🎹 <strong>${en ? "24-TET Chord Builder" : "Construtor de Acordes 24-TET"}</strong></span>
+              <small>${en ? "Build, audition, match Maqamat & save chords" : "Monte, ouça, ache Maqamat compatíveis e salve"}</small>
+            </button>
+            <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn">
+              <span>⚗️ <strong>${en ? "Modal Lab (Diff & 53-TET)" : "Lab Modal (Diff & 53-TET)"}</strong></span>
+              <small>${en ? "Compare Maqamat side by side & Jins + Jins builder" : "Comparar Maqamat, Jins + Jins e Scala .scl"}</small>
+            </button>
+            <button type="button" id="sa-btn-hub-ear" class="sa-tool-row-btn">
+              <span>🎧 <strong>${en ? "24-TET Ear Trainer" : "Treinador Auditivo 24-TET"}</strong></span>
+              <small>${en ? "Neutral 3rds, quarter-tones & Ajnas quiz" : "Terças neutras, quartos de tom e Ajnas"}</small>
+            </button>
+            <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn">
+              <span>📈 <strong>${en ? "Taqsim X-Ray (Melograph)" : "Raio-X de Taqsim (Melógrafo)"}</strong></span>
+              <small>${en ? "Show/hide live pitch curve & cents heatmap" : "Exibir/ocultar curva de intonação ao vivo"}</small>
+            </button>
+            <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
+              <span>🖼 <strong>${en ? "Export & Sessions" : "Exportar & Sessões"}</strong></span>
+              <small>${en ? "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json" : "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json"}</small>
+            </button>
           </div>
         </div>
-      </div>
-      <div class="sa-toolbar-group sa-workflow-popover-wrap" role="group" aria-label="${en ? "Studio workflow profiles" : "Perfis de Estúdio"}">
-        <button type="button" id="sa-btn-workflow-toggle" class="sa-pill-btn ${workflowPopoverOpen ? "is-active" : ""}" aria-expanded="${workflowPopoverOpen ? "true" : "false"}" title="${en ? "Switch studio workflow profile" : "Alternar perfil rápido de estúdio"}">
-          🎛 ${en ? "Profiles" : "Perfis"} ▾
-        </button>
-        <div id="sa-workflow-popover" class="sa-a4-popover sa-workflow-popover" ${workflowPopoverOpen ? "" : "hidden"}>
-          <div class="sa-a4-popover-title">${en ? "Studio Profiles" : "Perfis de Estúdio"}</div>
-          <div class="sa-workflow-list">
-            <button type="button" class="sa-workflow-item" data-sa-workflow="TUNING">
-              <span>🪕 <strong>${en ? "Tuning & Luthier" : "Afinação & Luthieria"}</strong></span>
-              <small>${en ? "6-Course Tuner + Free Neck" : "Afinador 6 Ordens + Espelho Livre"}</small>
-            </button>
-            <button type="button" class="sa-workflow-item" data-sa-workflow="TAQSIM">
-              <span>🎶 <strong>${en ? "Improvisation / Taqsim" : "Improviso / Taqsim"}</strong></span>
-              <small>${en ? "Position + Sayr Staff" : "Posição + Pauta Sayr"}</small>
-            </button>
-            <button type="button" class="sa-workflow-item" data-sa-workflow="RHYTHM_EAR">
-              <span>🥁 <strong>${en ? "Rhythm & Ear" : "Ritmo & Ouvido"}</strong></span>
-              <small>${en ? "1st Octave + Iqa' & Guide" : "1ª Oitava + Iqa' e Estudo"}</small>
-            </button>
-            <button type="button" class="sa-workflow-item" data-sa-workflow="ZEN">
-              <span>🪷 <strong>${en ? "Stage / Zen" : "Palco / Zen"}</strong></span>
-              <small>${en ? "Position + Fullscreen Zen" : "Posição + Palco Imersivo"}</small>
-            </button>
-          </div>
-        </div>
-      </div>
-      <div class="sa-toolbar-group">
-        <button type="button" id="sa-btn-modal-lab" class="sa-pill-btn" title="${en ? "Visual Diff (A vs B) & Jins + Jins Builder" : "Comparador Visual (Diff) & Construtor Jins + Jins"}">
-          ⚗️ ${en ? "Modal Lab" : "Lab Modal"}
-        </button>
-        <button type="button" id="sa-btn-dulab-studio" class="sa-pill-btn" title="${en ? "Classic Dulab Loop & Motif Recorder" : "Estúdio de Dulab em Loop & Gravador de Motivos"}">
-          🎵 ${en ? "Dulab" : "Dulab"}
-        </button>
-        <div class="sa-mixer-inline" title="${en ? "Independent Studio Mixer: Oud · Drone · Iqa'" : "Mixer Independente: Oud · Drone · Iqa'"}">
-          <label>🎚 Oud<input type="range" id="sa-mixer-oud" min="0" max="1.4" step="0.05" value="${(deps.getMixerLevels?.()?.oud ?? 1).toFixed(2)}" /></label>
-          <label>Drone<input type="range" id="sa-mixer-drone" min="0" max="1.4" step="0.05" value="${(deps.getMixerLevels?.()?.drone ?? 1).toFixed(2)}" /></label>
-          <label>Iqa'<input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${(deps.getMixerLevels?.()?.iqa ?? 1).toFixed(2)}" /></label>
-        </div>
-        <button type="button" id="sa-btn-save-tuning" class="sa-pill-btn" title="${en ? "Save or manage custom Oud tunings" : "Salvar ou gerenciar afinações customizadas do Oud"}">
-          ✦ ${en ? "Scordaturas" : "Afinações Salvas"}
-        </button>
-        <button type="button" id="sa-btn-rearm-audio" class="sa-mini-chip" title="${en ? "Re-arm audio engine (iOS / Bluetooth)" : "Reativar / destravar sessão de áudio"}">↻ ${en ? "Audio" : "Áudio"}</button>
+
         <button type="button" id="sa-btn-palette" class="sa-mini-chip" title="${en ? "Quick Search (⌘K / /)" : "Busca Rápida (⌘K / /)"}">⌘K</button>
-        <button type="button" id="sa-btn-diagnostics" class="sa-mini-chip" title="${en ? "Studio Diagnostics (Audio / PWA / Storage)" : "Diagnóstico do Estúdio (Áudio / PWA / Armazenamento)"}" aria-label="${en ? "Studio Diagnostics" : "Diagnóstico do Estúdio"}">🩺</button>
-        <button type="button" id="sa-btn-shortcuts" class="sa-mini-chip" title="${en ? "Keyboard Shortcuts (?)" : "Atalhos de Teclado (?)"}">?</button>
       </div>
     `;
+
+    // Popover 0 (Afinação & Qarar): botão contextual de Afinações Salvas
+    const p0Slot = document.getElementById("popover-0-scordatura-slot");
+    if (p0Slot) {
+      p0Slot.innerHTML = `<button type="button" id="sa-btn-save-tuning" class="sa-mini-chip" title="${en ? "Save or manage custom Oud tunings" : "Salvar ou gerenciar afinações customizadas"}">✦ ${en ? "Saved" : "Salvas"}</button>`;
+    }
+
+    // Popover 3 (Ritmo & Áudio): Mixer Independente, Tap Tempo & Diapasão Global A4
+    const p3Slot = document.getElementById("popover-3-studio-audio-slot");
+    if (p3Slot) {
+      p3Slot.innerHTML = `
+        <div class="sa-popover-studio-title">
+          <span>🎚 ${en ? "Studio Mixer (Oud · Drone · Iqa')" : "Mixer do Estúdio (Oud · Drone · Iqa')"}</span>
+          <button type="button" id="sa-btn-popover-tap" class="sa-mini-chip" title="${en ? "Tap Tempo (BPM)" : "Marcar andamento por toque"}">⏱ Tap Tempo</button>
+        </div>
+        <div class="sa-popover-mixer-grid">
+          <label><span>Oud</span><input type="range" id="sa-mixer-oud" min="0" max="1.4" step="0.05" value="${Number(mixLevels.oud ?? 1).toFixed(2)}" /></label>
+          <label><span>Drone</span><input type="range" id="sa-mixer-drone" min="0" max="1.4" step="0.05" value="${Number(mixLevels.drone ?? 1).toFixed(2)}" /></label>
+          <label><span>Iqa'</span><input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${Number(mixLevels.iqa ?? 1).toFixed(2)}" /></label>
+        </div>
+
+        <div class="sa-popover-studio-title" style="margin-top:4px;">
+          <span>🎼 ${en ? "Concert Pitch (A4)" : "Diapasão Global (A4)"}</span>
+          <strong id="sa-a4-pop-val">${a4Label}</strong>
+        </div>
+        <div class="sa-a4-presets">${a4PresetsHtml}</div>
+        <div class="sa-a4-slider-row">
+          <input type="range" id="sa-a4-slider" class="sa-a4-slider" min="${MIN_A4_HZ}" max="${MAX_A4_HZ}" step="0.5" value="${currentA4}" aria-label="A4 Hz" />
+        </div>
+      `;
+    }
+
+    const closeStudioHub = () => {
+      studioHubOpen = false;
+      const hPop = document.getElementById("sa-studio-hub-popover");
+      const hBtn = document.getElementById("sa-btn-studio-hub");
+      if (hPop) hPop.hidden = true;
+      if (hBtn) {
+        hBtn.classList.remove("is-active");
+        hBtn.setAttribute("aria-expanded", "false");
+      }
+    };
+
+    bar.querySelector("#sa-btn-studio-hub")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      studioHubOpen = !studioHubOpen;
+      const hPop = document.getElementById("sa-studio-hub-popover");
+      const hBtn = document.getElementById("sa-btn-studio-hub");
+      if (hPop) hPop.hidden = !studioHubOpen;
+      if (hBtn) {
+        hBtn.classList.toggle("is-active", studioHubOpen);
+        hBtn.setAttribute("aria-expanded", studioHubOpen ? "true" : "false");
+      }
+    });
+
+    bar.querySelector("#sa-btn-chord-builder")?.addEventListener("click", () => {
+      closeStudioHub();
+      chordBuilderCtrl?.openModal?.();
+    });
+    bar.querySelector("#sa-btn-hub-ear")?.addEventListener("click", () => {
+      closeStudioHub();
+      earCtrl?.openModal?.();
+    });
+    bar.querySelector("#sa-btn-hub-melo")?.addEventListener("click", () => {
+      closeStudioHub();
+      meloCtrl?.togglePanel ? meloCtrl.togglePanel() : meloCtrl?.toggleRecording?.();
+    });
+    bar.querySelector("#sa-btn-hub-export")?.addEventListener("click", () => {
+      closeStudioHub();
+      openExportAndSnapshotsModal();
+    });
+    bar.querySelector("#sa-btn-hub-scordatura")?.addEventListener("click", () => {
+      closeStudioHub();
+      openCustomTuningsDrawer();
+    });
+    bar.querySelector("#sa-btn-hub-mixer")?.addEventListener("click", () => {
+      closeStudioHub();
+      const trig3 = /** @type {HTMLElement | null} */ (document.querySelector('.cmd-trigger[data-panel="3"]'));
+      trig3?.click();
+    });
+    bar.querySelectorAll("#sa-studio-hub-popover button").forEach((b) => {
+      b.addEventListener("click", () => {
+        window.setTimeout(closeStudioHub, 0);
+      });
+    });
+    document.getElementById("sa-btn-popover-tap")?.addEventListener("click", () => {
+      deps.onTapTempo?.();
+    });
+    if (document.body && document.body.dataset.saMenuUtilsBound !== "1") {
+      document.body.dataset.saMenuUtilsBound = "1";
+      document.getElementById("btn-open-chord-builder")?.addEventListener("click", () => {
+        chordBuilderCtrl?.openModal?.();
+      });
+      document.getElementById("btn-menu-diagnostics")?.addEventListener("click", () => {
+        openDiagnosticsModal();
+      });
+      document.getElementById("btn-menu-shortcuts")?.addEventListener("click", () => {
+        paletteCtrl?.openShortcuts?.();
+      });
+      document.getElementById("btn-menu-rearm-audio")?.addEventListener("click", () => {
+        deps.onRearmAudio?.();
+        syncSessionWakeLock();
+        paletteCtrl?.updateAudioTransportDock?.();
+      });
+    }
+    const btnMenuDiag = document.getElementById("btn-menu-diagnostics");
+    const btnMenuShort = document.getElementById("btn-menu-shortcuts");
+    const btnMenuRearm = document.getElementById("btn-menu-rearm-audio");
+    if (btnMenuDiag) btnMenuDiag.textContent = en ? "🩺 Studio Diagnostics" : "🩺 Diagnóstico do Estúdio";
+    if (btnMenuShort) btnMenuShort.textContent = en ? "⌨️ Keyboard Shortcuts (?)" : "⌨️ Atalhos de Teclado (?)";
+    if (btnMenuRearm) btnMenuRearm.textContent = en ? "↻ Re-arm Audio" : "↻ Reativar Áudio";
+
 
     bar.querySelectorAll("[data-sa-clarity]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -375,7 +454,7 @@ export function initStringAtlasBridge(deps) {
       if (popVal) popVal.textContent = hzTxt;
       liveFxCtrl?.renderInspectorStrip?.();
       if (slider) slider.value = String(currentA4);
-      bar.querySelectorAll("[data-sa-a4-preset]").forEach((el) => {
+      document.querySelectorAll("[data-sa-a4-preset]").forEach((el) => {
         const val = Number(el.getAttribute("data-sa-a4-preset"));
         el.classList.toggle("is-active", Math.abs(currentA4 - val) < 0.05);
       });
@@ -387,7 +466,7 @@ export function initStringAtlasBridge(deps) {
       }
     };
 
-    bar.querySelectorAll("[data-sa-a4-preset]").forEach((btn) => {
+    document.querySelectorAll("[data-sa-a4-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         commitA4(Number(btn.getAttribute("data-sa-a4-preset")));
       });
@@ -471,11 +550,18 @@ export function initStringAtlasBridge(deps) {
     const btnStaffToggle = document.getElementById("sa-btn-staff-toggle");
     if (btnStaffToggle) {
       btnStaffToggle.addEventListener("click", () => {
-        const currentlyVisible = document.body?.getAttribute("data-sa-staff-hidden") !== "true";
-        staffUserOverride = !currentlyVisible;
+        const curState = typeof deps?.getState === "function" ? deps.getState() : null;
+        const currentlyVisible = curState
+          ? curState.showStaff !== false
+          : document.body?.getAttribute("data-sa-staff-hidden") !== "true";
+        const nextVisible = !currentlyVisible;
+        staffUserOverride = nextVisible;
+        if (typeof deps?.onSetStaffVisible === "function") {
+          deps.onSetStaffVisible(nextVisible);
+        }
         syncFocusedStageLayout();
         showToast(
-          staffUserOverride
+          nextVisible
             ? (isEn() ? "24-TET Staff visible" : "Pauta 24-TET visível")
             : (isEn() ? "24-TET Staff hidden" : "Pauta 24-TET oculta"),
           { type: "info", durationMs: 1500 }
@@ -779,6 +865,31 @@ export function initStringAtlasBridge(deps) {
     await renderData();
   }
 
+  function triggerExportMusicXml() {
+    const st = deps.getState?.() || {};
+    let list = deps.DB?.maqamat || [];
+    if (st.mode === "JINS") list = deps.DB?.ajnas || [];
+    else if (st.mode === "SCALE") list = deps.DB?.scales || [];
+    else if (st.mode === "CHORD") list = deps.DB?.chords || [];
+    const entity = list.find((x) => x.id === st.entityId) || list[0];
+    if (!entity) return;
+    const events = buildMidiEventsFromEntity(entity, {
+      rootQ: st.rootQ || 0,
+      direction: st.direction || "ASC",
+      useSayr: false,
+      sayrPhraseIndex: 0
+    });
+    const xml = buildMicrotonalMusicXml(events, {
+      title: `${entity.name || entity.id} (24-TET)`,
+      bpm: st.bpm || 92
+    });
+    downloadMusicXmlFile(xml, `${entity.id || "oud-24tet"}.musicxml`);
+    showToast(
+      isEn() ? "24-TET MusicXML exported (.musicxml)" : "Partitura 24-TET exportada (.musicxml)!",
+      { type: "success", icon: "🎼", durationMs: 2000 }
+    );
+  }
+
   function triggerExportMidi(useSayr = false) {
     const st = deps.getState?.() || {};
     let list = deps.DB?.maqamat || [];
@@ -852,6 +963,7 @@ export function initStringAtlasBridge(deps) {
               <button type="button" id="sa-do-export-svg" class="sa-pill-btn">📐 ${en ? "Download Vector SVG" : "Baixar SVG Vetorial"}</button>
               <button type="button" id="sa-do-export-midi-scale" class="sa-pill-btn">🎹 ${en ? "MIDI 24-TET (Scale)" : "MIDI 24-TET (Escala)"}</button>
               <button type="button" id="sa-do-export-midi-sayr" class="sa-pill-btn">🎼 ${en ? "MIDI 24-TET (Sayr)" : "MIDI 24-TET (Sayr)"}</button>
+              <button type="button" id="sa-do-export-musicxml" class="sa-pill-btn">📄 ${en ? "MusicXML 24-TET" : "MusicXML 24-TET"}</button>
             </div>
           </div>
 
@@ -886,6 +998,7 @@ export function initStringAtlasBridge(deps) {
       modal.querySelector("#sa-do-export-svg")?.addEventListener("click", triggerExportSvg);
       modal.querySelector("#sa-do-export-midi-scale")?.addEventListener("click", () => triggerExportMidi(false));
       modal.querySelector("#sa-do-export-midi-sayr")?.addEventListener("click", () => triggerExportMidi(true));
+      modal.querySelector("#sa-do-export-musicxml")?.addEventListener("click", triggerExportMusicXml);
 
       modal.querySelector("#sa-btn-save-snap")?.addEventListener("click", () => {
         const inp = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-new-snap-name"));
@@ -1281,6 +1394,16 @@ export function initStringAtlasBridge(deps) {
     onApplyLesson: (lessonId) => deps.onApplyLesson?.(lessonId)
   });
 
+  chordBuilderCtrl = createChordBuilderController({
+    getState: deps.getState,
+    DB: deps.DB,
+    getPitchClasses24: deps.getPitchClasses24,
+    getA4Hz: () => currentA4,
+    playFreq: (freqHz, durSec = 1.0) => deps.onPlayFreq?.(freqHz, durSec),
+    onSuspendPitch: (ms) => deps.onSuspendPitch?.(ms),
+    onApplyBuiltChord: (chordId, rQ) => deps.onApplyBuiltChord?.(chordId, rQ)
+  });
+
   motifCtrl = createMotifStudioController({
     getState: deps.getState,
     DB: deps.DB,
@@ -1296,6 +1419,10 @@ export function initStringAtlasBridge(deps) {
     },
     onToggleIqa: () => deps.onToggleIqa?.(),
     getIsIqaPlaying: () => Boolean(deps.getAudioActivity?.()?.iqa),
+    onTapTempo: () => deps.onTapTempo?.(),
+    getSpeedTrainer: () => deps.getSpeedTrainer?.(),
+    onConfigureSpeedTrainer: (patch) => deps.onConfigureSpeedTrainer?.(patch),
+    onAdvanceSpeedTrainer: () => deps.onAdvanceSpeedTrainer?.(),
     onCopyMotifLink: (motifParam) => deps.onCopyMotifLink?.(motifParam)
   });
 
@@ -1376,7 +1503,9 @@ export function initStringAtlasBridge(deps) {
     onOpenCustomTunings: openCustomTuningsDrawer,
     onOpenExportSnapshots: openExportAndSnapshotsModal,
     onExportMidi24: () => triggerExportMidi(false),
+    onExportMusicXml: () => triggerExportMusicXml(),
     onOpenEarTrainer: () => earCtrl?.openModal(),
+    onOpenChordBuilder: () => chordBuilderCtrl?.openModal(),
     onStartWarmup10Min: () => coachCtrl?.startWarmup10Min(),
     onToggleMelograph: () => meloCtrl?.toggleRecording(),
     onExportPng: triggerExportPng,
@@ -1386,7 +1515,9 @@ export function initStringAtlasBridge(deps) {
     onToggleIqa: deps.onToggleIqa,
     onToggleMic: deps.onToggleMic,
     onPlayActive: deps.onPlayActive,
+    onTapTempo: () => deps.onTapTempo?.(),
     onToggleTheme: deps.onToggleTheme,
+    onSelectThemePalette: deps.onSelectThemePalette,
     onToggleTimbre: deps.onToggleTimbre,
     onToggleZen: deps.onToggleZen,
     getAudioActivity: deps.getAudioActivity
@@ -1399,6 +1530,16 @@ export function initStringAtlasBridge(deps) {
 
     document.addEventListener("click", (ev) => {
       const target = /** @type {HTMLElement | null} */ (ev.target);
+      if (studioHubOpen && !target?.closest?.(".sa-studio-hub-wrap")) {
+        studioHubOpen = false;
+        const hPop = document.getElementById("sa-studio-hub-popover");
+        const hBtn = document.getElementById("sa-btn-studio-hub");
+        if (hPop) hPop.hidden = true;
+        if (hBtn) {
+          hBtn.classList.remove("is-active");
+          hBtn.setAttribute("aria-expanded", "false");
+        }
+      }
       if (a4PopoverOpen && !target?.closest?.(".sa-a4-popover-wrap")) {
         a4PopoverOpen = false;
         const pop = document.getElementById("sa-a4-popover");
@@ -1559,6 +1700,7 @@ export function initStringAtlasBridge(deps) {
       syncSessionWakeLock();
       syncFreeModeSummary();
       liveFxCtrl?.renderInspectorStrip?.();
+      coachCtrl?.renderCoachStrip?.();
     },
     showToast
   };

@@ -11,6 +11,7 @@ import {
 } from "../core/modalEngine.js";
 import { playPluckedNote } from "../audio/synthEngine.js";
 import { computeJewelVisualTier, loadNeckClarityMode } from "../core/neckClarity.js";
+import { getActiveStudioTheme } from "../core/themes.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -2031,8 +2032,20 @@ export function renderOudNeckSVG(
   const showPegbox = /** @type {any} */ (state).showPegbox !== false;
 
   const traditionKey = /** @type {"damascus"|"cairo"|"istanbul"} */ (state.tradition);
-  const palette = TRADITION_PALETTES[traditionKey] || TRADITION_PALETTES.damascus;
-  const pegStyle = PEGBOX_STYLES[traditionKey] || PEGBOX_STYLES.damascus;
+  const studioTheme = getActiveStudioTheme();
+  const luth = studioTheme?.luthier;
+  const baseTradPalette = TRADITION_PALETTES[traditionKey] || TRADITION_PALETTES.damascus;
+  const baseTradPeg = PEGBOX_STYLES[traditionKey] || PEGBOX_STYLES.damascus;
+  const palette = luth?.palette ? { ...baseTradPalette, ...luth.palette } : baseTradPalette;
+  const pegStyle = luth?.pegbox ? { ...baseTradPeg, ...luth.pegbox } : baseTradPeg;
+  const gemSet = luth?.gems || {
+    root: ["#ef6b6b", "#b92b2b", "#6e1616"],
+    ghammaz: ["#f3c969", "#c6831c", "#6d4309"],
+    fixed: ["#7692b8", "#3b5984", "#1e3250"],
+    micro: ["#d8b4f8", "#8b4db8", "#481e6b"],
+    sayr: "#e2b963",
+    sayrActive: "#c49be0"
+  };
 
   const extColors = {
     courseLabel: isLight ? "#2b1e14" : "#efe6d8",
@@ -2067,9 +2080,9 @@ export function renderOudNeckSVG(
       <stop offset="100%" stop-color="${palette.soundboardEdge}" />
     </linearGradient>
     <linearGradient id="ebonyGrad" x1="0%" y1="0%" x2="${isVert ? "100%" : "0%"}" y2="${isVert ? "0%" : "100%"}">
-      <stop offset="0%" stop-color="#24201d" />
+      <stop offset="0%" stop-color="${palette.ebonyLight || '#24201d'}" />
       <stop offset="50%" stop-color="${palette.ebony}" />
-      <stop offset="100%" stop-color="#0b0908" />
+      <stop offset="100%" stop-color="${palette.ebonyDark || '#0b0908'}" />
     </linearGradient>
     <linearGradient id="pegboxWoodGrad" x1="0%" y1="0%" x2="${isVert ? "100%" : "0%"}" y2="${isVert ? "0%" : "100%"}">
       <stop offset="0%" stop-color="${pegStyle.woodLight}" />
@@ -2086,24 +2099,24 @@ export function renderOudNeckSVG(
       <stop offset="100%" stop-color="${pegStyle.pegDark}" />
     </linearGradient>
     <radialGradient id="rootGem" cx="35%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="#ef6b6b" />
-      <stop offset="60%" stop-color="#b92b2b" />
-      <stop offset="100%" stop-color="#6e1616" />
+      <stop offset="0%" stop-color="${gemSet.root[0]}" />
+      <stop offset="60%" stop-color="${gemSet.root[1]}" />
+      <stop offset="100%" stop-color="${gemSet.root[2]}" />
     </radialGradient>
     <radialGradient id="ghammazGem" cx="35%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="#f3c969" />
-      <stop offset="60%" stop-color="#c6831c" />
-      <stop offset="100%" stop-color="#6d4309" />
+      <stop offset="0%" stop-color="${gemSet.ghammaz[0]}" />
+      <stop offset="60%" stop-color="${gemSet.ghammaz[1]}" />
+      <stop offset="100%" stop-color="${gemSet.ghammaz[2]}" />
     </radialGradient>
     <radialGradient id="fixedGem" cx="35%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="#7692b8" />
-      <stop offset="60%" stop-color="#3b5984" />
-      <stop offset="100%" stop-color="#1e3250" />
+      <stop offset="0%" stop-color="${gemSet.fixed[0]}" />
+      <stop offset="60%" stop-color="${gemSet.fixed[1]}" />
+      <stop offset="100%" stop-color="${gemSet.fixed[2]}" />
     </radialGradient>
     <radialGradient id="microGem" cx="35%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="#d8b4f8" />
-      <stop offset="55%" stop-color="#8b4db8" />
-      <stop offset="100%" stop-color="#481e6b" />
+      <stop offset="0%" stop-color="${gemSet.micro[0]}" />
+      <stop offset="55%" stop-color="${gemSet.micro[1]}" />
+      <stop offset="100%" stop-color="${gemSet.micro[2]}" />
     </radialGradient>
     <marker id="sayrArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e2b963" />
@@ -2519,7 +2532,7 @@ export function renderOudNeckSVG(
             `M ${(cx + offsetX).toFixed(1)},${nutY} L ${(cx + offsetX).toFixed(1)},${openRailY.toFixed(1)} L ${(coilX + offsetX * 0.65).toFixed(1)},${pegY.toFixed(1)}`
           );
           pegStr.setAttribute("fill", "none");
-          pegStr.setAttribute("stroke", isWoundBass ? "#c98b3c" : "#dbe4f0");
+          pegStr.setAttribute("stroke", isWoundBass ? (palette.bassString || "#c98b3c") : (palette.trebleString || "#dbe4f0"));
           pegStr.setAttribute("stroke-width", isWoundBass ? "1.35" : "1.0");
           pegStr.setAttribute("opacity", isWoundBass ? "0.84" : "0.74");
           pegStringLayer.appendChild(pegStr);
@@ -3087,7 +3100,7 @@ export function renderOudNeckSVG(
           `M ${nutX},${(cy + offsetY).toFixed(1)} L ${openRailX.toFixed(1)},${(cy + offsetY).toFixed(1)} L ${pegX.toFixed(1)},${(coilY + offsetY * 0.65).toFixed(1)}`
         );
         pegStr.setAttribute("fill", "none");
-        pegStr.setAttribute("stroke", isWoundBass ? "#c98b3c" : "#dbe4f0");
+        pegStr.setAttribute("stroke", isWoundBass ? (palette.bassString || "#c98b3c") : (palette.trebleString || "#dbe4f0"));
         pegStr.setAttribute("stroke-width", isWoundBass ? "1.4" : "1.0");
         pegStr.setAttribute("opacity", isWoundBass ? "0.84" : "0.74");
         pegStringLayer.appendChild(pegStr);

@@ -1,4 +1,4 @@
-# App Oud Visualizer — v3.28.0 Studio & PWA
+# 🪕 App Oud Visualizer — v4.0.0
 
 Estúdio interativo 24-TET para Oud com guia de estudos progressivo (17 capítulos, 51 lições, 51 dossiês bilíngues, estudos técnicos procedurais e tutor ativo), detector de intonação em tempo real (microfone e modo linha DI), afinador de 6 ordens, diapasão A4 configurável (415–446 Hz), estabilizador de graves e modo estroboscópico (±4¢).
 
@@ -42,6 +42,13 @@ Acesso online (GitHub Pages): https://thiago-rss.github.io/app-oud-visualizer/
 
 
 
+
+## Marco de Release v4.0.0 (Estúdio Completo, Repertório, Transporte & Qualidade CI)
+- **Transporte & Mixer de Estúdio (`js/core/rhythmTransport.js`):** *Tap Tempo*, *Speed Trainer* (acelerador progressivo de BPM a cada 2 loops) e **Mixer Independente (`Oud` · `Drone` · `Iqa'`)** integrado ao motor Karplus-Strong.
+- **Checkpoints Acústicos ao Vivo via YIN (`js/ui/studyCoachView.js`):** validação automática de *Qarar*, grau característico microtonal e *Ghammaz* nas **63 lições** com precisão média em *cents* (`|¢|`) salva localmente.
+- **Repertório Clássico em Seções & MusicXML 24-TET (`js/core/dulabRepertoire.js`, `js/core/musicXmlExporter.js`):** aba **🎼 Sama'i & Longa** (*Longa Nahawand*, *Sama'i Bayati*, *Sama'i Kurd*) com seleção de **Khana 1 / Taslim / Peça Completa**, setas *Risha* (`↓`/`↑`) e exportação **`.musicxml`** (`<alter> ±0.5`) para MuseScore, Dorico e Sibelius.
+- **Interface Despoluída & Galeria de 7 Temas Estéticos (`js/core/themes.js`):** barra do palco enxuta (**Clareza + Hub `🧰 Estúdio ▾` + `⌘K`**), Mixer/A4/Tap Tempo integrados ao popover *Ritmo & Áudio*, Afinações Salvas em *Afinação & Qarar* e **7 paletas selecionáveis via `🎨` ou `⌘K`** (*Layl, Bosphorus, Baghdad Cedar, Stage OLED, Nahar, Al-Andalus e Manuscript*).
+- **Polimento Mobile, Acessibilidade WAI-ARIA & Auditoria 100% `i18n`:** gestão de foco + `inert` em *popovers*, responsividade refinada (`<= 768px`), **100% de cobertura PT/EN (`DB_EN` e `GLOSSARY_EN`)** e verificação automatizada no CI (`scripts/check.mjs`) com PWA `oud-visualizer-v4.0.0`.
 
 ## Novidades da v3.27.0 – v3.28.0 (Tratado Expandido: 21 Capítulos · 63 Lições)
 - **Cap. 18 & 19 (Lições 52–57 · v3.27.0):** *Maqamat* compostos (*Suznak, Hijaz Kar, Bayati Shuri, Nahawand Murassah, Athar Kurd, Jiharkah, Saba Zamzam*), ritmos ímpares (*Jurjina 10/8, Aqsaq 9/8, Masmudi Kabir 8/4, Wahda 4/4*), escolas **53-TET Otomana** e **Justa/Zalzal (`11/9`)**, com traduções `DB_EN` completas.

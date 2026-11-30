@@ -43,6 +43,7 @@ function triggerTextDownload(content, mime, filename) {
 }
 
 export function createMelographController(deps) {
+  let panelVisible = false;
   let recording = false;
   let startedAt = 0;
   let lastRecordTs = 0;
@@ -60,7 +61,12 @@ export function createMelographController(deps) {
     lastRecordTs = 0;
   }
 
+  function openPanel() { panelVisible = true; renderMelographBar(); }
+  function closePanel() { panelVisible = false; if (recording) recording = false; renderMelographBar(); }
+  function togglePanel() { panelVisible = !panelVisible; if (!panelVisible && recording) recording = false; renderMelographBar(); }
+
   function toggleRecording() {
+    if (!recording) panelVisible = true;
     if (!recording) {
       recording = true;
       resetSession();
@@ -245,6 +251,12 @@ export function createMelographController(deps) {
       bar.className = "sa-melograph-bar";
       host.appendChild(bar);
     }
+    if (!panelVisible && !recording) {
+      bar.hidden = true;
+      bar.innerHTML = "";
+      return;
+    }
+    bar.hidden = false;
 
     const en = isEn();
     const elapsedSec = recording && startedAt ? Math.max(1, Math.round((Date.now() - startedAt) / 1000)) : 0;
@@ -272,7 +284,8 @@ export function createMelographController(deps) {
           </button>
           <button type="button" id="sa-btn-melo-csv" class="sa-mini-chip" title="${en ? "Export samples as CSV" : "Exportar amostras em CSV"}">⬇ CSV</button>
           <button type="button" id="sa-btn-melo-json" class="sa-mini-chip" title="${en ? "Export full report as JSON" : "Exportar relatório JSON"}">⬇ JSON</button>
-          <button type="button" id="sa-btn-melo-clear" class="sa-mini-chip">✕</button>
+          <button type="button" id="sa-btn-melo-clear" class="sa-mini-chip" title="${en ? "Clear samples" : "Limpar amostras"}">🗑</button>
+          <button type="button" id="sa-btn-melo-hide" class="sa-mini-chip" title="${en ? "Hide X-Ray panel" : "Ocultar Raio-X"}">✕</button>
         </div>
       </div>
 
@@ -286,6 +299,7 @@ export function createMelographController(deps) {
     bar.querySelector("#sa-btn-melo-csv")?.addEventListener("click", exportCsv);
     bar.querySelector("#sa-btn-melo-json")?.addEventListener("click", exportJson);
     bar.querySelector("#sa-btn-melo-clear")?.addEventListener("click", clearSession);
+    bar.querySelector("#sa-btn-melo-hide")?.addEventListener("click", closePanel);
   }
 
   renderMelographBar();
@@ -294,6 +308,9 @@ export function createMelographController(deps) {
     renderMelographBar,
     onLiveDetection,
     toggleRecording,
+    openPanel,
+    closePanel,
+    togglePanel,
     clearSession,
     exportCsv,
     exportJson

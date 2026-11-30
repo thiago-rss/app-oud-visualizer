@@ -326,6 +326,49 @@ async function runCoreAndCurriculumTests() {
     ok("rhythmTransport.js (Tap Tempo, Speed Trainer & Mixer) OK");
   }
 
+  // 5.5h studyCoachView.js (Checkpoints acústicos YIN)
+  const { buildLessonAcousticCheckpoints } =
+    await import(`file://${path.join(ROOT, "js/ui/studyCoachView.js")}`);
+  const cps = buildLessonAcousticCheckpoints({ id: "les_01" }, { intervals: [0, 4, 7, 10, 14], degrees: ["1", "2", "3-", "4", "5"], ghammazOffsets: [14] }, 4);
+  if (!Array.isArray(cps) || cps.length < 3 || cps[0].targetPcq !== 4) {
+    fail("buildLessonAcousticCheckpoints falhou ao gerar metas da lição");
+  } else {
+    ok("studyCoachView.js (Checkpoints acústicos YIN por lição) OK");
+  }
+
+  // 5.5i musicXmlExporter.js (24-TET <alter> ±0.5) & Repertório Clássico
+  const { absQToMusicXmlPitch, buildMicrotonalMusicXml } =
+    await import(`file://${path.join(ROOT, "js/core/musicXmlExporter.js")}`);
+  const { CLASSICAL_REPERTOIRE_PIECES } =
+    await import(`file://${path.join(ROOT, "js/core/dulabRepertoire.js")}`);
+  const qPitch = absQToMusicXmlPitch(27, 0); // 2- (3 quartos acima de C3) -> alter -0.5
+  const xmlDoc = buildMicrotonalMusicXml([{ absQ: 24, beats: 0.5 }, { absQ: 27, beats: 1.5 }, { absQ: 30, beats: 2 }, { absQ: 34, beats: 1 }], { title: "Test", bpm: 100 });
+  if (Math.abs(qPitch.alter) !== 0.5 || !xmlDoc.includes("<type>eighth</type>") || !xmlDoc.includes("<dot/>") || !xmlDoc.includes('<measure number="2">') || !Array.isArray(CLASSICAL_REPERTOIRE_PIECES) || CLASSICAL_REPERTOIRE_PIECES.length < 3) {
+    fail("musicXmlExporter.js ou CLASSICAL_REPERTOIRE_PIECES falhou na validação");
+  } else {
+    ok("musicXmlExporter.js (24-TET MusicXML <alter>) & Repertório Clássico OK");
+  }
+
+  // 5.5j themes.js (7 Temas Estéticos)
+  const { STUDIO_THEMES, resolveStudioTheme } =
+    await import(`file://${path.join(ROOT, "js/core/themes.js")}`);
+  if (STUDIO_THEMES.length !== 7 || resolveStudioTheme("bosphorus").mode !== "dark" || resolveStudioTheme("andalus").mode !== "light") {
+    fail("themes.js falhou na validação dos 7 temas estéticos");
+  } else {
+    ok("themes.js (7 temas estéticos: 4 escuros + 3 claros) OK");
+  }
+
+  // 5.5k chordBuilder.js & Dicionário Expandido (27 acordes)
+  const { identifyBuiltChord, findCompatibleModesForChord } =
+    await import(`file://${path.join(ROOT, "js/core/chordBuilder.js")}`);
+  const rast7 = identifyBuiltChord([0, 7, 14, 21], "C");
+  const compatRast = findCompatibleModesForChord([0, 7, 14, 21], DB);
+  if ((DB.chords?.length || 0) < 25 || !rast7.isMicrotonal || !compatRast.some((m) => m.id === "maqam_rast")) {
+    fail("chordBuilder.js ou DB.chords expandido falhou na validação");
+  } else {
+    ok(`chordBuilder.js (24-TET) & Dicionário de ${DB.chords.length} acordes OK`);
+  }
+
   // 5.6 Integridade Referencial das 51 Lições & Dossiês
   const lessons = getAllStudyLessons();
   const seenIds = new Set();
@@ -351,6 +394,33 @@ async function runCoreAndCurriculumTests() {
   if (refErrors === 0) {
     ok(`Integridade curricular: ${lessons.length} lições únicas, ${lessons.length} dossiês e presets resolvidos OK`);
   }
+
+  // 5.7 Auditoria de i18n (100% DB_EN / GLOSSARY_EN) e Referências de Glossário
+  const { DB_EN, GLOSSARY_EN } = await import(`file://${path.join(ROOT, "js/core/i18n.js")}`);
+  const { GLOSSARY_ENTRIES } = await import(`file://${path.join(ROOT, "js/core/glossary.js")}`);
+  let i18nErrors = 0;
+  for (const cat of ["maqamat", "ajnas", "scales", "chords", "iqaat"]) {
+    const missing = (DB[cat] || []).filter((x) => !DB_EN[x.id]).map((x) => x.id);
+    if (missing.length) {
+      fail(`DB.${cat} sem tradução em DB_EN: ${missing.join(", ")}`);
+      i18nErrors++;
+    }
+  }
+  const glossIds = new Set((GLOSSARY_ENTRIES || []).map((g) => g.id));
+  const missingGlossEn = (GLOSSARY_ENTRIES || []).filter((g) => !GLOSSARY_EN[g.id]).map((g) => g.id);
+  if (missingGlossEn.length) {
+    fail(`GLOSSARY_ENTRIES sem tradução em GLOSSARY_EN: ${missingGlossEn.join(", ")}`);
+    i18nErrors++;
+  }
+  const invalidLessonTerms = [...new Set(lessons.map((l) => l.glossaryTerm).filter((t) => t && !glossIds.has(t)))];
+  if (invalidLessonTerms.length) {
+    fail(`Lições com glossaryTerm inexistente em glossary.js: ${invalidLessonTerms.join(", ")}`);
+    i18nErrors++;
+  }
+  if (i18nErrors === 0) {
+    ok(`Auditoria i18n & Glossário: 100% DB_EN, ${glossIds.size} verbetes PT/EN e ${lessons.length} links de glossário OK`);
+  }
+
 }
 
 await runUnitChecks();

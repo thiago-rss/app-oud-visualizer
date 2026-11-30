@@ -286,10 +286,22 @@ if (opts?.motifParam && typeof opts.motifParam === "string" && opts.motifParam.t
 }
 
 const fullHash = `#${p.toString()}`;
+const shareUrl = `${window.location.origin}${window.location.pathname}${fullHash}`;
 try {
-window.history.replaceState(null, "", fullHash);
+  if (typeof window !== "undefined" && window.location.hash !== fullHash) {
+    window.clearTimeout(/** @type {any} */ (syncStateToUrl)._replaceTimer);
+    /** @type {any} */ (syncStateToUrl)._replaceTimer = window.setTimeout(() => {
+      try {
+        if (window.location.hash !== fullHash) {
+          window.history.replaceState(null, "", fullHash);
+        }
+      } catch {
+        // Ignora em ambientes sandboxed
+      }
+    }, 120);
+  }
 } catch {
-// Ignora em ambientes sandboxed
+  // Ignora em ambientes sandboxed
 }
-return `${window.location.origin}${window.location.pathname}${fullHash}`;
+return shareUrl;
 }

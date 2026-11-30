@@ -248,5 +248,15 @@ export const GLOSSARY_ENTRIES = [
     definitionEn: "Practicing modes, scales, or motifs at another pitch level (taswir) while calibrating tuning and articulation to suit the musical context or ensemble.",
     oudApplication: "Permite transitar entre microtonalidade e sistemas temperados (12-TET ou comas) preservando o fraseado e a identidade sonora do Oud em qualquer estilo.",
     oudApplicationEn: "Lets you bridge microtonality and tempered systems (12-TET or commas) while keeping the Oud's phrasing and voice intact across styles."
+  }  ,
+  {
+    id: "quarter_tone",
+    term: "Quarto de Tom (Rub' al-Ton)",
+    arabic: "ربع تون",
+    literal: "Metade de um semitom (50 cents)",
+    category: "teoria",
+    categoryLabel: "Teoria Modal",
+    definition: "Intervalo microtonal característico da música árabe (sistema 24-TET), situado entre dois semitons ocidentais. Na prática viva do Oud, varia sutilmente por escola regional (Cairo, Damasco, Bagdá, Istambul) entre cerca de 135¢ e 165¢ acima da nota base.",
+    oudApplication: "Pratique o quarto de tom deslizando levemente o dedo para trás em relação à nota natural (ou usando o Detector YIN 24-TET com o Drone ativo) para estabilizar 2- em Bayati e 3-/7- em Rast."
   }
 ];

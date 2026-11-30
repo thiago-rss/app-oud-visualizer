@@ -13,6 +13,7 @@ import {
 import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getCustomMaqamParamFromHash , getMotifParamFromHash } from "./core/urlState.js";
 import { executeStudioWorkflowPreset } from "./core/studioProfiles.js";
 import { loadMixerLevels, saveMixerLevels, computeTapTempoFromTaps, computeSpeedTrainerBpm } from "./core/rhythmTransport.js";
+import { STUDIO_THEMES, resolveStudioTheme, loadSavedThemePalette, saveThemePalette, applyStudioThemeToDom } from "./core/themes.js";
 import { setStudioMixerLevels } from "./audio/synthEngine.js";
 import { mergeCustomMaqamatIntoDb, decodeCustomMaqamParam, encodeCustomMaqamParam } from "./core/modalLab.js";
 import { createFrameBudgetTracker, collectStudioDiagnostics } from "./core/diagnostics.js";
@@ -1394,6 +1395,7 @@ const MODULATION_RADAR_MAP = {
 
 
 const studyGuideView = createStudyGuideView({
+  onRenderCoach: () => { try { ensureStringAtlasBridge()?.refreshUi?.(); } catch {} },
   getState: () => state,
   getActiveStudyModuleId: () => activeStudyModuleId,
   setActiveStudyModuleId: (v) => { activeStudyModuleId = v; },
@@ -1599,19 +1601,71 @@ const {
   closeGlossary,
 } = overlaysAndModals;
 
-function toggleAppTheme() {
-  commitStatePatch({ theme: state.theme === "light" ? "dark" : "light" }, { syncControls: false, refresh: false });
-  try {
-    localStorage.setItem("oud_theme_pref", state.theme);
-  } catch {
-    // Ignora
+let activeThemePalette = loadSavedThemePalette(state.theme || "dark");
+state.theme = activeThemePalette.mode;
+applyStudioThemeToDom(activeThemePalette.id);
+let isThemePickerOpen = false;
+
+function setThemePickerOpen(open) {
+  isThemePickerOpen = Boolean(open);
+  const pop = document.getElementById("theme-picker-popover");
+  const btn = document.getElementById("btn-theme-picker");
+  if (pop) {
+    pop.classList.toggle("open", isThemePickerOpen);
+    pop.setAttribute("aria-hidden", isThemePickerOpen ? "false" : "true");
+    if ("inert" in pop) /** @type {any} */ (pop).inert = !isThemePickerOpen;
   }
-  const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) {
-    metaTheme.setAttribute("content", state.theme === "light" ? "#f4eee4" : "#100d0b");
+  if (btn) {
+    btn.classList.toggle("active-menu-btn", isThemePickerOpen);
+    btn.setAttribute("aria-expanded", isThemePickerOpen ? "true" : "false");
   }
+}
+
+function renderThemePickerMenu() {
+  const host = document.getElementById("theme-picker-list");
+  if (!host) return;
+  const en = state.lang === "en";
+  const darks = STUDIO_THEMES.filter((t) => t.mode === "dark");
+  const lights = STUDIO_THEMES.filter((t) => t.mode === "light");
+  const renderItem = (th) => {
+    const sel = th.id === activeThemePalette.id ? "selected" : "";
+    const dots = th.swatches.map((c) => `<span class="theme-swatch-dot" style="background:${c}"></span>`).join("");
+    return `
+      <button type="button" class="theme-swatch-item ${sel}" data-select-palette="${th.id}" role="menuitemradio" aria-checked="${sel ? "true" : "false"}">
+        <span class="theme-swatch-meta">
+          <strong>${th.icon} ${en ? th.nameEn : th.namePt}</strong>
+          <small>${en ? th.subtitleEn : th.subtitlePt}</small>
+        </span>
+        <span class="theme-swatch-dots">${dots}</span>
+      </button>`;
+  };
+  host.innerHTML = `
+    <div class="menu-section-label">${en ? "Dark Studio Themes" : "Temas Escuros (Estúdio & Palco)"}</div>
+    ${darks.map(renderItem).join("")}
+    <div class="menu-divider"></div>
+    <div class="menu-section-label">${en ? "Light Reading Themes" : "Temas Claros (Dia & Leitura)"}</div>
+    ${lights.map(renderItem).join("")}
+  `;
+}
+
+function selectStudioThemePalette(themeId) {
+  activeThemePalette = saveThemePalette(themeId);
+  state.theme = activeThemePalette.mode;
+  applyStudioThemeToDom(activeThemePalette.id);
+  renderThemePickerMenu();
+  setThemePickerOpen(false);
   syncControlsWithState();
   refreshAll();
+  const en = state.lang === "en";
+  showToast(
+    `${activeThemePalette.icon} ${en ? activeThemePalette.nameEn : activeThemePalette.namePt}`,
+    { type: "info", durationMs: 1600 }
+  );
+}
+
+function toggleAppTheme() {
+  const nextId = activeThemePalette.mode === "light" ? "layl" : "nahar";
+  selectStudioThemePalette(nextId);
 }
 
 function toggleZenMode(forceVal) {
@@ -2034,6 +2088,10 @@ function syncControlsWithState() {
 
   document.documentElement.setAttribute("data-theme", state.theme);
   document.body.setAttribute("data-theme", state.theme);
+  document.body.classList.toggle("theme-light", state.theme === "light");
+  document.documentElement.setAttribute("data-palette", activeThemePalette.id);
+  document.body.setAttribute("data-palette", activeThemePalette.id);
+  renderThemePickerMenu();
   document.body.setAttribute("data-tradition", state.tradition);
   document.body.setAttribute("data-orientation", state.orientation);
   document.body.setAttribute("data-zen", isZenMode ? "true" : "false");
@@ -2146,8 +2204,8 @@ function syncControlsWithState() {
   }
 
   const staffBox = document.getElementById("staff-stage-box");
-  if (staffBox) staffBox.style.display = state.showStaff ? "flex" : "none";
-  document.getElementById("btn-toggle-staff")?.classList.toggle("selected", state.showStaff);
+  if (staffBox) staffBox.style.display = state.showStaff === false ? "none" : "flex";
+  document.getElementById("btn-toggle-staff")?.classList.toggle("selected", state.showStaff !== false);
 
   const btnHideStaffInline = document.getElementById("btn-hide-staff-inline");
   if (btnHideStaffInline) {
@@ -2254,7 +2312,7 @@ function refreshAll() {
 
   const octavePathNodes = hasValidAnchor() ? computeAnchoredOctavePath(state) : [];
 
-  if (state.showStaff) {
+  if (state.showStaff !== false) {
     renderMusicalStaffSVG(
       state,
       selectedStaffOrNeckPitch,
@@ -2353,6 +2411,29 @@ function initApp() {
       e.preventDefault();
       setActiveHeaderMenu(activeHeaderMenu === "audio" ? null : "audio");
       return;
+    }
+
+    if (target.closest("#btn-theme-picker")) {
+      e.preventDefault();
+      if (!isThemePickerOpen) {
+        setActiveHeaderMenu(null);
+        setActivePopover(null);
+        renderThemePickerMenu();
+      }
+      setThemePickerOpen(!isThemePickerOpen);
+      return;
+    }
+
+    const palBtn = target.closest("[data-select-palette]");
+    if (palBtn) {
+      e.preventDefault();
+      const pid = palBtn.getAttribute("data-select-palette");
+      if (pid) selectStudioThemePalette(pid);
+      return;
+    }
+
+    if (isThemePickerOpen && !target.closest("#theme-picker-shell")) {
+      setThemePickerOpen(false);
     }
 
     if (target.closest("#btn-header-menu")) {
@@ -3049,6 +3130,10 @@ function initApp() {
         clearShiftOverlay(true);
         return;
       }
+      if (isThemePickerOpen) {
+        setThemePickerOpen(false);
+        return;
+      }
       if (activeHeaderMenu !== null) {
         setActiveHeaderMenu(null);
         return;
@@ -3238,8 +3323,8 @@ function ensureStringAtlasBridge() {
       setReferenceA4Hz(a4Hz);
       setPitchReferenceA4Hz(a4Hz);
       if (state.droneActive && typeof updateDronePitch === "function") {
-        const baseFreq = 130.81278 * Math.pow(2, (((state.rootQ % 24) + 24) % 24) / 24);
-        updateDronePitch(baseFreq);
+        const droneBtn = document.getElementById("btn-drone");
+        if (droneBtn) updateDronePitch(state.droneActive, state.rootQ, droneBtn);
       }
     },
     onClarityChanged: (clarityMode) => {
@@ -3294,6 +3379,9 @@ function ensureStringAtlasBridge() {
     onOpenLivePitch: () => openLiveTunerBar("MAQAM_24TET", true),
     onOpenStudyTab: () => setActiveDeckTab("study"),
     getGlossaryEntries: () => (typeof GLOSSARY_ENTRIES !== "undefined" ? GLOSSARY_ENTRIES : []),
+    onApplyBuiltChord: (chordId, rootQ) => {
+      commitStatePatch({ mode: "CHORD", entityId: chordId, rootQ }, { syncControls: true, refresh: true });
+    },
     onApplyEntity: (mode, entityId) => {
       commitStatePatch({ mode, entityId }, { syncControls: true, refresh: true });
     },
@@ -3344,7 +3432,7 @@ function ensureStringAtlasBridge() {
       refreshAll();
     },
     onToggleDrone: () => {
-      const btn = document.getElementById("btn-toggle-drone") || document.getElementById("btn-zen-drone");
+      const btn = document.getElementById("btn-drone") || document.getElementById("btn-zen-drone");
       if (btn) btn.click();
     },
     onToggleIqa: () => {
@@ -3353,13 +3441,13 @@ function ensureStringAtlasBridge() {
     },
     onToggleMic: () => {
       const btn =
-        document.getElementById("btn-tuner-toggle") ||
-        document.getElementById("btn-mob-mic") ||
-        document.getElementById("btn-open-tuner");
+        document.getElementById("btn-tuner-mic-toggle") ||
+        document.getElementById("btn-open-live-tuner") ||
+        document.getElementById("btn-mob-mic");
       if (btn) btn.click();
     },
     onPlayActive: () => {
-      const btn = document.getElementById("btn-play-main") || document.getElementById("btn-play-scale");
+      const btn = document.getElementById("btn-play-scale") || document.getElementById("btn-mob-play") || document.getElementById("btn-zen-play");
       if (btn) btn.click();
     },
     onToggleTheme: () => {
@@ -3368,7 +3456,7 @@ function ensureStringAtlasBridge() {
       commitStatePatch({ theme: nextTheme }, { syncControls: true, refresh: true });
     },
     onToggleTimbre: () => {
-      const btn = document.getElementById("btn-toggle-timbre");
+      const btn = document.getElementById("btn-timbre-profile");
       if (btn) btn.click();
     },
     onToggleZen: () => {
@@ -3394,13 +3482,41 @@ function ensureStringAtlasBridge() {
       if (typeof unlockAudioEngine === "function") unlockAudioEngine();
       if (typeof restartIqaIfPlaying === "function") restartIqaIfPlaying();
       if (state.droneActive && typeof updateDronePitch === "function") {
-        const baseFreq = 130.81278 * Math.pow(2, (((state.rootQ % 24) + 24) % 24) / 24);
-        updateDronePitch(baseFreq);
+        const droneBtn = document.getElementById("btn-drone");
+        if (droneBtn) updateDronePitch(state.droneActive, state.rootQ, droneBtn);
       }
     },
     onClearSelection: () => {
       if (typeof selectedStaffOrNeckPitch !== "undefined") selectedStaffOrNeckPitch = null;
       refreshAll();
+    },
+    onSetStaffVisible: (visible) => {
+      commitStatePatch({ showStaff: Boolean(visible) }, { syncControls: true, refresh: true });
+    },
+    onSelectThemePalette: (themeId) => {
+      if (typeof selectStudioThemePalette === "function") selectStudioThemePalette(themeId);
+    },
+    onCustomMaqamatChanged: (selectedId) => {
+      mergeCustomMaqamatIntoDb(DB.maqamat, DB.ajnas);
+      if (typeof populateEntitySelect === "function") populateEntitySelect();
+      if (selectedId) {
+        commitStatePatch({ mode: "MAQAM", entityId: selectedId }, { syncControls: true, refresh: true });
+      } else {
+        syncControlsWithState();
+        refreshAll();
+      }
+    },
+    onCopyCustomMaqamLink: (maqamObj) => {
+      if (!maqamObj) return;
+      const encoded = encodeCustomMaqamParam(maqamObj);
+      const url = syncStateToUrl(state, { customMaqamParam: encoded });
+      if (navigator?.clipboard?.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      showToast(
+        state.lang === "en" ? "Custom Maqam link copied!" : "Link do Maqam customizado copiado!",
+        { type: "success", icon: "🔗", durationMs: 2200 }
+      );
     },
     getAudioActivity: () => ({
       drone: Boolean(state?.droneActive),

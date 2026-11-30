@@ -61,7 +61,7 @@ export function createModalLabController(deps) {
    */
   function syncDiffOverlayOnStage() {
     if (typeof document === "undefined") return;
-    const svg = document.getElementById("oud-neck-svg") || document.querySelector(".neck-showcase svg");
+    const svg = document.getElementById("oud-neck") || document.querySelector(".svg-stage-container svg");
     if (svg) {
       svg.querySelectorAll(".note-node").forEach((node) => {
         node.classList.remove("sa-diff-shared", "sa-diff-only-a");
