@@ -1104,6 +1104,14 @@ if (typeof document !== "undefined") {
   });
 }
 
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    if (listening) {
+      stopPitchListening();
+    }
+  });
+}
+
 if (
   typeof navigator !== "undefined" &&
   navigator.mediaDevices &&

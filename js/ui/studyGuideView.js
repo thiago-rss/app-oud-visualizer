@@ -561,8 +561,27 @@ function renderStudyGuidePane() {
     `}
   ` : "";
 
+  const teacherAssignment = typeof deps?.getTeacherAssignment === "function" ? deps.getTeacherAssignment() : null;
+  const teacherAssignmentHtml = teacherAssignment ? `
+    <aside class="study-teacher-assignment-banner" role="region" aria-label="${isEn ? "Teacher Assignment" : "Tarefa do Professor"}">
+      <div class="study-assignment-head">
+        <div class="study-assignment-title">
+          <strong>🎓 ${isEn ? "Weekly Assignment" : "Tarefa da Semana"}</strong>
+          ${teacherAssignment.teacherName ? `<span class="study-assignment-by">${isEn ? "From" : "Prof."} ${escapeHtml(teacherAssignment.teacherName)}</span>` : ""}
+          ${teacherAssignment.targetBpm ? `<span class="study-assignment-bpm">🎯 ${teacherAssignment.targetBpm} BPM</span>` : ""}
+        </div>
+        <div class="study-assignment-actions">
+          ${teacherAssignment.targetBpm ? `<button type="button" class="ghost-btn compact-btn btn-assignment-apply-bpm" data-bpm="${teacherAssignment.targetBpm}">⏱ ${isEn ? "Use BPM" : "Usar BPM"}</button>` : ""}
+          <button type="button" class="ghost-btn compact-btn btn-assignment-dismiss" aria-label="${isEn ? "Dismiss assignment" : "Dispensar aviso"}">✕</button>
+        </div>
+      </div>
+      ${teacherAssignment.note ? `<p class="study-assignment-note">${escapeHtml(teacherAssignment.note)}</p>` : ""}
+    </aside>
+  ` : "";
+
   const activeWorkspaceHtml = locLesson && currentLesson ? `
     <section class="study-workspace-card" aria-label="${locLesson.title}">
+      ${teacherAssignmentHtml}
       <header class="study-workspace-head">
         <div class="study-workspace-title-block">
           <div class="study-workspace-kicker">

@@ -1481,9 +1481,21 @@ function appendNoteJewel(
   group.setAttribute("data-ny", String(ny));
   group.setAttribute("data-freq", String(noteFreq));
   group.setAttribute("data-micro", isMicroNote ? "1" : "0");
+  group.setAttribute("role", "button");
+  const roleDesc = isRoot
+    ? (isEn ? "Root Note" : "Nota Base")
+    : (isGhammaz
+      ? (isEn ? "Pivot Note" : "Nota de Apoio")
+      : (isMicroNote ? (isEn ? "Quarter-tone" : "Quarto de tom") : (isEn ? "Scale note" : "Nota da escala")));
+  const a11yNoteLabel = `${displayText} · ${roleDesc} · ${isEn ? `Course ${courseNumber}` : `${courseNumber}ª ordem`}`;
+  group.setAttribute("aria-label", a11yNoteLabel);
 
   group.addEventListener("click", (ev) => {
     playPluckedNote(noteFreq, 1.35);
+    const liveEl = typeof document !== "undefined" ? document.getElementById("oud-a11y-announcer") : null;
+    if (liveEl) {
+      liveEl.textContent = a11yNoteLabel;
+    }
     if (onNeckJewelSelect) {
       onNeckJewelSelect({
         absQ,
@@ -1631,24 +1643,49 @@ function appendNoteJewel(
     group.appendChild(openHalo);
   }
 
-  // --- Hierarquia Gráfica em 3 Camadas ---
-  if (isMicroNote) {
+  const isColorblindMode = typeof document !== "undefined" && document.body?.dataset?.colorblind === "1";
+
+  // --- Hierarquia Gráfica em 3 Camadas (com diferenciação geométrica no modo Daltonismo) ---
+  if (isColorblindMode && isRoot) {
+    // ■ Quadrado arredondado de alto contraste (Okabe-Ito Vermilion) para Nota Base
+    const side = Number((baseR * 1.92).toFixed(2));
+    const sq = document.createElementNS(SVG_NS, "rect");
+    sq.setAttribute("x", String(Number((nx - side / 2).toFixed(2))));
+    sq.setAttribute("y", String(Number((ny - side / 2).toFixed(2))));
+    sq.setAttribute("width", String(side));
+    sq.setAttribute("height", String(side));
+    sq.setAttribute("rx", "3.6");
+    sq.setAttribute("fill", "#d55e00");
+    sq.setAttribute("stroke", "#ffffff");
+    sq.setAttribute("stroke-width", isExactStaffMatch ? "2.8" : "2.2");
+    group.appendChild(sq);
+  } else if (isColorblindMode && isGhammaz && !isMicroNote) {
+    // ◆ Losango (Diamante) em Âmbar Okabe-Ito para Nota de Apoio (Ghammaz)
+    const dR = Number((baseR * 1.24).toFixed(2));
+    const diamond = document.createElementNS(SVG_NS, "polygon");
+    diamond.setAttribute("points", `${nx},${ny - dR} ${nx + dR},${ny} ${nx},${ny + dR} ${nx - dR},${ny}`);
+    diamond.setAttribute("fill", "#e69f00");
+    diamond.setAttribute("stroke", "#ffffff");
+    diamond.setAttribute("stroke-width", isExactStaffMatch ? "2.6" : "2.0");
+    group.appendChild(diamond);
+  } else if (isMicroNote) {
+    // ✳ Estrela octagrama (Magenta Okabe-Ito no modo Daltonismo) para Quarto de Tom
     const outerR = Number((baseR * 1.13).toFixed(2));
     const innerR = Number((baseR * 0.80).toFixed(2));
     const star = document.createElementNS(SVG_NS, "polygon");
     star.setAttribute("points", createOctagramStarPath(nx, ny, outerR, innerR));
-    star.setAttribute("fill", fillGrad);
-    star.setAttribute("stroke", isExactStaffMatch ? "#ffffff" : strokeColor);
-    star.setAttribute("stroke-width", isExactStaffMatch ? "2.4" : String(effectiveTier.strokeWidth || 1.6));
+    star.setAttribute("fill", isColorblindMode ? "#cc79a7" : fillGrad);
+    star.setAttribute("stroke", isExactStaffMatch || isColorblindMode ? "#ffffff" : strokeColor);
+    star.setAttribute("stroke-width", isExactStaffMatch || isColorblindMode ? "2.3" : String(effectiveTier.strokeWidth || 1.6));
     group.appendChild(star);
   } else if (effectiveTier.ringOnly) {
-    // Nível 3 (Demais graus estruturais): centro translúcido + anel nítido
+    // ● Nível 3 (Demais graus estruturais): centro translúcido + anel nítido (Azul Okabe-Ito no modo Daltonismo)
     const circle = document.createElementNS(SVG_NS, "circle");
     circle.setAttribute("cx", String(nx));
     circle.setAttribute("cy", String(ny));
     circle.setAttribute("r", String(baseR));
-    circle.setAttribute("fill", "rgba(18, 26, 38, 0.74)");
-    circle.setAttribute("stroke", isExactStaffMatch ? "#ffffff" : strokeColor);
+    circle.setAttribute("fill", isColorblindMode ? "#0072b2" : "rgba(18, 26, 38, 0.74)");
+    circle.setAttribute("stroke", isExactStaffMatch || isColorblindMode ? "#ffffff" : strokeColor);
     circle.setAttribute("stroke-width", isExactStaffMatch ? "2.4" : String(effectiveTier.strokeWidth || 2.0));
     group.appendChild(circle);
   } else {

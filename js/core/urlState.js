@@ -229,6 +229,26 @@ export function getCustomMaqamParamFromHash() {
   return clean.length > 0 && clean.length <= 160 ? clean : null;
 }
 
+
+/**
+ * Extrai dados de uma Tarefa do Professor (#tn=, #tbpm=, #tby=) do hash atual, se presentes.
+ * @returns {{ note: string, targetBpm: number | null, teacherName: string, lessonId: string | null } | null}
+ */
+export function getAssignmentFromHash() {
+  if (typeof window === "undefined" || !window.location?.hash) return null;
+  const rawHash = window.location.hash.replace(/^#/, "");
+  if (!rawHash) return null;
+  const p = new URLSearchParams(rawHash);
+  const note = (p.get("tn") || "").trim().slice(0, 280);
+  const teacherName = (p.get("tby") || "").trim().slice(0, 60);
+  const rawBpm = p.get("tbpm");
+  const parsedBpm = rawBpm !== null ? parseInt(rawBpm, 10) : NaN;
+  const targetBpm = Number.isFinite(parsedBpm) ? Math.max(50, Math.min(175, parsedBpm)) : null;
+  const lessonId = (p.get("les") || "").trim().slice(0, 80) || null;
+  if (!note && !teacherName && targetBpm === null) return null;
+  return { note, targetBpm, teacherName, lessonId };
+}
+
 export function getStudyLessonIdFromHash() {
   if (typeof window === "undefined" || !window.location?.hash) return null;
   const rawHash = window.location.hash.replace(/^#/, "");
@@ -283,6 +303,16 @@ if (opts?.customMaqamParam && typeof opts.customMaqamParam === "string" && opts.
 }
 if (opts?.motifParam && typeof opts.motifParam === "string" && opts.motifParam.trim().length > 0) {
   p.set("mot", opts.motifParam.trim().slice(0, 400));
+}
+if (opts?.assignmentNote && typeof opts.assignmentNote === "string" && opts.assignmentNote.trim().length > 0) {
+  p.set("tn", opts.assignmentNote.trim().slice(0, 280));
+}
+if (opts?.assignmentBy && typeof opts.assignmentBy === "string" && opts.assignmentBy.trim().length > 0) {
+  p.set("tby", opts.assignmentBy.trim().slice(0, 60));
+}
+if (opts?.assignmentBpm !== undefined && opts?.assignmentBpm !== null && Number.isFinite(Number(opts.assignmentBpm))) {
+  const safeTbpm = Math.max(50, Math.min(175, Math.round(Number(opts.assignmentBpm))));
+  p.set("tbpm", String(safeTbpm));
 }
 
 const fullHash = `#${p.toString()}`;

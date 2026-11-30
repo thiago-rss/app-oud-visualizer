@@ -90,20 +90,46 @@ export function initStringAtlasBridge(deps) {
 
   if (typeof document !== "undefined" && document.body?.dataset.saSessionGuardBound !== "1") {
     document.body.dataset.saSessionGuardBound = "1";
+    const resumeSessionUi = (shouldRearm) => {
+      sessionGuard.markResumedNow(performance.now());
+      window.setTimeout(() => {
+        if (shouldRearm) {
+          const act = deps.getAudioActivity?.() || { drone: false, iqa: false, mic: false };
+          if (act.drone || act.iqa) {
+            deps.onRearmAudio?.();
+          }
+        }
+        syncSessionWakeLock();
+        paletteCtrl?.updateAudioTransportDock?.();
+        liveFxCtrl?.renderInspectorStrip?.();
+        coachCtrl?.renderCoachStrip?.();
+        meloCtrl?.renderMelographBar?.();
+      }, 120);
+    };
+
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         sessionGuard.releaseWakeLock();
       } else if (document.visibilityState === "visible") {
-        sessionGuard.markResumedNow(performance.now());
-        window.setTimeout(() => {
-          syncSessionWakeLock();
-          paletteCtrl?.updateAudioTransportDock?.();
-          liveFxCtrl?.renderInspectorStrip?.();
-      coachCtrl?.renderCoachStrip?.();
-      meloCtrl?.renderMelographBar?.();
-        }, 120);
+        resumeSessionUi(false);
       }
     });
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("pagehide", () => {
+        sessionGuard.releaseWakeLock();
+      });
+      window.addEventListener("pageshow", (ev) => {
+        resumeSessionUi(Boolean(ev && ev.persisted));
+      });
+    }
+
+    // No iOS/Android o SO pode soltar o Wake Lock após interrupções breves; reativa no próximo toque se houver áudio ativo
+    document.addEventListener("pointerdown", () => {
+      if (!sessionGuard.isWakeLockActive()) {
+        syncSessionWakeLock();
+      }
+    }, { passive: true });
   }
 
   /** @type {any} */

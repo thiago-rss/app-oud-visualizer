@@ -760,6 +760,22 @@ if (typeof window !== "undefined") {
   });
 
   window.addEventListener("pagehide", releaseAudioSessionForBackground);
+  window.addEventListener("pageshow", (ev) => {
+    configureIosAudioSession();
+    clearMediaSession();
+    if (ev && ev.persisted) {
+      needsContextRebuild = true;
+      lastClockVerifiedTs = 0;
+    }
+    if (audioCtx && (droneNodes !== null || iqaIntervalId !== null)) {
+      if (needsContextRebuild || /** @type {string} */ (audioCtx.state) === "interrupted") {
+        const rebuilt = rebuildAudioContext();
+        rebuilt?.resume().catch(() => {});
+      } else if (audioCtx.state !== "running") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+  });
 }
 
 export function clearSequenceTimers() {
