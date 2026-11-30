@@ -38,7 +38,7 @@
         <h1>Oud Visualizer</h1>
         <div class="brand-subtitle">
           <span data-i18n="appSubtitle">Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação</span>
-          <span class="badge">v4.3.0</span>
+          <span class="badge">v4.4.0</span>
         </div>
       </div>
     </div>
@@ -82,7 +82,7 @@
 
           <div class="menu-divider"></div>
           <div class="menu-section-label" data-i18n="menuSecPrefs">Preferências</div>
-          <button id="btn-menu-experience-mode" class="menu-item-btn" type="button" role="menuitem">🎛 Modo: Estúdio Completo</button>
+          <button id="btn-menu-colorblind" class="menu-item-btn" type="button" role="menuitem">👁 Formas & Daltonismo: OFF</button>
           <button id="btn-zen-mode" class="menu-item-btn desktop-only-btn" type="button" role="menuitem" title="Atalho: Tecla F">🪷 Imersivo (F)</button>
           <button id="btn-theme" class="menu-item-btn" type="button" role="menuitem">☀️ Claro</button>
           <button id="btn-lang" class="menu-item-btn" type="button" role="menuitem">🌐 PT | EN</button>
@@ -91,6 +91,7 @@
           <div class="menu-section-label" data-i18n="menuSecApp">Aplicativo</div>
           <button id="btn-menu-tutorial" class="menu-item-btn" type="button" role="menuitem">🧭 Como usar o app (Tutorial)</button>
           <button id="btn-share" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnShare">🔗 Compartilhar</button>
+          <button id="btn-menu-assignment" class="menu-item-btn" type="button" role="menuitem">🎓 Criar Tarefa (Professor)</button>
           <button id="btn-menu-shortcuts" class="menu-item-btn" type="button" role="menuitem">⌨️ Atalhos de Teclado (?)</button>
           <button id="btn-menu-diagnostics" class="menu-item-btn" type="button" role="menuitem">🩺 Diagnóstico do Estúdio</button>
           <button id="btn-menu-rearm-audio" class="menu-item-btn" type="button" role="menuitem">↻ Reativar Áudio</button>
@@ -657,5 +658,6 @@
   <div id="touch-loupe-badge" class="touch-loupe-badge" role="status" aria-live="polite"></div>
 
   <script type="module" src="./js/main.js"></script>
+  <div id="oud-a11y-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>

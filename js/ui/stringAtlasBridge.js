@@ -127,29 +127,6 @@ export function initStringAtlasBridge(deps) {
   /** @type {boolean | null} */
   let staffUserOverride = null;
 
-  const EXPERIENCE_MODE_KEY = "oud_experience_mode_v1";
-  let experienceMode = (() => {
-    try {
-      return window.localStorage?.getItem(EXPERIENCE_MODE_KEY) === "beginner" ? "beginner" : "studio";
-    } catch {
-      return "studio";
-    }
-  })();
-
-  function applyExperienceModeToDom() {
-    if (typeof document === "undefined" || !document.body) return;
-    document.body.dataset.experienceMode = experienceMode;
-    const btn = document.getElementById("btn-menu-experience-mode");
-    const en = isEn();
-    if (btn) {
-      btn.textContent = experienceMode === "beginner"
-        ? (en ? "🌱 Mode: Beginner" : "🌱 Modo: Iniciante")
-        : (en ? "🎛 Mode: Full Studio" : "🎛 Modo: Estúdio Completo");
-      btn.classList.toggle("active-toggle", experienceMode === "beginner");
-    }
-  }
-
-
   const COLORBLIND_MODE_KEY = "oud_colorblind_mode_v1";
   const TEACHER_NAME_KEY = "oud_teacher_name_v1";
   let colorblindMode = (() => {
@@ -322,41 +299,6 @@ export function initStringAtlasBridge(deps) {
     });
   }
 
-  function toggleExperienceMode() {
-    experienceMode = experienceMode === "beginner" ? "studio" : "beginner";
-    try {
-      window.localStorage?.setItem(EXPERIENCE_MODE_KEY, experienceMode);
-    } catch {
-      // modo privado
-    }
-
-    // Fecha o menu ⋯ para o aluno ver a mudança imediatamente na tela
-    const headerDrop = document.getElementById("header-menu-popover");
-    const headerBtn = document.getElementById("btn-header-menu");
-    if (headerDrop?.classList.contains("open")) {
-      headerBtn?.click();
-    }
-
-    // Se entrar no Modo Iniciante estando na aba "Escalas Vizinhas", volta para "Sobre a Escala"
-    if (experienceMode === "beginner") {
-      const modTab = document.getElementById("tab-deck-modulation");
-      if (modTab?.classList.contains("active")) {
-        document.getElementById("tab-deck-theory")?.click();
-      }
-    }
-
-    applyExperienceModeToDom();
-    mountStageClarityBar();
-    const en = isEn();
-    showToast(
-      experienceMode === "beginner"
-        ? (en ? "Beginner Mode: simplified view active" : "Modo Iniciante: tela simplificada ativada")
-        : (en ? "Full Studio Mode: all tools visible" : "Modo Estúdio Completo: todas as ferramentas visíveis"),
-      { type: "info", icon: experienceMode === "beginner" ? "🌱" : "🎛", durationMs: 2200 }
-    );
-  }
-
-
   const isEn = () => deps.getState?.()?.lang === "en";
 
   if (deps.DB?.tunings) {
@@ -398,7 +340,6 @@ export function initStringAtlasBridge(deps) {
     if (cmdShell) {
       cmdShell.classList.remove("sa-controls-collapsed");
     }
-
 
     const appState = typeof deps?.getState === "function" ? deps.getState() : null;
     const shouldHideStaff = appState
@@ -516,7 +457,7 @@ export function initStringAtlasBridge(deps) {
               <span>🎹 <strong>${en ? "Chord Builder" : "Construtor de Acordes"}</strong></span>
               <small>${en ? "Build, audition, match Maqamat & save chords" : "Monte, ouça, ache Maqamat compatíveis e salve"}</small>
             </button>
-            <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn sa-advanced-only">
+            <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn">
               <span>⚗️ <strong>${en ? "Modal Lab (Diff & 53-TET)" : "Lab Modal (Diff & 53-TET)"}</strong></span>
               <small>${en ? "Compare scales side by side & build custom scales" : "Comparar escalas, combinar blocos e afinações"}</small>
             </button>
@@ -524,23 +465,17 @@ export function initStringAtlasBridge(deps) {
               <span>🎧 <strong>${en ? "Ear Trainer" : "Treino de Ouvido"}</strong></span>
               <small>${en ? "Neutral 3rds, quarter-tones & scale blocks" : "Terças neutras, quartos de tom e blocos"}</small>
             </button>
-            <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn sa-advanced-only">
+            <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn">
               <span>📈 <strong>${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</strong></span>
               <small>${en ? "Show/hide live pitch curve & cents heatmap" : "Exibir/ocultar curva de intonação ao vivo"}</small>
             </button>
-            <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn sa-advanced-only">
+            <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
               <span>🖼 <strong>${en ? "Export & Sessions" : "Exportar & Sessões"}</strong></span>
               <small>${en ? "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json" : "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json"}</small>
             </button>
-            <div class="sa-beginner-tools-note">
-              🌱 ${en ? "Beginner Mode active · Switch to Full Studio in menu ⋯ for advanced tools." : "Modo Iniciante ativo · Alterne para Estúdio Completo no menu ⋯ para ver ferramentas avançadas."}
-            </div>
           </div>
         </div>
 
-        <button type="button" id="sa-btn-beginner-badge" class="sa-beginner-stage-pill" title="${en ? "Beginner Mode active — click to switch back to Full Studio" : "Modo Iniciante ativo — clique para voltar ao Estúdio Completo"}">
-          🌱 ${en ? "Beginner Mode · Full Studio" : "Modo Iniciante · Estúdio"}
-        </button>
         <button type="button" id="sa-btn-palette" class="sa-mini-chip" title="${en ? "Quick Search (⌘K / /)" : "Busca Rápida (⌘K / /)"}">⌘K</button>
       </div>
     `;
@@ -629,9 +564,6 @@ export function initStringAtlasBridge(deps) {
         window.setTimeout(closeStudioHub, 0);
       });
     });
-    bar.querySelector("#sa-btn-beginner-badge")?.addEventListener("click", () => {
-      toggleExperienceMode();
-    });
     document.getElementById("sa-btn-popover-tap")?.addEventListener("click", () => {
       deps.onTapTempo?.();
     });
@@ -642,9 +574,6 @@ export function initStringAtlasBridge(deps) {
       });
       document.getElementById("btn-menu-diagnostics")?.addEventListener("click", () => {
         openDiagnosticsModal();
-      });
-      document.getElementById("btn-menu-experience-mode")?.addEventListener("click", () => {
-        toggleExperienceMode();
       });
       document.getElementById("btn-menu-colorblind")?.addEventListener("click", () => {
         toggleColorblindMode();
@@ -682,13 +611,11 @@ export function initStringAtlasBridge(deps) {
     if (btnMenuDiag) btnMenuDiag.textContent = en ? "🩺 Studio Diagnostics" : "🩺 Diagnóstico do Estúdio";
     if (btnMenuShort) btnMenuShort.textContent = en ? "⌨️ Keyboard Shortcuts (?)" : "⌨️ Atalhos de Teclado (?)";
     if (btnMenuRearm) btnMenuRearm.textContent = en ? "↻ Re-arm Audio" : "↻ Reativar Áudio";
-    applyExperienceModeToDom();
     applyColorblindModeToDom();
     const btnMenuAssign = document.getElementById("btn-menu-assignment");
     if (btnMenuAssign) {
       btnMenuAssign.textContent = en ? "🎓 Create Assignment (Teacher)" : "🎓 Criar Tarefa (Professor)";
     }
-
 
     bar.querySelectorAll("[data-sa-clarity]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -743,7 +670,6 @@ export function initStringAtlasBridge(deps) {
       a4Slider.addEventListener("input", () => commitA4(Number(a4Slider.value), true));
       a4Slider.addEventListener("change", () => commitA4(Number(a4Slider.value), false));
     }
-
 
     const bindMix = (id, key) => {
       const inp = /** @type {HTMLInputElement | null} */ (document.getElementById(id));
@@ -1418,7 +1344,6 @@ export function initStringAtlasBridge(deps) {
     renderModalBody();
   }
 
-
   /**
    * Monta uma micro-legenda contextual das 3 camadas visuais no rodapé do espelho.
    */
@@ -1455,7 +1380,6 @@ export function initStringAtlasBridge(deps) {
       ${showGhostItem ? `<span class="sa-legend-item"><i class="sa-dot sa-dot--ghost"></i>${en ? "Outside Position" : "Fora da Posição"}</span>` : ""}
     `;
   }
-
 
   /**
    * Enquanto estiver no Modo Livre (FREE), exibe rótulos neutros ("Livre · 24-TET")
@@ -1525,7 +1449,6 @@ export function initStringAtlasBridge(deps) {
     });
   }
 
-
   /**
    * Aplica um dos 4 Perfis de Estúdio coordenando clareza do braço e controlador principal.
    * @param {string} profileId
@@ -1562,9 +1485,6 @@ export function initStringAtlasBridge(deps) {
     mountTierMicroLegend();
     window.setTimeout(syncFreeModeSummary, 25);
   }
-
-
-
 
   meloCtrl = createMelographController({
     getState: deps.getState,
@@ -1714,7 +1634,6 @@ export function initStringAtlasBridge(deps) {
     onToggleZen: deps.onToggleZen,
     getAudioActivity: deps.getAudioActivity
   });
-
 
   function bindNativeToastsAndFocusStage() {
     if (typeof document === "undefined" || document.body?.dataset.saUxBound === "1") return;

@@ -3306,59 +3306,6 @@ body[data-theme="light"] .sa-cb-symbol {
 }
 
 /* === FRENTE 1 STUDENT UX v4.2 === */
-/* Modo Iniciante: simplifica controles avançados na tela principal e submenus */
-body[data-experience-mode="beginner"] .sa-advanced-only,
-body[data-experience-mode="beginner"] #sa-btn-chord-builder,
-body[data-experience-mode="beginner"] #sa-btn-palette,
-body[data-experience-mode="beginner"] #tab-deck-modulation,
-body[data-experience-mode="beginner"] #legend-pivot-item,
-body[data-experience-mode="beginner"] #popover-0-scordatura-slot,
-body[data-experience-mode="beginner"] #btn-menu-diagnostics,
-body[data-experience-mode="beginner"] #btn-menu-shortcuts,
-body[data-experience-mode="beginner"] #btn-menu-assignment {
-  display: none !important;
-}
-
-.sa-beginner-stage-pill {
-  display: none;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-  color: #34d399;
-  background: color-mix(in srgb, #34d399 14%, var(--bg-surface));
-  border: 1px solid color-mix(in srgb, #34d399 48%, var(--border-subtle));
-  transition: transform 0.14s ease, border-color 0.14s ease;
-}
-
-.sa-beginner-stage-pill:hover {
-  transform: translateY(-1px);
-  border-color: #34d399;
-}
-
-body[data-experience-mode="beginner"] .sa-beginner-stage-pill {
-  display: inline-flex;
-}
-
-.sa-beginner-tools-note {
-  display: none;
-  margin-top: 6px;
-  padding: 8px 10px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--gold, #c99a49) 10%, var(--bg-surface));
-  border: 1px dashed color-mix(in srgb, var(--gold, #c99a49) 40%, var(--border-subtle));
-  font-size: 0.72rem;
-  line-height: 1.4;
-  color: var(--text-muted);
-}
-
-body[data-experience-mode="beginner"] .sa-beginner-tools-note {
-  display: block;
-}
-
 /* Cartão Flutuante de Explicação Rápida (ⓘ) */
 .term-quick-popover {
   position: fixed;
