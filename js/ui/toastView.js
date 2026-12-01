@@ -41,12 +41,12 @@ export function showToast(message, options = {}) {
   const type = options.type || "info";
   const durationMs = Number.isFinite(options.durationMs) ? Number(options.durationMs) : 2600;
   const defaultIcons = {
-    info: "✦",
+ info: "",
     success: "✓",
     warn: "△",
     error: "✕"
   };
-  const icon = options.icon ?? defaultIcons[type] ?? "✦";
+ const icon = options.icon ?? defaultIcons[type] ?? "";
 
   while (container.children.length >= MAX_VISIBLE_TOASTS) {
     container.firstElementChild?.remove();
@@ -124,7 +124,7 @@ export function showActionToast(message, options) {
   const iconEl = document.createElement("span");
   iconEl.className = "oud-toast__icon";
   iconEl.setAttribute("aria-hidden", "true");
-  iconEl.textContent = options.icon || "↻";
+ iconEl.textContent = options.icon || "";
 
   const textEl = document.createElement("span");
   textEl.className = "oud-toast__text";

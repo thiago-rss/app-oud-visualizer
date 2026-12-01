@@ -1,6 +1,6 @@
 // @ts-check
 import { escapeHtml } from "../core/uiRuntime.js";
-import { uiIcon } from "./icons.js";
+import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
  * String Atlas Bridge para o App Oud Visualizer (v3.8+)
  * Integra de forma não-invasiva e modular:
@@ -172,8 +172,8 @@ export function initStringAtlasBridge(deps) {
     const en = isEn();
     if (btn) {
       btn.textContent = colorblindMode
-        ? (en ? "👁 Colorblind Shapes: ON" : "👁 Formas & Daltonismo: ATIVO")
-        : (en ? "👁 Colorblind Shapes: OFF" : "👁 Formas & Daltonismo: OFF");
+        ? (en ? " Colorblind Shapes: ON" : " Formas & Daltonismo: ATIVO")
+        : (en ? " Colorblind Shapes: OFF" : " Formas & Daltonismo: OFF");
       btn.classList.toggle("active-toggle", colorblindMode);
     }
   }
@@ -190,9 +190,9 @@ export function initStringAtlasBridge(deps) {
     const en = isEn();
     showToast(
       colorblindMode
-        ? (en ? "Colorblind mode ON: ■ Root · ◆ Pivot · ✳ 1/4 Tone · ● Degree" : "Modo Daltonismo ATIVO: ■ Base · ◆ Apoio · ✳ 1/4 Tom · ● Grau")
+ ? (en ? "Colorblind mode ON: ■ Root · ◆ Pivot · 1/4 Tone · ● Degree" : "Modo Daltonismo ATIVO: ■ Base · ◆ Apoio · 1/4 Tom · ● Grau")
         : (en ? "Standard neck visuals restored" : "Visual padrão do braço restaurado"),
-      { type: "info", icon: "👁", durationMs: 2600 }
+      { type: "info", icon: "eye", durationMs: 2600 }
     );
   }
 
@@ -235,7 +235,7 @@ export function initStringAtlasBridge(deps) {
     modal.innerHTML = `
       <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Create Teacher Assignment" : "Criar Tarefa do Professor"}">
         <div class="sa-modal-head">
-          <h3>🎓 ${en ? "Create Weekly Assignment Link" : "Criar Link de Tarefa (Professor)"}</h3>
+          <h3>${uiIcon("study", { size: 14 })} ${en ? "Create Weekly Assignment Link" : "Criar Link de Tarefa (Professor)"}</h3>
           <button type="button" class="sa-modal-close" id="sa-assign-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
         </div>
         <p class="sa-onb-text">
@@ -273,7 +273,7 @@ export function initStringAtlasBridge(deps) {
 
           <div class="sa-modal-actions-end">
             <button type="button" class="sa-pill-btn" id="sa-assign-cancel">${en ? "Close" : "Fechar"}</button>
-            <button type="button" class="sa-pill-btn is-active" id="sa-assign-copy">🔗 ${en ? "Generate & Copy Assignment Link" : "Gerar e Copiar Link da Tarefa"}</button>
+            <button type="button" class="sa-pill-btn is-active" id="sa-assign-copy">${uiIcon("link", { size: 14 })} ${en ? "Generate & Copy Assignment Link" : "Gerar e Copiar Link da Tarefa"}</button>
           </div>
         </div>
       </div>
@@ -317,12 +317,12 @@ export function initStringAtlasBridge(deps) {
 
       if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
         navigator.clipboard.writeText(shareUrl).then(() => {
-          showToast(en ? "Assignment link copied!" : "Link da tarefa copiado! Pronto para enviar ao aluno.", { type: "success", icon: "🎓", durationMs: 2400 });
+          showToast(en ? "Assignment link copied!" : "Link da tarefa copiado! Pronto para enviar ao aluno.", { type: "success", icon: "study", durationMs: 2400 });
         }).catch(() => {
-          showToast(en ? "Link generated — copy it from the field above" : "Link gerado — copie no campo acima", { type: "info", icon: "🔗", durationMs: 2200 });
+          showToast(en ? "Link generated — copy it from the field above" : "Link gerado — copie no campo acima", { type: "info", icon: "link", durationMs: 2200 });
         });
       } else {
-        showToast(en ? "Link generated — copy it from the field above" : "Link gerado — copie no campo acima", { type: "info", icon: "🔗", durationMs: 2200 });
+        showToast(en ? "Link generated — copy it from the field above" : "Link gerado — copie no campo acima", { type: "info", icon: "link", durationMs: 2200 });
       }
     });
   }
@@ -357,8 +357,8 @@ export function initStringAtlasBridge(deps) {
 
   /**
    * Padrão String Atlas v8.9 — Zero Menus Permanentes Acima do Braço:
-   * - Recolhe .command-bar-shell por padrão (abre via ⚙ Controles ou clicando no título da escala no palco).
-   * - No Modo Livre (FREE), recolhe #staff-stage-box até o usuário clicar em 🎼 Pauta ou escolher um Maqam/Lição.
+   * - Recolhe .command-bar-shell por padrão (abre via  Controles ou clicando no título da escala no palco).
+   * - No Modo Livre (FREE), recolhe #staff-stage-box até o usuário clicar em  Pauta ou escolher um Maqam/Lição.
    */
   function syncFocusedStageLayout() {
     if (typeof document === "undefined" || !document.body) return;
@@ -387,7 +387,7 @@ export function initStringAtlasBridge(deps) {
   }
 
   /**
-   * Injeta o botão compacto "⚙ Controles" diretamente em .header-actions (modelo String Atlas v8.9).
+   * Injeta o botão compacto " Controles" diretamente em .header-actions (modelo String Atlas v8.9).
    */
   function mountHeaderControlsButton() {
     if (typeof document === "undefined") return;
@@ -509,14 +509,14 @@ export function initStringAtlasBridge(deps) {
           </div>
         </div>
 
-        <button type="button" id="sa-btn-palette" class="sa-mini-chip" title="${en ? "Quick Search (⌘K / /)" : "Busca Rápida (⌘K / /)"}">⌘K</button>
+        <button type="button" id="sa-btn-palette" class="sa-mini-chip" title="${en ? "Quick Search (K / /)" : "Busca Rápida (K / /)"}">${uiIcon("command", { size: 14 })}K</button>
       </div>
     `;
 
     // Popover 0 (Afinação & Qarar): botão contextual de Afinações Salvas
     const p0Slot = document.getElementById("popover-0-scordatura-slot");
     if (p0Slot) {
-      p0Slot.innerHTML = `<button type="button" id="sa-btn-save-tuning" class="sa-mini-chip" title="${en ? "Save or manage custom Oud tunings" : "Salvar ou gerenciar afinações customizadas"}">✦ ${en ? "Saved" : "Salvas"}</button>`;
+      p0Slot.innerHTML = `<button type="button" id="sa-btn-save-tuning" class="sa-mini-chip" title="${en ? "Save or manage custom Oud tunings" : "Salvar ou gerenciar afinações customizadas"}">${uiIcon("sparkle", { size: 14 })} ${en ? "Saved" : "Salvas"}</button>`;
     }
 
     // Popover 3 (Ritmo & Áudio): Mixer Independente, Tap Tempo & Diapasão Global A4
@@ -524,8 +524,8 @@ export function initStringAtlasBridge(deps) {
     if (p3Slot) {
       p3Slot.innerHTML = `
         <div class="sa-popover-studio-title">
-          <span>🎚 ${en ? "Studio Mixer (Oud · Drone · Rhythm)" : "Mixer do Estúdio (Oud · Drone · Ritmo)"}</span>
-          <button type="button" id="sa-btn-popover-tap" class="sa-mini-chip" title="${en ? "Tap Tempo (BPM)" : "Marcar andamento por toque"}">⏱ Tap Tempo</button>
+          <span>${uiIcon("sliders", { size: 14 })} ${en ? "Studio Mixer (Oud · Drone · Rhythm)" : "Mixer do Estúdio (Oud · Drone · Ritmo)"}</span>
+          <button type="button" id="sa-btn-popover-tap" class="sa-mini-chip" title="${en ? "Tap Tempo (BPM)" : "Marcar andamento por toque"}">${uiIcon("timer", { size: 14 })} Tap Tempo</button>
         </div>
         <div class="sa-popover-mixer-grid">
           <label><span>Oud</span><input type="range" id="sa-mixer-oud" min="0" max="1.4" step="0.05" value="${Number(mixLevels.oud ?? 1).toFixed(2)}" /></label>
@@ -534,7 +534,7 @@ export function initStringAtlasBridge(deps) {
         </div>
 
         <div class="sa-popover-studio-title" style="margin-top:4px;">
-          <span>🎼 ${en ? "Concert Pitch (A4)" : "Diapasão Global (A4)"}</span>
+          <span>${uiIcon("staff", { size: 14 })} ${en ? "Concert Pitch (A4)" : "Diapasão Global (A4)"}</span>
           <strong id="sa-a4-pop-val">${a4Label}</strong>
         </div>
         <div class="sa-a4-presets">${a4PresetsHtml}</div>
@@ -666,14 +666,14 @@ export function initStringAtlasBridge(deps) {
     const btnMenuDiag = document.getElementById("btn-menu-diagnostics");
     const btnMenuShort = document.getElementById("btn-menu-shortcuts");
     const btnMenuRearm = document.getElementById("btn-menu-rearm-audio");
-    if (btnMenuTut) btnMenuTut.textContent = en ? "🧭 How to Use (Tutorial)" : "🧭 Como usar o app (Tutorial)";
-    if (btnMenuDiag) btnMenuDiag.textContent = en ? "🩺 Studio Diagnostics" : "🩺 Diagnóstico do Estúdio";
-    if (btnMenuShort) btnMenuShort.textContent = en ? "⌨️ Keyboard Shortcuts (?)" : "⌨️ Atalhos de Teclado (?)";
-    if (btnMenuRearm) btnMenuRearm.textContent = en ? "↻ Re-arm Audio" : "↻ Reativar Áudio";
+    if (btnMenuTut) btnMenuTut.textContent = en ? " How to Use (Tutorial)" : " Como usar o app (Tutorial)";
+    if (btnMenuDiag) btnMenuDiag.textContent = en ? " Studio Diagnostics" : " Diagnóstico do Estúdio";
+    if (btnMenuShort) btnMenuShort.textContent = en ? " Keyboard Shortcuts (?)" : " Atalhos de Teclado (?)";
+    if (btnMenuRearm) btnMenuRearm.textContent = en ? " Re-arm Audio" : " Reativar Áudio";
     applyColorblindModeToDom();
     const btnMenuAssign = document.getElementById("btn-menu-assignment");
     if (btnMenuAssign) {
-      btnMenuAssign.textContent = en ? "🎓 Create Assignment (Teacher)" : "🎓 Criar Tarefa (Professor)";
+      setIconButtonContent(btnMenuAssign, "study", en ? " Create Assignment (Teacher)" : " Criar Tarefa (Professor)", 14);
     }
 
     bar.querySelectorAll("[data-sa-clarity]").forEach((btn) => {
@@ -928,7 +928,7 @@ export function initStringAtlasBridge(deps) {
   async function triggerExportPng() {
     try {
       const fname = await exportPlateAsPng(buildCurrentPlateMeta(), 2);
-      showToast(isEn() ? `PNG exported: ${fname}` : `Prancha PNG (2×) salva: ${fname}`, { type: "success", icon: "📸" });
+      showToast(isEn() ? `PNG exported: ${fname}` : `Prancha PNG (2×) salva: ${fname}`, { type: "success", icon: "camera" });
     } catch (err) {
       showToast(String(err?.message || err), { type: "error" });
     }
@@ -937,7 +937,7 @@ export function initStringAtlasBridge(deps) {
   function triggerExportSvg() {
     try {
       const fname = exportPlateAsSvg(buildCurrentPlateMeta());
-      showToast(isEn() ? `SVG exported: ${fname}` : `Prancha SVG salva: ${fname}`, { type: "success", icon: "📐" });
+      showToast(isEn() ? `SVG exported: ${fname}` : `Prancha SVG salva: ${fname}`, { type: "success", icon: "regions" });
     } catch (err) {
       showToast(String(err?.message || err), { type: "error" });
     }
@@ -954,7 +954,7 @@ export function initStringAtlasBridge(deps) {
     modal.innerHTML = `
       <div class="sa-modal-card sa-diag-card" role="dialog" aria-modal="true" aria-label="${en ? "Studio Diagnostics" : "Diagnóstico do Estúdio"}">
         <div class="sa-modal-header">
-          <h3>🩺 ${en ? "Studio Diagnostics" : "Diagnóstico do Estúdio"}</h3>
+          <h3>${uiIcon("diagnostics", { size: 14 })} ${en ? "Studio Diagnostics" : "Diagnóstico do Estúdio"}</h3>
           <button type="button" class="sa-modal-close" id="sa-diag-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
         </div>
         <div class="sa-modal-body" id="sa-diag-body">
@@ -991,7 +991,7 @@ export function initStringAtlasBridge(deps) {
       body.innerHTML = `
         <div class="sa-diag-grid">
           <div class="sa-diag-box">
-            <h4>🔊 ${en ? "Web Audio Engine" : "Motor Web Audio"}</h4>
+            <h4>${uiIcon("volume", { size: 14 })} ${en ? "Web Audio Engine" : "Motor Web Audio"}</h4>
             <dl class="sa-diag-list">
               <dt>AudioContext</dt><dd>${report.audio.state}</dd>
               <dt>${en ? "Sample Rate" : "Taxa Amostragem"}</dt><dd>${srStr}</dd>
@@ -1001,7 +1001,7 @@ export function initStringAtlasBridge(deps) {
             </dl>
           </div>
           <div class="sa-diag-box">
-            <h4>⚡ ${en ? "Render Budget (rAF)" : "Orçamento de Quadro (rAF)"}</h4>
+            <h4>${uiIcon("bolt", { size: 14 })} ${en ? "Render Budget (rAF)" : "Orçamento de Quadro (rAF)"}</h4>
             <dl class="sa-diag-list">
               <dt>${en ? "Live Frames" : "Quadros YIN"}</dt><dd>${fb.totalRecorded} (${fb.samples} ${en ? "window" : "janela"})</dd>
               <dt>${en ? "Avg / Peak" : "Média / Pico"}</dt><dd>${fb.avgMs} ms / ${fb.maxMs} ms</dd>
@@ -1010,7 +1010,7 @@ export function initStringAtlasBridge(deps) {
             </dl>
           </div>
           <div class="sa-diag-box">
-            <h4>📦 ${en ? "PWA & Offline Cache" : "PWA & Cache Offline"}</h4>
+            <h4>${uiIcon("packageBox", { size: 14 })} ${en ? "PWA & Offline Cache" : "PWA & Cache Offline"}</h4>
             <dl class="sa-diag-list">
               <dt>${en ? "Network" : "Rede"}</dt><dd>${report.online ? "Online" : "Offline"}</dd>
               <dt>Service Worker</dt><dd>${report.pwa.swStatus}${report.pwa.swScript ? ` (${report.pwa.swScript})` : ""}</dd>
@@ -1018,7 +1018,7 @@ export function initStringAtlasBridge(deps) {
             </dl>
           </div>
           <div class="sa-diag-box">
-            <h4>💾 localStorage</h4>
+            <h4>${uiIcon("save", { size: 14 })} localStorage</h4>
             <dl class="sa-diag-list">
               <dt>${en ? "App Keys" : "Chaves do App"}</dt><dd>${report.storage.oudKeys} / ${report.storage.totalKeys}</dd>
               <dt>${en ? "App Usage" : "Uso do App"}</dt><dd>${report.storage.oudBytesLabel} (total ${report.storage.totalBytesLabel})</dd>
@@ -1026,8 +1026,8 @@ export function initStringAtlasBridge(deps) {
           </div>
         </div>
         <div class="sa-diag-actions">
-          <button type="button" class="sa-pill-btn" id="sa-diag-refresh">↻ ${en ? "Refresh" : "Atualizar"}</button>
-          <button type="button" class="sa-pill-btn is-active" id="sa-diag-copy">📋 ${en ? "Copy JSON Report" : "Copiar Relatório JSON"}</button>
+          <button type="button" class="sa-pill-btn" id="sa-diag-refresh">${uiIcon("refresh", { size: 14 })} ${en ? "Refresh" : "Atualizar"}</button>
+          <button type="button" class="sa-pill-btn is-active" id="sa-diag-copy">${uiIcon("clipboard", { size: 14 })} ${en ? "Copy JSON Report" : "Copiar Relatório JSON"}</button>
         </div>
       `;
 
@@ -1035,7 +1035,7 @@ export function initStringAtlasBridge(deps) {
       body.querySelector("#sa-diag-copy")?.addEventListener("click", () => {
         const json = JSON.stringify(report, null, 2);
         navigator.clipboard?.writeText?.(json).catch(() => {});
-        showToast(en ? "Diagnostics JSON copied" : "Relatório de diagnóstico copiado", { type: "success", icon: "📋", durationMs: 1800 });
+        showToast(en ? "Diagnostics JSON copied" : "Relatório de diagnóstico copiado", { type: "success", icon: "clipboard", durationMs: 1800 });
       });
     };
 
@@ -1063,7 +1063,7 @@ export function initStringAtlasBridge(deps) {
     downloadMusicXmlFile(xml, `${entity.id || "oud-24tet"}.musicxml`);
     showToast(
       isEn() ? "24-TET MusicXML exported (.musicxml)" : "Partitura 24-TET exportada (.musicxml)!",
-      { type: "success", icon: "🎼", durationMs: 2000 }
+      { type: "success", icon: "staff", durationMs: 2000 }
     );
   }
 
@@ -1089,7 +1089,7 @@ export function initStringAtlasBridge(deps) {
     downloadMidiFile(bytes, `${entity.id || "oud-24tet"}${suffix}.mid`);
     showToast(
       isEn() ? "24-TET microtonal MIDI downloaded (.mid)" : "MIDI Microtonal 24-TET exportado (.mid)!",
-      { type: "success", icon: "🎹", durationMs: 2000 }
+      { type: "success", icon: "chords", durationMs: 2000 }
     );
   }
 
@@ -1129,18 +1129,18 @@ export function initStringAtlasBridge(deps) {
       modal.innerHTML = `
         <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${en ? "Editorial Plates & Session Snapshots" : "Pranchas Didáticas & Snapshots de Sessão"}">
           <div class="sa-modal-header">
-            <h3>📸 ${en ? "Editorial Plates & Session Snapshots" : "Pranchas Didáticas & Snapshots de Sessão"}</h3>
+            <h3>${uiIcon("camera", { size: 14 })} ${en ? "Editorial Plates & Session Snapshots" : "Pranchas Didáticas & Snapshots de Sessão"}</h3>
             <button type="button" id="sa-close-export-modal" class="sa-mini-chip">✕</button>
           </div>
 
           <div class="sa-modal-section">
             <div class="sa-toolbar-label">${en ? "Export Fingerboard Plate" : "Exportar Prancha do Braço"} · ${lbl.title}</div>
             <div class="sa-export-btn-row">
-              <button type="button" id="sa-do-export-png" class="sa-pill-btn is-active">🖼 ${en ? "Download PNG (2× Retina)" : "Baixar PNG (2× Retina)"}</button>
-              <button type="button" id="sa-do-export-svg" class="sa-pill-btn">📐 ${en ? "Download Vector SVG" : "Baixar SVG Vetorial"}</button>
-              <button type="button" id="sa-do-export-midi-scale" class="sa-pill-btn">🎹 ${en ? "MIDI 24-TET (Scale)" : "MIDI 24-TET (Escala)"}</button>
-              <button type="button" id="sa-do-export-midi-sayr" class="sa-pill-btn">🎼 ${en ? "MIDI 24-TET (Sayr)" : "MIDI 24-TET (Sayr)"}</button>
-              <button type="button" id="sa-do-export-musicxml" class="sa-pill-btn">📄 ${en ? "MusicXML 24-TET" : "MusicXML 24-TET"}</button>
+              <button type="button" id="sa-do-export-png" class="sa-pill-btn is-active">${uiIcon("image", { size: 14 })} ${en ? "Download PNG (2× Retina)" : "Baixar PNG (2× Retina)"}</button>
+              <button type="button" id="sa-do-export-svg" class="sa-pill-btn">${uiIcon("regions", { size: 14 })} ${en ? "Download Vector SVG" : "Baixar SVG Vetorial"}</button>
+              <button type="button" id="sa-do-export-midi-scale" class="sa-pill-btn">${uiIcon("chords", { size: 14 })} ${en ? "MIDI 24-TET (Scale)" : "MIDI 24-TET (Escala)"}</button>
+              <button type="button" id="sa-do-export-midi-sayr" class="sa-pill-btn">${uiIcon("staff", { size: 14 })} ${en ? "MIDI 24-TET (Sayr)" : "MIDI 24-TET (Sayr)"}</button>
+              <button type="button" id="sa-do-export-musicxml" class="sa-pill-btn">${uiIcon("file", { size: 14 })} ${en ? "MusicXML 24-TET" : "MusicXML 24-TET"}</button>
             </div>
           </div>
 
@@ -1156,9 +1156,9 @@ export function initStringAtlasBridge(deps) {
           <div class="sa-modal-section">
             <div class="sa-toolbar-label">${en ? "Full Studio Backup (.json)" : "Backup Completo do Estúdio (.json)"}</div>
             <div class="sa-export-btn-row">
-              <button type="button" id="sa-btn-backup-json" class="sa-pill-btn">⬇ ${en ? "Export Backup .json" : "Exportar Backup .json"}</button>
+              <button type="button" id="sa-btn-backup-json" class="sa-pill-btn">${uiIcon("download", { size: 14 })} ${en ? "Export Backup .json" : "Exportar Backup .json"}</button>
               <label class="sa-pill-btn sa-file-label">
-                ⬆ ${en ? "Import .json" : "Importar .json"}
+                ${uiIcon("upload", { size: 14 })} ${en ? "Import .json" : "Importar .json"}
                 <input type="file" id="sa-input-import-json" accept="application/json,.json" hidden />
               </label>
             </div>
@@ -1186,7 +1186,7 @@ export function initStringAtlasBridge(deps) {
           a4Hz: currentA4,
           clarityMode: currentClarity
         });
-        showToast(en ? `Snapshot saved: ${name}` : `Snapshot salvo: ${name}`, { type: "success", icon: "💾" });
+        showToast(en ? `Snapshot saved: ${name}` : `Snapshot salvo: ${name}`, { type: "success", icon: "save" });
         renderBody();
       });
 
@@ -1199,7 +1199,7 @@ export function initStringAtlasBridge(deps) {
           deps.onA4Changed?.(currentA4);
           setClarityProgrammatically(snap.clarityMode || NECK_CLARITY_MODES.POSITION);
           deps.onRestoreSnapshotState?.(snap.state);
-          showToast(en ? `Loaded: ${snap.name}` : `Sessão carregada: ${snap.name}`, { type: "success", icon: "✦" });
+          showToast(en ? `Loaded: ${snap.name}` : `Sessão carregada: ${snap.name}`, { type: "success", icon: "sparkle" });
           modal.remove();
         });
       });
@@ -1224,7 +1224,7 @@ export function initStringAtlasBridge(deps) {
         a.click();
         a.remove();
         window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast(en ? "Backup JSON exported" : "Backup .json exportado!", { type: "success", icon: "⬇" });
+        showToast(en ? "Backup JSON exported" : "Backup .json exportado!", { type: "success", icon: "" });
       });
 
       modal.querySelector("#sa-input-import-json")?.addEventListener("change", async (ev) => {
@@ -1239,7 +1239,7 @@ export function initStringAtlasBridge(deps) {
             en
               ? `Imported ${res.snapshotsImported} snapshots & ${res.tuningsImported} tunings`
               : `Importados: ${res.snapshotsImported} snapshots e ${res.tuningsImported} afinações`,
-            { type: "success", icon: "⬆" }
+            { type: "success", icon: "" }
           );
           renderBody();
         } catch {
@@ -1309,7 +1309,7 @@ export function initStringAtlasBridge(deps) {
       modal.innerHTML = `
         <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${en ? "Saved Oud Tunings" : "Afinações Salvas do Oud"}">
           <div class="sa-modal-header">
-            <h3>✦ ${en ? "Custom Oud Tunings (6 Courses · 24-TET)" : "Afinações Customizadas do Oud (6 Ordens · 24-TET)"}</h3>
+            <h3>${uiIcon("sparkle", { size: 14 })} ${en ? "Custom Oud Tunings (6 Courses · 24-TET)" : "Afinações Customizadas do Oud (6 Ordens · 24-TET)"}</h3>
             <button type="button" id="sa-close-tunings-modal" class="sa-mini-chip">✕</button>
           </div>
           <div class="sa-modal-section">
@@ -1530,7 +1530,7 @@ export function initStringAtlasBridge(deps) {
     };
     showToast(
       en ? `Studio profile: ${names[profileId] || profileId}` : `Perfil de Estúdio: ${names[profileId] || profileId}`,
-      { type: "success", icon: "🎛", durationMs: 2000 }
+      { type: "success", icon: "sliders", durationMs: 2000 }
     );
   }
 
@@ -1726,18 +1726,18 @@ export function initStringAtlasBridge(deps) {
 
       if (!target) return;
       if (target.closest("#btn-share") || target.closest("#btn-copy-link")) {
-        showToast(isEn() ? "Study link copied to clipboard" : "Link do estudo copiado!", { type: "success", icon: "🔗" });
+        showToast(isEn() ? "Study link copied to clipboard" : "Link do estudo copiado!", { type: "success", icon: "link" });
       } else if (target.closest("#btn-toggle-timbre")) {
         window.setTimeout(() => {
-          showToast(isEn() ? "Oud tone profile switched" : "Timbre do Oud alternado (Sírio / Egípcio)", { type: "info", icon: "🎻", durationMs: 2000 });
+          showToast(isEn() ? "Oud tone profile switched" : "Timbre do Oud alternado (Sírio / Egípcio)", { type: "info", icon: "oud", durationMs: 2000 });
         }, 40);
       } else if (target.closest("#btn-theme-toggle") || target.closest("#btn-toggle-theme")) {
         window.setTimeout(() => {
           const isL = deps.getState?.()?.theme === "light";
-          showToast(isL ? "Nahar · Pergaminho" : "Layl · Modo Escuro", { type: "info", icon: "🌗", durationMs: 1800 });
+          showToast(isL ? "Nahar · Pergaminho" : "Layl · Modo Escuro", { type: "info", icon: "contrast", durationMs: 1800 });
         }, 40);
       } else if (target.closest(".study-apply-btn") || target.closest("[data-lesson-apply]")) {
-        showToast(isEn() ? "Lesson preset applied to Oud" : "Preset da lição aplicado no Oud", { type: "success", icon: "🎓", durationMs: 2000 });
+        showToast(isEn() ? "Lesson preset applied to Oud" : "Preset da lição aplicado no Oud", { type: "success", icon: "study", durationMs: 2000 });
       }
     });
 
@@ -1765,7 +1765,7 @@ export function initStringAtlasBridge(deps) {
         mountTierMicroLegend();
       }
       deps.onMakeRootFromInspector?.(info);
-      showToast(isEn() ? "New Root Note set" : "Nova Nota Base definida", { type: "success", icon: "🎯", durationMs: 1800 });
+      showToast(isEn() ? "New Root Note set" : "Nova Nota Base definida", { type: "success", icon: "target", durationMs: 1800 });
     },
     onClearSelection: () => deps.onClearSelection?.()
   });
@@ -1824,7 +1824,7 @@ export function initStringAtlasBridge(deps) {
         {
           actionLabel: en ? "Reload now" : "Atualizar agora",
           dismissLabel: en ? "Later" : "Depois",
-          icon: "↻",
+          icon: "refresh",
           type: "info",
           onAction: () => onApplyUpdate?.()
         }
@@ -1836,7 +1836,7 @@ export function initStringAtlasBridge(deps) {
         en
           ? `Direct link copied: ${lessonTitle}`
           : `Link direto da lição copiado: ${lessonTitle}`,
-        { type: "success", icon: "🔗", durationMs: 2200 }
+        { type: "success", icon: "link", durationMs: 2200 }
       );
     },
     notifyTuningLocked: (tuningName) => {
@@ -1845,7 +1845,7 @@ export function initStringAtlasBridge(deps) {
         en
           ? `Physical tuning locked (${tuningName}) — lesson applied without retuning`
           : `Afinação física mantida (${tuningName}) — lição aplicada sem trocar afinação`,
-        { type: "info", icon: "🔒", durationMs: 2400 }
+        { type: "info", icon: "lock", durationMs: 2400 }
       );
     },
     clearTrail: () => {

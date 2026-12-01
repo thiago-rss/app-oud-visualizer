@@ -188,7 +188,7 @@ export function createOverlaysAndModals(deps) {
           <span class="glossary-cat-tag">${deps.escapeHtml(entry.categoryLabel)}</span>
         </div>
         <p class="glossary-def">${deps.escapeHtml(entry.definition)}</p>
-        <div class="glossary-app-note">🪕 <strong>${deps.escapeHtml(deps.t(st.lang, "glossaryAppLbl"))}:</strong> ${deps.escapeHtml(entry.oudApplication)}</div>
+ <div class="glossary-app-note"> <strong>${deps.escapeHtml(deps.t(st.lang, "glossaryAppLbl"))}:</strong> ${deps.escapeHtml(entry.oudApplication)}</div>
       `;
       listEl.appendChild(card);
     });
@@ -274,10 +274,10 @@ export function createOverlaysAndModals(deps) {
       </div>
       ${entry.literal ? `<div class="term-quick-literal">${deps.escapeHtml(deps.t(st.lang, "glossaryTranslationLbl"))}: "${deps.escapeHtml(entry.literal)}"</div>` : ""}
       <p class="term-quick-def">${deps.escapeHtml(entry.definition)}</p>
-      ${entry.oudApplication ? `<div class="term-quick-app">🪕 <strong>${deps.escapeHtml(deps.t(st.lang, "glossaryAppLbl"))}:</strong> ${deps.escapeHtml(entry.oudApplication)}</div>` : ""}
+ ${entry.oudApplication ? `<div class="term-quick-app"> <strong>${deps.escapeHtml(deps.t(st.lang, "glossaryAppLbl"))}:</strong> ${deps.escapeHtml(entry.oudApplication)}</div>` : ""}
       <div class="term-quick-foot">
         <button type="button" class="ghost-btn compact-btn" id="btn-term-quick-full">
-          📖 ${isEn ? "Open full Glossary" : "Ver no Glossário completo"}
+ ${isEn ? "Open full Glossary" : "Ver no Glossário completo"}
         </button>
       </div>
     `;

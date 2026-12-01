@@ -9,7 +9,7 @@ export const STUDIO_THEMES = Object.freeze([
   Object.freeze({
     id: "layl",
     mode: "dark",
-    icon: "🌙",
+ icon: "",
     namePt: "Layl · Damasco Clássico",
     nameEn: "Layl · Classic Damascus",
     subtitlePt: "Abeto âmbar, ébano profundo, latão e ameixa",
@@ -76,7 +76,7 @@ export const STUDIO_THEMES = Object.freeze([
   Object.freeze({
     id: "bosphorus",
     mode: "dark",
-    icon: "🌌",
+ icon: "",
     namePt: "Bosphorus · Istambul",
     nameEn: "Bosphorus · Istanbul Night",
     subtitlePt: "Abeto claro anatólio, espelho ardósia & prata-azul",
@@ -143,7 +143,7 @@ export const STUDIO_THEMES = Object.freeze([
   Object.freeze({
     id: "baghdad",
     mode: "dark",
-    icon: "🌲",
+ icon: "",
     namePt: "Baghdad · Cedro & Esmeralda",
     nameEn: "Baghdad · Cedar & Emerald",
     subtitlePt: "Tampo de cedro vermelho, jacarandá, cobre & esmeralda",
@@ -210,7 +210,7 @@ export const STUDIO_THEMES = Object.freeze([
   Object.freeze({
     id: "oled",
     mode: "dark",
-    icon: "🖤",
+ icon: "",
     namePt: "Stage OLED · Concerto Preto",
     nameEn: "Stage OLED · Concert Black",
     subtitlePt: "Oud negro de concerto, ouro luminoso e alto contraste",
@@ -277,7 +277,7 @@ export const STUDIO_THEMES = Object.freeze([
   Object.freeze({
     id: "nahar",
     mode: "light",
-    icon: "☀️",
+ icon: "",
     namePt: "Nahar · Cairo Dourado",
     nameEn: "Nahar · Golden Cairo",
     subtitlePt: "Abeto mel envelhecido, jacarandá e pergaminho claro",
@@ -344,7 +344,7 @@ export const STUDIO_THEMES = Object.freeze([
   Object.freeze({
     id: "andalus",
     mode: "light",
-    icon: "🕌",
+ icon: "",
     namePt: "Al-Andalus · Córdoba",
     nameEn: "Al-Andalus · Córdoba",
     subtitlePt: "Cipreste solar, golpeador terracota & azul azulejo",
@@ -411,7 +411,7 @@ export const STUDIO_THEMES = Object.freeze([
   Object.freeze({
     id: "manuscript",
     mode: "light",
-    icon: "📄",
+ icon: "",
     namePt: "Manuscript · Gravura",
     nameEn: "Manuscript · Engraving",
     subtitlePt: "Tampo marfim de estúdio, espelho grafite & tinta nítida",

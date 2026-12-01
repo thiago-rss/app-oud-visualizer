@@ -1262,7 +1262,7 @@ function updateDroneButtonUI(isActive, rootQ, btnEl) {
   const safeRootQ = ((rootQ % 24) + 24) % 24;
   const rootName = PITCH_CLASSES_24[safeRootQ]?.flat || "C";
   btnEl.classList.toggle("active-toggle", isActive);
-  btnEl.textContent = isActive ? `🔊 Drone: ${rootName}` : "🔊 Drone: OFF";
+ btnEl.textContent = isActive ? ` Drone: ${rootName}` : " Drone: OFF";
 }
 
 /**

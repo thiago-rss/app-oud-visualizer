@@ -1,4 +1,5 @@
 // @ts-check
+import { uiIcon, setIconButtonContent } from "./icons.js";
 import { safeJsonParse } from "../core/uiRuntime.js";
 /**
  * studyCoachView.js — Tutor Ativo de Prática para o Guia de Estudos (v3.18.0)
@@ -172,7 +173,7 @@ export function createStudyCoachController(deps) {
       isEn()
         ? `Mastery updated: ${stage}`
         : `Domínio atualizado: ${stage === "MASTERED" ? "Dominado" : stage === "PRACTICING" ? "Em Prática" : "Iniciado"}`,
-      { type: "success", icon: "✦", durationMs: 1600 }
+      { type: "success", icon: "sparkle", durationMs: 1600 }
     );
   }
 
@@ -388,7 +389,7 @@ export function createStudyCoachController(deps) {
       isEn()
         ? `Call & Response started (${callResp.speed}×) — listen, then reply on your Oud`
         : `Ouça e Repita iniciado (${callResp.speed}×) — escute e toque no Oud`,
-      { type: "info", icon: "🔁", durationMs: 2000 }
+      { type: "info", icon: "loop", durationMs: 2000 }
     );
   }
 
@@ -401,7 +402,7 @@ export function createStudyCoachController(deps) {
     if (!silent) {
       showToast(
         isEn() ? "Listen & Repeat paused" : "Ouça e Repita pausado",
-        { type: "info", icon: "⏹", durationMs: 1400 }
+        { type: "info", icon: "stop", durationMs: 1400 }
       );
     }
   }
@@ -423,7 +424,7 @@ export function createStudyCoachController(deps) {
       isEn()
         ? "Live pitch check ready — play on your Oud!"
         : "Teste de afinação pronto — toque no seu Oud!",
-      { type: "success", icon: "🎯", durationMs: 2000 }
+      { type: "success", icon: "target", durationMs: 2000 }
     );
   }
 
@@ -511,14 +512,14 @@ export function createStudyCoachController(deps) {
         if (lesson?.id) recordPracticeSession(lesson.id, null);
         showToast(
           isEn() ? "10-min practice routine complete!" : "Rotina de aquecimento de 10 min concluída!",
-          { type: "success", icon: "⏱" }
+          { type: "success", icon: "timer" }
         );
       }
     }, 1000);
 
     showToast(
       isEn() ? "10-min warm-up timer started" : "Rotina de aquecimento (10 min) iniciada",
-      { type: "info", icon: "⏱", durationMs: 1800 }
+      { type: "info", icon: "timer", durationMs: 1800 }
     );
   }
 
@@ -581,7 +582,7 @@ export function createStudyCoachController(deps) {
     const cpMetaHtml = cpAvg !== null
       ? `<span class="sa-cp-metric">±${cpAvg.toFixed(1)}¢ ${en ? "avg" : "méd."}</span>`
       : (!listeningNow
-        ? `<button type="button" id="sa-btn-open-mic-from-cp" class="sa-mini-chip">🎙 ${en ? "Enable Mic" : "Ligar Escuta"}</button>`
+        ? `<button type="button" id="sa-btn-open-mic-from-cp" class="sa-mini-chip">${uiIcon("mic", { size: 14 })} ${en ? "Enable Mic" : "Ligar Escuta"}</button>`
         : "");
 
     const speedButtonsHtml = CALL_RESP_SPEEDS.map((sp) => `
@@ -594,8 +595,8 @@ export function createStudyCoachController(deps) {
     if (callResp.active) {
       const isCall = callResp.phase === "CALL";
       const phaseBadge = isCall
-        ? (en ? "🎧 Listen to motif" : "🎧 Ouça o motivo")
-        : (en ? "🪕 Your turn on the Oud" : "🪕 Sua vez no Oud");
+        ? (en ? " Listen to motif" : " Ouça o motivo")
+        : (en ? " Your turn on the Oud" : " Sua vez no Oud");
       const motifHtml = callResp.motif.map((n, idx) => {
         const isPlayingNow = isCall && callResp.activeCallIdx === idx;
         const isMatched = !isCall && callResp.matchedIndices.has(idx);
@@ -605,7 +606,7 @@ export function createStudyCoachController(deps) {
       const summaryHtml = callResp.lastSummary
         ? `<span class="sa-cp-metric">${en ? "Last" : "Último"}: ${callResp.lastSummary.hits}/${callResp.lastSummary.total}${callResp.lastSummary.avgCents !== null ? ` · ±${callResp.lastSummary.avgCents.toFixed(1)}¢` : ""}</span>`
         : (!listeningNow
-          ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">🎙 ${en ? "Score Live" : "Avaliar ao Vivo"}</button>`
+          ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">${uiIcon("mic", { size: 14 })} ${en ? "Score Live" : "Avaliar ao Vivo"}</button>`
           : "");
 
       callRespBarHtml = `
@@ -627,7 +628,7 @@ export function createStudyCoachController(deps) {
     }
 
     const statBadgeHtml = savedStat && savedStat.bestAvgCents !== null
-      ? `<span class="sa-coach-stat-pill" title="${en ? "Best live pitch precision on this lesson" : "Melhor precisão de afinação nesta lição"}">🎯 ±${savedStat.bestAvgCents}¢</span>`
+      ? `<span class="sa-coach-stat-pill" title="${en ? "Best live pitch precision on this lesson" : "Melhor precisão de afinação nesta lição"}">${uiIcon("target", { size: 14 })} ±${savedStat.bestAvgCents}¢</span>`
       : "";
 
     const isCoachOpen = coachExpanded || cpArmed || Boolean(callResp?.active) || Boolean(warmup?.active);
@@ -640,17 +641,17 @@ export function createStudyCoachController(deps) {
       : (cpArmed ? "yin" : (warmup?.active ? "warmup" : activeDrillTab));
 
     const drillTabs = [
-      { id: "etude", icon: "🪶", pt: "Treino de Risha", en: "Risha Practice", subPt: "Padrões ↓/↑ e ritmo", subEn: "Down/up Risha patterns" },
-      { id: "callresp", icon: "🔁", pt: "Ouça e Repita", en: "Listen & Repeat", subPt: "Imite frases no Oud", subEn: "Echo short phrases" },
-      { id: "yin", icon: "🎙", pt: "Testar Afinação", en: "Live Pitch Check", subPt: "Checagem ao vivo", subEn: "Real-time intonation" },
-      { id: "warmup", icon: "🎧", pt: "Ouvido & Aquecimento", en: "Ear & Warm-up", subPt: "Contraste A/B e 10m", subEn: "A/B ear & 10m routine" }
+      { id: "etude", icon: "risha", pt: "Treino de Risha", en: "Risha Practice", subPt: "Padrões ↓/↑ e ritmo", subEn: "Down/up Risha patterns" },
+      { id: "callresp", icon: "loop", pt: "Ouça e Repita", en: "Listen & Repeat", subPt: "Imite frases no Oud", subEn: "Echo short phrases" },
+      { id: "yin", icon: "mic", pt: "Testar Afinação", en: "Live Pitch Check", subPt: "Checagem ao vivo", subEn: "Real-time intonation" },
+      { id: "warmup", icon: "headphones", pt: "Ouvido & Aquecimento", en: "Ear & Warm-up", subPt: "Contraste A/B e 10m", subEn: "A/B ear & 10m routine" }
     ];
 
     const drillSwitcherHtml = `
       <div class="sa-drill-switcher" role="tablist" aria-label="${en ? "Guided practice exercise" : "Exercício de prática guiada"}">
         ${drillTabs.map((dt) => `
           <button type="button" class="sa-drill-card-btn ${curDrill === dt.id ? "is-active" : ""}" data-sa-drill="${dt.id}" role="tab" aria-selected="${curDrill === dt.id ? "true" : "false"}">
-            <span class="sa-drill-card-icon" aria-hidden="true">${dt.icon}</span>
+            <span class="sa-drill-card-icon" aria-hidden="true">${uiIcon(dt.icon, { size: 16 })}</span>
             <span class="sa-drill-card-meta">
               <strong>${en ? dt.en : dt.pt}</strong>
               <small>${en ? dt.subEn : dt.subPt}</small>
@@ -666,17 +667,17 @@ export function createStudyCoachController(deps) {
       <div class="sa-drill-panel" ${curDrill === "callresp" ? "" : "hidden"}>
         <div class="sa-drill-panel-head">
           <div class="sa-drill-panel-title">
-            <strong>🔁 ${en ? "Listen & Repeat" : "Ouça e Repita"}</strong>
+            <strong>${uiIcon("loop", { size: 14 })} ${en ? "Listen & Repeat" : "Ouça e Repita"}</strong>
             <small>${en ? "Listen to a short phrase from this lesson and play it back on your Oud." : "Ouça uma frase curta desta lição e responda no seu Oud no tempo indicado."}</small>
           </div>
           <div class="sa-cr-controls-row">
             <button type="button" id="sa-btn-call-resp" class="sa-drill-primary-btn ${callResp.active ? "is-active" : ""}">
-              ${callResp.active ? (en ? "⏹ Stop" : "⏹ Parar") : (en ? "▶ Start Exercise" : "▶ Iniciar Exercício")}
+              ${callResp.active ? (en ? " Stop" : " Parar") : (en ? "▶ Start Exercise" : "▶ Iniciar Exercício")}
             </button>
             <div class="sa-cr-speeds" role="group" aria-label="${en ? "Playback speed" : "Velocidade"}">
               ${speedButtonsHtml}
             </div>
-            ${!listeningNow ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">🎙 ${en ? "Score Live" : "Avaliar ao Vivo"}</button>` : ""}
+            ${!listeningNow ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">${uiIcon("mic", { size: 14 })} ${en ? "Score Live" : "Avaliar ao Vivo"}</button>` : ""}
           </div>
         </div>
         ${callRespBarHtml || ""}
@@ -687,12 +688,12 @@ export function createStudyCoachController(deps) {
       <div class="sa-drill-panel" ${curDrill === "yin" ? "" : "hidden"}>
         <div class="sa-drill-panel-head">
           <div class="sa-drill-panel-title">
-            <strong>🎙 ${en ? "Live Pitch Check" : "Testar Afinação ao Vivo"}</strong>
+            <strong>${uiIcon("mic", { size: 14 })} ${en ? "Live Pitch Check" : "Testar Afinação ao Vivo"}</strong>
             <small>${en ? "Play the 3 key checkpoints of this lesson and check your average accuracy." : "Toque os 3 pontos-chave desta lição para acompanhar sua precisão em tempo real."}</small>
           </div>
           <div class="sa-cr-controls-row">
             <button type="button" id="sa-btn-cp-live" class="sa-drill-primary-btn ${cpArmed ? "is-active" : ""}">
-              ${cpArmed ? (en ? "⏹ Stop Check" : "⏹ Parar Teste") : (en ? "🎯 Start Check" : "🎯 Iniciar Teste")}
+              ${cpArmed ? (en ? " Stop Check" : " Parar Teste") : (en ? " Start Check" : " Iniciar Teste")}
             </button>
             ${cpMetaHtml}
             ${statBadgeHtml}
@@ -706,14 +707,14 @@ export function createStudyCoachController(deps) {
       <div class="sa-drill-panel" ${curDrill === "warmup" ? "" : "hidden"}>
         <div class="sa-drill-panel-head">
           <div class="sa-drill-panel-title">
-            <strong>🎧 ${en ? "Ear Comparison & 10-Minute Warm-up" : "Comparação de Ouvido & Aquecimento (10 min)"}</strong>
+            <strong>${uiIcon("headphones", { size: 14 })} ${en ? "Ear Comparison & 10-Minute Warm-up" : "Comparação de Ouvido & Aquecimento (10 min)"}</strong>
             <small>${en ? "Compare a minor 3rd (A) against a neutral quarter-tone 3rd (B), or run the guided 10-minute session." : "Compare a terça menor (A) com a terça neutra microtonal (B) ou siga o aquecimento guiado em 3 blocos."}</small>
           </div>
           <div class="sa-cr-controls-row">
-            <button type="button" class="sa-mini-chip" data-sa-ab="A">🔊 A · b3</button>
-            <button type="button" class="sa-mini-chip" data-sa-ab="B">🔊 B · 3-</button>
+            <button type="button" class="sa-mini-chip" data-sa-ab="A">${uiIcon("volume", { size: 14 })} A · b3</button>
+            <button type="button" class="sa-mini-chip" data-sa-ab="B">${uiIcon("volume", { size: 14 })} B · 3-</button>
             <button type="button" id="sa-btn-warmup-10" class="sa-drill-primary-btn ${warmup.active ? "is-active" : ""}">
-              ⏱ ${warmup.active ? `${formatMmSs(warmup.remainingSec)} · ${phaseLbl}` : (en ? "Start 10m Warm-up" : "Iniciar Aquecimento 10m")}
+              ${uiIcon("timer", { size: 14 })} ${warmup.active ? `${formatMmSs(warmup.remainingSec)} · ${phaseLbl}` : (en ? "Start 10m Warm-up" : "Iniciar Aquecimento 10m")}
             </button>
           </div>
         </div>
@@ -736,13 +737,13 @@ export function createStudyCoachController(deps) {
           </div>
           <div class="sa-mastery-segmented" role="group" aria-label="${en ? "Mastery stage" : "Estágio de domínio"}">
             <button type="button" class="sa-mastery-seg-btn ${stage === MASTERY_STAGES.STARTED ? "is-active" : ""}" data-sa-mastery="STARTED">
-              <span>🌱</span><span>${en ? "Started" : "Iniciado"}</span>
+              <span>${uiIcon("seedling", { size: 14 })}</span><span>${en ? "Started" : "Iniciado"}</span>
             </button>
             <button type="button" class="sa-mastery-seg-btn ${stage === MASTERY_STAGES.PRACTICING ? "is-active" : ""}" data-sa-mastery="PRACTICING">
-              <span>🪕</span><span>${en ? "Practicing" : "Em Prática"}</span>
+              <span>${uiIcon("oud", { size: 14 })}</span><span>${en ? "Practicing" : "Em Prática"}</span>
             </button>
             <button type="button" class="sa-mastery-seg-btn ${stage === MASTERY_STAGES.MASTERED ? "is-active" : ""}" data-sa-mastery="MASTERED">
-              <span>✦</span><span>${en ? "Mastered" : "Dominado"}</span>
+              <span>${uiIcon("sparkle", { size: 14 })}</span><span>${en ? "Mastered" : "Dominado"}</span>
             </button>
           </div>
           <div class="sa-progress-stat-row">
@@ -753,7 +754,7 @@ export function createStudyCoachController(deps) {
         <div class="sa-progress-col sa-progress-col-notes">
           <div class="sa-progress-heading sa-progress-heading-inline">
             <div>
-              <label for="sa-lesson-note-input"><strong>✎ ${en ? "Personal Lesson Notes" : "Minhas Anotações da Lição"}</strong></label>
+              <label for="sa-lesson-note-input"><strong>${uiIcon("pencil", { size: 14 })} ${en ? "Personal Lesson Notes" : "Minhas Anotações da Lição"}</strong></label>
               <small>${en ? "Saved automatically on this device." : "Salvo automaticamente neste dispositivo."}</small>
             </div>
           </div>
@@ -769,22 +770,22 @@ export function createStudyCoachController(deps) {
 
       <div class="sa-journal-backup-bar">
         <div class="sa-journal-metrics">
-          <span class="sa-journal-pill">📅 <strong>${journal.days.length}</strong> ${en ? (journal.days.length === 1 ? "study day" : "study days") : (journal.days.length === 1 ? "dia estudado" : "dias estudados")}</span>
-          <span class="sa-journal-pill">⏱ <strong>${journal.minutes}</strong> min</span>
-          <span class="sa-journal-pill">✎ <strong>${notesCount}</strong> ${en ? (notesCount === 1 ? "note" : "notes") : (notesCount === 1 ? "anotação" : "anotações")}</span>
+          <span class="sa-journal-pill">${uiIcon("calendar", { size: 14 })} <strong>${journal.days.length}</strong> ${en ? (journal.days.length === 1 ? "study day" : "study days") : (journal.days.length === 1 ? "dia estudado" : "dias estudados")}</span>
+          <span class="sa-journal-pill">${uiIcon("timer", { size: 14 })} <strong>${journal.minutes}</strong> min</span>
+          <span class="sa-journal-pill">${uiIcon("pencil", { size: 14 })} <strong>${notesCount}</strong> ${en ? (notesCount === 1 ? "note" : "notes") : (notesCount === 1 ? "anotação" : "anotações")}</span>
           <button type="button" id="sa-btn-log-practice-10" class="sa-mini-chip" title="${en ? "Log 10 minutes of practice to your journal" : "Registrar 10 minutos de prática no seu diário"}">
             +10 min
           </button>
         </div>
         <div class="sa-backup-actions">
           <button type="button" id="sa-btn-study-report" class="sa-mini-chip" title="${en ? "Open printable study report / Save as PDF" : "Abrir relatório de estudo imprimível / Salvar em PDF"}">
-            🖨 ${en ? "Report (PDF)" : "Relatório (PDF)"}
+            ${uiIcon("printer", { size: 14 })} ${en ? "Report (PDF)" : "Relatório (PDF)"}
           </button>
           <button type="button" id="sa-btn-export-student-backup" class="sa-mini-chip" title="${en ? "Download all progress, notes, and tunings (.json)" : "Baixar todo seu progresso, anotações e afinações (.json)"}">
-            ⬇ ${en ? "Save Backup" : "Salvar Backup"}
+            ${uiIcon("download", { size: 14 })} ${en ? "Save Backup" : "Salvar Backup"}
           </button>
           <label class="sa-mini-chip sa-backup-upload-lbl" title="${en ? "Restore progress from a .json backup file" : "Restaurar progresso a partir de um arquivo .json"}">
-            ⬆ ${en ? "Restore" : "Restaurar"}
+            ${uiIcon("upload", { size: 14 })} ${en ? "Restore" : "Restaurar"}
             <input type="file" id="sa-input-import-student-backup" accept="application/json,.json" hidden />
           </label>
         </div>
@@ -864,7 +865,7 @@ export function createStudyCoachController(deps) {
     if (noteInp) {
       noteInp.addEventListener("change", () => {
         setLessonNote(lesId, noteInp.value);
-        showToast(isEn() ? "Lesson note saved" : "Anotação salva", { type: "info", icon: "✎", durationMs: 1400 });
+        showToast(isEn() ? "Lesson note saved" : "Anotação salva", { type: "info", icon: "pencil", durationMs: 1400 });
       });
     }
 
@@ -873,7 +874,7 @@ export function createStudyCoachController(deps) {
       renderCoachStrip();
       showToast(
         isEn() ? "+10 min added to your practice journal" : "+10 min registrados no seu diário de prática!",
-        { type: "success", icon: "⏱", durationMs: 1800 }
+        { type: "success", icon: "timer", durationMs: 1800 }
       );
     });
 
@@ -895,7 +896,7 @@ export function createStudyCoachController(deps) {
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast(
           isEn() ? "Progress backup downloaded (.json)" : "Backup do progresso baixado (.json)!",
-          { type: "success", icon: "⬇", durationMs: 2200 }
+          { type: "success", icon: "", durationMs: 2200 }
         );
       } catch {
         showToast(isEn() ? "Could not export backup" : "Não foi possível gerar o backup", { type: "error", durationMs: 2000 });
@@ -1006,11 +1007,11 @@ export function createStudyCoachController(deps) {
 <body>
   <header>
     <div>
-      <h1>🪕 ${en ? "Oud Visualizer — Study Report" : "Oud Visualizer — Relatório de Estudo"}</h1>
+      <h1>${uiIcon("oud", { size: 14 })} ${en ? "Oud Visualizer — Study Report" : "Oud Visualizer — Relatório de Estudo"}</h1>
       <p class="sub">${esc(dateStr)} · ${en ? "Tuning" : "Afinação"}: ${esc(st.tuningId || "—")} · BPM: ${esc(st.bpm || 96)}</p>
     </div>
     <div class="print-bar no-print">
-      <button type="button" id="btn-report-print" class="btn">🖨 ${en ? "Print / Save PDF" : "Imprimir / Salvar PDF"}</button>
+      <button type="button" id="btn-report-print" class="btn">${uiIcon("printer", { size: 14 })} ${en ? "Print / Save PDF" : "Imprimir / Salvar PDF"}</button>
     </div>
   </header>
 
@@ -1048,7 +1049,7 @@ export function createStudyCoachController(deps) {
       win.document.getElementById("btn-report-print")?.addEventListener("click", () => {
         try { win.print(); } catch {}
       });
-      showToast(en ? "Study report opened — use Print to save as PDF" : "Relatório aberto — use Imprimir para salvar em PDF!", { type: "success", icon: "🖨", durationMs: 2400 });
+      showToast(en ? "Study report opened — use Print to save as PDF" : "Relatório aberto — use Imprimir para salvar em PDF!", { type: "success", icon: "printer", durationMs: 2400 });
       return;
     }
 
@@ -1062,7 +1063,7 @@ export function createStudyCoachController(deps) {
     a.click();
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(en ? "Report downloaded (.html)" : "Relatório baixado (.html)!", { type: "success", icon: "🖨", durationMs: 2200 });
+    showToast(en ? "Report downloaded (.html)" : "Relatório baixado (.html)!", { type: "success", icon: "printer", durationMs: 2200 });
   }
 
   return {

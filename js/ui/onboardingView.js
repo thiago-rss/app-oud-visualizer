@@ -1,8 +1,9 @@
 // @ts-check
+import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
  * onboardingView.js — Tutorial Interativo do Oud Visualizer (6 Passos · PT / EN)
  *
- * Acessível na primeira visita e a qualquer momento pelo menu ⋯ ("Como usar o app").
+ * Acessível na primeira visita e a qualquer momento pelo menu  ("Como usar o app").
  * Apresenta o estúdio em linguagem acessível, preservando o termo Risha.
  */
 
@@ -83,7 +84,7 @@ export function createOnboardingController(deps) {
     const en = isEn();
     return [
       {
-        icon: "🎛️",
+        icon: "sliders",
         shortLabel: en ? "Controls" : "Controles",
         title: en ? "Choose Tuning, Scale & Rhythm" : "Escolha Afinação, Escala e Ritmo",
         body: en
@@ -97,7 +98,7 @@ export function createOnboardingController(deps) {
         ctaAction: null
       },
       {
-        icon: "🪕",
+        icon: "oud",
         shortLabel: en ? "Neck" : "Braço",
         title: en ? "Explore the Interactive Neck & Pegs" : "Explore o Braço Interativo e as Cravelhas",
         body: en
@@ -111,7 +112,7 @@ export function createOnboardingController(deps) {
         ctaAction: null
       },
       {
-        icon: "🎼",
+        icon: "staff",
         shortLabel: en ? "Staff & Audio" : "Partitura & Som",
         title: en ? "Sheet Music, Drone & Rhythms" : "Partitura, Drone e Acompanhamento Rítmico",
         body: en
@@ -126,7 +127,7 @@ export function createOnboardingController(deps) {
         ctaAction: null
       },
       {
-        icon: "🎙",
+        icon: "mic",
         shortLabel: en ? "Tuner" : "Afinador",
         title: en ? "Tuner & Real-Time Pitch Listener" : "Afinador e Escuta ao Vivo do Seu Oud",
         body: en
@@ -140,7 +141,7 @@ export function createOnboardingController(deps) {
         ctaAction: () => deps.onOpenLivePitch?.()
       },
       {
-        icon: "🎓",
+        icon: "study",
         shortLabel: en ? "Study" : "Estudos",
         title: en ? "Guided Lessons, Risha Practice & Notes" : "Guia de Estudos, Treino de Risha e Progresso",
         body: en
@@ -154,17 +155,17 @@ export function createOnboardingController(deps) {
         ctaAction: () => deps.onOpenStudyTab?.()
       },
       {
-        icon: "✨",
+        icon: "sparkle",
         shortLabel: en ? "Shortcuts" : "Atalhos",
-        title: en ? "Quick Search, Focus Mode & Menu ⋯" : "Busca Rápida, Modo Imersivo e Menu ⋯",
+        title: en ? "Quick Search, Focus Mode & Menu " : "Busca Rápida, Modo Imersivo e Menu ",
         body: en
-          ? "Press ⌘K (or /) anytime to jump straight to any scale, lesson, or tool. Press F for distraction-free Focus Mode, or Esc to stop all audio immediately. You can reopen this tutorial anytime from the ⋯ menu at the top right."
-          : "Pressione ⌘K (ou /) para ir direto a qualquer escala, lição ou ferramenta. Use F para entrar no Modo Imersivo sem distrações e Esc para parar todo o áudio. Sempre que quiser rever este guia, abra o menu ⋯ no canto superior direito.",
+          ? "Press K (or /) anytime to jump straight to any scale, lesson, or tool. Press F for distraction-free Focus Mode, or Esc to stop all audio immediately. You can reopen this tutorial anytime from the  menu at the top right."
+          : "Pressione K (ou /) para ir direto a qualquer escala, lição ou ferramenta. Use F para entrar no Modo Imersivo sem distrações e Esc para parar todo o áudio. Sempre que quiser rever este guia, abra o menu  no canto superior direito.",
         tip: en
-          ? "In the ⋯ menu you also find the Glossary, Themes, Language (PT | EN), and Keyboard Shortcuts."
-          : "No menu ⋯ você também encontra o Glossário Musical, Temas, Idioma (PT | EN) e Atalhos de Teclado.",
+          ? "In the  menu you also find the Glossary, Themes, Language (PT | EN), and Keyboard Shortcuts."
+          : "No menu  você também encontra o Glossário Musical, Temas, Idioma (PT | EN) e Atalhos de Teclado.",
         highlightSelector: "#btn-header-menu",
-        ctaLabel: en ? "Open Quick Search (⌘K)" : "Abrir Busca Rápida (⌘K)",
+        ctaLabel: en ? "Open Quick Search (K)" : "Abrir Busca Rápida (K)",
         ctaAction: () => deps.onOpenPalette?.()
       }
     ];
@@ -219,7 +220,7 @@ export function createOnboardingController(deps) {
           <div class="sa-modal-header sa-tutorial-header">
             <div class="sa-tutorial-title-wrap">
               <span class="sa-tutorial-kicker">
-                🧭 ${en ? "Interactive Tutorial" : "Tutorial Interativo"} · ${stepIdx + 1}/${steps.length}
+                ${uiIcon("compass", { size: 14 })} ${en ? "Interactive Tutorial" : "Tutorial Interativo"} · ${stepIdx + 1}/${steps.length}
               </span>
               <h3 id="sa-onb-title">${step.icon} ${step.title}</h3>
             </div>
@@ -239,7 +240,7 @@ export function createOnboardingController(deps) {
 
             ${step.tip ? `
               <div class="sa-tutorial-tip">
-                <strong>💡 ${en ? "Tip:" : "Dica:"}</strong> ${step.tip}
+                <strong>${uiIcon("lightbulb", { size: 14 })} ${en ? "Tip:" : "Dica:"}</strong> ${step.tip}
               </div>
             ` : ""}
 

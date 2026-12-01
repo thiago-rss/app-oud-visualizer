@@ -1,4 +1,5 @@
 // @ts-check
+import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
  * chordBuilderView.js — Assistente Interativo de Construção de Acordes 24-TET (v4.0.0)
  */
@@ -98,7 +99,7 @@ export function createChordBuilderController(deps) {
     const id = customId || "chord_custom_live";
     const rec = customRecord || {
       id,
-      name: `✦ ${info.symbol} — ${isEn() ? info.nameEn : info.namePt}`,
+      name: `${uiIcon("sparkle", { size: 14 })} ${info.symbol} — ${isEn() ? info.nameEn : info.namePt}`,
       short_symbol: info.shortSymbol,
       description: `${isEn() ? "Built chord" : "Acorde construído"} (${info.degrees.join(" – ")}).`,
       traditional_root_q: rootQ,
@@ -118,7 +119,7 @@ export function createChordBuilderController(deps) {
     deps.onApplyBuiltChord?.(id, rootQ);
     showToast(
       isEn() ? `Projected on Oud: ${info.symbol}` : `Projetado no Oud: ${info.symbol}`,
-      { type: "success", icon: "🪕", durationMs: 1800 }
+      { type: "success", icon: "oud", durationMs: 1800 }
     );
   }
 
@@ -178,7 +179,7 @@ export function createChordBuilderController(deps) {
             <div class="sa-saved-tuning-row">
               <span><strong>${c.name}</strong> <small style="color:var(--text-muted);">(${(c.degrees || []).join("–")})</small></span>
               <span style="display:flex; gap:4px;">
-                <button type="button" class="sa-mini-chip" data-cb-load="${c.id}">🪕 ${en ? "Use" : "Usar"}</button>
+                <button type="button" class="sa-mini-chip" data-cb-load="${c.id}">${uiIcon("oud", { size: 14 })} ${en ? "Use" : "Usar"}</button>
                 <button type="button" class="sa-mini-chip" data-cb-del="${c.id}" aria-label="${en ? "Delete" : "Excluir"}">✕</button>
               </span>
             </div>
@@ -188,7 +189,7 @@ export function createChordBuilderController(deps) {
       modal.innerHTML = `
         <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Chord Builder" : "Construtor de Acordes"}">
           <div class="sa-modal-header">
-            <h3>🎹 ${en ? "Chord Builder" : "Construtor de Acordes"}</h3>
+            <h3>${uiIcon("chords", { size: 14 })} ${en ? "Chord Builder" : "Construtor de Acordes"}</h3>
             <button type="button" class="sa-modal-close" id="sa-cb-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
           </div>
           <div class="sa-modal-body">
@@ -233,12 +234,12 @@ export function createChordBuilderController(deps) {
 
             <div class="sa-dulab-controls" style="margin-top:12px;">
               <div class="sa-cr-speeds">
-                <button type="button" id="sa-cb-strum" class="sa-pill-btn">🔊 ${en ? "Strum" : "Rasguear"}</button>
-                <button type="button" id="sa-cb-arp" class="sa-pill-btn">🎵 ${en ? "Arpeggiate" : "Arpejar"}</button>
+                <button type="button" id="sa-cb-strum" class="sa-pill-btn">${uiIcon("volume", { size: 14 })} ${en ? "Strum" : "Rasguear"}</button>
+                <button type="button" id="sa-cb-arp" class="sa-pill-btn">${uiIcon("note", { size: 14 })} ${en ? "Arpeggiate" : "Arpejar"}</button>
               </div>
               <div class="sa-cr-speeds">
-                <button type="button" id="sa-cb-save" class="sa-pill-btn">💾 ${en ? "Save to Dictionary" : "Salvar no Dicionário"}</button>
-                <button type="button" id="sa-cb-project" class="sa-pill-btn is-active">🪕 ${en ? "Project on Oud" : "Projetar no Oud"}</button>
+                <button type="button" id="sa-cb-save" class="sa-pill-btn">${uiIcon("save", { size: 14 })} ${en ? "Save to Dictionary" : "Salvar no Dicionário"}</button>
+                <button type="button" id="sa-cb-project" class="sa-pill-btn is-active">${uiIcon("oud", { size: 14 })} ${en ? "Project on Oud" : "Projetar no Oud"}</button>
               </div>
             </div>
 
@@ -294,7 +295,7 @@ export function createChordBuilderController(deps) {
         const id = `chord_custom_${Date.now().toString(36)}`;
         const rec = {
           id,
-          name: `✦ ${info.symbol} — ${en ? info.nameEn : info.namePt}`,
+          name: `${uiIcon("sparkle", { size: 14 })} ${info.symbol} — ${en ? info.nameEn : info.namePt}`,
           short_symbol: info.shortSymbol,
           description: `${en ? "Custom chord" : "Acorde personalizado"} (${info.degrees.join(" – ")}).`,
           traditional_root_q: rootQ,
@@ -306,7 +307,7 @@ export function createChordBuilderController(deps) {
         };
         saveCustomChordRecord(rec);
         syncCustomChordsIntoDb(deps.DB);
-        showToast(en ? `Saved: ${info.symbol}` : `Acorde salvo no dicionário: ${info.symbol}`, { type: "success", icon: "💾", durationMs: 1800 });
+        showToast(en ? `Saved: ${info.symbol}` : `Acorde salvo no dicionário: ${info.symbol}`, { type: "success", icon: "save", durationMs: 1800 });
         render();
       });
       modal.querySelectorAll("[data-cb-load]").forEach((b) => {

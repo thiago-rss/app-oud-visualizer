@@ -145,7 +145,7 @@ function renderModulationRadarCard() {
 
   const isEn = state.lang === "en";
   if (radarHeaderEl) {
-    radarHeaderEl.textContent = safeT("symmetryCardTitle", "🧭 Escalas Vizinhas & Modulação", "🧭 Related Scales & Modulation");
+ radarHeaderEl.textContent = safeT("symmetryCardTitle", " Escalas Vizinhas & Modulação", " Related Scales & Modulation");
   }
 
   radarDescEl.textContent = safeT(
@@ -171,7 +171,7 @@ function renderModulationRadarCard() {
           <strong>${modulationOrigin.label}</strong>
         </div>
         <button type="button" class="primary compact-btn" id="btn-return-mod-origin">
-          ${safeT("btnReturnOrigin", "↩ Voltar à Origem", "↩ Return to Origin")}
+ ${safeT("btnReturnOrigin", " Voltar à Origem", " Return to Origin")}
         </button>
       `;
       (originSlotEl || radarListEl).appendChild(originBanner);
@@ -226,10 +226,10 @@ function renderModulationRadarCard() {
       <div class="mod-route-desc">${reasonText}</div>
       <div class="mod-route-actions">
         <button type="button" class="ghost-btn btn-preview-mod">
-          ${safeT("btnPreviewMod", "🔊 Ouvir", "🔊 Preview")}
+ ${safeT("btnPreviewMod", " Ouvir", " Preview")}
         </button>
         <button type="button" class="plum-btn btn-apply-mod">
-          ${safeT("btnApplyMod", "⚡ Modular", "⚡ Modulate")}
+ ${safeT("btnApplyMod", " Modular", " Modulate")}
         </button>
       </div>
     `;
@@ -339,7 +339,7 @@ function updateInfoPanel() {
       sayrBox.style.display = "flex";
       sayrBox.innerHTML = `
         <div>
-          <strong style="color:var(--plum);">✨ ${phrase.title}</strong>
+ <strong style="color:var(--plum);"> ${phrase.title}</strong>
           <div style="margin-top:3px; color:var(--text-muted);">${phrase.summary}</div>
           <div style="margin-top:4px; font-size:0.76rem; color:var(--accent);"><strong>${t(state.lang, "pillNotes")}:</strong> ${phraseNotes}</div>
         </div>
@@ -541,13 +541,13 @@ function syncCommandBarSummaries() {
   const btnZenDrone = document.getElementById("btn-zen-drone");
   if (btnZenDrone) {
     btnZenDrone.classList.toggle("active-toggle", state.droneActive);
-    btnZenDrone.textContent = state.droneActive ? `🔊 Drone: ${rootName}` : "🔊 Drone: OFF";
+ btnZenDrone.textContent = state.droneActive ? ` Drone: ${rootName}` : " Drone: OFF";
   }
 
   const btnZenIqa = document.getElementById("btn-zen-iqa");
   if (btnZenIqa) {
     btnZenIqa.classList.toggle("active-toggle", isIqaPlaying);
-    btnZenIqa.textContent = isIqaPlaying ? "⏹ Ritmo" : "▶ Ritmo";
+ btnZenIqa.textContent = isIqaPlaying ? " Ritmo" : "▶ Ritmo";
   }
 
   const btnZenExit = document.getElementById("btn-zen-exit");
@@ -557,7 +557,7 @@ function syncCommandBarSummaries() {
 
   const btnInstall = document.getElementById("btn-install-pwa");
   if (btnInstall) {
-    btnInstall.textContent = state.lang === "en" ? "📲 Install App" : "📲 Instalar App";
+ btnInstall.textContent = state.lang === "en" ? " Install App" : " Instalar App";
   }
 }
 

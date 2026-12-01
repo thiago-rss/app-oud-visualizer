@@ -1,7 +1,8 @@
 import { STUDIO_THEMES } from "../core/themes.js";
 // @ts-check
+import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
- * Paleta de Comandos (⌘K / Ctrl+K / /), Modal de Atalhos (?) e
+ * Paleta de Comandos (K / Ctrl+K / /), Modal de Atalhos (?) e
  * Mini-Dock Global de Transporte de Áudio (Esc = Parar Tudo / Panic)
  * Migrado dos conceitos do String Atlas v7.8–v8.10 para o App Oud Visualizer (v3.10.0).
  */
@@ -25,7 +26,7 @@ function escHtml(str) {
 }
 
 /**
- * Cria e conecta a Paleta de Comandos (⌘K), Modal de Atalhos (?) e Mini-Dock de Áudio.
+ * Cria e conecta a Paleta de Comandos (K), Modal de Atalhos (?) e Mini-Dock de Áudio.
  * @param {any} deps
  */
 export function createCommandPaletteController(deps) {
@@ -56,7 +57,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_stop_all",
         category: catAct,
-        icon: "⏹",
+        icon: "stop",
         title: en ? "Stop All Audio (Panic)" : "Parar Todo Áudio (Panic)",
         subtitle: "Esc",
         keywords: "stop parar silencio mute panic drone iqa",
@@ -65,7 +66,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_toggle_drone",
         category: catAct,
-        icon: "🔊",
+        icon: "volume",
         title: en ? "Toggle Drone (Qarar)" : "Alternar Drone (Qarar)",
         subtitle: "D",
         keywords: "drone pedal qarar tonica",
@@ -74,7 +75,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_toggle_iqa",
         category: catAct,
-        icon: "🥁",
+        icon: "rhythm",
         title: en ? "Start / Stop Rhythm (Iqa')" : "Ligar / Parar Ritmo (Iqa')",
         subtitle: "R",
         keywords: "ritmo iqa darbuka riq percussion",
@@ -83,7 +84,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_toggle_mic",
         category: catAct,
-        icon: "🎙",
+        icon: "mic",
         title: en ? "Toggle Live Mic / Line Tuner" : "Ligar / Parar Mic / Linha (Afinador)",
         subtitle: "L",
         keywords: "mic microfone linha di interface afinador tuner strobe estrobo",
@@ -92,7 +93,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_toggle_theme",
         category: catAct,
-        icon: "🌗",
+        icon: "contrast",
         title: en ? "Switch Theme (Layl Dark / Nahar Light)" : "Alternar Tema (Layl Escuro / Nahar Claro)",
         subtitle: "Layl ↔ Nahar",
         keywords: "tema claro escuro dark light layl nahar pergaminho",
@@ -101,7 +102,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_toggle_timbre",
         category: catAct,
-        icon: "🎻",
+        icon: "oud",
         title: en ? "Switch Oud Tone (Syrian / Egyptian)" : "Alternar Timbre do Oud (Sírio / Egípcio)",
         subtitle: en ? "Dry vs. Warm" : "Seco vs. Encorpado",
         keywords: "timbre som sirio egipcio syrian egyptian karplus",
@@ -110,7 +111,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_toggle_zen",
         category: catAct,
-        icon: "🪷",
+        icon: "zen",
         title: en ? "Toggle Immersive Mode (Zen Stage)" : "Alternar Modo Imersivo (Zen Stage)",
         subtitle: "F",
         keywords: "zen imersivo palco fullscreen foco",
@@ -119,7 +120,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_export_png",
         category: catAct,
-        icon: "🖼",
+        icon: "image",
         title: en ? "Export Fingerboard Plate (PNG 2× Retina)" : "Exportar Prancha do Braço (PNG 2× Retina)",
         subtitle: "PNG 2×",
         keywords: "exportar prancha imagem png foto download",
@@ -128,7 +129,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_export_svg",
         category: catAct,
-        icon: "📐",
+        icon: "regions",
         title: en ? "Export Fingerboard Plate (Vector SVG)" : "Exportar Prancha do Braço (SVG Vetorial)",
         subtitle: "SVG",
         keywords: "exportar prancha vetor svg download",
@@ -137,7 +138,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_snapshots",
         category: catAct,
-        icon: "💾",
+        icon: "save",
         title: en ? "Session Snapshots & JSON Backup" : "Snapshots de Sessão & Backup .json",
         subtitle: "JSON",
         keywords: "snapshot sessao backup json salvar restaurar",
@@ -146,7 +147,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_melograph_rec",
         category: catAct,
-        icon: "📈",
+        icon: "melograph",
         title: en ? "Start / Pause Taqsim X-Ray & Melograph" : "Gravar / Pausar Raio-X de Taqsim & Melógrafo",
         subtitle: "YIN · Heatmap",
         keywords: "melografo raio x taqsim heatmap intonacao cents gravar",
@@ -155,7 +156,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_warmup_10m",
         category: catAct,
-        icon: "⏱",
+        icon: "timer",
         title: en ? "Start / Stop 10-Min Guided Practice Routine" : "Iniciar / Parar Rotina de Aquecimento (10 min)",
         subtitle: "3m + 4m + 3m",
         keywords: "aquecimento warmup rotina 10 min estudo guia licao",
@@ -164,7 +165,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_chord_builder",
         category: catAct,
-        icon: "🎹",
+        icon: "chords",
         title: en ? "Open 24-TET Chord Builder" : "Abrir Construtor de Acordes 24-TET",
         subtitle: en ? "Build custom 12-TET & microtonal chords and project on Oud" : "Monte acordes 12-TET e microtonais e projete no braço do Oud",
         keywords: "acorde chord builder construir montar voicing microtonal",
@@ -173,7 +174,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_export_musicxml",
         category: catAct,
-        icon: "📄",
+        icon: "file",
         title: en ? "Export 24-TET Score (.musicxml)" : "Exportar Partitura 24-TET (.musicxml)",
         subtitle: en ? "Quarter-tone notation (<alter> ±0.5) for MuseScore/Dorico" : "Notação em quartos de tom (<alter> ±0.5) para MuseScore/Dorico",
         keywords: "musicxml xml score partitura musescore dorico microtonal 24tet",
@@ -182,7 +183,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_export_midi24",
         category: catAct,
-        icon: "🎹",
+        icon: "chords",
         title: en ? "Export Microtonal 24-TET MIDI (.mid)" : "Exportar MIDI Microtonal 24-TET (.mid)",
         subtitle: en ? "With 14-bit Pitch Bend (±50¢) for DAWs" : "Com Pitch Bend 14-bit (±50¢) para DAWs",
         keywords: "midi mid export exportar daw microtonal pitch bend",
@@ -191,7 +192,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_ear_trainer",
         category: catAct,
-        icon: "🎧",
+        icon: "headphones",
         title: en ? "Open 24-TET Ear Training Lab" : "Abrir Treinador Auditivo 24-TET",
         subtitle: "b3 · 3- · 3 · Ajnas",
         keywords: "ear ouvido treino auditivo terca neutra sikah bayati hijaz rast",
@@ -200,7 +201,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_custom_tunings",
         category: catAct,
-        icon: "✦",
+        icon: "sparkle",
         title: en ? "Manage Saved Custom Tunings (Scordaturas)" : "Gerenciar Afinações Customizadas Salvas",
         subtitle: "6 ordens · 24-TET",
         keywords: "scordatura afinacao custom salvar tuning",
@@ -245,7 +246,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_wf_tuning",
         category: catAct,
-        icon: "🪕",
+        icon: "oud",
         title: en ? "Studio Profile: Tuning & Luthier" : "Perfil de Estúdio: Afinação & Luthieria",
         subtitle: en ? "6-Course Tuner + Clean Free Neck" : "Afinador 6 Ordens + Espelho Livre",
         keywords: "perfil studio afinacao luthieria tuner",
@@ -254,7 +255,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_wf_taqsim",
         category: catAct,
-        icon: "🎶",
+        icon: "dulab",
         title: en ? "Studio Profile: Improvisation / Taqsim" : "Perfil de Estúdio: Improviso / Taqsim",
         subtitle: en ? "Position Clarity + Sayr Staff + Theory" : "Posição + Pauta Sayr + Teoria",
         keywords: "perfil studio improviso taqsim sayr",
@@ -263,7 +264,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_wf_rhythm",
         category: catAct,
-        icon: "🥁",
+        icon: "rhythm",
         title: en ? "Studio Profile: Rhythm & Ear Training" : "Perfil de Estúdio: Ritmo & Ouvido",
         subtitle: en ? "1st Octave + Positions + Study Guide" : "1ª Oitava + Posições + Guia",
         keywords: "perfil studio ritmo iqa ouvido ear",
@@ -272,7 +273,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_wf_zen",
         category: catAct,
-        icon: "🪷",
+        icon: "zen",
         title: en ? "Studio Profile: Stage / Zen Focus" : "Perfil de Estúdio: Palco / Zen",
         subtitle: en ? "Position Clarity + Zen Stage (F)" : "Posição + Modo Imersivo (F)",
         keywords: "perfil studio palco stage zen foco",
@@ -281,7 +282,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_scala_53tet",
         category: catAct,
-        icon: "🎼",
+        icon: "staff",
         title: en ? "Historical Tuning: 53-TET Ottoman / Scala (.scl)" : "Entonação Histórica: 53-TET Otomano / Scala (.scl)",
         subtitle: en ? "Switch koma tuning, Zalzal 11/9 or import .scl" : "Alternar 53-TET (komas), Zalzal 11/9 ou importar .scl",
         keywords: "53tet 53-tet koma otomano turco scala scl entonacao microtonal temperamento",
@@ -290,7 +291,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_modal_diff",
         category: catAct,
-        icon: "⚖️",
+        icon: "scaleBalance",
         title: en ? "Modal Lab: Visual Maqam Diff (A vs B)" : "Laboratório Modal: Comparador Visual (Diff A vs B)",
         subtitle: en ? "Compare 2 Maqamat on the same tonic" : "Sobrepor 2 Maqamat na mesma tônica",
         keywords: "diff comparador comparar maqam contraste lab laboratorio",
@@ -308,7 +309,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_tap_tempo",
         category: catAct,
-        icon: "⏱",
+        icon: "timer",
         title: en ? "Tap Tempo (Set BPM by Tapping)" : "Tap Tempo (Definir BPM por Toque)",
         subtitle: en ? "Tap repeatedly to set active Iqa' / Studio BPM" : "Toque repetidamente para ajustar o BPM do estúdio",
         keywords: "tap tempo bpm andamento ritmo iqa velocidade",
@@ -317,7 +318,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_dulab_studio",
         category: catAct,
-        icon: "🎵",
+        icon: "note",
         title: en ? "Dulab Loop Studio (with Risha ↓/↑)" : "Estúdio de Dulab em Loop (com Risha ↓/↑)",
         subtitle: en ? "Classic Rast, Bayati, Hijaz, Nahawand, Kurd, Huzam" : "Rast, Bayati, Hijaz, Nahawand, Kurd e Huzam",
         keywords: "dulab repertorio loop risha frase classico",
@@ -326,7 +327,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_motif_recorder",
         category: catAct,
-        icon: "⏺",
+        icon: "record",
         title: en ? "Motif Recorder & Phrase Looper" : "Gravador & Sequenciador de Frases no Braço",
         subtitle: en ? "Record jewels on neck, loop over Iqa' & share #mot" : "Gravar joias no braço, loop sobre Iqa' e link #mot",
         keywords: "gravar gravador motivo frase sequenciador loop recorder",
@@ -335,7 +336,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_modal_builder",
         category: catAct,
-        icon: "🧩",
+        icon: "puzzle",
         title: en ? "Modal Lab: Jins + Jins Builder" : "Laboratório Modal: Construtor Jins + Jins",
         subtitle: en ? "Combine Lower Jins + Ghammaz + Upper Jins" : "Combinar 1º Jins + Pivô + 2º Jins",
         keywords: "construtor builder jins maqam custom criar lab laboratorio",
@@ -344,7 +345,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_onboarding",
         category: catAct,
-        icon: "✨",
+        icon: "sparkle",
         title: en ? "Quick Tour (3-Step Onboarding)" : "Tour Rápido (Guia Inicial em 3 Passos)",
         subtitle: en ? "Interactive neck, Live 24-TET & Study Guide" : "Braço Vivo, Escuta 24-TET e Guia de Estudos",
         keywords: "tour onboarding inicio guia introducao ajuda welcome",
@@ -353,7 +354,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_diagnostics",
         category: catAct,
-        icon: "🩺",
+        icon: "diagnostics",
         title: en ? "Studio Diagnostics (Audio / PWA / Frame Budget)" : "Diagnóstico do Estúdio (Áudio / PWA / Performance)",
         subtitle: en ? "Latency, AudioContext, Service Worker & Storage" : "Latência, AudioContext, Cache SW e Armazenamento",
         keywords: "diagnostico diagnostics audio latencia pwa cache performance fps",
@@ -362,7 +363,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_shortcuts",
         category: catAct,
-        icon: "⌨",
+        icon: "keyboard",
         title: en ? "Open Keyboard Shortcuts Guide" : "Abrir Guia de Atalhos de Teclado",
         subtitle: "?",
         keywords: "atalhos shortcuts teclado ajuda help",
@@ -374,7 +375,7 @@ export function createCommandPaletteController(deps) {
       list.push({
         id: `maqam_${m.id}`,
         category: "Maqam",
-        icon: "🎼",
+        icon: "staff",
         title: m.name,
         subtitle: m.lower_jins ? `${m.lower_jins}` : "Maqam 24-TET",
         keywords: `maqam ${m.id} ${m.lower_jins || ""} ${m.description || ""}`,
@@ -386,7 +387,7 @@ export function createCommandPaletteController(deps) {
       list.push({
         id: `jins_${j.id}`,
         category: "Jins",
-        icon: "🧩",
+        icon: "puzzle",
         title: j.name,
         subtitle: "Jins 24-TET",
         keywords: `jins ajnas ${j.id} ${j.description || ""}`,
@@ -398,7 +399,7 @@ export function createCommandPaletteController(deps) {
       list.push({
         id: `scale_${s.id}`,
         category: en ? "Scales & Modes" : "Escalas & Modos",
-        icon: "🌐",
+        icon: "globe",
         title: s.name,
         subtitle: s.bridge_text || "Scale",
         keywords: `escala scale modo mode ${s.id} ${s.bridge_text || ""} ${s.description || ""}`,
@@ -425,7 +426,7 @@ export function createCommandPaletteController(deps) {
       list.push({
         id: `tuning_${tu.id}`,
         category: en ? "Tunings (Mizan)" : "Afinações (Mizan)",
-        icon: tu.isCustom ? "✦" : "🪕",
+        icon: tu.isCustom ? "" : "",
         title: tu.name,
         subtitle: courseStr,
         keywords: `afinacao tuning mizan scordatura ${tu.id} ${courseStr}`,
@@ -437,7 +438,7 @@ export function createCommandPaletteController(deps) {
       list.push({
         id: `iqa_${iq.id}`,
         category: en ? "Rhythms (Iqa'at)" : "Ritmos (Iqa'at)",
-        icon: "🥁",
+        icon: "rhythm",
         title: iq.name,
         subtitle: iq.default_bpm ? `${iq.default_bpm} BPM` : "Iqa'",
         keywords: `ritmo iqa iqaat groove ${iq.id}`,
@@ -454,7 +455,7 @@ export function createCommandPaletteController(deps) {
       list.push({
         id: `lesson_${les.id}`,
         category: en ? "Study Guide" : "Guia de Estudos",
-        icon: "🎓",
+        icon: "study",
         title,
         subtitle: sub,
         keywords: `licao lesson aula estudo capitulo ${idx + 1} ${les.id} ${les.summary || ""}`,
@@ -468,7 +469,7 @@ export function createCommandPaletteController(deps) {
       list.push({
         id: `gloss_${g.id || term}`,
         category: en ? "Glossary" : "Glossário",
-        icon: "📖",
+        icon: "book",
         title: term,
         subtitle: g.arabic || g.category || "Al-Mu'jam",
         keywords: `glossario glossary termo ${term} ${g.arabic || ""} ${g.category || ""}`,
@@ -484,7 +485,7 @@ export function createCommandPaletteController(deps) {
     updateAudioTransportDock();
     showToast(
       isEn() ? "All audio stopped (Esc)" : "Todo áudio interrompido (Esc)",
-      { type: "info", icon: "⏹", durationMs: 1800 }
+      { type: "info", icon: "stop", durationMs: 1800 }
     );
   }
 
@@ -506,7 +507,7 @@ export function createCommandPaletteController(deps) {
     root.innerHTML = `
       <div class="sa-palette-card" role="dialog" aria-modal="true" aria-label="${en ? "Command Palette" : "Paleta de Comandos"}">
         <div class="sa-palette-input-row">
-          <span class="sa-palette-search-icon" aria-hidden="true">⌘</span>
+          <span class="sa-palette-search-icon" aria-hidden="true"></span>
           <input
             type="text"
             id="sa-palette-input"
@@ -520,7 +521,7 @@ export function createCommandPaletteController(deps) {
         <div id="sa-palette-results" class="sa-palette-results" role="listbox"></div>
         <div class="sa-palette-footer">
           <span><kbd class="sa-kbd">↑↓</kbd> ${en ? "navigate" : "navegar"}</span>
-          <span><kbd class="sa-kbd">↵</kbd> ${en ? "run" : "aplicar"}</span>
+ <span><kbd class="sa-kbd"></kbd> ${en ? "run" : "aplicar"}</span>
           <span><kbd class="sa-kbd">?</kbd> ${en ? "shortcuts" : "atalhos"}</span>
         </div>
       </div>
@@ -655,7 +656,7 @@ export function createCommandPaletteController(deps) {
 
     const en = isEn();
     const rows = [
-      ["⌘K / Ctrl+K / /", en ? "Open Command Palette (search everything)" : "Abrir Paleta de Comandos (busca rápida)"],
+      ["K / Ctrl+K / /", en ? "Open Command Palette (search everything)" : "Abrir Paleta de Comandos (busca rápida)"],
       ["?", en ? "Open / Close Keyboard Shortcuts" : "Abrir / Fechar Guia de Atalhos"],
       ["Esc", en ? "Close modal or Stop All Audio (Panic)" : "Fechar modal ou Parar Todo Áudio (Panic)"],
       ["Space", en ? "Play active scale / structure" : "Tocar escala / estrutura ativa"],
@@ -679,7 +680,7 @@ export function createCommandPaletteController(deps) {
     modal.innerHTML = `
       <div class="sa-modal-card sa-shortcuts-card" role="dialog" aria-modal="true" aria-label="${en ? "Keyboard Shortcuts" : "Atalhos de Teclado"}">
         <div class="sa-modal-header">
-          <h3>⌨ ${en ? "Studio Keyboard Shortcuts" : "Atalhos de Teclado do Estúdio"}</h3>
+          <h3> ${en ? "Studio Keyboard Shortcuts" : "Atalhos de Teclado do Estúdio"}</h3>
           <button type="button" id="sa-close-shortcuts" class="sa-mini-chip">✕</button>
         </div>
         <div class="sa-shortcuts-list">${rowsHtml}</div>
@@ -720,10 +721,10 @@ export function createCommandPaletteController(deps) {
     const en = isEn();
     const badges = [];
     if (act.drone) {
-      badges.push(`<button type="button" class="sa-dock-pill is-on" data-dock-act="drone">🔊 Drone</button>`);
+      badges.push(`<button type="button" class="sa-dock-pill is-on" data-dock-act="drone"> Drone</button>`);
     }
     if (act.iqa) {
-      badges.push(`<button type="button" class="sa-dock-pill is-on" data-dock-act="iqa">🥁 Iqa'</button>`);
+      badges.push(`<button type="button" class="sa-dock-pill is-on" data-dock-act="iqa"> Iqa'</button>`);
     }
     if (act.mic) {
       badges.push(`<button type="button" class="sa-dock-pill is-live" data-dock-act="mic">● ${en ? "Live" : "Escuta"}</button>`);
@@ -733,7 +734,7 @@ export function createCommandPaletteController(deps) {
     dock.innerHTML = `
       <div class="sa-dock-pills">${badges.join("")}</div>
       <button type="button" class="sa-dock-panic" id="sa-dock-panic-btn" title="Esc">
-        ⏹ ${en ? "Stop All" : "Parar Tudo"} <kbd class="sa-kbd">Esc</kbd>
+         ${en ? "Stop All" : "Parar Tudo"} <kbd class="sa-kbd">Esc</kbd>
       </button>
     `;
 

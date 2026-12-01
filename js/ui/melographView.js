@@ -1,4 +1,5 @@
 // @ts-check
+import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
  * Melógrafo ao Vivo & Raio-X de Taqsim (v3.17.0)
  * Inspirado no String Atlas: analisa a performance em tempo real via detector YIN,
@@ -75,7 +76,7 @@ export function createMelographController(deps) {
         isEn()
           ? "Pitch graph recording started — play on your Oud!"
           : "Gráfico de afinação gravando — toque no seu Oud!",
-        { type: "success", icon: "📈", durationMs: 1900 }
+        { type: "success", icon: "melograph", durationMs: 1900 }
       );
     } else {
       recording = false;
@@ -98,7 +99,7 @@ export function createMelographController(deps) {
     const csv = formatMelographCsv(samples);
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
     triggerTextDownload(csv, "text/csv;charset=utf-8", `oud-melograph-${stamp}.csv`);
-    showToast(isEn() ? "Melograph CSV exported" : "Melógrafo exportado em .csv!", { type: "success", icon: "⬇", durationMs: 1800 });
+    showToast(isEn() ? "Melograph CSV exported" : "Melógrafo exportado em .csv!", { type: "success", icon: "", durationMs: 1800 });
   }
 
   function exportJson() {
@@ -129,7 +130,7 @@ export function createMelographController(deps) {
     };
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
     triggerTextDownload(JSON.stringify(payload, null, 2), "application/json;charset=utf-8", `oud-melograph-${stamp}.json`);
-    showToast(isEn() ? "Melograph JSON exported" : "Melógrafo exportado em .json!", { type: "success", icon: "⬇", durationMs: 1800 });
+    showToast(isEn() ? "Melograph JSON exported" : "Melógrafo exportado em .json!", { type: "success", icon: "", durationMs: 1800 });
   }
 
   function clearSession() {
@@ -270,7 +271,7 @@ export function createMelographController(deps) {
     bar.innerHTML = `
       <div class="sa-melo-header">
         <div class="sa-melo-title-group">
-          <span class="sa-toolbar-label">📈 ${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</span>
+          <span class="sa-toolbar-label">${uiIcon("melograph", { size: 14 })} ${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</span>
           <span class="sa-melo-metrics">
             ${en ? "Samples" : "Amostras"}: <strong>${totalHits}</strong> ·
             ${en ? "In-tune" : "Na afinação"}: <strong>${accPct}%</strong> ·
@@ -282,9 +283,9 @@ export function createMelographController(deps) {
           <button type="button" id="sa-btn-melo-rec" class="sa-mini-chip ${recording ? "is-active" : ""}">
             ${recording ? (en ? "■ Stop X-Ray" : "■ Pausar Raio-X") : (en ? "● Record X-Ray" : "● Gravar Raio-X")}
           </button>
-          <button type="button" id="sa-btn-melo-csv" class="sa-mini-chip" title="${en ? "Export samples as CSV" : "Exportar amostras em CSV"}">⬇ CSV</button>
-          <button type="button" id="sa-btn-melo-json" class="sa-mini-chip" title="${en ? "Export full report as JSON" : "Exportar relatório JSON"}">⬇ JSON</button>
-          <button type="button" id="sa-btn-melo-clear" class="sa-mini-chip" title="${en ? "Clear samples" : "Limpar amostras"}">🗑</button>
+          <button type="button" id="sa-btn-melo-csv" class="sa-mini-chip" title="${en ? "Export samples as CSV" : "Exportar amostras em CSV"}">${uiIcon("download", { size: 14 })} CSV</button>
+          <button type="button" id="sa-btn-melo-json" class="sa-mini-chip" title="${en ? "Export full report as JSON" : "Exportar relatório JSON"}">${uiIcon("download", { size: 14 })} JSON</button>
+          <button type="button" id="sa-btn-melo-clear" class="sa-mini-chip" title="${en ? "Clear samples" : "Limpar amostras"}">${uiIcon("trash", { size: 14 })}</button>
           <button type="button" id="sa-btn-melo-hide" class="sa-mini-chip" title="${en ? "Close pitch graph" : "Fechar gráfico"}">✕</button>
         </div>
       </div>

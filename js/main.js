@@ -844,7 +844,7 @@ function handleTapTempoAction() {
     applyStudioBpmValue(res.bpm);
     showToast(
       state.lang === "en" ? `Tap Tempo: ${res.bpm} BPM` : `Tap Tempo: ${res.bpm} BPM`,
-      { type: "info", icon: "🥁", durationMs: 1100 }
+ { type: "info", icon: "", durationMs: 1100 }
     );
   }
 }
@@ -1775,7 +1775,7 @@ function toggleIqaPlayback() {
   } else {
     isIqaPlaying = true;
     if (btnToggleIqa) {
-      btnToggleIqa.textContent = safeT("btnStopIqa", "⏹ Parar Iqa'", "⏹ Stop Iqa'");
+ btnToggleIqa.textContent = safeT("btnStopIqa", " Parar Iqa'", " Stop Iqa'");
       btnToggleIqa.classList.add("active-toggle");
     }
     restartIqaIfPlaying();
@@ -2055,13 +2055,13 @@ function syncSelectionActionButtons() {
 
   if (btnInlineStaff) {
     btnInlineStaff.textContent = state.showStaff
-      ? (state.lang === "en" ? "🎼 Hide Staff" : "🎼 Ocultar Pauta")
-      : (state.lang === "en" ? "🎼 Show Staff" : "🎼 Exibir Pauta");
+ ? (state.lang === "en" ? " Hide Staff" : " Ocultar Pauta")
+ : (state.lang === "en" ? " Show Staff" : " Exibir Pauta");
   }
 
   if (hasSelection && pcQ !== null) {
     const pc = PITCH_CLASSES_24[pcQ];
-    const labelText = `${safeT("btnSetRootFromNote", "🎯 Definir Tônica", "🎯 Set Tonic")}: ${pc.flat} (${pc.arabic})`;
+ const labelText = `${safeT("btnSetRootFromNote", " Definir Tônica", " Set Tonic")}: ${pc.flat} (${pc.arabic})`;
 
     if (btnClearFilter) btnClearFilter.style.display = "inline-flex";
     if (btnSetRoot) {
@@ -2097,7 +2097,7 @@ function syncSelectionActionButtons() {
       const pc = PITCH_CLASSES_24[pcIdx] || PITCH_CLASSES_24[0];
       const octNum = Math.floor(state.anchorAbsQ / 24) + 2;
       const lbl = document.getElementById("octave-bar-label");
-      const titlePrefix = safeT("octaveBarTitle", "📍 Caminho da Tônica:", "📍 Tonic Path:");
+ const titlePrefix = safeT("octaveBarTitle", " Caminho da Tônica:", " Tonic Path:");
       if (lbl) lbl.textContent = `${titlePrefix} ${pc.flat}${octNum} (${pc.arabic})`;
 
       const btnAll = document.getElementById("btn-oct-mode-all");
@@ -2107,11 +2107,11 @@ function syncSelectionActionButtons() {
       const btnPlayOct = document.getElementById("btn-play-octave-path");
 
       if (btnAll) {
-        btnAll.textContent = safeT("btnOctaveAll", "🌐 Todas as Oitavas", "🌐 All Octaves");
+ btnAll.textContent = safeT("btnOctaveAll", " Todas as Oitavas", " All Octaves");
         btnAll.classList.toggle("selected", !state.octavePathOnly);
       }
       if (btnSingle) {
-        btnSingle.textContent = safeT("btnOctaveSingle", "🎯 Caminho 1 Oitava", "🎯 1-Octave Path");
+ btnSingle.textContent = safeT("btnOctaveSingle", " Caminho 1 Oitava", " 1-Octave Path");
         btnSingle.classList.toggle("selected", state.octavePathOnly);
       }
       if (btnAsc) {
@@ -2172,7 +2172,7 @@ function syncControlsWithState() {
 
   const btnPosMap = document.getElementById("btn-pos-map");
   if (btnPosMap) {
-    btnPosMap.textContent = safeT("btnPosMap", "📐 Regiões & Pivôs", "📐 Regions & Pivots");
+ btnPosMap.textContent = safeT("btnPosMap", " Regiões & Pivôs", " Regions & Pivots");
     btnPosMap.classList.toggle("selected", state.showPositionsMap);
   }
 
@@ -2188,7 +2188,7 @@ function syncControlsWithState() {
   const btnPegbox = document.getElementById("btn-toggle-pegbox");
   if (btnPegbox) {
     const isPegboxOn = /** @type {any} */ (state).showPegbox !== false;
-    btnPegbox.textContent = state.lang === "en" ? "🪕 Pegbox (Banjak)" : "🪕 Cabeçote (Banjak)";
+ btnPegbox.textContent = state.lang === "en" ? " Pegbox (Banjak)" : " Cabeçote (Banjak)";
     btnPegbox.classList.toggle("selected", isPegboxOn);
   }
 
@@ -2201,21 +2201,21 @@ function syncControlsWithState() {
   const btnTheme = document.getElementById("btn-theme");
   if (btnTheme) {
     btnTheme.textContent = state.theme === "light"
-      ? safeT("btnThemeDark", "🌙 Tema Escuro", "🌙 Dark Theme")
-      : safeT("btnThemeLight", "☀️ Tema Claro", "☀️ Light Theme");
+ ? safeT("btnThemeDark", " Tema Escuro", " Dark Theme")
+ : safeT("btnThemeLight", " Tema Claro", " Light Theme");
   }
 
   const btnTimbre = document.getElementById("btn-timbre-profile");
   if (btnTimbre) {
     const isEgyptian = getOudTimbreProfile() === "egyptian";
     btnTimbre.textContent = isEgyptian
-      ? (state.lang === "en" ? "🪕 Tone: Egyptian (Warm)" : "🪕 Timbre: Egípcio (Encorpado)")
-      : (state.lang === "en" ? "🪕 Tone: Syrian (Dry)" : "🪕 Timbre: Sírio (Seco)");
+ ? (state.lang === "en" ? " Tone: Egyptian (Warm)" : " Timbre: Egípcio (Encorpado)")
+ : (state.lang === "en" ? " Tone: Syrian (Dry)" : " Timbre: Sírio (Seco)");
   }
 
   const btnZen = document.getElementById("btn-zen-mode");
   if (btnZen) {
-    btnZen.textContent = state.lang === "en" ? "🪷 Zen Stage (F)" : "🪷 Modo Imersivo (F)";
+ btnZen.textContent = state.lang === "en" ? " Zen Stage (F)" : " Modo Imersivo (F)";
     btnZen.classList.toggle("selected", isZenMode);
   }
 
@@ -2246,7 +2246,7 @@ function syncControlsWithState() {
 
   const btnLang = document.getElementById("btn-lang");
   if (btnLang) {
-    btnLang.textContent = state.lang === "en" ? "🌐 Language: EN → PT" : "🌐 Idioma: PT → EN";
+ btnLang.textContent = state.lang === "en" ? " Language: EN → PT" : " Idioma: PT → EN";
   }
 
   const btnToggleIqa = document.getElementById("btn-toggle-iqa");
@@ -3297,7 +3297,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
     installBtn.type = "button";
     installBtn.className = "menu-item-btn";
     installBtn.setAttribute("role", "menuitem");
-    installBtn.textContent = state.lang === "en" ? "📲 Install App" : "📲 Instalar App";
+ installBtn.textContent = state.lang === "en" ? " Install App" : " Instalar App";
     installBtn.addEventListener("click", async () => {
       if (!deferredInstallPrompt) return;
       setActiveHeaderMenu(null);
@@ -3597,7 +3597,7 @@ function ensureStringAtlasBridge() {
       }
       showToast(
         state.lang === "en" ? "Custom Maqam link copied!" : "Link do Maqam customizado copiado!",
-        { type: "success", icon: "🔗", durationMs: 2200 }
+ { type: "success", icon: "", durationMs: 2200 }
       );
     },
     getAudioActivity: () => ({

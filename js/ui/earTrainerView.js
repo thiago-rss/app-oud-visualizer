@@ -1,4 +1,5 @@
 // @ts-check
+import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
  * Treinador Auditivo Modal & Microtonal 24-TET (Ear Training Lab)
  * Migrado dos conceitos do String Atlas (earTrainer.js / earLabView.js) para o App Oud Visualizer (v3.14.0).
@@ -153,7 +154,7 @@ export function createEarTrainerController(deps) {
             ? `You picked "${pickedLbl}" — answer: ${rightLbl}`
             : `Você marcou "${pickedLbl}" — resposta: ${rightLbl}`
         };
-        showToast(lastFeedback.text, { type: "warn", icon: "△", durationMs: 2400 });
+        showToast(lastFeedback.text, { type: "warn", icon: "", durationMs: 2400 });
       }
     }
     renderModal();
@@ -260,13 +261,13 @@ export function createEarTrainerController(deps) {
     modal.innerHTML = `
       <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${en ? "Ear Trainer" : "Treino de Ouvido"}">
         <div class="sa-modal-header">
-          <h3>🎧 ${en ? "Ear Trainer" : "Treino de Ouvido"}</h3>
+          <h3>${uiIcon("headphones", { size: 14 })} ${en ? "Ear Trainer" : "Treino de Ouvido"}</h3>
           <button type="button" id="sa-close-ear-modal" class="sa-mini-chip">✕</button>
         </div>
 
         <div class="sa-ear-stats-bar">
           <span>${en ? "Score" : "Pontuação"}: <strong>${scoreCorrect}/${scoreTotal}</strong> (${accPct}%)</span>
-          <span>🔥 ${en ? "Streak" : "Sequência"}: <strong>${streak}</strong></span>
+          <span>${uiIcon("flame", { size: 14 })} ${en ? "Streak" : "Sequência"}: <strong>${streak}</strong></span>
           <span>${en ? "Root Note" : "Nota Base"}: <strong>${rootName}</strong></span>
         </div>
 
@@ -278,14 +279,14 @@ export function createEarTrainerController(deps) {
 
           <div class="sa-export-btn-row">
             <button type="button" id="sa-ear-play-btn" class="sa-pill-btn is-active">▶ ${en ? "Play Prompt" : "Ouvir Pergunta"}</button>
-            <button type="button" id="sa-ear-next-btn" class="sa-pill-btn">↻ ${en ? "Next & Play" : "Próxima e Ouvir"}</button>
+            <button type="button" id="sa-ear-next-btn" class="sa-pill-btn">${uiIcon("refresh", { size: 14 })} ${en ? "Next & Play" : "Próxima e Ouvir"}</button>
             <button type="button" id="sa-ear-yin-toggle" class="sa-pill-btn ${oudAnswerMode ? "is-active" : ""}" aria-pressed="${oudAnswerMode ? "true" : "false"}">
-              🎙 ${oudAnswerMode ? (en ? "Oud Listener: ON" : "Escuta no Oud: ATIVA") : (en ? "Answer on Oud" : "Responder no Oud")}
+              ${uiIcon("mic", { size: 14 })} ${oudAnswerMode ? (en ? "Oud Listener: ON" : "Escuta no Oud: ATIVA") : (en ? "Answer on Oud" : "Responder no Oud")}
             </button>
           </div>
           ${oudAnswerMode ? `
             <div class="sa-ear-live-bar">
-              <span>🎙 ${en ? "Play the matching interval/Jins on your Oud..." : "Toque no Oud o intervalo/Jins ouvido..."}</span>
+              <span>${uiIcon("mic", { size: 14 })} ${en ? "Play the matching interval/Jins on your Oud..." : "Toque no Oud o intervalo/Jins ouvido..."}</span>
               <strong id="sa-ear-live-readout">${lastLiveNoteLabel || "—"}</strong>
             </div>
           ` : ""}
@@ -320,7 +321,7 @@ export function createEarTrainerController(deps) {
         deps.onEnsureLivePitch?.();
         showToast(
           en ? "Oud answer mode ON — play what you hear on your Oud!" : "Escuta ativa — toque a resposta no seu Oud!",
-          { type: "success", icon: "🎙", durationMs: 2200 }
+          { type: "success", icon: "mic", durationMs: 2200 }
         );
       }
       renderModal();

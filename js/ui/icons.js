@@ -50,6 +50,37 @@ export function uiIcon(name, options = {}) {
  * Hidrata placeholders estáticos `[data-ui-icon]` dentro de um contêiner DOM.
  * @param {ParentNode | null} [rootNode]
  */
+
+/**
+ * Monta HTML seguro com ícone SVG + rótulo escapado.
+ * @param {string} iconName
+ * @param {string} label
+ * @param {number} [size=15]
+ * @returns {string}
+ */
+export function iconLabelHtml(iconName, label, size = 15) {
+  const svg = uiIcon(iconName, { size });
+  const safeText = String(label ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+  return svg ? `${svg}<span>${safeText}</span>` : safeText;
+}
+
+/**
+ * Atualiza um elemento HTML com ícone SVG + texto seguro.
+ * @param {Element | null | undefined} el
+ * @param {string} iconName
+ * @param {string} label
+ * @param {number} [size=15]
+ */
+export function setIconButtonContent(el, iconName, label, size = 15) {
+  if (!el) return;
+  el.innerHTML = iconLabelHtml(iconName, label, size);
+}
+
 export function hydrateStaticIcons(rootNode = typeof document !== "undefined" ? document : null) {
   if (!rootNode || typeof rootNode.querySelectorAll !== "function") return 0;
   let count = 0;

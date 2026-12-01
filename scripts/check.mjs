@@ -786,7 +786,46 @@ async function runAestheticsAndContrastGuards() {
 }
 
 await runSecurityAndArchitectureGuards();
+
+// 10. Auditoria Zero-Emoji na Interface do Usuário (v4.8.1)
+async function runZeroEmojiUiAudit() {
+  console.log("\n=== 10. Auditoria Zero-Emoji na Interface do Usuário (v4.8.1) ===");
+  const emojiRe = /[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2190}-\u{21FF}\u{06DE}]\uFE0F?/gu;
+  const notationAllow = new Set(["↑", "↓", "←", "→", "↔", "⇄", "▾", "▸", "▴", "◂", "●", "○", "♭", "♯", "♮", "✓", "✕", "▶"]);
+
+  const targets = [
+    path.join(ROOT, "index.html"),
+    path.join(ROOT, "js/main.js"),
+    path.join(ROOT, "js/core/i18n.js"),
+    path.join(ROOT, "js/core/themes.js"),
+    ...walkJsFiles(path.join(ROOT, "js/ui")),
+  ];
+
+  const leftovers = [];
+  for (const filePath of targets) {
+    if (!fs.existsSync(filePath)) continue;
+    const rel = path.relative(ROOT, filePath);
+    const lines = fs.readFileSync(filePath, "utf8").split("\n");
+    lines.forEach((line, idx) => {
+      const tr = line.trim();
+      if (tr.startsWith("//") || tr.startsWith("*") || tr.startsWith("<!--")) return;
+      const matches = line.match(emojiRe) || [];
+      const bad = matches.filter((m) => !notationAllow.has(m));
+      if (bad.length > 0) {
+        leftovers.push(`${rel}:L${idx + 1} [${bad.join("")}]`);
+      }
+    });
+  }
+
+  if (leftovers.length > 0) {
+    fail(`Emojis pictográficos residuais na UI (${leftovers.length}): ${leftovers.slice(0, 12).join("; ")}`);
+  } else {
+    ok("Auditoria Zero-Emoji aprovada: 0 emojis pictográficos residuais na interface");
+  }
+}
+
 await runAestheticsAndContrastGuards();
+await runZeroEmojiUiAudit();
 
 console.log("");
 if (failures > 0) {

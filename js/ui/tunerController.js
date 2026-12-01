@@ -367,16 +367,16 @@ export function createTunerController(deps) {
       btnMenuTuner.classList.toggle("active-toggle", listeningNow || isBarOpen);
       btnMenuTuner.textContent = listeningNow
         ? (isLine
-          ? (isEn ? "🔌 Line Input: ON" : "🔌 Escuta Linha: ATIVA")
-          : (isEn ? "🎙 Live Tuner: ON" : "🎙 Escuta ao Vivo: ATIVA"))
-        : (isEn ? "🎙 Tuner & Live Pitch" : "🎙 Afinador & Escuta ao Vivo");
+ ? (isEn ? " Line Input: ON" : " Escuta Linha: ATIVA")
+ : (isEn ? " Live Tuner: ON" : " Escuta ao Vivo: ATIVA"))
+ : (isEn ? " Tuner & Live Pitch" : " Afinador & Escuta ao Vivo");
     }
 
     const btnPopoverTuner = document.getElementById("btn-popover-open-tuner");
     if (btnPopoverTuner) {
       btnPopoverTuner.textContent = listeningNow && mode === "TUNER"
-        ? (isEn ? "🎙 Tuner Active" : "🎙 Afinador Ativo")
-        : (isEn ? "🎙 Tune 6 Courses" : "🎙 Afinar 6 Ordens");
+ ? (isEn ? " Tuner Active" : " Afinador Ativo")
+ : (isEn ? " Tune 6 Courses" : " Afinar 6 Ordens");
     }
 
     const lblPopoverTuner = document.querySelector('[data-i18n="lblPopoverTuner"]');
@@ -406,12 +406,12 @@ export function createTunerController(deps) {
       btnMicToggle.className = listeningNow ? "danger-ghost compact-btn" : "primary compact-btn";
       if (listeningNow) {
         btnMicToggle.textContent = isLine
-          ? (isEn ? "⏹ Stop Line" : "⏹ Pausar Linha")
-          : (isEn ? "⏹ Stop Mic" : "⏹ Pausar Microfone");
+ ? (isEn ? " Stop Line" : " Pausar Linha")
+ : (isEn ? " Stop Mic" : " Pausar Microfone");
       } else {
         btnMicToggle.textContent = isLine
-          ? (isEn ? "🔌 Start Line" : "🔌 Ligar Linha")
-          : (isEn ? "🎙 Start Mic" : "🎙 Ligar Microfone");
+ ? (isEn ? " Start Line" : " Ligar Linha")
+ : (isEn ? " Start Mic" : " Ligar Microfone");
       }
     }
 
@@ -420,11 +420,11 @@ export function createTunerController(deps) {
       const btnMode = btn.dataset.tunerMode;
       btn.classList.toggle("selected", btnMode === mode);
       if (btnMode === "MAQAM_24TET") {
-        btn.textContent = isEn ? "🎯 Active Scale" : "🎯 Escala Ativa";
+ btn.textContent = isEn ? " Active Scale" : " Escala Ativa";
       } else if (btnMode === "CHROMATIC_24TET") {
-        btn.textContent = isEn ? "📏 Chromatic (1/4 Tone)" : "📏 Cromático (1/4 Tom)";
+ btn.textContent = isEn ? " Chromatic (1/4 Tone)" : " Cromático (1/4 Tom)";
       } else if (btnMode === "TUNER") {
-        btn.textContent = isEn ? "🪕 6-Course Tuner" : "🪕 Afinador 6 Ordens";
+ btn.textContent = isEn ? " 6-Course Tuner" : " Afinador 6 Ordens";
       }
     });
 
@@ -433,9 +433,9 @@ export function createTunerController(deps) {
       const p = btn.dataset.inputProfile;
       btn.classList.toggle("selected", p === profile);
       if (p === "MIC") {
-        btn.textContent = "🎙 Mic";
+ btn.textContent = " Mic";
       } else if (p === "LINE") {
-        btn.textContent = isEn ? "🔌 Cable / Interface" : "🔌 Cabo / Interface";
+ btn.textContent = isEn ? " Cable / Interface" : " Cabo / Interface";
       }
     });
 
@@ -492,37 +492,37 @@ export function createTunerController(deps) {
       btnCal.classList.toggle("is-calibrating", micCalActive);
       if (micCalActive) {
         const secsLeft = Math.max(1, Math.ceil((micCalEndsAt - Date.now()) / 1000));
-        btnCal.textContent = isEn ? `🎚 Calibrating (${secsLeft}s)...` : `🎚 Calibrando (${secsLeft}s)...`;
+ btnCal.textContent = isEn ? ` Calibrating (${secsLeft}s)...` : ` Calibrando (${secsLeft}s)...`;
       } else {
-        btnCal.textContent = isEn ? "🎚 Calibrate Mic" : "🎚 Calibrar Mic";
+ btnCal.textContent = isEn ? " Calibrate Mic" : " Calibrar Mic";
       }
     }
 
     const btnRefTone = document.getElementById("btn-tuner-ref-tone");
     if (btnRefTone) {
-      btnRefTone.textContent = isEn ? "🔊 Reference Tone" : "🔊 Ouvir Referência";
+ btnRefTone.textContent = isEn ? " Reference Tone" : " Ouvir Referência";
     }
 
     const feedbackEl = document.getElementById("tuner-feedback-msg");
     if (feedbackEl) {
       feedbackEl.classList.toggle("is-error", Boolean(errCode));
       if (errCode) {
-        feedbackEl.textContent = `⚠ ${getTunerErrorText(errCode)}`;
+ feedbackEl.textContent = ` ${getTunerErrorText(errCode)}`;
       } else if (micCalActive) {
         const secsLeft = Math.max(1, Math.ceil((micCalEndsAt - Date.now()) / 1000));
         feedbackEl.textContent = isEn
-          ? `🎚 Measuring room noise (${secsLeft}s)... Keep your Oud quiet for a moment.`
-          : `🎚 Medindo o ruído da sala (${secsLeft}s)... Deixe o Oud em silêncio por um instante.`;
+ ? ` Measuring room noise (${secsLeft}s)... Keep your Oud quiet for a moment.`
+ : ` Medindo o ruído da sala (${secsLeft}s)... Deixe o Oud em silêncio por um instante.`;
       } else if (micCalNotice) {
         feedbackEl.textContent = micCalNotice;
       } else if (listeningNow && isLine) {
         feedbackEl.textContent = isEn
-          ? "🔌 Line (Interface) mode: piezo sidechain filter active and continuous tracking over Drone & Iqa'."
-          : "🔌 Modo Cabo / Interface: filtro para captador ativo; funciona junto com Drone e Ritmo (use fones).";
+ ? " Line (Interface) mode: piezo sidechain filter active and continuous tracking over Drone & Iqa'."
+ : " Modo Cabo / Interface: filtro para captador ativo; funciona junto com Drone e Ritmo (use fones).";
       } else if (listeningNow && (st.droneActive || isIqaPlaying)) {
         feedbackEl.textContent = isEn
-          ? "🎧 Tip: use headphones (or switch to Line DI with an interface) when combining Drone/Iqa' with pitch detection."
-          : "🎧 Dica: use fones de ouvido (ou mude para Cabo / Interface) ao combinar Drone ou Ritmo com o afinador.";
+ ? " Tip: use headphones (or switch to Line DI with an interface) when combining Drone/Iqa' with pitch detection."
+ : " Dica: use fones de ouvido (ou mude para Cabo / Interface) ao combinar Drone ou Ritmo com o afinador.";
       } else if (listeningNow && mode === "MAQAM_24TET") {
         feedbackEl.textContent = isEn
           ? "Target follows the active Maqam/Jins intervals including traditional microtonal deviations (cents_dev)."
@@ -585,8 +585,8 @@ export function createTunerController(deps) {
       const valid = micCalSamples.filter((x) => Number.isFinite(x) && x >= 0).sort((a, b) => a - b);
       if (valid.length < 4) {
         micCalNotice = isEn
-          ? "⚠ Could not read enough audio samples. Check your microphone input and try again."
-          : "⚠ Não foi possível medir o sinal do microfone. Verifique a entrada de áudio e tente novamente.";
+ ? " Could not read enough audio samples. Check your microphone input and try again."
+ : " Não foi possível medir o sinal do microfone. Verifique a entrada de áudio e tente novamente.";
         syncLiveTunerUI();
         return;
       }

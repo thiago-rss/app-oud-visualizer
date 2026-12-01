@@ -1,4 +1,5 @@
 // @ts-check
+import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
  * Braço Vivo (Ripple luminoso, ressonância de oitavas no hover e vibração tátil)
  * + Faixa Inspetora Viva no Rodapé do Braço (modelo String Atlas v7.8 / v8.9).
@@ -179,8 +180,8 @@ export function createLiveNeckFxController(deps) {
         <span class="sa-insp-meta">${inspectedNote.course}ª ${en ? "Course" : "Ordem"} · ${posTag} · ${calibratedHz.toFixed(1)} Hz <small>(A4=${a4})</small></span>
       </div>
       <div class="sa-insp-actions">
-        <button type="button" id="sa-insp-play" class="sa-mini-chip">🔊 ${en ? "Play" : "Ouvir"}</button>
-        <button type="button" id="sa-insp-root" class="sa-mini-chip">🎯 ${en ? "Set Qarar" : "Definir Tônica"}</button>
+        <button type="button" id="sa-insp-play" class="sa-mini-chip">${uiIcon("volume", { size: 14 })} ${en ? "Play" : "Ouvir"}</button>
+        <button type="button" id="sa-insp-root" class="sa-mini-chip">${uiIcon("target", { size: 14 })} ${en ? "Set Qarar" : "Definir Tônica"}</button>
         <button type="button" id="sa-insp-clear" class="sa-mini-chip" title="${en ? "Clear" : "Limpar"}">✕</button>
       </div>
     `;

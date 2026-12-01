@@ -1,4 +1,5 @@
 // @ts-check
+import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
  * modalLabView.js — Laboratório Modal: Comparador Visual (Diff) & Construtor Jins + Jins (v3.22.0)
  */
@@ -128,7 +129,7 @@ export function createModalLabController(deps) {
       </div>
       <div class="sa-diff-banner-actions">
         <button type="button" class="sa-mini-chip" id="sa-diff-swap">⇄ ${en ? "Swap A ↔ B" : "Trocar A ↔ B"}</button>
-        <button type="button" class="sa-mini-chip" id="sa-diff-reopen">⚗️ ${en ? "Lab" : "Lab"}</button>
+        <button type="button" class="sa-mini-chip" id="sa-diff-reopen">${uiIcon("lab", { size: 14 })} ${en ? "Lab" : "Lab"}</button>
         <button type="button" class="sa-mini-chip" id="sa-diff-clear">✕ ${en ? "Exit Compare" : "Sair da Comparação"}</button>
       </div>
     `;
@@ -247,7 +248,7 @@ export function createModalLabController(deps) {
           <div class="sa-diag-actions">
             <button type="button" class="sa-pill-btn" id="sa-diff-play-a">▶ ${en ? "Hear A" : "Ouvir A"}</button>
             <button type="button" class="sa-pill-btn" id="sa-diff-play-b">▶ ${en ? "Hear B" : "Ouvir B"}</button>
-            <button type="button" class="sa-pill-btn is-active" id="sa-diff-apply-stage">⚖️ ${en ? "Compare on Neck" : "Comparar no Braço"}</button>
+            <button type="button" class="sa-pill-btn is-active" id="sa-diff-apply-stage">${uiIcon("scaleBalance", { size: 14 })} ${en ? "Compare on Neck" : "Comparar no Braço"}</button>
           </div>
         `;
       } else if (tab === "tuning") {
@@ -277,11 +278,11 @@ export function createModalLabController(deps) {
           <div class="sa-lab-saved-block" style="margin-top:12px;">
             <div class="sa-lab-subhead" style="margin-top:0;">
               <strong>${en ? "Import Tuning File (.scl) or Paste Text" : "Importar Arquivo de Afinação (.scl) ou Colar Texto"}</strong>
-              <label class="sa-mini-chip" style="cursor:pointer;">📂 .scl<input type="file" id="sa-scl-file-input" accept=".scl,text/plain" hidden /></label>
+              <label class="sa-mini-chip" style="cursor:pointer;">${uiIcon("folder", { size: 14 })} .scl<input type="file" id="sa-scl-file-input" accept=".scl,text/plain" hidden /></label>
             </div>
             <textarea id="sa-scl-textarea" class="sa-scl-textarea" rows="5">${sclTextVal}</textarea>
             <div class="sa-diag-actions">
-              <button type="button" id="sa-scl-apply-btn" class="sa-pill-btn is-active">🎼 ${en ? "Load Tuning (.scl)" : "Carregar Afinação (.scl)"}</button>
+              <button type="button" id="sa-scl-apply-btn" class="sa-pill-btn is-active">${uiIcon("staff", { size: 14 })} ${en ? "Load Tuning (.scl)" : "Carregar Afinação (.scl)"}</button>
             </div>
           </div>`;
       } else {
@@ -323,12 +324,12 @@ export function createModalLabController(deps) {
               return `
                 <div class="sa-saved-tuning-row">
                   <div>
-                    <strong>✦ ${label}</strong>
+                    <strong>${uiIcon("sparkle", { size: 14 })} ${label}</strong>
                     <small style="display:block; opacity:0.75;">${s.lowerId} + ${s.upperId} · Ghammaz ${s.ghammazQ}q</small>
                   </div>
                   <div class="sa-saved-tuning-actions">
                     <button type="button" class="sa-mini-chip" data-sa-cmq-apply="${mId}">${en ? "Apply" : "Aplicar"}</button>
-                    <button type="button" class="sa-mini-chip" data-sa-cmq-link="${mId}">🔗</button>
+                    <button type="button" class="sa-mini-chip" data-sa-cmq-link="${mId}">${uiIcon("link", { size: 14 })}</button>
                     <button type="button" class="sa-mini-chip sa-danger-chip" data-sa-cmq-del="${mId}">✕</button>
                   </div>
                 </div>
@@ -366,8 +367,8 @@ export function createModalLabController(deps) {
 
           <div class="sa-diag-actions">
             <button type="button" class="sa-pill-btn" id="sa-bld-play">▶ ${en ? "Preview Scale" : "Ouvir Escala"}</button>
-            <button type="button" class="sa-pill-btn" id="sa-bld-copy-link">🔗 ${en ? "Copy Share Link" : "Copiar Link"}</button>
-            <button type="button" class="sa-pill-btn is-active" id="sa-bld-save-apply">✦ ${en ? "Save & Apply to Oud" : "Salvar & Aplicar no Oud"}</button>
+            <button type="button" class="sa-pill-btn" id="sa-bld-copy-link"> ${en ? "Copy Share Link" : "Copiar Link"}</button>
+            <button type="button" class="sa-pill-btn is-active" id="sa-bld-save-apply"> ${en ? "Save & Apply to Oud" : "Salvar & Aplicar no Oud"}</button>
           </div>
 
           <div class="sa-lab-saved-block">
@@ -380,18 +381,18 @@ export function createModalLabController(deps) {
       modal.innerHTML = `
         <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Scale Laboratory" : "Laboratório de Escalas"}">
           <div class="sa-modal-header">
-            <h3>⚗️ ${en ? "Scale Laboratory" : "Laboratório de Escalas"}</h3>
+            <h3> ${en ? "Scale Laboratory" : "Laboratório de Escalas"}</h3>
             <button type="button" class="sa-modal-close" id="sa-lab-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
           </div>
           <div class="sa-lab-tabs" role="tablist">
             <button type="button" role="tab" aria-selected="${tab === "diff" ? "true" : "false"}" class="sa-pill-btn ${tab === "diff" ? "is-active" : ""}" data-sa-lab-tab="diff">
-              ⚖️ ${en ? "Compare Scales (A vs B)" : "Comparar Escalas (A vs B)"}
+               ${en ? "Compare Scales (A vs B)" : "Comparar Escalas (A vs B)"}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "builder" ? "true" : "false"}" class="sa-pill-btn ${tab === "builder" ? "is-active" : ""}" data-sa-lab-tab="builder">
-              🧩 ${en ? "Build Scale (Blocks)" : "Criar Escala (Blocos)"}
+               ${en ? "Build Scale (Blocks)" : "Criar Escala (Blocos)"}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "tuning" ? "true" : "false"}" class="sa-pill-btn ${tab === "tuning" ? "is-active" : ""}" data-sa-lab-tab="tuning">
-              🎼 ${en ? "Historical Tunings (.scl)" : "Afinações Históricas (.scl)"}
+               ${en ? "Historical Tunings (.scl)" : "Afinações Históricas (.scl)"}
             </button>
           </div>
           <div class="sa-modal-body">${bodyHtml}</div>
@@ -436,7 +437,7 @@ export function createModalLabController(deps) {
           deps.onApplyMaqam?.(selA);
           closeModal();
           window.setTimeout(syncDiffOverlayOnStage, 35);
-          showToast(en ? "Scale comparison active on neck" : "Comparação de escalas ativa no braço", { type: "success", icon: "⚖️", durationMs: 2000 });
+          showToast(en ? "Scale comparison active on neck" : "Comparação de escalas ativa no braço", { type: "success", icon: "scaleBalance", durationMs: 2000 });
         });
       } else if (tab === "tuning") {
         modal.querySelectorAll("[data-sa-temp-id]").forEach((btn) => {
@@ -446,7 +447,7 @@ export function createModalLabController(deps) {
             setActiveTemperamentId(id);
             deps.onTemperamentChanged?.(id);
             render();
-            showToast(en ? `Temperament: ${id}` : `Entonação ativa: ${id}`, { type: "success", icon: "🎼", durationMs: 1800 });
+            showToast(en ? `Temperament: ${id}` : `Entonação ativa: ${id}`, { type: "success", icon: "staff", durationMs: 1800 });
           });
         });
         modal.querySelector("#sa-scl-file-input")?.addEventListener("change", (ev) => {
@@ -463,7 +464,7 @@ export function createModalLabController(deps) {
           setActiveTemperamentId("custom_scl");
           deps.onTemperamentChanged?.("custom_scl");
           render();
-          showToast(en ? `Scala loaded: ${parsed.description}` : `Scala carregada: ${parsed.description}`, { type: "success", icon: "🎼", durationMs: 2200 });
+          showToast(en ? `Scala loaded: ${parsed.description}` : `Scala carregada: ${parsed.description}`, { type: "success", icon: "staff", durationMs: 2200 });
         });
       } else {
         modal.querySelector("#sa-bld-lower")?.addEventListener("change", (ev) => {
@@ -509,7 +510,7 @@ export function createModalLabController(deps) {
           closeModal();
           showToast(
             en ? `Custom Maqam saved & applied: ${built.name}` : `Maqam customizado salvo e aplicado: ${built.name}`,
-            { type: "success", icon: "🧩", durationMs: 2200 }
+            { type: "success", icon: "puzzle", durationMs: 2200 }
           );
         });
 
@@ -522,7 +523,7 @@ export function createModalLabController(deps) {
           deps.onCopyCustomMaqamLink?.(built);
           showToast(
             en ? `Shareable link copied (${encodeCustomMaqamParam(built.customSpec)})` : "Link do Maqam Jins + Jins copiado!",
-            { type: "success", icon: "🔗", durationMs: 2200 }
+            { type: "success", icon: "link", durationMs: 2200 }
           );
         });
 
@@ -542,7 +543,7 @@ export function createModalLabController(deps) {
             if (found) {
               deps.onCustomMaqamatChanged?.(id);
               deps.onCopyCustomMaqamLink?.(found);
-              showToast(en ? "Custom Maqam link copied" : "Link do Maqam customizado copiado!", { type: "success", icon: "🔗", durationMs: 1800 });
+              showToast(en ? "Custom Maqam link copied" : "Link do Maqam customizado copiado!", { type: "success", icon: "link", durationMs: 1800 });
             }
           });
         });
