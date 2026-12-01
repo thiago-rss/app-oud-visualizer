@@ -1,4 +1,5 @@
 // @ts-check
+import { safeJsonParse } from "../core/uiRuntime.js";
 /**
  * studyCoachView.js — Tutor Ativo de Prática para o Guia de Estudos (v3.18.0)
  *
@@ -68,7 +69,7 @@ function loadJsonMap(key) {
     if (typeof window === "undefined" || !window.localStorage) return {};
     const raw = window.localStorage.getItem(key);
     if (!raw) return {};
-    const parsed = JSON.parse(raw);
+    const parsed = safeJsonParse(raw, { maxBytes: 256 * 1024, fallback: {} });
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
     return {};
@@ -939,7 +940,7 @@ export function createStudyCoachController(deps) {
     const completedSet = new Set();
     try {
       const rawDone = window.localStorage?.getItem("oud_study_completed_v3");
-      const arr = rawDone ? JSON.parse(rawDone) : [];
+      const arr = rawDone ? safeJsonParse(rawDone, { maxBytes: 64 * 1024, fallback: [] }) : [];
       if (Array.isArray(arr)) arr.forEach((id) => completedSet.add(String(id)));
     } catch {
       // ignora
@@ -982,6 +983,7 @@ export function createStudyCoachController(deps) {
 <html lang="${en ? "en" : "pt-BR"}">
 <head>
   <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;" />
   <title>${en ? "Oud Visualizer — Study Report" : "Oud Visualizer — Relatório de Estudo"}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1b2430; max-width: 860px; margin: 28px auto; padding: 0 20px 40px; line-height: 1.5; }
@@ -1008,7 +1010,7 @@ export function createStudyCoachController(deps) {
       <p class="sub">${esc(dateStr)} · ${en ? "Tuning" : "Afinação"}: ${esc(st.tuningId || "—")} · BPM: ${esc(st.bpm || 96)}</p>
     </div>
     <div class="print-bar no-print">
-      <button class="btn" onclick="window.print()">🖨 ${en ? "Print / Save PDF" : "Imprimir / Salvar PDF"}</button>
+      <button type="button" id="btn-report-print" class="btn">🖨 ${en ? "Print / Save PDF" : "Imprimir / Salvar PDF"}</button>
     </div>
   </header>
 
@@ -1039,9 +1041,13 @@ export function createStudyCoachController(deps) {
 
     const win = window.open("", "_blank");
     if (win) {
+      try { win.opener = null; } catch {}
       win.document.open();
       win.document.write(reportHtml);
       win.document.close();
+      win.document.getElementById("btn-report-print")?.addEventListener("click", () => {
+        try { win.print(); } catch {}
+      });
       showToast(en ? "Study report opened — use Print to save as PDF" : "Relatório aberto — use Imprimir para salvar em PDF!", { type: "success", icon: "🖨", durationMs: 2400 });
       return;
     }
@@ -1076,7 +1082,7 @@ function loadCoachStats() {
   try {
     if (typeof window === "undefined" || !window.localStorage) return {};
     const raw = window.localStorage.getItem(COACH_STATS_KEY);
-    return raw ? JSON.parse(raw) : {};
+    return raw ? safeJsonParse(raw, { maxBytes: 128 * 1024, fallback: {} }) : {};
   } catch {
     return {};
   }

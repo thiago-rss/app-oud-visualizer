@@ -1,4 +1,5 @@
 // @ts-check
+import { safeJsonParse } from "./uiRuntime.js";
 /**
  * modalLab.js — Motor Puro do Laboratório Modal (v3.22.0)
  *
@@ -299,7 +300,7 @@ export function loadCustomMaqamSpecs() {
     if (typeof window === "undefined" || !window.localStorage) return [];
     const raw = window.localStorage.getItem(CUSTOM_MAQAMAT_STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
+    const parsed = safeJsonParse(raw, { maxBytes: 128 * 1024, fallback: [] });
     return Array.isArray(parsed) ? parsed.filter((x) => x && x.lowerId && x.upperId) : [];
   } catch {
     return [];

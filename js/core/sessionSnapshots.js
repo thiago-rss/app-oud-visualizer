@@ -5,6 +5,7 @@
  */
 
 import { loadCustomTunings, importCustomTuningsJson } from "./customTunings.js";
+import { safeJsonParse, sanitizeTextField } from "./uiRuntime.js";
 
 export const SNAPSHOTS_STORAGE_KEY = "oud_studio_snapshots_v1";
 
@@ -46,7 +47,7 @@ export function loadSnapshots() {
     if (typeof window === "undefined" || !window.localStorage) return [];
     const raw = window.localStorage.getItem(SNAPSHOTS_STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
+    const parsed = safeJsonParse(raw, { maxBytes: 512 * 1024, fallback: [] });
     if (!Array.isArray(parsed)) return [];
     return parsed.map(normalizeSnapshot).filter((x) => Boolean(x));
   } catch {
@@ -105,7 +106,7 @@ function readStudentBackupData() {
       const raw = window.localStorage.getItem(key);
       if (!raw) continue;
       try {
-        out[field] = JSON.parse(raw);
+        out[field] = safeJsonParse(raw, { maxBytes: 256 * 1024, fallback: raw });
       } catch {
         out[field] = raw;
       }
@@ -119,16 +120,61 @@ function readStudentBackupData() {
 /**
  * @param {any} studyData
  */
+function sanitizeStudentFieldValue(field, rawValue) {
+  if (rawValue === undefined || rawValue === null) return null;
+  if (field === "completed") {
+    if (!Array.isArray(rawValue)) return null;
+    return rawValue
+      .filter((x) => typeof x === "string")
+      .map((x) => sanitizeTextField(x, 64))
+      .filter(Boolean)
+      .slice(0, 200);
+  }
+  if (field === "active") {
+    return typeof rawValue === "string" ? sanitizeTextField(rawValue, 64) : null;
+  }
+  if (field === "mastery") {
+    if (typeof rawValue !== "object" || Array.isArray(rawValue)) return null;
+    /** @type {Record<string, string>} */
+    const out = {};
+    const allowed = new Set(["started", "practicing", "mastered", "iniciado", "pratica", "dominado"]);
+    for (const [k, v] of Object.entries(rawValue).slice(0, 200)) {
+      const sk = sanitizeTextField(k, 64);
+      const sv = sanitizeTextField(v, 24);
+      if (sk && allowed.has(sv)) out[sk] = sv;
+    }
+    return out;
+  }
+  if (field === "notes") {
+    if (typeof rawValue !== "object" || Array.isArray(rawValue)) return null;
+    /** @type {Record<string, string>} */
+    const out = {};
+    for (const [k, v] of Object.entries(rawValue).slice(0, 200)) {
+      const sk = sanitizeTextField(k, 64);
+      const sv = sanitizeTextField(v, 1200, { allowNewlines: true });
+      if (sk && sv) out[sk] = sv;
+    }
+    return out;
+  }
+  if (field === "stats" || field === "journal") {
+    if (typeof rawValue !== "object" || Array.isArray(rawValue)) return null;
+    const serialized = JSON.stringify(rawValue);
+    if (serialized.length > 128 * 1024) return null;
+    return rawValue;
+  }
+  return null;
+}
+
 function restoreStudentBackupData(studyData) {
   let restoredKeys = 0;
-  if (!studyData || typeof studyData !== "object") return restoredKeys;
+  if (!studyData || typeof studyData !== "object" || Array.isArray(studyData)) return restoredKeys;
   try {
     if (typeof window === "undefined" || !window.localStorage) return restoredKeys;
     for (const [field, key] of Object.entries(STUDENT_BACKUP_KEYS)) {
-      if (studyData[field] === undefined || studyData[field] === null) continue;
-      const val = typeof studyData[field] === "string"
-        ? studyData[field]
-        : JSON.stringify(studyData[field]);
+      const safeVal = sanitizeStudentFieldValue(field, studyData[field]);
+      if (safeVal === null) continue;
+      const val = typeof safeVal === "string" ? safeVal : JSON.stringify(safeVal);
+      if (val.length > 160 * 1024) continue;
       window.localStorage.setItem(key, val);
       restoredKeys += 1;
     }
@@ -156,7 +202,10 @@ export function buildFullBackupJson() {
  * @param {string} jsonText
  */
 export function importFullBackupJson(jsonText) {
-  const parsed = JSON.parse(jsonText);
+  const parsed = safeJsonParse(jsonText, { maxBytes: 512 * 1024, throwOnError: true });
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new Error("Formato de backup inválido.");
+  }
   let snapshotsImported = 0;
   let tuningsImported = 0;
   let studyKeysRestored = 0;

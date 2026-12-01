@@ -1,4 +1,5 @@
 // @ts-check
+import { escapeHtml } from "../core/uiRuntime.js";
 /**
  * String Atlas Bridge para o App Oud Visualizer (v3.8+)
  * Integra de forma não-invasiva e modular:
@@ -251,7 +252,7 @@ export function initStringAtlasBridge(deps) {
           <div class="sa-assign-row-2">
             <label class="sa-lab-field">
               <span>${en ? "Teacher Name (optional)" : "Nome do Professor (opcional)"}</span>
-              <input type="text" id="sa-assign-teacher" class="sa-coach-note-input" maxlength="60" value="${savedTeacher.replace(/"/g, "&quot;")}" placeholder="${en ? "e.g. Prof. Layla" : "Ex.: Prof. Tariq"}" />
+              <input type="text" id="sa-assign-teacher" class="sa-coach-note-input" maxlength="60" value="${escapeHtml(savedTeacher)}" placeholder="${en ? "e.g. Prof. Layla" : "Ex.: Prof. Tariq"}" />
             </label>
             <label class="sa-lab-field">
               <span>${en ? "Target BPM" : "BPM Alvo"}</span>

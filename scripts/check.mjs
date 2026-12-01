@@ -583,7 +583,115 @@ async function runEngineeringAndMobileGuards() {
 
 await runUnitChecks();
 await runCoreAndCurriculumTests();
+
+// 8. Auditoria de Segurança, CSP, Sanitização & EventBus (v4.7)
+async function runSecurityAndArchitectureGuards() {
+  const { default: assert } = await import("node:assert/strict");
+  console.log("\n=== 8. Auditoria de Segurança, CSP, Sanitização & EventBus (v4.7) ===");
+  const htmlSrc = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+
+  // 8.1 Verifica CSP estrita e Referrer-Policy em index.html
+  const cspMatch = htmlSrc.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i);
+  if (!cspMatch) {
+    fail("Meta tag Content-Security-Policy ausente em index.html");
+  } else {
+    const csp = cspMatch[1];
+    const hasScriptSelf = /script-src\s+[^;]*'self'/.test(csp) && !/script-src\s+[^;]*'unsafe-inline'/.test(csp);
+    const hasObjectNone = /object-src\s+'none'/.test(csp);
+    const hasBaseSelf = /base-uri\s+'self'/.test(csp);
+    const hasNoUnsafeEval = !/unsafe-eval/i.test(csp);
+    if (hasScriptSelf && hasObjectNone && hasBaseSelf && hasNoUnsafeEval) {
+      ok("CSP estrita verificada em index.html (script-src 'self', object-src 'none', base-uri 'self')");
+    } else {
+      fail("Diretivas críticas da CSP incompletas em index.html");
+    }
+  }
+
+  // 8.2 Bloqueia eval, new Function, javascript:, handlers inline on*= e target=_blank sem noopener
+  const secViolations = [];
+  if (/\bon(?:click|load|error|change|input|submit)\s*=/i.test(htmlSrc)) {
+    secViolations.push("index.html contém handler inline on*=");
+  }
+  for (const f of walkJsFiles(path.join(ROOT, "js"))) {
+    const rel = path.relative(ROOT, f);
+    const src = fs.readFileSync(f, "utf8");
+    if (/\beval\s*\(|\bnew\s+Function\s*\(/.test(src)) {
+      secViolations.push(`${rel} usa eval/new Function`);
+    }
+    if (/\bon(?:click|load|error|change|input|submit)\s*=\s*["']/.test(src)) {
+      secViolations.push(`${rel} injeta handler inline on*=`);
+    }
+    const blankTags = src.match(/target=["']_blank["'][^>]*>/g) || [];
+    for (const tag of blankTags) {
+      if (!tag.includes("noopener")) secViolations.push(`${rel} tem target=_blank sem noopener`);
+    }
+    const httpLinks = src.match(/http:\/\/[^\s"'<>)]+/g) || [];
+    for (const u of httpLinks) {
+      const xmlStdNs = ["http://www.w3.org/2000/svg", "http://www.w3.org/1999/xlink", "http://www.musicxml.org/dtds/"];
+      if (!xmlStdNs.some((ns) => u.startsWith(ns)) && !u.includes("localhost") && !u.includes("127.0.0.1")) {
+        secViolations.push(`${rel} contém link http:// inseguro (${u})`);
+      }
+    }
+  }
+  if (secViolations.length > 0) {
+    fail(`Violações estáticas de segurança: ${secViolations.join("; ")}`);
+  } else {
+    ok("Varredura estática limpa: 0 eval/Function, 0 on*= inline, 0 target=_blank sem noopener e 0 http:// externo");
+  }
+
+  // 8.3 Testes unitários de sanitização, Prototype Pollution, limites e EventBus
+  try {
+    const rt = await import(new URL("../js/core/uiRuntime.js", import.meta.url).href);
+    const polluted = rt.safeJsonParse('{"ok":1,"__proto__":{"pwned":true},"constructor":{"bad":1},"nested":{"prototype":{"x":2},"v":42}}');
+    assert.strictEqual(polluted.ok, 1);
+    assert.strictEqual(polluted.nested.v, 42);
+    assert.strictEqual(({}).pwned, undefined);
+    assert.strictEqual(Object.prototype.hasOwnProperty.call(polluted, "__proto__"), false);
+    assert.strictEqual(Object.prototype.hasOwnProperty.call(polluted, "constructor"), false);
+    assert.strictEqual(Object.prototype.hasOwnProperty.call(polluted.nested, "prototype"), false);
+
+    // Limite de bytes em safeJsonParse
+    assert.strictEqual(rt.safeJsonParse('{"a":"' + "x".repeat(500) + '"}', { maxBytes: 128, fallback: "TOO_BIG" }), "TOO_BIG");
+
+    // Sanitização de URL externa e texto
+    assert.strictEqual(rt.sanitizeExternalUrl("https://example.com/oud?q=1"), "https://example.com/oud?q=1");
+    assert.strictEqual(rt.sanitizeExternalUrl("javascript:alert(1)"), null);
+    assert.strictEqual(rt.sanitizeExternalUrl("http://insecure.example.com"), null);
+    assert.strictEqual(rt.sanitizeTextField("  Rast\u0000\u0007 Maqam  ", 10), "Rast Maqam");
+    ok("uiRuntime.js (safeJsonParse anti-Prototype Pollution, limites de bytes, URL https: e texto) OK");
+  } catch (e) {
+    fail(`uiRuntime.js segurança falhou: ${e.message}`);
+  }
+
+  try {
+    const sc = await import(new URL("../js/core/scalaTuning.js", import.meta.url).href);
+    assert.strictEqual(sc.parseScalaScl("!".repeat(70000)), null);
+    const ebMod = await import(new URL("../js/core/eventBus.js", import.meta.url).href);
+    const bus = ebMod.createEventBus();
+    let hits = 0;
+    const unsub = bus.on("test:evt", (p) => { hits += p.n; });
+    bus.on("test:evt", () => { throw new Error("isolated"); });
+    bus.once("test:evt", (p) => { hits += p.n * 10; });
+    const origWarn = console.warn;
+    console.warn = () => {};
+    try {
+      const okRan = bus.emit("test:evt", { n: 2 });
+      assert.strictEqual(okRan, 2);
+      assert.strictEqual(hits, 22);
+      unsub();
+      bus.emit("test:evt", { n: 5 });
+      assert.strictEqual(hits, 22);
+    } finally {
+      console.warn = origWarn;
+    }
+    ok("eventBus.js (on/once/off + isolamento de falha) & limite de .scl OK");
+  } catch (e) {
+    fail(`eventBus.js / scalaTuning.js guard falhou: ${e.message}`);
+  }
+}
+
 await runEngineeringAndMobileGuards();
+await runSecurityAndArchitectureGuards();
 
 console.log("");
 if (failures > 0) {

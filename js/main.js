@@ -29,7 +29,8 @@ import {
   safeStorageGet,
   safeStorageSet,
   safeStorageRemove,
-  createUiTimerRegistry
+  createUiTimerRegistry,
+  safeJsonParse
 } from "./core/uiRuntime.js";
 import { GLOSSARY_ENTRIES } from "./core/glossary.js";
 import {
@@ -256,7 +257,7 @@ function loadStudyProgress() {
   try {
     const rawDone = localStorage.getItem(STORAGE_STUDY_DONE);
     if (rawDone) {
-      const parsed = JSON.parse(rawDone);
+      const parsed = safeJsonParse(rawDone, { maxBytes: 64 * 1024, fallback: [] });
       if (Array.isArray(parsed)) {
         const validIds = new Set(allLessons.map(l => l.id));
         completedStudyLessons = new Set(parsed.filter(id => typeof id === "string" && validIds.has(id)));
@@ -3264,6 +3265,14 @@ if ("serviceWorker" in navigator && !isLocalhost) {
             promptWaitingWorker(reg.waiting || installing);
           }
         });
+      });
+      // Revalida atualizações do Service Worker ao retornar ao app no iPhone/PWA (throttle 5 min)
+      let lastSwUpdateCheck = Date.now();
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && Date.now() - lastSwUpdateCheck > 5 * 60 * 1000) {
+          lastSwUpdateCheck = Date.now();
+          reg.update().catch(() => {});
+        }
       });
     }).catch(() => {
       // Ignora em ambientes sem suporte a Service Worker

@@ -1,4 +1,5 @@
 // @ts-check
+import { safeJsonParse, sanitizeTextField } from "./uiRuntime.js";
 /**
  * scalaTuning.js — Entonação Histórica: 53-TET Otomano, Justa/Zalzal & Scala (.scl) (v3.25.0)
  */
@@ -45,10 +46,12 @@ Al-Farabi / Zalzal Oud Rast
  2/1`;
 
 export function parseScalaScl(rawText) {
-  if (!rawText || typeof rawText !== "string") return null;
-  const dataLines = rawText.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("!"));
+  if (!rawText || typeof rawText !== "string" || rawText.length > 64 * 1024) return null;
+  const rawLines = rawText.replace(/\r\n/g, "\n").split("\n");
+  if (rawLines.length > 512) return null;
+  const dataLines = rawLines.map((l) => l.trim()).filter((l) => l && !l.startsWith("!"));
   if (dataLines.length < 3) return null;
-  const description = dataLines[0].slice(0, 80);
+  const description = sanitizeTextField(dataLines[0], 80);
   const declaredCount = parseInt(dataLines[1], 10);
   if (!Number.isFinite(declaredCount) || declaredCount < 1 || declaredCount > 128) return null;
   const centsList = [0];
@@ -100,7 +103,7 @@ export function getSavedCustomScl() {
   try {
     const raw = typeof window !== "undefined" ? window.localStorage?.getItem(CUSTOM_SCL_STORAGE_KEY) : null;
     if (raw) {
-      const parsed = JSON.parse(raw);
+      const parsed = safeJsonParse(raw, { maxBytes: 64 * 1024, fallback: null });
       if (parsed?.offsetByRelQ) { cachedCustomScl = parsed; return parsed; }
     }
   } catch {}

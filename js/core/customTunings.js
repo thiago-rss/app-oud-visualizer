@@ -1,3 +1,4 @@
+import { safeJsonParse } from "./uiRuntime.js";
 // @ts-check
 /**
  * Gerenciador de Afinações Customizadas Salvas (Scordaturas do Oud)
@@ -84,7 +85,7 @@ export function loadCustomTunings() {
     if (typeof window === "undefined" || !window.localStorage) return [];
     const raw = window.localStorage.getItem(CUSTOM_TUNINGS_STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
+    const parsed = safeJsonParse(raw, { maxBytes: 256 * 1024, fallback: [] });
     if (!Array.isArray(parsed)) return [];
     return parsed
       .map(normalizeCustomTuning)
@@ -177,7 +178,7 @@ export function exportCustomTuningsJson() {
  * @returns {number}
  */
 export function importCustomTuningsJson(jsonText) {
-  const parsed = JSON.parse(jsonText);
+  const parsed = safeJsonParse(jsonText, { maxBytes: 256 * 1024, throwOnError: true });
   const rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.tunings) ? parsed.tunings : []);
   let count = 0;
   for (const item of rawList) {
