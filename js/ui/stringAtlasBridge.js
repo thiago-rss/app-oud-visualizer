@@ -524,13 +524,14 @@ export function initStringAtlasBridge(deps) {
     if (p3Slot) {
       p3Slot.innerHTML = `
         <div class="sa-popover-studio-title">
-          <span>${uiIcon("sliders", { size: 14 })} ${en ? "Studio Mixer (Oud · Drone · Rhythm)" : "Mixer do Estúdio (Oud · Drone · Ritmo)"}</span>
+          <span>${uiIcon("sliders", { size: 14 })} ${en ? "Studio Mixer (Oud · Drone · Rhythm · Room)" : "Mixer do Estúdio (Oud · Drone · Ritmo · Sala)"}</span>
           <button type="button" id="sa-btn-popover-tap" class="sa-mini-chip" title="${en ? "Tap Tempo (BPM)" : "Marcar andamento por toque"}">${uiIcon("timer", { size: 14 })} Tap Tempo</button>
         </div>
         <div class="sa-popover-mixer-grid">
           <label><span>Oud</span><input type="range" id="sa-mixer-oud" min="0" max="1.4" step="0.05" value="${Number(mixLevels.oud ?? 1).toFixed(2)}" /></label>
           <label><span>Drone</span><input type="range" id="sa-mixer-drone" min="0" max="1.4" step="0.05" value="${Number(mixLevels.drone ?? 1).toFixed(2)}" /></label>
-          <label><span>Ritmo</span><input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${Number(mixLevels.iqa ?? 1).toFixed(2)}" /></label>
+          <label><span>${en ? "Rhythm" : "Ritmo"}</span><input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${Number(mixLevels.iqa ?? 1).toFixed(2)}" /></label>
+          <label><span>${en ? "Room" : "Sala"}</span><input type="range" id="sa-mixer-room" min="0" max="1.4" step="0.05" value="${Number(mixLevels.room ?? 0.7).toFixed(2)}" /></label>
         </div>
 
         <div class="sa-popover-studio-title" style="margin-top:4px;">
@@ -739,6 +740,7 @@ export function initStringAtlasBridge(deps) {
     bindMix("sa-mixer-oud", "oud");
     bindMix("sa-mixer-drone", "drone");
     bindMix("sa-mixer-iqa", "iqa");
+    bindMix("sa-mixer-room", "room");
 
     const btnDulab = document.getElementById("sa-btn-dulab-studio");
     if (btnDulab) {

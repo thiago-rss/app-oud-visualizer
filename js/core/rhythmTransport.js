@@ -12,7 +12,8 @@ export const MIXER_STORAGE_KEY = "oud_studio_mixer_v1";
 export const DEFAULT_MIXER_LEVELS = Object.freeze({
   oud: 1.0,
   drone: 1.0,
-  iqa: 1.0
+  iqa: 1.0,
+  room: 0.7
 });
 
 /**
@@ -35,7 +36,8 @@ export function loadMixerLevels() {
     return {
       oud: clampGainLevel(p?.oud, DEFAULT_MIXER_LEVELS.oud),
       drone: clampGainLevel(p?.drone, DEFAULT_MIXER_LEVELS.drone),
-      iqa: clampGainLevel(p?.iqa, DEFAULT_MIXER_LEVELS.iqa)
+      iqa: clampGainLevel(p?.iqa, DEFAULT_MIXER_LEVELS.iqa),
+      room: clampGainLevel(p?.room, DEFAULT_MIXER_LEVELS.room)
     };
   } catch {
     return { ...DEFAULT_MIXER_LEVELS };
@@ -49,7 +51,8 @@ export function saveMixerLevels(levels) {
   const clean = {
     oud: clampGainLevel(levels?.oud, DEFAULT_MIXER_LEVELS.oud),
     drone: clampGainLevel(levels?.drone, DEFAULT_MIXER_LEVELS.drone),
-    iqa: clampGainLevel(levels?.iqa, DEFAULT_MIXER_LEVELS.iqa)
+    iqa: clampGainLevel(levels?.iqa, DEFAULT_MIXER_LEVELS.iqa),
+    room: clampGainLevel(levels?.room, DEFAULT_MIXER_LEVELS.room)
   };
   try {
     if (typeof window !== "undefined" && window.localStorage) {
@@ -126,4 +129,40 @@ export function computeBeatDurationMs(bpm, speed = 1) {
   const safeBpm = Math.max(40, Math.min(220, Number(bpm) || 90));
   const safeSpd = Math.max(0.25, Math.min(2.0, Number(speed) || 1));
   return (60000 / safeBpm) / safeSpd;
+}
+
+/**
+ * Calcula microvariação de timing (ms) e ganho dinâmico humanizado para um golpe de Iqa'.
+ * Mantém o deslocamento temporal contido (<= ±10 ms) para não deslocar o compasso.
+ * @param {number} stepIndex
+ * @param {string} stroke
+ * @param {{ amount?: number, seed?: number }} [opts]
+ * @returns {{ offsetMs: number, gainMult: number, accentLabel: "strong"|"medium"|"ghost" }}
+ */
+export function computeHumanizedIqaStep(stepIndex, stroke, opts = {}) {
+  const idx = Math.max(0, Math.trunc(Number(stepIndex) || 0));
+  const rawAmount = Number(opts?.amount);
+  const amount = Number.isFinite(rawAmount) ? Math.max(0, Math.min(1.5, rawAmount)) : 0.72;
+  const seed = Number.isFinite(Number(opts?.seed)) ? Number(opts.seed) : 17;
+
+  const phase = Math.sin((idx * 2.399963 + seed * 0.713) % (Math.PI * 2));
+  const secondary = Math.cos((idx * 1.17 + seed * 1.91) % (Math.PI * 2));
+  const s = String(stroke || "TAK").toUpperCase();
+
+  if (s === "REST") {
+    return { offsetMs: 0, gainMult: 1, accentLabel: "ghost" };
+  }
+  if (s === "DUM") {
+    const offsetMs = Math.max(-10, Math.min(10, Math.round(phase * 4.2 * amount * 10) / 10));
+    const gainMult = Math.max(0.75, Math.min(1.22, 1 + (0.08 + secondary * 0.06) * amount));
+    return { offsetMs, gainMult, accentLabel: "strong" };
+  }
+  if (s === "TAK") {
+    const offsetMs = Math.max(-10, Math.min(10, Math.round(secondary * 6.2 * amount * 10) / 10));
+    const gainMult = Math.max(0.7, Math.min(1.15, 0.96 + phase * 0.08 * amount));
+    return { offsetMs, gainMult, accentLabel: "medium" };
+  }
+  const offsetMs = Math.max(-10, Math.min(10, Math.round(phase * 8.0 * amount * 10) / 10));
+  const gainMult = Math.max(0.55, Math.min(1.05, 0.8 + secondary * 0.1 * amount));
+  return { offsetMs, gainMult, accentLabel: "ghost" };
 }

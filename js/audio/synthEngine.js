@@ -1,6 +1,7 @@
 // @ts-check
 import { clampA4Hz, scaleFreqToA4, loadSavedA4Hz } from "../core/pitchStabilizer.js";
 import { PITCH_CLASSES_24 } from "../core/database.js";
+import { computeHumanizedIqaStep } from "../core/rhythmTransport.js";
 
 /** @typedef {"syrian"|"egyptian"} OudTimbreProfile */
 
@@ -349,6 +350,7 @@ function applyTimbreProfileToBodyBus() {
 export function setOudTimbreProfile(profile) {
   activeTimbreProfile = profile === "egyptian" ? "egyptian" : "syrian";
   applyTimbreProfileToBodyBus();
+  syncRoomReverbToProfile();
   return activeTimbreProfile;
 }
 
@@ -367,6 +369,72 @@ export function getOudTimbreProfile() {
  * @param {AudioNode} dest
  * @returns {GainNode}
  */
+
+let roomReverbBus = null;
+
+function buildProceduralRoomIR(ctx, durationSec, decayRate, dampingHz) {
+  const sr = ctx.sampleRate || 44100;
+  const length = Math.max(1, Math.floor(sr * durationSec));
+  const impulse = ctx.createBuffer(2, length, sr);
+  const alpha = Math.min(0.95, Math.max(0.05, 1 - Math.exp((-2 * Math.PI * dampingHz) / sr)));
+
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    let lp = 0;
+    const preDelaySamples = Math.min(length - 1, Math.floor(sr * (0.012 + ch * 0.004)));
+    for (let i = preDelaySamples; i < length; i++) {
+      const t = (i - preDelaySamples) / sr;
+      const env = Math.exp(-decayRate * t);
+      const white = (Math.random() * 2 - 1) * (ch === 0 ? 1 : 0.96);
+      lp += alpha * (white - lp);
+      data[i] = lp * env * 0.42;
+    }
+  }
+  return impulse;
+}
+
+function getEffectiveRoomWetGain() {
+  const baseWet = activeTimbreProfile === "syrian" ? 0.16 : 0.26;
+  return Math.max(0.0001, baseWet * studioRoomMixGain);
+}
+
+function createProceduralRoomBus(ctx, masterNode, limiterNode) {
+  const now = ctx.currentTime;
+  const isSyrian = activeTimbreProfile === "syrian";
+
+  const convolver = ctx.createConvolver();
+  convolver.normalize = false;
+  convolver.buffer = buildProceduralRoomIR(
+    ctx,
+    isSyrian ? 1.15 : 1.65,
+    isSyrian ? 4.8 : 3.2,
+    isSyrian ? 2800 : 2150
+  );
+
+  const toneFilter = ctx.createBiquadFilter();
+  toneFilter.type = "lowpass";
+  toneFilter.frequency.setValueAtTime(isSyrian ? 2600 : 1950, now);
+  toneFilter.Q.setValueAtTime(0.7, now);
+
+  const wetGain = ctx.createGain();
+  wetGain.gain.setValueAtTime(getEffectiveRoomWetGain(), now);
+
+  masterNode.connect(convolver);
+  convolver.connect(toneFilter);
+  toneFilter.connect(wetGain);
+  wetGain.connect(limiterNode);
+
+  return { convolver, toneFilter, wetGain };
+}
+
+function syncRoomReverbToProfile() {
+  if (!audioCtx || !roomReverbBus) return;
+  const now = audioCtx.currentTime;
+  const isSyrian = activeTimbreProfile === "syrian";
+  roomReverbBus.wetGain.gain.setTargetAtTime(getEffectiveRoomWetGain(), now, 0.04);
+  roomReverbBus.toneFilter.frequency.setTargetAtTime(isSyrian ? 2600 : 1950, now, 0.04);
+}
+
 function createOudAcousticBodyBus(ctx, dest) {
   const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
   const now = ctx.currentTime;
@@ -509,6 +577,7 @@ function rebuildAudioContext() {
   masterGain = null;
   oudBodyInput = null;
   bodyBusNodes = null;
+  roomReverbBus = null;
   rishaThumpBuffer = null;
   needsContextRebuild = false;
 
@@ -576,6 +645,7 @@ function ensureAudioContext() {
     limiter.release.setValueAtTime(0.11, ctx.currentTime);
 
     masterGain.connect(limiter);
+    roomReverbBus = createProceduralRoomBus(ctx, masterGain, limiter);
     limiter.connect(ctx.destination);
 
     oudBodyInput = createOudAcousticBodyBus(ctx, masterGain);
@@ -1324,14 +1394,18 @@ export function updateDronePitch(isActive, rootQ, btnEl) {
  * Síntese percussiva de Darbuka & Riq (DUM grave, TAK agudo, KAH suave).
  * @param {"DUM"|"TAK"|"KAH"|"REST"} stroke
  */
-function playIqaStroke(stroke, scheduleAtSec = null) {
+function playIqaStroke(stroke, scheduleAtSec = null, stepIdx = 0) {
   if (stroke === "REST") return;
   if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
 
+  const hum = computeHumanizedIqaStep(stepIdx, stroke, { amount: 0.72 });
+  const strokeMix = Math.max(0.0001, studioIqaMixGain * hum.gainMult);
+
   withReadyAudio((ctx, masterDest) => {
-    const now = (typeof scheduleAtSec === "number" && Number.isFinite(scheduleAtSec))
-      ? Math.max(ctx.currentTime + 0.004, scheduleAtSec)
+    const baseTime = (typeof scheduleAtSec === "number" && Number.isFinite(scheduleAtSec))
+      ? scheduleAtSec
       : (ctx.currentTime + 0.015);
+    const now = Math.max(ctx.currentTime + 0.004, baseTime + hum.offsetMs / 1000);
 
     if (stroke === "DUM") {
       const osc = ctx.createOscillator();
@@ -1341,7 +1415,7 @@ function playIqaStroke(stroke, scheduleAtSec = null) {
       osc.frequency.exponentialRampToValueAtTime(78, now + 0.16);
 
       env.gain.setValueAtTime(0.0001, now);
-      env.gain.linearRampToValueAtTime(Math.max(0.0001, 0.48 * studioIqaMixGain), now + 0.006);
+      env.gain.linearRampToValueAtTime(Math.max(0.0001, 0.48 * strokeMix), now + 0.006);
       env.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
 
       osc.connect(env);
@@ -1359,7 +1433,7 @@ function playIqaStroke(stroke, scheduleAtSec = null) {
     toneOsc.frequency.exponentialRampToValueAtTime(isTak ? 290 : 220, now + 0.055);
 
     toneEnv.gain.setValueAtTime(0.0001, now);
-    toneEnv.gain.linearRampToValueAtTime(Math.max(0.0001, (isTak ? 0.26 : 0.15) * studioIqaMixGain), now + 0.003);
+    toneEnv.gain.linearRampToValueAtTime(Math.max(0.0001, (isTak ? 0.26 : 0.15) * strokeMix), now + 0.003);
     toneEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
 
     toneOsc.connect(toneEnv);
@@ -1383,7 +1457,7 @@ function playIqaStroke(stroke, scheduleAtSec = null) {
     hp.Q.setValueAtTime(1.6, now);
 
     const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(Math.max(0.0001, (isTak ? 0.22 : 0.12) * studioIqaMixGain), now);
+    nGain.gain.setValueAtTime(Math.max(0.0001, (isTak ? 0.22 : 0.12) * strokeMix), now);
     nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
 
     noiseSrc.connect(hp);
@@ -1431,7 +1505,7 @@ export function startIqaEngine(iqaObj, bpm, onBeat) {
       const step = iqaObj.pattern[currentIdx];
       const scheduledAt = nextNoteTime;
       if (step) {
-        playIqaStroke(step.stroke, scheduledAt);
+        playIqaStroke(step.stroke, scheduledAt, currentIdx);
         if (onBeat) {
           const delayMs = Math.max(0, Math.round((scheduledAt - ctx.currentTime) * 1000));
           const beatTimer = window.setTimeout(() => {
@@ -1504,10 +1578,11 @@ export function getAudioEngineDiagnostics() {
 let studioOudMixGain = 1.0;
 let studioDroneMixGain = 1.0;
 let studioIqaMixGain = 1.0;
+let studioRoomMixGain = 0.7;
 
 /**
- * Atualiza os multiplicadores independentes do Mixer (Oud · Drone · Iqa').
- * @param {{ oud?: number, drone?: number, iqa?: number }} [levels]
+ * Atualiza os multiplicadores independentes do Mixer (Oud · Drone · Iqa' · Sala).
+ * @param {{ oud?: number, drone?: number, iqa?: number, room?: number }} [levels]
  */
 export function setStudioMixerLevels(levels = {}) {
   if (!levels || typeof levels !== "object") return getStudioMixerLevels();
@@ -1528,9 +1603,13 @@ export function setStudioMixerLevels(levels = {}) {
   if (typeof levels.iqa === "number" && Number.isFinite(levels.iqa)) {
     studioIqaMixGain = Math.max(0, Math.min(1.5, levels.iqa));
   }
+  if (typeof levels.room === "number" && Number.isFinite(levels.room)) {
+    studioRoomMixGain = Math.max(0, Math.min(1.5, levels.room));
+    syncRoomReverbToProfile();
+  }
   return getStudioMixerLevels();
 }
 
 export function getStudioMixerLevels() {
-  return { oud: studioOudMixGain, drone: studioDroneMixGain, iqa: studioIqaMixGain };
+  return { oud: studioOudMixGain, drone: studioDroneMixGain, iqa: studioIqaMixGain, room: studioRoomMixGain };
 }

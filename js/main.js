@@ -15,7 +15,7 @@ import {
 import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getAssignmentFromHash, getCustomMaqamParamFromHash , getMotifParamFromHash } from "./core/urlState.js";
 import { executeStudioWorkflowPreset } from "./core/studioProfiles.js";
 import { loadMixerLevels, saveMixerLevels, computeTapTempoFromTaps, computeSpeedTrainerBpm } from "./core/rhythmTransport.js";
-import { STUDIO_THEMES, resolveStudioTheme, loadSavedThemePalette, saveThemePalette, applyStudioThemeToDom } from "./core/themes.js";
+import { createThemePickerController } from "./ui/themePickerController.js";
 import { setStudioMixerLevels } from "./audio/synthEngine.js";
 import { mergeCustomMaqamatIntoDb, decodeCustomMaqamParam, encodeCustomMaqamParam } from "./core/modalLab.js";
 import { createFrameBudgetTracker, collectStudioDiagnostics } from "./core/diagnostics.js";
@@ -1629,96 +1629,28 @@ const {
   openTermQuickCard,
 } = overlaysAndModals;
 
-let activeThemePalette = loadSavedThemePalette(state.theme || "dark");
-state.theme = activeThemePalette.mode;
-applyStudioThemeToDom(activeThemePalette.id);
+const themePickerCtrl = createThemePickerController({
+  getState: () => state,
+  onThemeSelected: () => {
+    syncControlsWithState();
+    refreshAll();
+  }
+});
 hydrateStaticIcons(document);
 initMobileSheetGestures();
-let isThemePickerOpen = false;
 
-function syncMobileSheetChrome() {
-  const headerEl = document.querySelector(".studio-header");
-  const mainOpen = Boolean(document.getElementById("header-menu-popover")?.classList.contains("open"));
-  const hubPop = document.getElementById("sa-studio-hub-popover");
-  const hubOpen = Boolean(hubPop && !hubPop.hidden);
-  if (headerEl) headerEl.classList.toggle("header-sheet-active", isThemePickerOpen || mainOpen);
-  const backdrop = document.getElementById("mobile-sheet-backdrop");
-  if (backdrop) backdrop.classList.toggle("open", isThemePickerOpen || mainOpen || hubOpen);
-}
-
-function setThemePickerOpen(open) {
-  isThemePickerOpen = Boolean(open);
-  if (isThemePickerOpen) {
-    window.dispatchEvent(new CustomEvent("oud:close-mobile-sheets", { detail: { except: "theme-picker" } }));
-  }
-  const pop = document.getElementById("theme-picker-popover");
-  const btn = document.getElementById("btn-theme-picker");
-  if (pop) {
-    pop.classList.toggle("open", isThemePickerOpen);
-    pop.setAttribute("aria-hidden", isThemePickerOpen ? "false" : "true");
-    if ("inert" in pop) /** @type {any} */ (pop).inert = !isThemePickerOpen;
-  }
-  if (btn) {
-    btn.classList.toggle("active-menu-btn", isThemePickerOpen);
-    btn.setAttribute("aria-expanded", isThemePickerOpen ? "true" : "false");
-  }
-  syncMobileSheetChrome();
-}
+const setThemePickerOpen = (open) => themePickerCtrl.setOpen(open);
+const renderThemePickerMenu = () => themePickerCtrl.renderMenu();
+const selectStudioThemePalette = (themeId) => themePickerCtrl.selectPalette(themeId);
+const toggleAppTheme = () => themePickerCtrl.toggleTheme();
 
 if (typeof window !== "undefined") {
   window.addEventListener("oud:close-mobile-sheets", (ev) => {
     const except = /** @type {CustomEvent} */ (ev)?.detail?.except || "";
-    if (except !== "theme-picker" && isThemePickerOpen) setThemePickerOpen(false);
+    if (except !== "theme-picker" && themePickerCtrl.isOpen()) setThemePickerOpen(false);
     if (except !== "header-menu" && activeHeaderMenu !== null) setActiveHeaderMenu(null);
     if (except !== "cmd-popover" && activePopoverIdx !== null) setActivePopover(null);
   });
-}
-
-function renderThemePickerMenu() {
-  const host = document.getElementById("theme-picker-list");
-  if (!host) return;
-  const en = state.lang === "en";
-  const darks = STUDIO_THEMES.filter((t) => t.mode === "dark");
-  const lights = STUDIO_THEMES.filter((t) => t.mode === "light");
-  const renderItem = (th) => {
-    const sel = th.id === activeThemePalette.id ? "selected" : "";
-    const dots = th.swatches.map((c) => `<span class="theme-swatch-dot" style="background:${c}"></span>`).join("");
-    return `
-      <button type="button" class="theme-swatch-item ${sel}" data-select-palette="${th.id}" role="menuitemradio" aria-checked="${sel ? "true" : "false"}">
-        <span class="theme-swatch-meta">
-          <strong>${th.icon} ${en ? th.nameEn : th.namePt}</strong>
-          <small>${en ? th.subtitleEn : th.subtitlePt}</small>
-        </span>
-        <span class="theme-swatch-dots">${dots}</span>
-      </button>`;
-  };
-  host.innerHTML = `
-    <div class="menu-section-label">${en ? "Dark Studio Themes" : "Temas Escuros (Estúdio & Palco)"}</div>
-    ${darks.map(renderItem).join("")}
-    <div class="menu-divider"></div>
-    <div class="menu-section-label">${en ? "Light Reading Themes" : "Temas Claros (Dia & Leitura)"}</div>
-    ${lights.map(renderItem).join("")}
-  `;
-}
-
-function selectStudioThemePalette(themeId) {
-  activeThemePalette = saveThemePalette(themeId);
-  state.theme = activeThemePalette.mode;
-  applyStudioThemeToDom(activeThemePalette.id);
-  renderThemePickerMenu();
-  setThemePickerOpen(false);
-  syncControlsWithState();
-  refreshAll();
-  const en = state.lang === "en";
-  showToast(
-    `${activeThemePalette.icon} ${en ? activeThemePalette.nameEn : activeThemePalette.namePt}`,
-    { type: "info", durationMs: 1600 }
-  );
-}
-
-function toggleAppTheme() {
-  const nextId = activeThemePalette.mode === "light" ? "layl" : "nahar";
-  selectStudioThemePalette(nextId);
 }
 
 function toggleZenMode(forceVal) {
@@ -2142,8 +2074,8 @@ function syncControlsWithState() {
   document.documentElement.setAttribute("data-theme", state.theme);
   document.body.setAttribute("data-theme", state.theme);
   document.body.classList.toggle("theme-light", state.theme === "light");
-  document.documentElement.setAttribute("data-palette", activeThemePalette.id);
-  document.body.setAttribute("data-palette", activeThemePalette.id);
+  document.documentElement.setAttribute("data-palette", themePickerCtrl.getActivePalette().id);
+  document.body.setAttribute("data-palette", themePickerCtrl.getActivePalette().id);
   renderThemePickerMenu();
   document.body.setAttribute("data-tradition", state.tradition);
   document.body.setAttribute("data-orientation", state.orientation);
@@ -2468,12 +2400,12 @@ function initApp() {
 
     if (target.closest("#btn-theme-picker")) {
       e.preventDefault();
-      if (!isThemePickerOpen) {
+      if (!themePickerCtrl.isOpen()) {
         setActiveHeaderMenu(null);
         setActivePopover(null);
         renderThemePickerMenu();
       }
-      setThemePickerOpen(!isThemePickerOpen);
+      setThemePickerOpen(!themePickerCtrl.isOpen());
       return;
     }
 
@@ -2485,7 +2417,7 @@ function initApp() {
       return;
     }
 
-    if (isThemePickerOpen && !target.closest("#theme-picker-shell")) {
+    if (themePickerCtrl.isOpen() && !target.closest("#theme-picker-shell")) {
       setThemePickerOpen(false);
     }
 
@@ -3201,7 +3133,7 @@ function initApp() {
         clearShiftOverlay(true);
         return;
       }
-      if (isThemePickerOpen) {
+      if (themePickerCtrl.isOpen()) {
         setThemePickerOpen(false);
         return;
       }

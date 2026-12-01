@@ -728,6 +728,74 @@ export function createStudyCoachController(deps) {
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
 
+
+function buildProgressEvolutionChartHtml(statsMap, journal, en) {
+  const entries = Object.entries(statsMap || {})
+    .map(([id, st]) => ({
+      id,
+      sessions: Number(st?.sessions || 0),
+      avgCents: typeof st?.bestAvgCents === "number"
+        ? st.bestAvgCents
+        : (typeof st?.lastAvgCents === "number" ? st.lastAvgCents : null),
+      lastAt: Number(st?.lastPracticedAt || 0)
+    }))
+    .filter((item) => item.avgCents !== null && Number.isFinite(item.avgCents))
+    .sort((a, b) => a.lastAt - b.lastAt)
+    .slice(-8);
+
+  if (!entries.length) {
+    return `
+      <div class="sa-progress-chart-card">
+        <div class="sa-progress-chart-head">
+          <strong>${uiIcon("melograph", { size: 14 })} ${en ? "Pitch Precision Trajectory" : "Evolução de Afinação (Cents)"}</strong>
+          <small>${en ? "Days: " + (journal?.days?.length || 0) + " · " + (journal?.minutes || 0) + " min" : "Dias: " + (journal?.days?.length || 0) + " · " + (journal?.minutes || 0) + " min"}</small>
+        </div>
+        <p class="sa-progress-stat-muted">
+          ${en ? "Complete pitch checks in Practice to plot your cent-deviation curve across lessons." : "Conclua testes de afinação na aba Praticar para visualizar sua curva de desvio em cents nas lições."}
+        </p>
+      </div>
+    `;
+  }
+
+  const maxAbs = Math.max(25, ...entries.map((e) => Math.min(80, Math.abs(e.avgCents))));
+  const width = 320;
+  const height = 84;
+  const padX = 18;
+  const padY = 14;
+  const spanX = entries.length > 1 ? (width - padX * 2) / (entries.length - 1) : 0;
+
+  const points = entries.map((e, i) => {
+    const clamped = Math.max(-maxAbs, Math.min(maxAbs, e.avgCents));
+    const x = entries.length > 1 ? padX + i * spanX : width / 2;
+    const norm = (clamped + maxAbs) / (maxAbs * 2);
+    const y = height - padY - norm * (height - padY * 2);
+    return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), cents: Math.round(e.avgCents) };
+  });
+
+  const zeroY = Number((height / 2).toFixed(1));
+  const polylinePts = points.map((p) => `${p.x},${p.y}`).join(" ");
+  const circlesHtml = points.map((p) =>
+    `<circle cx="${p.x}" cy="${p.y}" r="3.4" class="sa-chart-dot"><title>${p.cents > 0 ? "+" : ""}${p.cents}¢</title></circle>`
+  ).join("");
+
+  const latest = points[points.length - 1];
+  const latestLabel = `${latest.cents > 0 ? "+" : ""}${latest.cents}¢`;
+
+  return `
+    <div class="sa-progress-chart-card">
+      <div class="sa-progress-chart-head">
+        <strong>${uiIcon("melograph", { size: 14 })} ${en ? "Pitch Precision Trajectory" : "Evolução de Afinação (Cents)"}</strong>
+        <span class="sa-chart-badge">${latestLabel}</span>
+      </div>
+      <svg class="sa-progress-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${en ? "Pitch accuracy chart" : "Gráfico de precisão de afinação"}">
+        <line x1="${padX}" y1="${zeroY}" x2="${width - padX}" y2="${zeroY}" class="sa-chart-zero-line" />
+        ${points.length > 1 ? `<polyline points="${polylinePts}" fill="none" class="sa-chart-line" />` : ""}
+        ${circlesHtml}
+      </svg>
+    </div>
+  `;
+}
+
     const masteryAndNoteHtml = `
       <div class="sa-progress-layout">
         <div class="sa-progress-col sa-progress-col-status">
@@ -768,6 +836,7 @@ export function createStudyCoachController(deps) {
         </div>
       </div>
 
+      ${buildProgressEvolutionChartHtml(statsMap, journal, en)}
       <div class="sa-journal-backup-bar">
         <div class="sa-journal-metrics">
           <span class="sa-journal-pill">${uiIcon("calendar", { size: 14 })} <strong>${journal.days.length}</strong> ${en ? (journal.days.length === 1 ? "study day" : "study days") : (journal.days.length === 1 ? "dia estudado" : "dias estudados")}</span>

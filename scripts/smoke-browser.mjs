@@ -203,6 +203,25 @@ try {
       await new Promise((t) => setTimeout(t, 120));
       document.getElementById("btn-iqa-play")?.click();
 
+      // 9. Onda 3: Mixer Room, ThemePicker modular e Gráfico em Meu Progresso
+      r.mixerRoomSlider = Boolean(document.getElementById("sa-mixer-room"));
+      document.getElementById("btn-theme-picker")?.click();
+      await new Promise((t) => setTimeout(t, 120));
+      const tpPop = document.getElementById("theme-picker-popover");
+      const tpOpen = Boolean(tpPop?.classList.contains("open"));
+      const bosphBtn = document.querySelector('[data-select-palette="bosphorus"]');
+      bosphBtn?.click();
+      await new Promise((t) => setTimeout(t, 120));
+      r.themePickerWorks = tpOpen && document.documentElement.getAttribute("data-palette") === "bosphorus";
+      document.querySelector('[data-select-palette="layl"]')?.click();
+      await new Promise((t) => setTimeout(t, 80));
+
+      document.getElementById("tab-deck-study")?.click();
+      await new Promise((t) => setTimeout(t, 150));
+      document.querySelector('[data-study-subtab="notes"]')?.click();
+      await new Promise((t) => setTimeout(t, 150));
+      r.progressChartRendered = Boolean(document.querySelector(".sa-progress-chart-card"));
+
       return r;
     })()`
   });
@@ -253,6 +272,12 @@ try {
     pass("Melógrafo abre com botão de gravação Raio-X e botão rápido de microfone");
   } else {
     fail(`Melógrafo incompleto: open=${data.melographOpen}, controls=${data.melographHasControls}`);
+  }
+
+  if (data.mixerRoomSlider && data.themePickerWorks && data.progressChartRendered) {
+    pass("Onda 3 (v4.9.0): Mixer Room, ThemePicker modular e Gráfico de Evolução verificados");
+  } else {
+    fail(`Onda 3 incompleta: room=${data.mixerRoomSlider}, themePicker=${data.themePickerWorks}, chart=${data.progressChartRendered}`);
   }
 } finally {
   try { ws?.close(); } catch {}

@@ -338,6 +338,29 @@ async function runCoreAndCurriculumTests() {
     fail("rhythmTransport.js falhou no Tap Tempo, Speed Trainer ou clampGainLevel");
   } else {
     ok("rhythmTransport.js (Tap Tempo, Speed Trainer & Mixer) OK");
+
+  // 5.14 Onda 3 (v4.9.0): Humanização de Iqa'at, Mixer Room e ThemePickerController
+  {
+    const rt = await import(new URL("../js/core/rhythmTransport.js", import.meta.url).href);
+    const dum = rt.computeHumanizedIqaStep(0, "DUM");
+    const tak = rt.computeHumanizedIqaStep(1, "TAK");
+    const kah = rt.computeHumanizedIqaStep(2, "KAH");
+    const rest = rt.computeHumanizedIqaStep(3, "REST");
+    if (
+      Math.abs(dum.offsetMs) > 10 || Math.abs(tak.offsetMs) > 10 || Math.abs(kah.offsetMs) > 10 ||
+      rest.offsetMs !== 0 || dum.accentLabel !== "strong" || tak.accentLabel !== "medium" ||
+      typeof rt.DEFAULT_MIXER_LEVELS?.room !== "number"
+    ) {
+      fail("rhythmTransport.js (Onda 3): humanização ou canal room fora dos invariantes");
+    } else {
+      ok("Onda 3 (v4.9.0): humanização Iqa' (<= ±10 ms), canal Room e themePickerController.js OK");
+    }
+    const tp = await import(new URL("../js/ui/themePickerController.js", import.meta.url).href);
+    if (typeof tp.createThemePickerController !== "function") {
+      fail("js/ui/themePickerController.js não exporta createThemePickerController");
+    }
+  }
+
   }
 
   // 5.5h studyCoachView.js (Checkpoints acústicos YIN)
