@@ -8,6 +8,7 @@
  */
 import http from "node:http";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 
@@ -51,17 +52,39 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const { port } = server.address();
 const debugPort = 9230 + Math.floor(Math.random() * 400);
-const userDataDir = `/tmp/oud-smoke-${Date.now()}`;
+const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "oud-smoke-"));
 
-const chrome = spawn(chromeBin, [
+const chromeArgs = [
   "--headless=new",
-  "--disable-gpu",
   "--no-sandbox",
+  "--disable-setuid-sandbox",
+  "--disable-dev-shm-usage",
+  "--disable-gpu",
+  "--disable-software-rasterizer",
+  "--no-first-run",
+  "--no-default-browser-check",
+  "--disable-extensions",
+  "--disable-background-networking",
+  "--disable-sync",
+  "--disable-crash-reporter",
+  "--mute-audio",
   "--autoplay-policy=no-user-gesture-required",
+  "--remote-debugging-address=127.0.0.1",
   `--remote-debugging-port=${debugPort}`,
+  "--remote-allow-origins=*",
   `--user-data-dir=${userDataDir}`,
   "about:blank"
-], { stdio: "ignore" });
+];
+
+let chromeStderr = "";
+let chromeExitInfo = null;
+const chrome = spawn(chromeBin, chromeArgs, { stdio: ["ignore", "ignore", "pipe"] });
+chrome.stderr?.on("data", (chunk) => {
+  if (chromeStderr.length < 4000) chromeStderr += chunk.toString("utf8");
+});
+chrome.on("exit", (code, signal) => {
+  chromeExitInfo = { code, signal };
+});
 
 let ws;
 let failed = 0;
@@ -70,15 +93,37 @@ const fail = (msg) => { console.error(`  ✕ ${msg}`); failed += 1; };
 
 try {
   let page;
-  for (let i = 0; i < 45; i++) {
+  let triedCreateTab = false;
+  for (let i = 0; i < 125; i++) {
+    if (chromeExitInfo) {
+      throw new Error(
+        `Chrome encerrou prematuramente (code=${chromeExitInfo.code}, signal=${chromeExitInfo.signal}).\n${chromeStderr.trim()}`
+      );
+    }
     try {
-      const list = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json();
-      page = list.find((t) => t.type === "page" && t.webSocketDebuggerUrl);
-      if (page) break;
+      const res = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
+      if (res.ok) {
+        const list = await res.json();
+        page = list.find((t) => t.type === "page" && t.webSocketDebuggerUrl);
+        if (page) break;
+        if (!triedCreateTab && i >= 5) {
+          triedCreateTab = true;
+          const createRes = await fetch(`http://127.0.0.1:${debugPort}/json/new?about:blank`, { method: "PUT" }).catch(() => null);
+          if (createRes?.ok) {
+            const created = await createRes.json();
+            if (created?.webSocketDebuggerUrl) {
+              page = created;
+              break;
+            }
+          }
+        }
+      }
     } catch {}
-    await new Promise((r) => setTimeout(r, 150));
+    await new Promise((r) => setTimeout(r, 200));
   }
-  if (!page) throw new Error("Chrome CDP não inicializou a tempo.");
+  if (!page) {
+    throw new Error(`Chrome CDP não inicializou a tempo (${chromeBin}).\n${chromeStderr.trim()}`);
+  }
 
   ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener("open", r, { once: true }));
