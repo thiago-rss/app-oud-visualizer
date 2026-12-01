@@ -496,20 +496,35 @@ function syncCommandBarSummaries() {
   });
 
   const btnMobPlay = document.getElementById("btn-mob-play");
-  const btnMobTaqsim = document.getElementById("btn-mob-taqsim");
+  const btnMobDrone = document.getElementById("btn-mob-drone");
+  const btnMobTools = document.getElementById("btn-mob-tools");
   const btnMobTheory = document.getElementById("btn-mob-theory");
+  const setMobBtn = (el, ico, lbl) => {
+    if (!el) return;
+    const icoEl = el.querySelector(".mob-tab-ico");
+    const lblEl = el.querySelector(".mob-tab-lbl");
+    if (icoEl && lblEl) {
+      icoEl.textContent = ico;
+      lblEl.textContent = lbl;
+    } else {
+      el.textContent = `${ico} ${lbl}`;
+    }
+  };
 
-  if (btnMobPlay) btnMobPlay.textContent = safeT("mobileDockPlay", "▶ Tocar", "▶ Play");
-  if (btnMobTaqsim) {
-    btnMobTaqsim.textContent = safeT("mobileDockTaqsim", "🎶 Taqsim", "🎶 Taqsim");
-    btnMobTaqsim.style.opacity = state.mode === "MAQAM" ? "1" : "0.45";
+  setMobBtn(btnMobPlay, "▶", state.lang === "en" ? "Play" : "Tocar");
+  if (btnMobDrone) {
+    btnMobDrone.classList.toggle("active-toggle", Boolean(state.droneActive));
+    btnMobDrone.setAttribute("aria-pressed", state.droneActive ? "true" : "false");
+    setMobBtn(btnMobDrone, "🔊", state.droneActive ? `Drone ${rootName}` : "Drone");
   }
   syncMobileMicButton();
+  if (btnMobTools) {
+    setMobBtn(btnMobTools, "🧰", state.lang === "en" ? "Studio" : "Estúdio");
+  }
   if (btnMobTheory) {
     btnMobTheory.classList.toggle("active-toggle", !isSidebarCollapsed);
-    btnMobTheory.textContent = isSidebarCollapsed
-      ? (state.lang === "en" ? "📖 Study" : "📖 Estudo")
-      : (state.lang === "en" ? "✕ Study" : "✕ Estudo");
+    btnMobTheory.setAttribute("aria-pressed", !isSidebarCollapsed ? "true" : "false");
+    setMobBtn(btnMobTheory, isSidebarCollapsed ? "🎓" : "✕", state.lang === "en" ? "Study" : "Estudo");
   }
 
   const zenEntity = document.getElementById("zen-badge-entity");

@@ -152,11 +152,17 @@ export function createTunerController(deps) {
     btnMobMic.classList.toggle("active-toggle", listeningNow);
     btnMobMic.setAttribute("aria-pressed", listeningNow ? "true" : "false");
 
-    if (isLine) {
-      const lineWord = isEn ? "Line" : "Linha";
-      btnMobMic.textContent = listeningNow ? `🔌 ${lineWord}: ON` : `🔌 ${lineWord}: OFF`;
+    const icoEl = btnMobMic.querySelector(".mob-tab-ico");
+    const lblEl = btnMobMic.querySelector(".mob-tab-lbl");
+    const ico = isLine ? "🔌" : "🎙";
+    const lbl = isLine
+      ? (listeningNow ? (isEn ? "Line ON" : "Linha ON") : (isEn ? "Line" : "Linha"))
+      : (listeningNow ? (isEn ? "Live ON" : "Ao Vivo") : (isEn ? "Tuner" : "Afinar"));
+    if (icoEl && lblEl) {
+      icoEl.textContent = ico;
+      lblEl.textContent = lbl;
     } else {
-      btnMobMic.textContent = listeningNow ? "🎙 Mic: ON" : "🎙 Mic: OFF";
+      btnMobMic.textContent = `${ico} ${lbl}`;
     }
   }
 

@@ -3677,21 +3677,80 @@ body[data-theme="light"] .tuner-calibrate-btn.is-calibrating {
   color: var(--accent-strong, #8a5c18) !important;
 }
 
-/* === MOBILE STUDIO HUB POPOVER SAFE BOUNDS ===
+/* === MOBILE REDESIGN v4.6 — MINIMAL STAGE BAR & TOOLS BOTTOM SHEET === */
 @media (max-width: 768px) {
+  /* Barra do palco vira uma faixa limpa só com os 4 chips de Clareza */
+  .sa-stage-toolbar {
+    padding: 5px 6px;
+    margin-bottom: 6px;
+    gap: 4px;
+    justify-content: center;
+  }
+
+  .sa-stage-toolbar .sa-toolbar-label,
+  #sa-btn-staff-toggle,
+  #sa-btn-studio-hub,
+  #sa-btn-palette,
+  .sa-hub-desktop-title {
+    display: none !important;
+  }
+
+  .sa-stage-toolbar > .sa-toolbar-group:first-child {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .sa-stage-toolbar .sa-segmented {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+
+  .sa-stage-toolbar .sa-segmented .sa-pill-btn {
+    justify-content: center;
+    padding: 6px 4px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .sa-stage-toolbar .sa-studio-hub-wrap {
+    position: static !important;
+    width: 0;
+    height: 0;
+    padding: 0;
+    margin: 0;
+  }
+
+  /* Ferramentas do Estúdio convertido em Bottom Sheet 100% de largura (zero corte lateral) */
   .sa-studio-hub-popover:not([hidden]),
   .sa-tools-compact-popover:not([hidden]) {
-    position: fixed;
-    top: auto;
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-    left: calc(10px + env(safe-area-inset-left, 0px));
-    right: calc(10px + env(safe-area-inset-right, 0px));
-    width: auto;
-    max-width: none;
-    max-height: min(66dvh, calc(100dvh - 96px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
-    overflow-y: auto;
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    max-height: 78dvh !important;
+    margin: 0 !important;
+    padding: 8px 14px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 18px 18px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
-    box-sizing: border-box;
-    z-index: 120;
+    box-sizing: border-box !important;
+    transform: none !important;
+    animation: none !important;
+    z-index: 135 !important;
+  }
+
+  .sa-studio-hub-popover .sa-tool-row-btn {
+    padding: 10px 10px;
   }
 }

@@ -1631,8 +1631,21 @@ state.theme = activeThemePalette.mode;
 applyStudioThemeToDom(activeThemePalette.id);
 let isThemePickerOpen = false;
 
+function syncMobileSheetChrome() {
+  const headerEl = document.querySelector(".studio-header");
+  const mainOpen = Boolean(document.getElementById("header-menu-popover")?.classList.contains("open"));
+  const hubPop = document.getElementById("sa-studio-hub-popover");
+  const hubOpen = Boolean(hubPop && !hubPop.hidden);
+  if (headerEl) headerEl.classList.toggle("header-sheet-active", isThemePickerOpen || mainOpen);
+  const backdrop = document.getElementById("mobile-sheet-backdrop");
+  if (backdrop) backdrop.classList.toggle("open", isThemePickerOpen || mainOpen || hubOpen);
+}
+
 function setThemePickerOpen(open) {
   isThemePickerOpen = Boolean(open);
+  if (isThemePickerOpen) {
+    window.dispatchEvent(new CustomEvent("oud:close-mobile-sheets", { detail: { except: "theme-picker" } }));
+  }
   const pop = document.getElementById("theme-picker-popover");
   const btn = document.getElementById("btn-theme-picker");
   if (pop) {
@@ -1644,6 +1657,16 @@ function setThemePickerOpen(open) {
     btn.classList.toggle("active-menu-btn", isThemePickerOpen);
     btn.setAttribute("aria-expanded", isThemePickerOpen ? "true" : "false");
   }
+  syncMobileSheetChrome();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("oud:close-mobile-sheets", (ev) => {
+    const except = /** @type {CustomEvent} */ (ev)?.detail?.except || "";
+    if (except !== "theme-picker" && isThemePickerOpen) setThemePickerOpen(false);
+    if (except !== "header-menu" && activeHeaderMenu !== null) setActiveHeaderMenu(null);
+    if (except !== "cmd-popover" && activePopoverIdx !== null) setActivePopover(null);
+  });
 }
 
 function renderThemePickerMenu() {
@@ -2603,6 +2626,15 @@ function initApp() {
       return;
     }
 
+    if (target.closest("#mobile-sheet-backdrop, .mobile-sheet-close")) {
+      e.preventDefault();
+      setThemePickerOpen(false);
+      setActiveHeaderMenu(null);
+      window.dispatchEvent(new CustomEvent("oud:close-mobile-sheets", { detail: { except: "" } }));
+      syncMobileSheetChrome();
+      return;
+    }
+
     if (target.closest("#popover-backdrop, .popover-close-btn, .btn-close-popover")) {
       e.preventDefault();
       setActivePopover(null);
@@ -2639,13 +2671,13 @@ function initApp() {
       return;
     }
 
-    if (target.closest("#btn-zen-taqsim, #btn-mob-taqsim")) {
+    if (target.closest("#btn-zen-taqsim, #btn-popover-play-taqsim")) {
       e.preventDefault();
       handlePlayTaqsim();
       return;
     }
 
-    if (target.closest("#btn-zen-drone")) {
+    if (target.closest("#btn-zen-drone, #btn-mob-drone")) {
       e.preventDefault();
       const droneBtn = document.getElementById("btn-drone");
       if (droneBtn) state.droneActive = toggleDroneAudio(state.droneActive, state.rootQ, droneBtn);
@@ -3304,6 +3336,9 @@ if (typeof document !== "undefined") {
       }
       if (typeof setActiveHeaderMenu === "function") {
         try { setActiveHeaderMenu(null); } catch (_) {}
+      }
+      if (typeof setThemePickerOpen === "function") {
+        try { setThemePickerOpen(false); } catch (_) {}
       }
     }
   });

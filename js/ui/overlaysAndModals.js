@@ -56,6 +56,16 @@ export function createOverlaysAndModals(deps) {
       mainBtn.classList.toggle("active-menu-btn", isMainOpen);
       mainBtn.setAttribute("aria-expanded", isMainOpen ? "true" : "false");
     }
+    if (isMainOpen && typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("oud:close-mobile-sheets", { detail: { except: "header-menu" } }));
+    }
+    const headerEl = document.querySelector(".studio-header");
+    const themeOpen = Boolean(document.getElementById("theme-picker-popover")?.classList.contains("open"));
+    const hubPop = document.getElementById("sa-studio-hub-popover");
+    const hubOpen = Boolean(hubPop && !hubPop.hidden);
+    if (headerEl) headerEl.classList.toggle("header-sheet-active", isMainOpen || themeOpen);
+    const sheetBackdrop = document.getElementById("mobile-sheet-backdrop");
+    if (sheetBackdrop) sheetBackdrop.classList.toggle("open", isMainOpen || themeOpen || hubOpen);
 
     const isAudioOpen = nextMenu === "audio";
     const audioDrop = document.getElementById("audio-dropdown");

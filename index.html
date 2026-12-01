@@ -38,7 +38,7 @@
         <h1>Oud Visualizer</h1>
         <div class="brand-subtitle">
           <span data-i18n="appSubtitle">Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação</span>
-          <span class="badge">v4.5.0</span>
+          <span class="badge">v4.6.0</span>
         </div>
       </div>
     </div>
@@ -61,6 +61,11 @@
           <span aria-hidden="true">🎨</span>
         </button>
         <div class="header-dropdown-popover theme-picker-popover" id="theme-picker-popover" role="menu" aria-hidden="true">
+          <div class="mobile-sheet-grabber" aria-hidden="true"></div>
+          <div class="mobile-sheet-header">
+            <strong class="mobile-sheet-title">🎨 Aparência & Temas</strong>
+            <button type="button" class="mobile-sheet-close" aria-label="Fechar">✕</button>
+          </div>
           <div id="theme-picker-list"></div>
         </div>
       </div>
@@ -74,9 +79,14 @@
         </button>
 
         <div class="header-dropdown-popover header-menu-popover" id="header-menu-popover" role="menu" aria-hidden="true">
+          <div class="mobile-sheet-grabber" aria-hidden="true"></div>
+          <div class="mobile-sheet-header">
+            <strong class="mobile-sheet-title">⚙ Menu & Preferências</strong>
+            <button type="button" class="mobile-sheet-close" aria-label="Fechar">✕</button>
+          </div>
           <div class="menu-section-label" data-i18n="menuSecStudy">Áudio & Estudo</div>
-          <button id="btn-open-live-tuner" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnMenuLiveTuner">🎙 Afinador & Escuta ao Vivo</button>
-          <button id="btn-drone" class="menu-item-btn" type="button" role="menuitem">🔊 Drone: OFF</button>
+          <button id="btn-open-live-tuner" class="menu-item-btn mobile-hide-item" type="button" role="menuitem" data-i18n="btnMenuLiveTuner">🎙 Afinador & Escuta ao Vivo</button>
+          <button id="btn-drone" class="menu-item-btn mobile-hide-item" type="button" role="menuitem">🔊 Drone: OFF</button>
           <button id="btn-timbre-profile" class="menu-item-btn" type="button" role="menuitem">🪕 Timbre: Sírio (Seco)</button>
           <button id="btn-open-glossary" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnGlossary">📖 Glossário</button>
 
@@ -84,7 +94,7 @@
           <div class="menu-section-label" data-i18n="menuSecPrefs">Preferências</div>
           <button id="btn-menu-colorblind" class="menu-item-btn" type="button" role="menuitem">👁 Formas & Daltonismo: OFF</button>
           <button id="btn-zen-mode" class="menu-item-btn desktop-only-btn" type="button" role="menuitem" title="Atalho: Tecla F">🪷 Imersivo (F)</button>
-          <button id="btn-theme" class="menu-item-btn" type="button" role="menuitem">☀️ Claro</button>
+          <button id="btn-theme" class="menu-item-btn mobile-hide-item" type="button" role="menuitem">☀️ Claro</button>
           <button id="btn-lang" class="menu-item-btn" type="button" role="menuitem">🌐 PT | EN</button>
 
           <div class="menu-divider"></div>
@@ -92,7 +102,7 @@
           <button id="btn-menu-tutorial" class="menu-item-btn" type="button" role="menuitem">🧭 Como usar o app (Tutorial)</button>
           <button id="btn-share" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnShare">🔗 Compartilhar</button>
           <button id="btn-menu-assignment" class="menu-item-btn" type="button" role="menuitem">🎓 Criar Tarefa (Professor)</button>
-          <button id="btn-menu-shortcuts" class="menu-item-btn" type="button" role="menuitem">⌨️ Atalhos de Teclado (?)</button>
+          <button id="btn-menu-shortcuts" class="menu-item-btn mobile-hide-item" type="button" role="menuitem">⌨️ Atalhos de Teclado (?)</button>
           <button id="btn-menu-diagnostics" class="menu-item-btn" type="button" role="menuitem">🩺 Diagnóstico do Estúdio</button>
           <button id="btn-menu-rearm-audio" class="menu-item-btn" type="button" role="menuitem">↻ Reativar Áudio</button>
           <div id="header-menu-pwa-slot"></div>
@@ -222,6 +232,7 @@
             <button type="button" class="sayr-phrase-btn" data-phrase="1" data-i18n="phrase2">2. Clímax</button>
             <button type="button" class="sayr-phrase-btn" data-phrase="2" data-i18n="phrase3">3. Fechamento</button>
           </div>
+          <button type="button" id="btn-popover-play-taqsim" class="plum-btn compact-btn" data-i18n="btnPlayTaqsim">🎶 Ouvir Fraseado (Taqsim)</button>
         </div>
 
         <div id="jins-filter-group" class="popover-ribbon">
@@ -646,12 +657,31 @@
     <div class="glossary-list" id="glossary-list"></div>
   </aside>
 
-  <!-- Barra de Transporte Inferior Fixa (Mobile) -->
+  <!-- Fundo escurecido para Bottom Sheets Mobile (Aparência, Menu e Ferramentas) -->
+  <div id="mobile-sheet-backdrop" class="mobile-sheet-backdrop" aria-hidden="true"></div>
+
+  <!-- Barra de Transporte Inferior Fixa (Mobile — 5 ações essenciais na zona do polegar) -->
   <nav id="mobile-thumb-dock" class="mobile-thumb-dock" aria-label="Transporte rápido">
-    <button type="button" id="btn-mob-play" class="primary">▶ Tocar</button>
-    <button type="button" id="btn-mob-taqsim" class="ghost-btn">🎶 Taqsim</button>
-    <button type="button" id="btn-mob-mic" class="ghost-btn">🎙 Mic: OFF</button>
-    <button type="button" id="btn-mob-theory" class="ghost-btn">📖 Estudo</button>
+    <button type="button" id="btn-mob-play" class="mob-tab-btn mob-tab-primary">
+      <span class="mob-tab-ico" aria-hidden="true">▶</span>
+      <span class="mob-tab-lbl">Tocar</span>
+    </button>
+    <button type="button" id="btn-mob-drone" class="mob-tab-btn" aria-pressed="false">
+      <span class="mob-tab-ico" aria-hidden="true">🔊</span>
+      <span class="mob-tab-lbl">Drone</span>
+    </button>
+    <button type="button" id="btn-mob-mic" class="mob-tab-btn" aria-pressed="false">
+      <span class="mob-tab-ico" aria-hidden="true">🎙</span>
+      <span class="mob-tab-lbl">Afinar</span>
+    </button>
+    <button type="button" id="btn-mob-tools" class="mob-tab-btn" aria-haspopup="true" aria-expanded="false">
+      <span class="mob-tab-ico" aria-hidden="true">🧰</span>
+      <span class="mob-tab-lbl">Estúdio</span>
+    </button>
+    <button type="button" id="btn-mob-theory" class="mob-tab-btn" aria-pressed="false">
+      <span class="mob-tab-ico" aria-hidden="true">🎓</span>
+      <span class="mob-tab-lbl">Estudo</span>
+    </button>
   </nav>
 
   <!-- Lupa Flutuante de Precisão Microtonal (Mobile) -->

@@ -473,7 +473,12 @@ export function initStringAtlasBridge(deps) {
           🧰 ${en ? "Tools" : "Ferramentas"} ▾
         </button>
         <div id="sa-studio-hub-popover" class="sa-studio-hub-popover sa-tools-compact-popover" ${studioHubOpen ? "" : "hidden"}>
-          <div class="sa-a4-popover-title">${en ? "Studio Tools" : "Ferramentas do Estúdio"}</div>
+          <div class="mobile-sheet-grabber" aria-hidden="true"></div>
+          <div class="mobile-sheet-header">
+            <strong class="mobile-sheet-title">🧰 ${en ? "Studio Tools" : "Ferramentas do Estúdio"}</strong>
+            <button type="button" class="mobile-sheet-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
+          </div>
+          <div class="sa-a4-popover-title sa-hub-desktop-title">${en ? "Studio Tools" : "Ferramentas do Estúdio"}</div>
           <div class="sa-studio-hub-list">
             <button type="button" id="sa-btn-dulab-studio" class="sa-tool-row-btn">
               <span>🎵 <strong>${en ? "Dulab, Sama'i & Motifs" : "Dulab, Sama'i & Motivos"}</strong></span>
@@ -537,28 +542,54 @@ export function initStringAtlasBridge(deps) {
       `;
     }
 
-    const closeStudioHub = () => {
-      studioHubOpen = false;
-      const hPop = document.getElementById("sa-studio-hub-popover");
-      const hBtn = document.getElementById("sa-btn-studio-hub");
-      if (hPop) hPop.hidden = true;
-      if (hBtn) {
-        hBtn.classList.remove("is-active");
-        hBtn.setAttribute("aria-expanded", "false");
+    const setStudioHubState = (open) => {
+      studioHubOpen = Boolean(open);
+      if (studioHubOpen && typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("oud:close-mobile-sheets", { detail: { except: "studio-hub" } }));
       }
-    };
-
-    bar.querySelector("#sa-btn-studio-hub")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      studioHubOpen = !studioHubOpen;
       const hPop = document.getElementById("sa-studio-hub-popover");
       const hBtn = document.getElementById("sa-btn-studio-hub");
+      const mobToolsBtn = document.getElementById("btn-mob-tools");
       if (hPop) hPop.hidden = !studioHubOpen;
       if (hBtn) {
         hBtn.classList.toggle("is-active", studioHubOpen);
         hBtn.setAttribute("aria-expanded", studioHubOpen ? "true" : "false");
       }
+      if (mobToolsBtn) {
+        mobToolsBtn.classList.toggle("active-toggle", studioHubOpen);
+        mobToolsBtn.setAttribute("aria-expanded", studioHubOpen ? "true" : "false");
+      }
+      const backdrop = document.getElementById("mobile-sheet-backdrop");
+      if (backdrop) {
+        const anyHeaderOpen = Boolean(
+          document.getElementById("theme-picker-popover")?.classList.contains("open") ||
+          document.getElementById("header-menu-popover")?.classList.contains("open")
+        );
+        backdrop.classList.toggle("open", studioHubOpen || anyHeaderOpen);
+      }
+    };
+
+    const closeStudioHub = () => setStudioHubState(false);
+
+    bar.querySelector("#sa-btn-studio-hub")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      setStudioHubState(!studioHubOpen);
     });
+
+    if (document.body && document.body.dataset.saMobToolsBound !== "1") {
+      document.body.dataset.saMobToolsBound = "1";
+      document.getElementById("btn-mob-tools")?.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        setStudioHubState(!studioHubOpen);
+      });
+      window.addEventListener("oud:close-mobile-sheets", (ev) => {
+        const except = /** @type {CustomEvent} */ (ev)?.detail?.except || "";
+        if (except !== "studio-hub" && studioHubOpen) {
+          setStudioHubState(false);
+        }
+      });
+    }
 
     bar.querySelector("#sa-btn-chord-builder")?.addEventListener("click", () => {
       closeStudioHub();
@@ -1667,14 +1698,27 @@ export function initStringAtlasBridge(deps) {
 
     document.addEventListener("click", (ev) => {
       const target = /** @type {HTMLElement | null} */ (ev.target);
-      if (studioHubOpen && !target?.closest?.(".sa-studio-hub-wrap")) {
+      if (studioHubOpen && !target?.closest?.(".sa-studio-hub-wrap, #btn-mob-tools")) {
         studioHubOpen = false;
         const hPop = document.getElementById("sa-studio-hub-popover");
         const hBtn = document.getElementById("sa-btn-studio-hub");
+        const mobToolsBtn = document.getElementById("btn-mob-tools");
         if (hPop) hPop.hidden = true;
         if (hBtn) {
           hBtn.classList.remove("is-active");
           hBtn.setAttribute("aria-expanded", "false");
+        }
+        if (mobToolsBtn) {
+          mobToolsBtn.classList.remove("active-toggle");
+          mobToolsBtn.setAttribute("aria-expanded", "false");
+        }
+        const backdrop = document.getElementById("mobile-sheet-backdrop");
+        if (backdrop) {
+          const anyHeaderOpen = Boolean(
+            document.getElementById("theme-picker-popover")?.classList.contains("open") ||
+            document.getElementById("header-menu-popover")?.classList.contains("open")
+          );
+          backdrop.classList.toggle("open", anyHeaderOpen);
         }
       }
 

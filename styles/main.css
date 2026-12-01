@@ -2992,26 +2992,282 @@ body[data-palette="manuscript"] {
   overflow-y: auto;
 }
 
-/* === MOBILE HEADER DROPDOWNS & THEME PICKER SAFE BOUNDS ===
+/* === MOBILE REDESIGN v4.6 — BOTTOM SHEETS, TAB BAR & ZERO OVERFLOW === */
+.mobile-sheet-grabber,
+.mobile-sheet-header,
+.mobile-sheet-backdrop {
+  display: none;
+}
+
 @media (max-width: 768px) {
-  .header-dropdown-popover {
-    max-width: calc(100vw - 20px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-    max-height: calc(100dvh - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    box-sizing: border-box;
+  /* Contenção global anti-overflow horizontal no iOS Safari */
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
   }
 
-  .theme-picker-popover.open {
+  body {
+    padding: max(8px, env(safe-area-inset-top, 0px)) 10px calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .studio-stage,
+  .neck-showcase,
+  .command-bar-shell,
+  .studio-deck {
+    max-width: 100%;
+  }
+
+  /* Cabeçalho minimalista em 1 linha limpa */
+  .studio-header {
+    padding: 7px 10px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+
+  .studio-header.header-sheet-active {
+    z-index: 125;
+  }
+
+  .brand-rosette {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand-titles h1 {
+    font-size: 1.06rem;
+    line-height: 1.15;
+  }
+
+  .brand-subtitle {
+    display: none !important;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .header-menu-btn {
+    min-width: 36px;
+    height: 36px;
+    padding: 0 9px;
+  }
+
+  /* Barra de contexto 2x2 enxuta */
+  .unified-command-bar {
+    gap: 5px;
+    padding: 4px;
+    margin-top: 6px;
+  }
+
+  .cmd-trigger {
+    padding: 6px 8px;
+    min-height: 44px;
+  }
+
+  .cmd-kicker {
+    font-size: 0.62rem;
+  }
+
+  .cmd-val {
+    font-size: 0.78rem;
+  }
+
+  /* Esconde botões redundantes ou exclusivos de desktop no celular */
+  .mobile-hide-item {
+    display: none !important;
+  }
+
+  /* Faixa de seleção acima do braço só ocupa espaço quando uma nota está selecionada */
+  #btn-inline-toggle-staff {
+    display: none !important;
+  }
+
+  .stage-selection-ribbon {
+    display: none !important;
+  }
+
+  .stage-selection-ribbon:has(#btn-dock-set-tonic[style*="inline"]) {
+    display: flex !important;
+    padding: 6px 8px;
+    margin-bottom: 6px;
+  }
+
+  /* Pauta mais enxuta no celular (sem texto longo de mouse) */
+  .staff-subhint {
+    display: none !important;
+  }
+
+  .staff-toolbar {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+
+  .staff-title {
+    font-size: 0.78rem;
+  }
+
+  /* Legenda em 1 linha rolável horizontalmente */
+  .inlay-dock-bottom {
+    padding: 6px 8px;
+  }
+
+  .inlay-dock-bottom .legend {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 10px;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .inlay-dock-bottom .legend::-webkit-scrollbar {
+    display: none;
+  }
+
+  .inlay-dock-bottom .legend-item {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 0.72rem;
+  }
+
+  /* Backdrop escurecido unificado para Bottom Sheets de Aparência, Menu e Ferramentas */
+  .mobile-sheet-backdrop.open {
+    display: block;
     position: fixed;
-    top: calc(58px + env(safe-area-inset-top, 0px));
-    left: calc(10px + env(safe-area-inset-left, 0px));
-    right: calc(10px + env(safe-area-inset-right, 0px));
-    bottom: auto;
-    min-width: 0;
-    width: auto;
-    max-width: none;
-    max-height: calc(100dvh - 76px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    z-index: 120;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    z-index: 115;
+  }
+
+  /* Elementos estruturais de Bottom Sheet */
+  .mobile-sheet-grabber {
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--border-warm);
+    margin: 4px auto 8px;
+    flex-shrink: 0;
+  }
+
+  .mobile-sheet-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 2px 4px 10px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+  }
+
+  .mobile-sheet-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
+
+  .mobile-sheet-close {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-main);
+    font-size: 0.86rem;
+    flex-shrink: 0;
+  }
+
+  /* Aparência (🎨) e Menu (⋯) convertidos em Bottom Sheets de largura total (zero corte lateral) */
+  .theme-picker-popover.open,
+  .header-menu-popover.open {
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    max-height: 78dvh !important;
+    margin: 0 !important;
+    padding: 8px 14px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 18px 18px 0 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    box-sizing: border-box !important;
+    transform: none !important;
+    animation: none !important;
+    z-index: 135 !important;
+  }
+
+  .theme-picker-popover .theme-swatch-item {
+    padding: 10px 10px;
+  }
+
+  .header-menu-popover .menu-item-btn {
+    padding: 11px 12px;
+    font-size: 0.88rem;
+  }
+
+  /* Nova Barra Inferior do Polegar (5 ações estilo Tab Bar nativa iOS) */
+  .mobile-thumb-dock {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 65;
+  }
+
+  .mobile-thumb-dock .mob-tab-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 46px;
+    padding: 5px 2px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-secondary);
+    font-weight: 600;
+    line-height: 1.05;
+  }
+
+  .mobile-thumb-dock .mob-tab-btn.mob-tab-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent-strong);
+  }
+
+  .mobile-thumb-dock .mob-tab-btn.active-toggle {
+    background: var(--accent-soft);
+    border-color: var(--border-warm);
+    color: var(--accent-bright);
+  }
+
+  .mobile-thumb-dock .mob-tab-ico {
+    font-size: 1.02rem;
+    line-height: 1;
+  }
+
+  .mobile-thumb-dock .mob-tab-lbl {
+    font-size: 0.63rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
   }
 }
