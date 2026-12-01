@@ -2586,13 +2586,16 @@ export function renderOudNeckSVG(
         }
 
         const sLine = document.createElementNS(SVG_NS, "line");
+        sLine.setAttribute("class", "oud-course-string");
+        sLine.setAttribute("data-course", String(cObj.course));
+        sLine.setAttribute("data-orient", "V");
         sLine.setAttribute("x1", String(cx + offsetX));
         sLine.setAttribute("y1", String(nutY));
         sLine.setAttribute("x2", String(cx + offsetX));
         sLine.setAttribute("y2", String(soundboardFarY));
-        sLine.setAttribute("stroke", isWoundBass ? "#c98b3c" : "#e2e8f0");
-        sLine.setAttribute("stroke-width", isWoundBass ? "1.6" : "1.1");
-        sLine.setAttribute("opacity", isWoundBass ? "0.85" : "0.72");
+        sLine.setAttribute("stroke", isWoundBass ? (palette.bassString || "#c98b3c") : (palette.trebleString || "#e2e8f0"));
+        sLine.setAttribute("stroke-width", isWoundBass ? "1.65" : "1.15");
+        sLine.setAttribute("opacity", isWoundBass ? "0.88" : "0.76");
         svg.appendChild(sLine);
       });
 
@@ -3154,13 +3157,16 @@ export function renderOudNeckSVG(
       }
 
       const sLine = document.createElementNS(SVG_NS, "line");
+      sLine.setAttribute("class", "oud-course-string");
+      sLine.setAttribute("data-course", String(cObj.course));
+      sLine.setAttribute("data-orient", "H");
       sLine.setAttribute("x1", String(nutX));
       sLine.setAttribute("y1", String(cy + offsetY));
       sLine.setAttribute("x2", String(soundboardFarX));
       sLine.setAttribute("y2", String(cy + offsetY));
-      sLine.setAttribute("stroke", isWoundBass ? "#c98b3c" : "#e2e8f0");
-      sLine.setAttribute("stroke-width", isWoundBass ? "1.6" : "1.1");
-      sLine.setAttribute("opacity", isWoundBass ? "0.85" : "0.72");
+      sLine.setAttribute("stroke", isWoundBass ? (palette.bassString || "#c98b3c") : (palette.trebleString || "#e2e8f0"));
+      sLine.setAttribute("stroke-width", isWoundBass ? "1.65" : "1.15");
+      sLine.setAttribute("opacity", isWoundBass ? "0.88" : "0.76");
       svg.appendChild(sLine);
     });
 

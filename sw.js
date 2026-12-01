@@ -1,5 +1,5 @@
 // @ts-nocheck
-const CACHE_NAME = "oud-visualizer-v4.7.0";
+const CACHE_NAME = "oud-visualizer-v4.8.0";
 
 const CORE_ASSETS = [
   "./",
@@ -56,7 +56,9 @@ const CORE_ASSETS = [
   "./js/core/musicXmlExporter.js",
   "./js/core/themes.js",
   "./js/core/chordBuilder.js",
-  "./js/ui/chordBuilderView.js"
+  "./js/ui/chordBuilderView.js",
+  "./js/ui/mobileSheetGestures.js",
+  "./js/ui/icons.js"
 ];
 
 self.addEventListener("install", (event) => {

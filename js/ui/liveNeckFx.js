@@ -62,6 +62,51 @@ export function createLiveNeckFxController(deps) {
     }, 560);
   }
 
+
+  function triggerStringVibration(courseNumber, isMicro = false) {
+    const svg = /** @type {SVGElement | null} */ (/** @type {unknown} */ (document.getElementById("oud-neck")));
+    if (!svg || !Number.isFinite(courseNumber)) return;
+    if (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) {
+      return;
+    }
+    const strings = svg.querySelectorAll(`.oud-course-string[data-course="${courseNumber}"]`);
+    if (!strings.length) return;
+    const layer = ensureFxLayer(svg);
+    const glowColor = isMicro ? "#c49be0" : "#e2b963";
+
+    strings.forEach((lineEl) => {
+      const orient = lineEl.getAttribute("data-orient") || "H";
+      const cls = orient === "V" ? "is-string-vib-v" : "is-string-vib-h";
+      lineEl.classList.remove("is-string-vib-h", "is-string-vib-v");
+      void /** @type {any} */ (lineEl).getBoundingClientRect?.();
+      lineEl.classList.add(cls);
+
+      const x1 = lineEl.getAttribute("x1");
+      const y1 = lineEl.getAttribute("y1");
+      const x2 = lineEl.getAttribute("x2");
+      const y2 = lineEl.getAttribute("y2");
+      if (x1 && y1 && x2 && y2) {
+        const pulse = document.createElementNS(SVG_NS, "line");
+        pulse.setAttribute("class", `sa-string-glow ${cls}`);
+        pulse.setAttribute("x1", x1);
+        pulse.setAttribute("y1", y1);
+        pulse.setAttribute("x2", x2);
+        pulse.setAttribute("y2", y2);
+        pulse.setAttribute("stroke", glowColor);
+        pulse.setAttribute("stroke-width", "2.6");
+        pulse.setAttribute("stroke-linecap", "round");
+        layer.appendChild(pulse);
+        window.setTimeout(() => {
+          pulse.remove();
+        }, 430);
+      }
+
+      window.setTimeout(() => {
+        lineEl.classList.remove("is-string-vib-h", "is-string-vib-v");
+      }, 430);
+    });
+  }
+
   function setHoverOctaveResonance(pcq) {
     const svg = document.getElementById("oud-neck");
     if (!svg) return;
@@ -194,6 +239,7 @@ export function createLiveNeckFxController(deps) {
         if (Number.isFinite(nx) && Number.isFinite(ny)) {
           window.requestAnimationFrame(() => {
             spawnPluckRipple(nx, ny, isMicro);
+            if (Number.isFinite(course)) triggerStringVibration(course, isMicro);
           });
         }
       },
@@ -223,6 +269,7 @@ export function createLiveNeckFxController(deps) {
 
   return {
     spawnPluckRipple,
+    triggerStringVibration,
     renderInspectorStrip,
     clearInspection: () => {
       inspectedNote = null;

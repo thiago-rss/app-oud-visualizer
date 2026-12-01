@@ -3206,8 +3206,7 @@ body[data-palette="manuscript"] {
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
     box-sizing: border-box !important;
-    transform: none !important;
-    animation: none !important;
+    animation: sheetRiseSoft 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     z-index: 135 !important;
   }
 
@@ -3269,5 +3268,85 @@ body[data-palette="manuscript"] {
     overflow: hidden;
     text-overflow: ellipsis;
     max-width: 100%;
+  }
+}
+
+/* === WAVE 2 (v4.8.0) — AUTHORIAL SVG ICONS, TACTILE SHEETS & MOTION === */
+.ui-svg-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.ui-ico-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.cmd-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mobile-sheet-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.mobile-sheet-grabber {
+  cursor: grab;
+  touch-action: none;
+}
+
+.is-sheet-dragging {
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+
+@keyframes sheetRiseSoft {
+  from {
+    opacity: 0.72;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .mobile-thumb-dock .mob-tab-btn {
+    min-height: 48px;
+    transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-thumb-dock .mob-tab-btn:active {
+    transform: scale(0.94);
+  }
+
+  .mobile-sheet-close {
+    min-width: 38px;
+    min-height: 38px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  .mobile-sheet-close:active {
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-picker-popover.open,
+  .header-menu-popover.open,
+  .cmd-popover.open {
+    animation: none !important;
   }
 }

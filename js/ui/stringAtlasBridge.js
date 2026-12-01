@@ -1,5 +1,6 @@
 // @ts-check
 import { escapeHtml } from "../core/uiRuntime.js";
+import { uiIcon } from "./icons.js";
 /**
  * String Atlas Bridge para o App Oud Visualizer (v3.8+)
  * Integra de forma não-invasiva e modular:
@@ -467,42 +468,42 @@ export function initStringAtlasBridge(deps) {
 
       <div class="sa-toolbar-group sa-studio-hub-wrap">
         <button type="button" id="sa-btn-staff-toggle" class="sa-pill-btn ${staffVisible ? "is-active" : ""}" title="${en ? "Show/Hide 24-TET Staff" : "Exibir/Ocultar Pauta 24-TET"}">
-          🎼 ${en ? "Staff" : "Pauta"}
+          ${uiIcon("staff", { size: 14 })} ${en ? "Staff" : "Pauta"}
         </button>
 
         <button type="button" id="sa-btn-studio-hub" class="sa-pill-btn ${studioHubOpen ? "is-active" : ""}" aria-haspopup="true" aria-expanded="${studioHubOpen ? "true" : "false"}" title="${en ? "Practice & creation tools" : "Ferramentas de prática, repertório e exportação"}">
-          🧰 ${en ? "Tools" : "Ferramentas"} ▾
+          ${uiIcon("studio", { size: 14 })} ${en ? "Tools" : "Ferramentas"} ▾
         </button>
         <div id="sa-studio-hub-popover" class="sa-studio-hub-popover sa-tools-compact-popover" ${studioHubOpen ? "" : "hidden"}>
           <div class="mobile-sheet-grabber" aria-hidden="true"></div>
           <div class="mobile-sheet-header">
-            <strong class="mobile-sheet-title">🧰 ${en ? "Studio Tools" : "Ferramentas do Estúdio"}</strong>
+            <strong class="mobile-sheet-title">${uiIcon("studio", { size: 16 })} ${en ? "Studio Tools" : "Ferramentas do Estúdio"}</strong>
             <button type="button" class="mobile-sheet-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
           </div>
           <div class="sa-a4-popover-title sa-hub-desktop-title">${en ? "Studio Tools" : "Ferramentas do Estúdio"}</div>
           <div class="sa-studio-hub-list">
             <button type="button" id="sa-btn-dulab-studio" class="sa-tool-row-btn">
-              <span>🎵 <strong>${en ? "Dulab, Sama'i & Motifs" : "Dulab, Sama'i & Motivos"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("dulab", { size: 15 })} <strong>${en ? "Dulab, Sama'i & Motifs" : "Dulab, Sama'i & Motivos"}</strong></span>
               <small>${en ? "Classical repertoire in sections + loop recorder" : "Repertório clássico em seções + gravador"}</small>
             </button>
             <button type="button" id="sa-btn-chord-builder" class="sa-tool-row-btn">
-              <span>🎹 <strong>${en ? "Chord Builder" : "Construtor de Acordes"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("chords", { size: 15 })} <strong>${en ? "Chord Builder" : "Construtor de Acordes"}</strong></span>
               <small>${en ? "Build, audition, match Maqamat & save chords" : "Monte, ouça, ache Maqamat compatíveis e salve"}</small>
             </button>
             <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn">
-              <span>⚗️ <strong>${en ? "Modal Lab (Diff & 53-TET)" : "Lab Modal (Diff & 53-TET)"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("lab", { size: 15 })} <strong>${en ? "Modal Lab (Diff & 53-TET)" : "Lab Modal (Diff & 53-TET)"}</strong></span>
               <small>${en ? "Compare scales side by side & build custom scales" : "Comparar escalas, combinar blocos e afinações"}</small>
             </button>
             <button type="button" id="sa-btn-hub-ear" class="sa-tool-row-btn">
-              <span>🎧 <strong>${en ? "Ear Trainer" : "Treino de Ouvido"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("ear", { size: 15 })} <strong>${en ? "Ear Trainer" : "Treino de Ouvido"}</strong></span>
               <small>${en ? "Neutral 3rds, quarter-tones & scale blocks" : "Terças neutras, quartos de tom e blocos"}</small>
             </button>
             <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn">
-              <span>📈 <strong>${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("melograph", { size: 15 })} <strong>${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</strong></span>
               <small>${en ? "Show/hide live pitch curve & cents heatmap" : "Exibir/ocultar curva de intonação ao vivo"}</small>
             </button>
             <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
-              <span>🖼 <strong>${en ? "Export & Sessions" : "Exportar & Sessões"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("export", { size: 15 })} <strong>${en ? "Export & Sessions" : "Exportar & Sessões"}</strong></span>
               <small>${en ? "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json" : "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json"}</small>
             </button>
           </div>

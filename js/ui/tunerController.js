@@ -1,4 +1,5 @@
 // @ts-check
+import { uiIcon } from "./icons.js";
 
 /**
  * Converte nível RMS de gate em porcentagem visual do medidor VU.
@@ -154,15 +155,15 @@ export function createTunerController(deps) {
 
     const icoEl = btnMobMic.querySelector(".mob-tab-ico");
     const lblEl = btnMobMic.querySelector(".mob-tab-lbl");
-    const ico = isLine ? "🔌" : "🎙";
+    const iconName = isLine ? "lineIn" : "mic";
     const lbl = isLine
       ? (listeningNow ? (isEn ? "Line ON" : "Linha ON") : (isEn ? "Line" : "Linha"))
       : (listeningNow ? (isEn ? "Live ON" : "Ao Vivo") : (isEn ? "Tuner" : "Afinar"));
     if (icoEl && lblEl) {
-      icoEl.textContent = ico;
+      icoEl.innerHTML = uiIcon(iconName, { size: 18 });
       lblEl.textContent = lbl;
     } else {
-      btnMobMic.textContent = `${ico} ${lbl}`;
+      btnMobMic.textContent = lbl;
     }
   }
 

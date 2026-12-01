@@ -40,7 +40,7 @@
         <h1>Oud Visualizer</h1>
         <div class="brand-subtitle">
           <span data-i18n="appSubtitle">Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação</span>
-          <span class="badge">v4.7.0</span>
+          <span class="badge">v4.8.0</span>
         </div>
       </div>
     </div>
@@ -60,12 +60,12 @@
       <!-- Seletor Visual de 7 Temas Estéticos (v4.0.0) -->
       <div class="theme-picker-shell" id="theme-picker-shell">
         <button id="btn-theme-picker" class="header-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Temas estéticos" title="Temas Estéticos (7 paletas)">
-          <span aria-hidden="true">🎨</span>
+          <span class="ui-ico-slot" data-ui-icon="palette" data-ui-icon-size="17" aria-hidden="true"></span>
         </button>
         <div class="header-dropdown-popover theme-picker-popover" id="theme-picker-popover" role="menu" aria-hidden="true">
           <div class="mobile-sheet-grabber" aria-hidden="true"></div>
           <div class="mobile-sheet-header">
-            <strong class="mobile-sheet-title">🎨 Aparência & Temas</strong>
+            <strong class="mobile-sheet-title"><span class="ui-ico-slot" data-ui-icon="palette" data-ui-icon-size="16" aria-hidden="true"></span> Aparência & Temas</strong>
             <button type="button" class="mobile-sheet-close" aria-label="Fechar">✕</button>
           </div>
           <div id="theme-picker-list"></div>
@@ -75,7 +75,7 @@
       <!-- Menu Unificado (⋯): Escuta/Afinador, Drone, Timbre, Glossário, Imersivo, Tema, Idioma, Compartilhar & App -->
       <div class="header-menu-shell" id="header-menu-shell">
         <button id="btn-header-menu" class="header-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu do aplicativo" title="Opções, Escuta, Afinador, Drone, Timbre & Preferências">
-          <span class="menu-dots-icon" aria-hidden="true">⋯</span>
+          <span class="menu-dots-icon ui-ico-slot" data-ui-icon="more" data-ui-icon-size="18" aria-hidden="true"></span>
           <span id="menu-drone-dot" class="menu-status-dot" style="display:none;" title="Drone ativo"></span>
           <span id="menu-mic-dot" class="menu-status-dot menu-mic-dot" style="display:none;" title="Microfone ativo"></span>
         </button>
@@ -83,7 +83,7 @@
         <div class="header-dropdown-popover header-menu-popover" id="header-menu-popover" role="menu" aria-hidden="true">
           <div class="mobile-sheet-grabber" aria-hidden="true"></div>
           <div class="mobile-sheet-header">
-            <strong class="mobile-sheet-title">⚙ Menu & Preferências</strong>
+            <strong class="mobile-sheet-title"><span class="ui-ico-slot" data-ui-icon="settings" data-ui-icon-size="16" aria-hidden="true"></span> Menu & Preferências</strong>
             <button type="button" class="mobile-sheet-close" aria-label="Fechar">✕</button>
           </div>
           <div class="menu-section-label" data-i18n="menuSecStudy">Áudio & Estudo</div>
@@ -118,7 +118,7 @@
     <nav class="unified-command-bar">
       <button type="button" class="cmd-trigger" data-panel="0" aria-expanded="false">
         <span class="cmd-trigger-text">
-          <span class="cmd-kicker">🪕 <span data-i18n="cmdKickerMizan">Afinação & Nota Base</span></span>
+          <span class="cmd-kicker"><span class="ui-ico-slot" data-ui-icon="tuning" data-ui-icon-size="13" aria-hidden="true"></span> <span data-i18n="cmdKickerMizan">Afinação & Nota Base</span></span>
           <span class="cmd-val" id="cmd-val-0">Síria • C</span>
         </span>
         <span class="cmd-chevron" aria-hidden="true">▾</span>
@@ -126,7 +126,7 @@
 
       <button type="button" class="cmd-trigger" data-panel="1" aria-expanded="false">
         <span class="cmd-trigger-text">
-          <span class="cmd-kicker">☪ <span data-i18n="cmdKickerMode">Escala & Modo</span></span>
+          <span class="cmd-kicker"><span class="ui-ico-slot" data-ui-icon="maqam" data-ui-icon-size="13" aria-hidden="true"></span> <span data-i18n="cmdKickerMode">Escala & Modo</span></span>
           <span class="cmd-val" id="cmd-val-1">Maqam Rast (C)</span>
         </span>
         <span class="cmd-chevron" aria-hidden="true">▾</span>
@@ -134,7 +134,7 @@
 
       <button type="button" class="cmd-trigger" data-panel="2" aria-expanded="false">
         <span class="cmd-trigger-text">
-          <span class="cmd-kicker">🖐 <span data-i18n="cmdKickerNeck">Braço & Guias</span></span>
+          <span class="cmd-kicker"><span class="ui-ico-slot" data-ui-icon="fingerboard" data-ui-icon-size="13" aria-hidden="true"></span> <span data-i18n="cmdKickerNeck">Braço & Guias</span></span>
           <span class="cmd-val" id="cmd-val-2">Completo • Cifra</span>
         </span>
         <span class="cmd-chevron" aria-hidden="true">▾</span>
@@ -142,7 +142,7 @@
 
       <button type="button" class="cmd-trigger" data-panel="3" aria-expanded="false">
         <span class="cmd-trigger-text">
-          <span class="cmd-kicker">🥁 <span data-i18n="cmdKickerIqa">Ritmo & Som</span></span>
+          <span class="cmd-kicker"><span class="ui-ico-slot" data-ui-icon="rhythm" data-ui-icon-size="13" aria-hidden="true"></span> <span data-i18n="cmdKickerIqa">Ritmo & Som</span></span>
           <span class="cmd-val" id="cmd-val-3">Maqsum • 96 BPM</span>
         </span>
         <span class="cmd-chevron" aria-hidden="true">▾</span>
@@ -665,23 +665,23 @@
   <!-- Barra de Transporte Inferior Fixa (Mobile — 5 ações essenciais na zona do polegar) -->
   <nav id="mobile-thumb-dock" class="mobile-thumb-dock" aria-label="Transporte rápido">
     <button type="button" id="btn-mob-play" class="mob-tab-btn mob-tab-primary">
-      <span class="mob-tab-ico" aria-hidden="true">▶</span>
+      <span class="mob-tab-ico" data-ui-icon="play" data-ui-icon-size="18" aria-hidden="true"></span>
       <span class="mob-tab-lbl">Tocar</span>
     </button>
     <button type="button" id="btn-mob-drone" class="mob-tab-btn" aria-pressed="false">
-      <span class="mob-tab-ico" aria-hidden="true">🔊</span>
+      <span class="mob-tab-ico" data-ui-icon="drone" data-ui-icon-size="18" aria-hidden="true"></span>
       <span class="mob-tab-lbl">Drone</span>
     </button>
     <button type="button" id="btn-mob-mic" class="mob-tab-btn" aria-pressed="false">
-      <span class="mob-tab-ico" aria-hidden="true">🎙</span>
+      <span class="mob-tab-ico" data-ui-icon="mic" data-ui-icon-size="18" aria-hidden="true"></span>
       <span class="mob-tab-lbl">Afinar</span>
     </button>
     <button type="button" id="btn-mob-tools" class="mob-tab-btn" aria-haspopup="true" aria-expanded="false">
-      <span class="mob-tab-ico" aria-hidden="true">🧰</span>
+      <span class="mob-tab-ico" data-ui-icon="studio" data-ui-icon-size="18" aria-hidden="true"></span>
       <span class="mob-tab-lbl">Estúdio</span>
     </button>
     <button type="button" id="btn-mob-theory" class="mob-tab-btn" aria-pressed="false">
-      <span class="mob-tab-ico" aria-hidden="true">🎓</span>
+      <span class="mob-tab-ico" data-ui-icon="study" data-ui-icon-size="18" aria-hidden="true"></span>
       <span class="mob-tab-lbl">Estudo</span>
     </button>
   </nav>

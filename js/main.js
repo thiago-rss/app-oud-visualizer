@@ -3,6 +3,8 @@ import { createTunerController } from "./ui/tunerController.js";
 import { createOverlaysAndModals } from "./ui/overlaysAndModals.js";
 import { createStudyGuideView } from "./ui/studyGuideView.js";
 import { createDeckPanelsView } from "./ui/deckPanelsView.js";
+import { hydrateStaticIcons } from "./ui/icons.js";
+import { initMobileSheetGestures } from "./ui/mobileSheetGestures.js";
 import { DB, PITCH_CLASSES_24 } from "./core/database.js";
 import {
   getActiveStructure,
@@ -1630,6 +1632,8 @@ const {
 let activeThemePalette = loadSavedThemePalette(state.theme || "dark");
 state.theme = activeThemePalette.mode;
 applyStudioThemeToDom(activeThemePalette.id);
+hydrateStaticIcons(document);
+initMobileSheetGestures();
 let isThemePickerOpen = false;
 
 function syncMobileSheetChrome() {

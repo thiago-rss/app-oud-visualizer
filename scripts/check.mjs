@@ -691,7 +691,102 @@ async function runSecurityAndArchitectureGuards() {
 }
 
 await runEngineeringAndMobileGuards();
+
+// 9. Estética, Ícones SVG Autorais, Gestos Mobile & Contraste WCAG AA das 7 Paletas (v4.8)
+async function runAestheticsAndContrastGuards() {
+  const { default: assert } = await import("node:assert/strict");
+  console.log("\n=== 9. Estética, Ícones SVG, Gestos Mobile & Contraste WCAG AA (v4.8) ===");
+
+  // 9.1 Valida biblioteca de ícones SVG autorais e gestos de Bottom Sheet
+  try {
+    const ic = await import(new URL("../js/ui/icons.js", import.meta.url).href);
+    assert.ok(ic.UI_ICON_NAMES.length >= 18);
+    for (const name of ic.UI_ICON_NAMES) {
+      const svg = ic.uiIcon(name, { size: 16 });
+      assert.ok(svg.startsWith("<svg ") && svg.endsWith("</svg>"), `Ícone inválido: ${name}`);
+      assert.ok(!/on[a-z]+=/i.test(svg), `Handler inline indevido em ícone: ${name}`);
+    }
+    const mg = await import(new URL("../js/ui/mobileSheetGestures.js", import.meta.url).href);
+    assert.strictEqual(mg.shouldDismissSheetDrag(90, 300), true);
+    assert.strictEqual(mg.shouldDismissSheetDrag(40, 60), true);
+    assert.strictEqual(mg.shouldDismissSheetDrag(20, 200), false);
+    ok(`icons.js (${ic.UI_ICON_NAMES.length} ícones SVG autorais) & mobileSheetGestures.js OK`);
+  } catch (e) {
+    fail(`icons.js / mobileSheetGestures.js falhou: ${e.message}`);
+  }
+
+  // 9.2 Auditoria Matemática de Contraste WCAG 2.1 AA nas 7 paletas de styles/main.css
+  try {
+    const cssSrc = fs.readFileSync(path.join(ROOT, "styles/main.css"), "utf8");
+    const parseHex = (hex) => {
+      const m = String(hex || "").trim().match(/^#([0-9a-f]{6})$/i);
+      if (!m) return null;
+      const n = parseInt(m[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    };
+    const relLum = ([r, g, b]) => {
+      const lin = [r, g, b].map((c) => {
+        const s = c / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    };
+    const contrast = (h1, h2) => {
+      const c1 = parseHex(h1);
+      const c2 = parseHex(h2);
+      if (!c1 || !c2) return 0;
+      const l1 = relLum(c1);
+      const l2 = relLum(c2);
+      return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+    };
+    const extractBlock = (selectorRe) => {
+      const m = cssSrc.match(selectorRe);
+      if (!m) return {};
+      const vars = {};
+      for (const vm of m[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+        vars[vm[1]] = vm[2].trim();
+      }
+      return vars;
+    };
+
+    const palettes = [
+      { id: "layl", vars: extractBlock(/:root,\s*\nhtml\[data-theme="dark"\],\s*\nbody\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "nahar", vars: extractBlock(/html\[data-theme="light"\],\s*\nbody\[data-theme="light"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "bosphorus", vars: extractBlock(/body\[data-palette="bosphorus"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "baghdad", vars: extractBlock(/body\[data-palette="baghdad"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "oled", vars: extractBlock(/body\[data-palette="oled"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "andalus", vars: extractBlock(/body\[data-palette="andalus"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "manuscript", vars: extractBlock(/body\[data-palette="manuscript"\]\s*\{([\s\S]*?)\n\}/) },
+    ];
+
+    const contrastErrors = [];
+    for (const pal of palettes) {
+      const v = pal.vars;
+      const checks = [
+        ["text-main/bg-surface", v["--text-main"], v["--bg-surface"], 7.0],
+        ["text-secondary/bg-surface", v["--text-secondary"], v["--bg-surface"], 4.5],
+        ["text-muted/bg-surface", v["--text-muted"], v["--bg-surface"], 4.5],
+        ["accent-text/accent", v["--accent-text"], v["--accent"], 4.5],
+      ];
+      for (const [label, fg, bg, minRatio] of checks) {
+        const ratio = contrast(fg, bg);
+        if (ratio < minRatio) {
+          contrastErrors.push(`${pal.id} ${label}=${ratio.toFixed(2)} (<${minRatio})`);
+        }
+      }
+    }
+    if (contrastErrors.length > 0) {
+      fail(`Contraste WCAG insuficiente: ${contrastErrors.join(", ")}`);
+    } else {
+      ok("Auditoria WCAG 2.1 AA/AAA aprovada nas 7 paletas (text-main >= 7:1, secondary/muted/accent >= 4.5:1)");
+    }
+  } catch (e) {
+    fail(`Auditoria de contraste WCAG falhou: ${e.message}`);
+  }
+}
+
 await runSecurityAndArchitectureGuards();
+await runAestheticsAndContrastGuards();
 
 console.log("");
 if (failures > 0) {

@@ -1,4 +1,5 @@
 // @ts-check
+import { uiIcon } from "./icons.js";
 
 /**
  * Cria view de renderização dos painéis do Deck, cadência, Iqa'at, radar de modulação e resumos.
@@ -499,32 +500,32 @@ function syncCommandBarSummaries() {
   const btnMobDrone = document.getElementById("btn-mob-drone");
   const btnMobTools = document.getElementById("btn-mob-tools");
   const btnMobTheory = document.getElementById("btn-mob-theory");
-  const setMobBtn = (el, ico, lbl) => {
+  const setMobBtn = (el, iconName, lbl) => {
     if (!el) return;
     const icoEl = el.querySelector(".mob-tab-ico");
     const lblEl = el.querySelector(".mob-tab-lbl");
     if (icoEl && lblEl) {
-      icoEl.textContent = ico;
+      icoEl.innerHTML = uiIcon(iconName, { size: 18 });
       lblEl.textContent = lbl;
     } else {
-      el.textContent = `${ico} ${lbl}`;
+      el.textContent = lbl;
     }
   };
 
-  setMobBtn(btnMobPlay, "▶", state.lang === "en" ? "Play" : "Tocar");
+  setMobBtn(btnMobPlay, "play", state.lang === "en" ? "Play" : "Tocar");
   if (btnMobDrone) {
     btnMobDrone.classList.toggle("active-toggle", Boolean(state.droneActive));
     btnMobDrone.setAttribute("aria-pressed", state.droneActive ? "true" : "false");
-    setMobBtn(btnMobDrone, "🔊", state.droneActive ? `Drone ${rootName}` : "Drone");
+    setMobBtn(btnMobDrone, "drone", state.droneActive ? `Drone ${rootName}` : "Drone");
   }
   syncMobileMicButton();
   if (btnMobTools) {
-    setMobBtn(btnMobTools, "🧰", state.lang === "en" ? "Studio" : "Estúdio");
+    setMobBtn(btnMobTools, "studio", state.lang === "en" ? "Studio" : "Estúdio");
   }
   if (btnMobTheory) {
     btnMobTheory.classList.toggle("active-toggle", !isSidebarCollapsed);
     btnMobTheory.setAttribute("aria-pressed", !isSidebarCollapsed ? "true" : "false");
-    setMobBtn(btnMobTheory, isSidebarCollapsed ? "🎓" : "✕", state.lang === "en" ? "Study" : "Estudo");
+    setMobBtn(btnMobTheory, isSidebarCollapsed ? "study" : "close", state.lang === "en" ? "Study" : "Estudo");
   }
 
   const zenEntity = document.getElementById("zen-badge-entity");
