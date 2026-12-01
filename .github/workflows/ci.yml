@@ -1,4 +1,4 @@
-name: Oud Visualizer Integrity CI
+name: Oud Visualizer Integrity & E2E CI
 
 on:
   push:
@@ -27,5 +27,26 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Run full integrity, CSS/DOM audit & unit test suite
+      - name: Run full integrity, security, WCAG, CSS/DOM audit & unit tests
         run: node scripts/check.mjs
+
+  e2e-browser-smoke:
+    needs: integrity-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Run Chrome Headless E2E smoke test
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v chromium-browser || command -v chromium || true)"
+          if [ -z "$CHROME_PATH" ]; then
+            echo "Chrome/Chromium binary not found on runner" >&2
+            exit 1
+          fi
+          CHROME_BIN="$CHROME_PATH" node scripts/smoke-browser.mjs

@@ -352,6 +352,15 @@ export function createCommandPaletteController(deps) {
         run: () => deps.onOpenOnboarding?.()
       },
       {
+        id: "act_manual",
+        category: catAct,
+        icon: "books",
+        title: en ? "Open Complete User Manual & Reference Sheets" : "Abrir Manual Completo & Pranchas Imprimíveis",
+        subtitle: en ? "8 chapters, instant search & printable PDF cards" : "8 capítulos, busca instantânea e cartões PDF",
+        keywords: "manual instrucoes ajuda help guia pdf imprimir prancha cartao docs",
+        run: () => deps.onOpenManual?.()
+      },
+      {
         id: "act_diagnostics",
         category: catAct,
         icon: "diagnostics",

@@ -38,6 +38,7 @@ import {
 } from "../core/customTunings.js";
 import { showToast, showActionToast } from "./toastView.js";
 import { createOnboardingController } from "./onboardingView.js";
+import { createManualModalController } from "./manualModalView.js";
 import { createModalLabController } from "./modalLabView.js";
 import { createMotifStudioController } from "./motifStudioView.js";
 import { createChordBuilderController } from "./chordBuilderView.js";
@@ -148,6 +149,7 @@ export function initStringAtlasBridge(deps) {
   let workflowPopoverOpen = false;
   let studioHubOpen = false;
   let onboardingCtrl = null;
+  let manualCtrl = null;
   let modalLabCtrl = null;
   let motifCtrl = null;
   let chordBuilderCtrl = null;
@@ -646,6 +648,14 @@ export function initStringAtlasBridge(deps) {
         }
         openTeacherAssignmentModal();
       });
+      document.getElementById("btn-menu-manual")?.addEventListener("click", () => {
+        const headerDrop = document.getElementById("header-menu-popover");
+        const headerBtn = document.getElementById("btn-header-menu");
+        if (headerDrop?.classList.contains("open")) {
+          headerBtn?.click();
+        }
+        manualCtrl?.openModal?.();
+      });
       document.getElementById("btn-menu-tutorial")?.addEventListener("click", () => {
         const headerDrop = document.getElementById("header-menu-popover");
         const headerBtn = document.getElementById("btn-header-menu");
@@ -663,14 +673,16 @@ export function initStringAtlasBridge(deps) {
         paletteCtrl?.updateAudioTransportDock?.();
       });
     }
+    const btnMenuManual = document.getElementById("btn-menu-manual");
     const btnMenuTut = document.getElementById("btn-menu-tutorial");
     const btnMenuDiag = document.getElementById("btn-menu-diagnostics");
     const btnMenuShort = document.getElementById("btn-menu-shortcuts");
     const btnMenuRearm = document.getElementById("btn-menu-rearm-audio");
-    if (btnMenuTut) btnMenuTut.textContent = en ? " How to Use (Tutorial)" : " Como usar o app (Tutorial)";
-    if (btnMenuDiag) btnMenuDiag.textContent = en ? " Studio Diagnostics" : " Diagnóstico do Estúdio";
-    if (btnMenuShort) btnMenuShort.textContent = en ? " Keyboard Shortcuts (?)" : " Atalhos de Teclado (?)";
-    if (btnMenuRearm) btnMenuRearm.textContent = en ? " Re-arm Audio" : " Reativar Áudio";
+    if (btnMenuManual) setIconButtonContent(btnMenuManual, "books", en ? " User Manual & Sheets" : " Manual de Instruções & Pranchas", 14);
+    if (btnMenuTut) setIconButtonContent(btnMenuTut, "compass", en ? " How to Use (Tutorial)" : " Como usar o app (Tutorial)", 14);
+    if (btnMenuDiag) setIconButtonContent(btnMenuDiag, "diagnostics", en ? " Studio Diagnostics" : " Diagnóstico do Estúdio", 14);
+    if (btnMenuShort) setIconButtonContent(btnMenuShort, "keyboard", en ? " Keyboard Shortcuts (?)" : " Atalhos de Teclado (?)", 14);
+    if (btnMenuRearm) setIconButtonContent(btnMenuRearm, "refresh", en ? " Re-arm Audio" : " Reativar Áudio", 14);
     applyColorblindModeToDom();
     const btnMenuAssign = document.getElementById("btn-menu-assignment");
     if (btnMenuAssign) {
@@ -1642,6 +1654,11 @@ export function initStringAtlasBridge(deps) {
     onTemperamentChanged: () => deps.onRequestRefresh?.()
   });
 
+  manualCtrl = createManualModalController({
+    getState: deps.getState,
+    DB: deps.DB
+  });
+
   onboardingCtrl = createOnboardingController({
     getState: deps.getState,
     onOpenLivePitch: () => deps.onOpenLivePitch?.(),
@@ -1659,6 +1676,7 @@ export function initStringAtlasBridge(deps) {
   });
 
   paletteCtrl = createCommandPaletteController({
+    onOpenManual: () => manualCtrl?.openModal?.(),
     getState: deps.getState,
     DB: deps.DB,
     getAllStudyLessons: deps.getAllStudyLessons,
@@ -1803,6 +1821,7 @@ export function initStringAtlasBridge(deps) {
         modalLabCtrl?.closeModal?.();
         motifCtrl?.closeModal?.();
         onboardingCtrl?.close(true);
+        manualCtrl?.closeModal?.();
         return;
       }
       if (ev.key === "Enter" || ev.key === " ") {

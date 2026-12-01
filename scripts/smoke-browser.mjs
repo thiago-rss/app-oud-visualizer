@@ -222,6 +222,29 @@ try {
       await new Promise((t) => setTimeout(t, 150));
       r.progressChartRendered = Boolean(document.querySelector(".sa-progress-chart-card"));
 
+      // 10. Onda 4 (v5.0.0): Manual Bilíngue Integrado, busca e cartões imprimíveis
+      document.getElementById("btn-menu-manual")?.click();
+      await new Promise((t) => setTimeout(t, 150));
+      const manModal = document.getElementById("sa-manual-modal");
+      const manChaptersInit = manModal ? manModal.querySelectorAll("[data-manual-chapter]").length : 0;
+      const manPrintBtns = manModal ? manModal.querySelectorAll("[data-print-sheet]").length : 0;
+      const manSearch = /** @type {HTMLInputElement | null} */ (document.getElementById("sa-manual-search"));
+      if (manSearch) {
+        manSearch.value = "Linha DI";
+        manSearch.dispatchEvent(new Event("input", { bubbles: true }));
+        await new Promise((t) => setTimeout(t, 80));
+      }
+      const manChaptersFiltered = manModal ? manModal.querySelectorAll("[data-manual-chapter]").length : 0;
+      document.getElementById("sa-manual-close")?.click();
+      await new Promise((t) => setTimeout(t, 80));
+      r.manualModalWorks = Boolean(
+        manChaptersInit === 8 &&
+        manPrintBtns === 4 &&
+        manChaptersFiltered >= 1 &&
+        manChaptersFiltered < 8 &&
+        !document.getElementById("sa-manual-modal")
+      );
+
       return r;
     })()`
   });
@@ -278,6 +301,12 @@ try {
     pass("Onda 3 (v4.9.0): Mixer Room, ThemePicker modular e Gráfico de Evolução verificados");
   } else {
     fail(`Onda 3 incompleta: room=${data.mixerRoomSlider}, themePicker=${data.themePickerWorks}, chart=${data.progressChartRendered}`);
+  }
+
+  if (data.manualModalWorks) {
+    pass("Onda 4 (v5.0.0): Manual Bilíngue (8 cap.), busca instantânea e 4 pranchas imprimíveis verificados");
+  } else {
+    fail("Onda 4 (v5.0.0): Manual Integrado falhou na verificação de abertura/busca/pranchas");
   }
 } finally {
   try { ws?.close(); } catch {}

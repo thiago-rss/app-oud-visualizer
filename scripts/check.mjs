@@ -354,6 +354,31 @@ async function runCoreAndCurriculumTests() {
       fail("rhythmTransport.js (Onda 3): humanização ou canal room fora dos invariantes");
     } else {
       ok("Onda 3 (v4.9.0): humanização Iqa' (<= ±10 ms), canal Room e themePickerController.js OK");
+
+  // 5.15 Onda 4 (v5.0.0): Manual Bilíngue, Busca, Docs Markdown & Cartões Imprimíveis
+  {
+    const mc = await import(new URL("../js/core/manualContent.js", import.meta.url).href);
+    const mm = await import(new URL("../js/ui/manualModalView.js", import.meta.url).href);
+    const dbMod = await import(new URL("../js/core/database.js", import.meta.url).href);
+    const hitsPt = mc.searchManualChapters("pt", "Linha DI");
+    const hitsEn = mc.searchManualChapters("en", "MusicXML");
+    const sheetTunings = mm.buildReferenceSheetHtml("tunings", { lang: "pt", DB: dbMod.DB });
+    const sheetMaq = mm.buildReferenceSheetHtml("maqamat", { lang: "en", DB: dbMod.DB });
+    const hasPtDoc = fs.existsSync(path.join(ROOT, "docs/MANUAL_PT.md"));
+    const hasEnDoc = fs.existsSync(path.join(ROOT, "docs/MANUAL_EN.md"));
+    if (
+      !Array.isArray(mc.MANUAL_CHAPTERS) || mc.MANUAL_CHAPTERS.length < 8 ||
+      hitsPt.length < 1 || hitsEn.length < 1 ||
+      !sheetTunings.html.includes("<table") || !sheetMaq.html.includes("Rast") ||
+      /on[a-z]+\s*=/i.test(sheetTunings.html + sheetMaq.html) ||
+      !hasPtDoc || !hasEnDoc
+    ) {
+      fail("Onda 4 (v5.0.0): manual bilíngue, busca, docs/MANUAL_*.md ou pranchas imprimíveis inválidos");
+    } else {
+      ok(`Onda 4 (v5.0.0): Manual Bilíngue (${mc.MANUAL_CHAPTERS.length} cap.), docs/MANUAL_PT/EN.md e pranchas imprimíveis CSP-safe OK`);
+    }
+  }
+
     }
     const tp = await import(new URL("../js/ui/themePickerController.js", import.meta.url).href);
     if (typeof tp.createThemePickerController !== "function") {

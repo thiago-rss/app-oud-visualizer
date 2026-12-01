@@ -1,4 +1,4 @@
-# 🪕 Oud Visualizer — v4.9.0
+# 🪕 Oud Visualizer — v5.0.0
 
 Estúdio interativo 24-TET para Oud com guia de estudos progressivo (17 capítulos, 51 lições, 51 dossiês bilíngues, estudos técnicos procedurais e tutor ativo), detector de intonação em tempo real (microfone e modo linha DI), afinador de 6 ordens, diapasão A4 configurável (415–446 Hz), estabilizador de graves e modo estroboscópico (±4¢).
 
@@ -72,3 +72,8 @@ Acesso online (GitHub Pages): https://thiago-rss.github.io/app-oud-visualizer/
 ```bash
 node scripts/check.mjs
 python3 -m http.server 8000
+
+## Manual Completo & Cartões Imprimíveis (v5.0.0)
+- **Manual do Usuário (Português):** [`docs/MANUAL_PT.md`](docs/MANUAL_PT.md) — também acessível dentro do app em **Menu (⋯) → Manual de Instruções & Pranchas** ou via `⌘K`.
+- **User Manual (English):** [`docs/MANUAL_EN.md`](docs/MANUAL_EN.md) — searchable inside the app with printable reference sheets (*Tunings & Positions*, *18 Maqamat & 15 Iqa'at*, *30-Min Routine*, and *Full Manual PDF*).
+- **Validação Completa:** `node scripts/check.mjs` (estática/unitária/segurança/WCAG/Zero-Emoji) e `node scripts/smoke-browser.mjs` (E2E em Chrome Headless no CI).
