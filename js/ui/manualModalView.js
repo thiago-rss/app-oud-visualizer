@@ -325,13 +325,13 @@ export function createManualModalController(deps) {
     modal.className = "sa-modal-backdrop";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
-    modal.setAttribute("aria-label", en ? "User Manual & Printable Reference Sheets" : "Manual de Instruções & Cartões Imprimíveis");
+    modal.setAttribute("aria-label", en ? "User Manual" : "Manual de Instruções");
 
     modal.innerHTML = `
       <div class="sa-modal-card sa-manual-card">
         <div class="sa-modal-head">
           <div class="sa-manual-head-title">
-            <strong>${uiIcon("books", { size: 17 })} ${en ? "User Manual & Reference Sheets" : "Manual de Instruções & Pranchas"}</strong>
+            <strong>${uiIcon("books", { size: 17 })} ${en ? "User Manual" : "Manual de Instruções"}</strong>
             <small>${en ? "Complete v5.0.0 Guide · Offline & Printable" : "Guia Completo v5.0.0 · Offline e Imprimível"}</small>
           </div>
           <button type="button" id="sa-manual-close" class="sa-icon-close-btn" aria-label="${en ? "Close" : "Fechar"}">✕</button>

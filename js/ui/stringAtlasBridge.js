@@ -678,7 +678,7 @@ export function initStringAtlasBridge(deps) {
     const btnMenuDiag = document.getElementById("btn-menu-diagnostics");
     const btnMenuShort = document.getElementById("btn-menu-shortcuts");
     const btnMenuRearm = document.getElementById("btn-menu-rearm-audio");
-    if (btnMenuManual) setIconButtonContent(btnMenuManual, "books", en ? " User Manual & Sheets" : " Manual de Instruções & Pranchas", 14);
+    if (btnMenuManual) setIconButtonContent(btnMenuManual, "books", en ? " User Manual" : " Manual de Instruções", 14);
     if (btnMenuTut) setIconButtonContent(btnMenuTut, "compass", en ? " How to Use (Tutorial)" : " Como usar o app (Tutorial)", 14);
     if (btnMenuDiag) setIconButtonContent(btnMenuDiag, "diagnostics", en ? " Studio Diagnostics" : " Diagnóstico do Estúdio", 14);
     if (btnMenuShort) setIconButtonContent(btnMenuShort, "keyboard", en ? " Keyboard Shortcuts (?)" : " Atalhos de Teclado (?)", 14);
