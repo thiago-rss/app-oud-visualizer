@@ -3350,3 +3350,5 @@ body[data-palette="manuscript"] {
     animation: none !important;
   }
 }
+
+.ui-svg-icon, .ui-svg-icon *, .ui-ico-slot, .ui-ico-slot * { pointer-events: none; }

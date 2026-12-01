@@ -654,7 +654,7 @@ export function initStringAtlasBridge(deps) {
         onboardingCtrl?.open?.(0);
       });
       document.getElementById("btn-menu-shortcuts")?.addEventListener("click", () => {
-        paletteCtrl?.openShortcuts?.();
+        paletteCtrl?.openShortcutsModal?.();
       });
       document.getElementById("btn-menu-rearm-audio")?.addEventListener("click", () => {
         deps.onRearmAudio?.();
@@ -1483,29 +1483,48 @@ export function initStringAtlasBridge(deps) {
       }
     };
 
+    const exitPreservingShape = (nextClarity) => {
+      if (currentClarity !== NECK_CLARITY_MODES.FREE) return;
+      currentClarity = saveNeckClarityMode(nextClarity);
+      applyClarityToDom(currentClarity);
+      mountStageClarityBar();
+      mountTierMicroLegend();
+      deps.onRequestRefresh?.();
+    };
+
     document.addEventListener("change", (ev) => {
       const target = /** @type {HTMLElement | null} */ (ev.target);
       if (!target) return;
       if (target.id === "select-entity" || target.id === "select-root") {
         window.setTimeout(exitToPosition, 0);
+      } else if (target.id === "select-shape") {
+        const val = /** @type {HTMLSelectElement} */ (target).value;
+        const nextClarity = val === "FULL_NECK" ? NECK_CLARITY_MODES.FULL_NECK : NECK_CLARITY_MODES.POSITION;
+        window.setTimeout(() => exitPreservingShape(nextClarity), 0);
       }
-    });
+    }, true);
 
     document.addEventListener("click", (ev) => {
       const target = /** @type {HTMLElement | null} */ (ev.target);
       if (!target) return;
       if (
+        target.closest("[data-mode]") ||
         target.closest(".tab-btn") ||
         target.closest(".btn-apply-mod") ||
         target.closest(".study-apply-btn") ||
         target.closest("[data-lesson-apply]") ||
+        target.closest("#btn-play-scale") ||
         target.closest("#btn-play-taqsim") ||
+        target.closest("#btn-arp-chord") ||
+        target.closest("#btn-strum-step") ||
+        target.closest("#btn-chord-voicing") ||
+        target.closest("#btn-chord-all") ||
         target.closest("#btn-set-root-from-selection") ||
         target.closest("#btn-dock-set-tonic")
       ) {
         window.setTimeout(exitToPosition, 0);
       }
-    });
+    }, true);
   }
 
   /**
@@ -1548,7 +1567,9 @@ export function initStringAtlasBridge(deps) {
   meloCtrl = createMelographController({
     getState: deps.getState,
     getPitchClasses24: deps.getPitchClasses24,
-    getA4Hz: () => currentA4
+    getA4Hz: () => currentA4,
+    isPitchListening: () => Boolean(deps.isPitchListening?.()),
+    onOpenLivePitch: () => deps.onOpenLivePitch?.()
   });
 
   coachCtrl = createStudyCoachController({
@@ -1858,7 +1879,6 @@ export function initStringAtlasBridge(deps) {
       mountTierMicroLegend();
       ensureTunerAddonBar();
       mountHeaderControlsButton();
-      mountStageClarityBar();
       syncFocusedStageLayout();
       syncSessionWakeLock();
       syncFreeModeSummary();

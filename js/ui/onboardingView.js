@@ -222,7 +222,7 @@ export function createOnboardingController(deps) {
               <span class="sa-tutorial-kicker">
                 ${uiIcon("compass", { size: 14 })} ${en ? "Interactive Tutorial" : "Tutorial Interativo"} · ${stepIdx + 1}/${steps.length}
               </span>
-              <h3 id="sa-onb-title">${step.icon} ${step.title}</h3>
+              <h3 id="sa-onb-title"><span class="ui-ico-slot" aria-hidden="true">${uiIcon(step.icon || "compass", { size: 18 })}</span> <span>${step.title}</span></h3>
             </div>
             <button type="button" class="sa-modal-close" id="sa-onb-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
           </div>

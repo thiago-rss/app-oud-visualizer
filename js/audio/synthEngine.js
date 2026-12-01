@@ -105,6 +105,8 @@ let clockCheckPending = false;
 let sequenceTimers = [];
 /** @type {number | null} */
 let iqaIntervalId = null;
+/** @type {number[]} */
+let iqaBeatTimers = [];
 
 /** @type {{ osc1: OscillatorNode, osc2: OscillatorNode, filter: BiquadFilterNode, gain: GainNode } | null} */
 let droneNodes = null;
@@ -370,7 +372,7 @@ function createOudAcousticBodyBus(ctx, dest) {
   const now = ctx.currentTime;
 
   const input = ctx.createGain();
-  input.gain.setValueAtTime(1.0, now);
+  input.gain.setValueAtTime(studioOudMixGain, now);
 
   const busOut = ctx.createGain();
   busOut.gain.setValueAtTime(1.02, now);
@@ -1080,6 +1082,7 @@ export function playCountInClick(isAccent = false) {
  */
 export function strumChordVoicing(voicingFreqs) {
   if (!Array.isArray(voicingFreqs) || !voicingFreqs.length) return;
+  clearSequenceTimers();
   unlockAudioEngine();
 
   voicingFreqs.forEach((item, idx) => {
@@ -1223,7 +1226,7 @@ function startDroneNodes(rootQ) {
   stopDroneNodes();
   const safeRootQ = ((rootQ % 24) + 24) % 24;
   lastDroneRootQ = safeRootQ;
-  const rootFreq = 130.81278 * Math.pow(2, safeRootQ / 24);
+  const rootFreq = scaleFreqToA4(130.81278 * Math.pow(2, safeRootQ / 24), currentReferenceA4Hz);
   const fifthFreq = rootFreq * 1.498307;
 
   withReadyAudio((ctx, masterDest) => {
@@ -1262,7 +1265,20 @@ function updateDroneButtonUI(isActive, rootQ, btnEl) {
   const safeRootQ = ((rootQ % 24) + 24) % 24;
   const rootName = PITCH_CLASSES_24[safeRootQ]?.flat || "C";
   btnEl.classList.toggle("active-toggle", isActive);
- btnEl.textContent = isActive ? ` Drone: ${rootName}` : " Drone: OFF";
+  const nextTxt = isActive ? `Drone: ${rootName}` : "Drone: OFF";
+  const slot = btnEl.querySelector?.(":scope > .ui-ico-slot");
+  if (slot) {
+    let txtSpan = btnEl.querySelector(":scope > .ui-i18n-text");
+    if (!txtSpan) {
+      [...btnEl.childNodes].forEach((n) => { if (n.nodeType === 3) n.remove(); });
+      txtSpan = document.createElement("span");
+      txtSpan.className = "ui-i18n-text";
+      slot.insertAdjacentElement("afterend", txtSpan);
+    }
+    txtSpan.textContent = " " + nextTxt;
+  } else {
+    btnEl.textContent = " " + nextTxt;
+  }
 }
 
 /**
@@ -1308,12 +1324,14 @@ export function updateDronePitch(isActive, rootQ, btnEl) {
  * Síntese percussiva de Darbuka & Riq (DUM grave, TAK agudo, KAH suave).
  * @param {"DUM"|"TAK"|"KAH"|"REST"} stroke
  */
-function playIqaStroke(stroke) {
+function playIqaStroke(stroke, scheduleAtSec = null) {
   if (stroke === "REST") return;
   if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
 
   withReadyAudio((ctx, masterDest) => {
-    const now = ctx.currentTime + 0.015;
+    const now = (typeof scheduleAtSec === "number" && Number.isFinite(scheduleAtSec))
+      ? Math.max(ctx.currentTime + 0.004, scheduleAtSec)
+      : (ctx.currentTime + 0.015);
 
     if (stroke === "DUM") {
       const osc = ctx.createOscillator();
@@ -1388,21 +1406,48 @@ export function startIqaEngine(iqaObj, bpm, onBeat) {
   window.clearTimeout(idleSuspendTimer);
 
   const safeBpm = Math.max(40, Math.min(200, bpm || 96));
-  const stepMs = Math.round((60000 / safeBpm) / 2);
+  const stepSec = (60 / safeBpm) / 2;
+  const LOOKAHEAD_SEC = 0.09;
+  const TICK_MS = 25;
   let stepIdx = 0;
+  let nextNoteTime = 0;
 
-  const triggerStep = () => {
+  const ctx0 = ensureAudioContext();
+  nextNoteTime = ctx0 ? ctx0.currentTime + 0.035 : 0;
+
+  const schedulerTick = () => {
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
-    const step = iqaObj.pattern[stepIdx];
-    if (step) {
-      playIqaStroke(step.stroke);
-      if (onBeat) onBeat(stepIdx);
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+
+    // Se o relógio ficou atrás (ex.: retomada de aba), ressincroniza sem rajada de golpes
+    if (nextNoteTime < ctx.currentTime - stepSec * 1.5) {
+      nextNoteTime = ctx.currentTime + 0.025;
     }
-    stepIdx = (stepIdx + 1) % iqaObj.pattern.length;
+
+    let guard = 0;
+    while (nextNoteTime < ctx.currentTime + LOOKAHEAD_SEC && guard < 4) {
+      const currentIdx = stepIdx;
+      const step = iqaObj.pattern[currentIdx];
+      const scheduledAt = nextNoteTime;
+      if (step) {
+        playIqaStroke(step.stroke, scheduledAt);
+        if (onBeat) {
+          const delayMs = Math.max(0, Math.round((scheduledAt - ctx.currentTime) * 1000));
+          const beatTimer = window.setTimeout(() => {
+            if (iqaIntervalId !== null) onBeat(currentIdx);
+          }, delayMs);
+          iqaBeatTimers.push(beatTimer);
+        }
+      }
+      stepIdx = (stepIdx + 1) % iqaObj.pattern.length;
+      nextNoteTime += stepSec;
+      guard += 1;
+    }
   };
 
-  triggerStep();
-  iqaIntervalId = window.setInterval(triggerStep, stepMs);
+  iqaIntervalId = window.setInterval(schedulerTick, TICK_MS);
+  schedulerTick();
 }
 
 export function stopIqaEngine() {
@@ -1410,6 +1455,8 @@ export function stopIqaEngine() {
     window.clearInterval(iqaIntervalId);
     iqaIntervalId = null;
   }
+  iqaBeatTimers.forEach((id) => window.clearTimeout(id));
+  iqaBeatTimers = [];
   scheduleIdleSuspend();
 }
 
@@ -1417,6 +1464,12 @@ export function stopIqaEngine() {
 let currentReferenceA4Hz = loadSavedA4Hz();
 export function setReferenceA4Hz(a4Hz) {
   currentReferenceA4Hz = clampA4Hz(a4Hz);
+  if (droneNodes && audioCtx) {
+    const rootFreq = scaleFreqToA4(130.81278 * Math.pow(2, lastDroneRootQ / 24), currentReferenceA4Hz);
+    const now = audioCtx.currentTime;
+    droneNodes.osc1.frequency.setTargetAtTime(rootFreq, now, 0.04);
+    droneNodes.osc2.frequency.setTargetAtTime(rootFreq * 1.498307, now, 0.04);
+  }
   return currentReferenceA4Hz;
 }
 export function getReferenceA4Hz() {
@@ -1460,6 +1513,9 @@ export function setStudioMixerLevels(levels = {}) {
   if (!levels || typeof levels !== "object") return getStudioMixerLevels();
   if (typeof levels.oud === "number" && Number.isFinite(levels.oud)) {
     studioOudMixGain = Math.max(0, Math.min(1.5, levels.oud));
+    if (oudBodyInput && audioCtx) {
+      oudBodyInput.gain.setTargetAtTime(studioOudMixGain, audioCtx.currentTime, 0.03);
+    }
   }
   if (typeof levels.drone === "number" && Number.isFinite(levels.drone)) {
     studioDroneMixGain = Math.max(0, Math.min(1.5, levels.drone));

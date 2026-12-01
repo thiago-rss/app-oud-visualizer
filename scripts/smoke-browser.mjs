@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+/**
+ * smoke-browser.mjs — Teste End-to-End em Navegador Real (Chrome Headless via CDP)
+ *
+ * Verifica inicialização limpa (0 exceções de runtime), ausência de vazamento i18n (CMDKICKER),
+ * preservação de ícones SVG, Dicionário/Construtor de Acordes, Atalhos de Teclado,
+ * Escolas de Luthieria, Melógrafo, sincronização Menus <-> Braço <-> Áudio e troca de idioma.
+ */
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { spawn } from "node:child_process";
+
+const ROOT = process.cwd();
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "application/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".ico": "image/x-icon",
+};
+
+const CHROME_CANDIDATES = [
+  process.env.CHROME_BIN,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].filter(Boolean);
+
+const chromeBin = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
+if (!chromeBin) {
+  console.error("✕ Google Chrome/Chromium não encontrado. Defina CHROME_BIN para rodar o smoke test.");
+  process.exit(1);
+}
+
+const server = http.createServer((req, res) => {
+  const urlPath = (req.url || "/").split("?")[0];
+  const filePath = path.join(ROOT, urlPath === "/" ? "index.html" : urlPath);
+  if (!filePath.startsWith(ROOT) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
+    res.writeHead(404);
+    res.end("Not found");
+    return;
+  }
+  res.writeHead(200, { "Content-Type": MIME[path.extname(filePath)] || "application/octet-stream" });
+  fs.createReadStream(filePath).pipe(res);
+});
+
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const { port } = server.address();
+const debugPort = 9230 + Math.floor(Math.random() * 400);
+const userDataDir = `/tmp/oud-smoke-${Date.now()}`;
+
+const chrome = spawn(chromeBin, [
+  "--headless=new",
+  "--disable-gpu",
+  "--no-sandbox",
+  "--autoplay-policy=no-user-gesture-required",
+  `--remote-debugging-port=${debugPort}`,
+  `--user-data-dir=${userDataDir}`,
+  "about:blank"
+], { stdio: "ignore" });
+
+let ws;
+let failed = 0;
+const pass = (msg) => console.log(`  ✓ ${msg}`);
+const fail = (msg) => { console.error(`  ✕ ${msg}`); failed += 1; };
+
+try {
+  let page;
+  for (let i = 0; i < 45; i++) {
+    try {
+      const list = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json();
+      page = list.find((t) => t.type === "page" && t.webSocketDebuggerUrl);
+      if (page) break;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  if (!page) throw new Error("Chrome CDP não inicializou a tempo.");
+
+  ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((r) => ws.addEventListener("open", r, { once: true }));
+
+  let seq = 0;
+  const pending = new Map();
+  const runtimeErrors = [];
+  ws.addEventListener("message", (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) {
+      pending.get(msg.id)(msg);
+      pending.delete(msg.id);
+      return;
+    }
+    if (msg.method === "Runtime.exceptionThrown") {
+      const ex = msg.params.exceptionDetails;
+      runtimeErrors.push(`${ex.exception?.description || ex.text} (${ex.url || "?"}:${(ex.lineNumber ?? 0) + 1})`);
+    }
+  });
+
+  const send = (method, params = {}) => new Promise((res) => {
+    const id = ++seq;
+    pending.set(id, res);
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+
+  await send("Page.enable");
+  await send("Runtime.enable");
+  await send("Page.navigate", { url: `http://127.0.0.1:${port}/` });
+  for (let i = 0; i < 40; i++) {
+    const ready = await send("Runtime.evaluate", {
+      returnByValue: true,
+      expression: `Boolean(document.body?.dataset.saAutoExitBound === "1" && document.getElementById("select-entity")?.options?.length >= 18)`
+    });
+    if (ready.result?.result?.value) break;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  await new Promise((r) => setTimeout(r, 150));
+
+  const evalRes = await send("Runtime.evaluate", {
+    returnByValue: true,
+    awaitPromise: true,
+    expression: `(async () => {
+      const r = {};
+
+      // 1. Estado inicial limpo
+      r.cmdKickerInit = (document.body.innerText.match(/cmdkicker[a-z]*/gi) || []);
+      r.emptyIconBtns = [...document.querySelectorAll("button[data-ui-icon]")]
+        .filter((b) => !b.textContent.trim() && !b.getAttribute("aria-label") && !b.getAttribute("title"))
+        .map((b) => b.id || b.className);
+
+      // 2. Dicionário de Acordes (modo CHORD) + saída automática do Modo Livre
+      document.querySelector('[data-mode="CHORD"]')?.click();
+      await new Promise((t) => setTimeout(t, 220));
+      const selEntity = document.getElementById("select-entity");
+      r.chordCount = selEntity?.options?.length || 0;
+      r.cmdValAfterChord = document.getElementById("cmd-val-1")?.textContent?.trim() || "";
+      r.clarityAfterChord = document.body.getAttribute("data-neck-clarity");
+      r.activeClarityBtnAfterChord = document.querySelector("[data-sa-clarity].is-active")?.getAttribute("data-sa-clarity");
+      r.playLabelChord = document.getElementById("btn-play-scale")?.textContent?.trim() || "";
+
+      if (selEntity && selEntity.options.length > 2) {
+        selEntity.value = selEntity.options[2].value;
+        selEntity.dispatchEvent(new Event("change", { bubbles: true }));
+        await new Promise((t) => setTimeout(t, 160));
+        r.cmdValThirdChord = document.getElementById("cmd-val-1")?.textContent?.trim() || "";
+      }
+
+      // 3. Construtor de Acordes
+      document.getElementById("btn-open-chord-builder")?.click();
+      await new Promise((t) => setTimeout(t, 150));
+      const cbModal = document.getElementById("sa-chord-builder-modal");
+      r.chordBuilderOpen = Boolean(cbModal && getComputedStyle(cbModal).display !== "none");
+      cbModal?.remove();
+
+      // 4. Atalhos de Teclado
+      document.getElementById("btn-menu-shortcuts")?.click();
+      await new Promise((t) => setTimeout(t, 150));
+      const scModal = document.getElementById("sa-shortcuts-modal");
+      r.shortcutsOpen = Boolean(scModal && getComputedStyle(scModal).display !== "none");
+      scModal?.remove();
+
+      // 5. Escola de Luthieria (tampo SVG real)
+      const selTrad = document.getElementById("select-tradition");
+      const getBoard = () => document.querySelector("#soundboardGrad stop")?.getAttribute("stop-color") || null;
+      const c1 = getBoard();
+      selTrad.value = "cairo";
+      selTrad.dispatchEvent(new Event("change", { bubbles: true }));
+      await new Promise((t) => setTimeout(t, 120));
+      const c2 = getBoard();
+      selTrad.value = "istanbul";
+      selTrad.dispatchEvent(new Event("change", { bubbles: true }));
+      await new Promise((t) => setTimeout(t, 120));
+      const c3 = getBoard();
+      r.luthierie = { c1, c2, c3, allDistinct: Boolean(c1 && c2 && c3 && c1 !== c2 && c2 !== c3) };
+
+      // 6. Melógrafo
+      document.getElementById("sa-btn-hub-melo")?.click();
+      await new Promise((t) => setTimeout(t, 150));
+      const meloBar = document.getElementById("sa-melograph-bar");
+      r.melographOpen = Boolean(meloBar && !meloBar.hidden && getComputedStyle(meloBar).display !== "none");
+      r.melographHasControls = Boolean(document.getElementById("sa-btn-melo-rec") && document.getElementById("sa-btn-melo-mic"));
+
+      // 7. Troca de idioma PT -> EN -> PT
+      document.getElementById("btn-lang")?.click();
+      await new Promise((t) => setTimeout(t, 180));
+      r.cmdKickerEN = (document.body.innerText.match(/cmdkicker[a-z]*/gi) || []);
+      r.iconsAfterLang = document.querySelectorAll("button[data-ui-icon] > .ui-ico-slot svg").length;
+      document.getElementById("btn-lang")?.click();
+      await new Promise((t) => setTimeout(t, 180));
+      r.cmdKickerPT = (document.body.innerText.match(/cmdkicker[a-z]*/gi) || []);
+
+      // 8. Áudio: acorde, escala, drone e ritmo
+      document.getElementById("btn-play-scale")?.click();
+      await new Promise((t) => setTimeout(t, 90));
+      document.getElementById("btn-arp-chord")?.click();
+      await new Promise((t) => setTimeout(t, 90));
+      document.getElementById("btn-drone")?.click();
+      await new Promise((t) => setTimeout(t, 90));
+      document.getElementById("btn-drone")?.click();
+      document.getElementById("btn-iqa-play")?.click();
+      await new Promise((t) => setTimeout(t, 120));
+      document.getElementById("btn-iqa-play")?.click();
+
+      return r;
+    })()`
+  });
+
+  const data = evalRes.result?.result?.value || {};
+  console.log("=== Smoke Test E2E (Chrome Headless) ===");
+
+  if (runtimeErrors.length === 0) pass("0 exceções de runtime durante toda a bateria");
+  else fail(`Exceções de runtime (${runtimeErrors.length}):\n    ${runtimeErrors.join("\n    ")}`);
+
+  if (!data.cmdKickerInit?.length && !data.cmdKickerEN?.length && !data.cmdKickerPT?.length) {
+    pass("0 vazamentos de chaves CMDKICKER (PT e EN)");
+  } else {
+    fail(`Vazamento CMDKICKER detectado: ${JSON.stringify({ init: data.cmdKickerInit, en: data.cmdKickerEN, pt: data.cmdKickerPT })}`);
+  }
+
+  if (data.emptyIconBtns?.length === 0 && data.iconsAfterLang >= 15) {
+    pass(`Ícones SVG preservados (${data.iconsAfterLang} botões com ícone + texto após troca de idioma)`);
+  } else {
+    fail(`Problema em botões de ícone: vazios=${JSON.stringify(data.emptyIconBtns)}, ativos=${data.iconsAfterLang}`);
+  }
+
+  if (
+    data.chordCount === 26 &&
+    data.clarityAfterChord === "POSITION" &&
+    data.activeClarityBtnAfterChord === "POSITION" &&
+    !/Modo Livre|Free Mode/i.test(data.cmdValAfterChord) &&
+    /Tríade Neutra/i.test(data.cmdValThirdChord)
+  ) {
+    pass(`Dicionário de Acordes (26 acordes) + Clareza sincronizados ("${data.cmdValAfterChord}" -> "${data.cmdValThirdChord}")`);
+  } else {
+    fail(`Dicionário de Acordes dessincronizado: count=${data.chordCount}, clarity=${data.clarityAfterChord}/${data.activeClarityBtnAfterChord}, val1="${data.cmdValAfterChord}", val3="${data.cmdValThirdChord}"`);
+  }
+
+  if (data.chordBuilderOpen) pass("Construtor de Acordes abre normalmente");
+  else fail("Construtor de Acordes não abriu");
+
+  if (data.shortcutsOpen) pass("Atalhos de Teclado (?) abre normalmente");
+  else fail("Atalhos de Teclado (?) não abriu");
+
+  if (data.luthierie?.allDistinct) {
+    pass(`Escolas de Luthieria alteram tampo SVG (${data.luthierie.c1} -> ${data.luthierie.c2} -> ${data.luthierie.c3})`);
+  } else {
+    fail(`Escolas de Luthieria não alteraram o tampo: ${JSON.stringify(data.luthierie)}`);
+  }
+
+  if (data.melographOpen && data.melographHasControls) {
+    pass("Melógrafo abre com botão de gravação Raio-X e botão rápido de microfone");
+  } else {
+    fail(`Melógrafo incompleto: open=${data.melographOpen}, controls=${data.melographHasControls}`);
+  }
+} finally {
+  try { ws?.close(); } catch {}
+  try { chrome.kill(); } catch {}
+  try { server.close(); } catch {}
+  try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
+}
+
+if (failed > 0) {
+  console.error(`\n❌ Smoke test falhou com ${failed} erro(s).`);
+  process.exit(1);
+}
+console.log("\n✅ Smoke test E2E no Chrome Headless passou 100%!");

@@ -2073,8 +2073,8 @@ export function renderOudNeckSVG(
   const luth = studioTheme?.luthier;
   const baseTradPalette = TRADITION_PALETTES[traditionKey] || TRADITION_PALETTES.damascus;
   const baseTradPeg = PEGBOX_STYLES[traditionKey] || PEGBOX_STYLES.damascus;
-  const palette = luth?.palette ? { ...baseTradPalette, ...luth.palette } : baseTradPalette;
-  const pegStyle = luth?.pegbox ? { ...baseTradPeg, ...luth.pegbox } : baseTradPeg;
+  const palette = luth?.palette ? { ...luth.palette, ...baseTradPalette } : baseTradPalette;
+  const pegStyle = luth?.pegbox ? { ...luth.pegbox, ...baseTradPeg } : baseTradPeg;
   const gemSet = luth?.gems || {
     root: ["#ef6b6b", "#b92b2b", "#6e1616"],
     ghammaz: ["#f3c969", "#c6831c", "#6d4309"],

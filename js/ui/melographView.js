@@ -71,6 +71,10 @@ export function createMelographController(deps) {
     if (!recording) {
       recording = true;
       resetSession();
+      const micOn = Boolean(deps.isPitchListening?.());
+      if (!micOn && typeof deps.onOpenLivePitch === "function") {
+        deps.onOpenLivePitch();
+      }
       renderMelographBar();
       showToast(
         isEn()
@@ -280,6 +284,7 @@ export function createMelographController(deps) {
           </span>
         </div>
         <div class="sa-melo-actions">
+          ${!deps.isPitchListening?.() ? `<button type="button" id="sa-btn-melo-mic" class="sa-mini-chip" title="${en ? "Open live tuner / microphone" : "Abrir afinador e ligar microfone"}">${uiIcon("mic", { size: 13 })} ${en ? "Enable Mic" : "Ligar Mic"}</button>` : ""}
           <button type="button" id="sa-btn-melo-rec" class="sa-mini-chip ${recording ? "is-active" : ""}">
             ${recording ? (en ? "■ Stop X-Ray" : "■ Pausar Raio-X") : (en ? "● Record X-Ray" : "● Gravar Raio-X")}
           </button>
@@ -296,6 +301,7 @@ export function createMelographController(deps) {
       </div>
     `;
 
+    bar.querySelector("#sa-btn-melo-mic")?.addEventListener("click", () => { deps.onOpenLivePitch?.(); window.setTimeout(renderMelographBar, 250); });
     bar.querySelector("#sa-btn-melo-rec")?.addEventListener("click", toggleRecording);
     bar.querySelector("#sa-btn-melo-csv")?.addEventListener("click", exportCsv);
     bar.querySelector("#sa-btn-melo-json")?.addEventListener("click", exportJson);

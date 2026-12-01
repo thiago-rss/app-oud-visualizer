@@ -854,6 +854,7 @@ export function createCommandPaletteController(deps) {
     openPalette,
     closePalette,
     openShortcutsModal,
+    openShortcuts: openShortcutsModal,
     closeShortcutsModal,
     triggerPanicStop,
     updateAudioTransportDock,

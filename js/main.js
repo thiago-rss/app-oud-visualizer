@@ -3395,10 +3395,13 @@ function commitStatePatch(patch, options = {}) {
 
 // --- Integração String Atlas Upgrade (A4, Estrobo ±4¢, Rastro, Clareza, Scordaturas & Toasts) ---
 let stringAtlasBridge = null;
+let isInitializingStringAtlasBridge = false;
 function ensureStringAtlasBridge() {
-  if (stringAtlasBridge) return stringAtlasBridge;
-  const initialMotifHash = getMotifParamFromHash();
-  stringAtlasBridge = initStringAtlasBridge({
+  if (stringAtlasBridge || isInitializingStringAtlasBridge) return stringAtlasBridge;
+  isInitializingStringAtlasBridge = true;
+  try {
+    const initialMotifHash = getMotifParamFromHash();
+    stringAtlasBridge = initStringAtlasBridge({
     getState: () => state,
     DB,
     onA4Changed: (a4Hz) => {
@@ -3606,8 +3609,11 @@ function ensureStringAtlasBridge() {
       mic: Boolean(typeof isPitchListening === "function" && isPitchListening())
     })
   });
-  if (initialMotifHash) {
-    window.setTimeout(() => stringAtlasBridge?.loadMotifFromHash?.(initialMotifHash), 180);
+    if (initialMotifHash) {
+      window.setTimeout(() => stringAtlasBridge?.loadMotifFromHash?.(initialMotifHash), 180);
+    }
+  } finally {
+    isInitializingStringAtlasBridge = false;
   }
   return stringAtlasBridge;
 }

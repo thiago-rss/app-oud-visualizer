@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { pathToFileURL } from "node:url";
 /**
  * App Oud Visualizer — Validador Pré-Commit (estilo String Atlas)
  */
@@ -789,7 +790,36 @@ await runSecurityAndArchitectureGuards();
 
 // 10. Auditoria Zero-Emoji na Interface do Usuário (v4.8.1)
 async function runZeroEmojiUiAudit() {
-  console.log("\n=== 10. Auditoria Zero-Emoji na Interface do Usuário (v4.8.1) ===");
+  
+  // Auditoria de chaves data-i18n (HTML vs i18n.js PT/EN) e cobertura 100% de ícones SVG
+  {
+    const htmlStr = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+    const i18nMod = await import(pathToFileURL(path.join(ROOT, "js/core/i18n.js")).href);
+    const htmlI18nKeys = [...new Set([...htmlStr.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]))];
+    const missingPt = htmlI18nKeys.filter((k) => !(k in (i18nMod.UI_STRINGS?.pt || {})));
+    const missingEn = htmlI18nKeys.filter((k) => !(k in (i18nMod.UI_STRINGS?.en || {})));
+    if (missingPt.length || missingEn.length) {
+      fail(`Chaves data-i18n ausentes — PT: [${missingPt.join(", ")}] | EN: [${missingEn.join(", ")}]`);
+    } else {
+      ok(`Auditoria de chaves data-i18n aprovada (${htmlI18nKeys.length} chaves em PT e EN)`);
+    }
+
+    const iconsSrc = fs.readFileSync(path.join(ROOT, "js/ui/icons.js"), "utf8");
+    const definedIcons = new Set([...iconsSrc.matchAll(/^\s{2}([a-zA-Z0-9_]+)\s*:/gm)].map((m) => m[1]));
+    const usedIcons = new Set([...htmlStr.matchAll(/data-ui-icon="([^"]+)"/g)].map((m) => m[1]));
+    for (const rel of jsFiles) {
+      const s = fs.readFileSync(path.isAbsolute(rel) ? rel : path.join(ROOT, rel), "utf8");
+      for (const m of s.matchAll(/uiIcon\(\s*["']([^"']+)["']/g)) usedIcons.add(m[1]);
+    }
+    const missingIcons = [...usedIcons].filter((k) => !definedIcons.has(k));
+    if (missingIcons.length) {
+      fail(`Ícones SVG referenciados sem definição em icons.js (${missingIcons.length}): ${missingIcons.join(", ")}`);
+    } else {
+      ok(`Cobertura de ícones SVG 100% (${usedIcons.size} usados / ${definedIcons.size} definidos)`);
+    }
+  }
+
+console.log("\n=== 10. Auditoria Zero-Emoji na Interface do Usuário (v4.8.1) ===");
   const emojiRe = /[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2190}-\u{21FF}\u{06DE}]\uFE0F?/gu;
   const notationAllow = new Set(["↑", "↓", "←", "→", "↔", "⇄", "▾", "▸", "▴", "◂", "●", "○", "♭", "♯", "♮", "✓", "✕", "▶"]);
 

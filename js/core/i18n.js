@@ -4,6 +4,27 @@
 
 export const UI_STRINGS = {
   pt: {
+    cmdKickerMizan: "Afinação & Nota Base",
+    cmdKickerMode: "Modalidade",
+    cmdKickerNeck: "Espelho & Guias",
+    cmdKickerIqa: "Ritmo & Som",
+    btnMenuLiveTuner: "Afinador & Escuta ao Vivo",
+    btnPopoverOpenTuner: "Afinar 6 Ordens",
+    btnTogglePegbox: "Cabeçote (Banjak)",
+    btnTunerRefTone: "Ouvir Referência",
+    deckTabModulation: "Radar de Modulação",
+    deckTabStudy: "Guia de Estudos",
+    deckTabTheory: "Sobre a Escala",
+    lblPopoverTuner: "Afinador & Escuta",
+    lblTradition: "Escola de Luthieria",
+    lblVisualLayers: "Camadas & Ergonomia",
+    menuSecApp: "Aplicativo",
+    menuSecPrefs: "Preferências",
+    menuSecStudy: "Áudio & Estudo",
+    popoverNeckTitle: "Espelho, Posições & Visualização",
+    tunerModeChromatic: "Cromático (1/4 Tom)",
+    tunerModeCourses: "Afinar 6 Ordens",
+    tunerModeMaqam: "Escala Ativa",
     appSubtitle: "Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação",
     traditionDamascus: "Damasco (Nogueira & Sadaf)",
     traditionCairo: "Cairo / Bagdá (Cedro & Raqma)",
@@ -148,6 +169,27 @@ export const UI_STRINGS = {
     glossaryAppLbl: "No App"
   },
   en: {
+    cmdKickerMizan: "Tuning & Root",
+    cmdKickerMode: "Mode / Maqam",
+    cmdKickerNeck: "Fingerboard & Guides",
+    cmdKickerIqa: "Rhythm & Audio",
+    btnMenuLiveTuner: "Live Tuner & Pitch Listener",
+    btnPopoverOpenTuner: "Tune 6 Courses",
+    btnTogglePegbox: "Headstock (Banjak)",
+    btnTunerRefTone: "Play Reference Tone",
+    deckTabModulation: "Modulation Radar",
+    deckTabStudy: "Study Guide",
+    deckTabTheory: "About Scale",
+    lblPopoverTuner: "Tuner & Listening",
+    lblTradition: "Luthierie Tradition",
+    lblVisualLayers: "Layers & Ergonomics",
+    menuSecApp: "Application",
+    menuSecPrefs: "Preferences",
+    menuSecStudy: "Audio & Study",
+    popoverNeckTitle: "Fingerboard, Positions & View",
+    tunerModeChromatic: "Chromatic (1/4 Tone)",
+    tunerModeCourses: "Tune 6 Courses",
+    tunerModeMaqam: "Active Scale",
     appSubtitle: "Interactive Oud studio: explore microtonal scales, sheet music, rhythms, and tuning",
     traditionDamascus: "Damascus (Walnut & Sadaf)",
     traditionCairo: "Cairo / Baghdad (Cedar & Raqma)",
@@ -1070,9 +1112,30 @@ export function localizeGlossaryEntry(lang, entry) {
 export function applyStaticTranslations(lang) {
   document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
 
+
+function setElementTextPreservingIcon(el, text) {
+  if (!el) return;
+  const slot = el.querySelector?.(":scope > .ui-ico-slot");
+  if (!slot) {
+    el.textContent = text;
+    return;
+  }
+  let textSpan = el.querySelector(":scope > .ui-i18n-text");
+  if (!textSpan) {
+    // Remove nós de texto soltos preservando apenas o slot de ícone e filhos não-texto
+    [...el.childNodes].forEach((node) => {
+      if (node.nodeType === 3) node.remove();
+    });
+    textSpan = document.createElement("span");
+    textSpan.className = "ui-i18n-text";
+    slot.insertAdjacentElement("afterend", textSpan);
+  }
+  textSpan.textContent = " " + text;
+}
+
   document.querySelectorAll("[data-i18n]").forEach(el => {
     const key = /** @type {any} */ (el.getAttribute("data-i18n"));
-    if (key) el.textContent = t(lang, key);
+    if (key) setElementTextPreservingIcon(el, t(lang, key));
   });
 
   const searchInput = /** @type {HTMLInputElement | null} */ (document.getElementById("glossary-search-input"));

@@ -264,7 +264,7 @@ export function getActiveStructure(state) {
       intervals: entity.intervals_q,
       degrees: entity.degrees,
       ghammazOffsets: [14],
-      centsMap: applyTemperamentToCentsMap(entity.cents_dev || /** @type {Record<number, number>} */ ({}), rawIntervals)
+      centsMap: applyTemperamentToCentsMap(entity.cents_dev || /** @type {Record<number, number>} */ ({}), entity.intervals_q)
     };
   }
 
@@ -282,7 +282,7 @@ export function getActiveStructure(state) {
       intervals: chordObj.intervals_q,
       degrees: chordObj.degrees,
       ghammazOffsets: [14],
-      centsMap: chordObj.cents_dev || /** @type {Record<number, number>} */ ({})
+      centsMap: applyTemperamentToCentsMap(chordObj.cents_dev || /** @type {Record<number, number>} */ ({}), chordObj.intervals_q)
     };
   }
 
