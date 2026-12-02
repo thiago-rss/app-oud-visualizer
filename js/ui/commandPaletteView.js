@@ -57,7 +57,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_stop_all",
         category: catAct,
-        icon: "stop",
+        icon: "close",
         title: en ? "Stop All Audio (Panic)" : "Parar Todo Áudio (Panic)",
         subtitle: "Esc",
         keywords: "stop parar silencio mute panic drone iqa",
@@ -93,7 +93,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_toggle_theme",
         category: catAct,
-        icon: "contrast",
+        icon: "palette",
         title: en ? "Switch Theme (Layl Dark / Nahar Light)" : "Alternar Tema (Layl Escuro / Nahar Claro)",
         subtitle: "Layl ↔ Nahar",
         keywords: "tema claro escuro dark light layl nahar pergaminho",
@@ -210,7 +210,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_clarity_free",
         category: catAct,
-        icon: "◎",
+        icon: "target",
         title: en ? "Clarity: Free Exploration (24-TET Chromatic)" : "Clareza: Modo Livre (24-TET Cromático)",
         subtitle: en ? "Clean fingerboard" : "Espelho limpo clicável",
         keywords: "clareza livre free clean cromatico",
@@ -219,7 +219,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_clarity_pos",
         category: catAct,
-        icon: "◎",
+        icon: "target",
         title: en ? "Clarity: Active Position (3-Tier Hierarchy)" : "Clareza: Posição Ativa (Hierarquia 3 Camadas)",
         subtitle: en ? "Focused window + ghost dots" : "Janela focada + pontos-fantasma",
         keywords: "clareza posicao position janela",
@@ -228,7 +228,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_clarity_oct",
         category: catAct,
-        icon: "◎",
+        icon: "target",
         title: en ? "Clarity: 1st Octave (0–12q)" : "Clareza: 1ª Oitava (0–12q)",
         subtitle: "0–12q",
         keywords: "clareza oitava octave 12",
@@ -237,7 +237,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_clarity_full",
         category: catAct,
-        icon: "◎",
+        icon: "target",
         title: en ? "Clarity: Full Neck (Jawab)" : "Clareza: Espelho Todo (Jawab)",
         subtitle: "0–24q",
         keywords: "clareza completo full neck espelho todo",
@@ -336,7 +336,7 @@ export function createCommandPaletteController(deps) {
       {
         id: "act_modal_builder",
         category: catAct,
-        icon: "puzzle",
+        icon: "lab",
         title: en ? "Modal Lab: Jins + Jins Builder" : "Laboratório Modal: Construtor Jins + Jins",
         subtitle: en ? "Combine Lower Jins + Ghammaz + Upper Jins" : "Combinar 1º Jins + Pivô + 2º Jins",
         keywords: "construtor builder jins maqam custom criar lab laboratorio",
@@ -405,7 +405,7 @@ export function createCommandPaletteController(deps) {
       list.push({
         id: `jins_${j.id}`,
         category: "Jins",
-        icon: "puzzle",
+        icon: "lab",
         title: j.name,
         subtitle: "Jins 24-TET",
         keywords: `jins ajnas ${j.id} ${j.description || ""}`,
@@ -429,7 +429,7 @@ export function createCommandPaletteController(deps) {
       list.push({
         id: `chord_${c.id}`,
         category: en ? "Chords" : "Acordes",
-        icon: "◈",
+        icon: "sparkle",
         title: c.name,
         subtitle: c.short_symbol ? `(${c.short_symbol})` : "Voicing",
         keywords: `acorde chord voicing ${c.id} ${c.description || ""}`,
@@ -503,7 +503,7 @@ export function createCommandPaletteController(deps) {
     updateAudioTransportDock();
     showToast(
       isEn() ? "All audio stopped (Esc)" : "Todo áudio interrompido (Esc)",
-      { type: "info", icon: "stop", durationMs: 1800 }
+      { type: "info", icon: "close", durationMs: 1800 }
     );
   }
 
@@ -597,7 +597,7 @@ export function createCommandPaletteController(deps) {
           const selected = idx === activeIndex ? "is-selected" : "";
           return `
             <button type="button" class="sa-palette-item ${selected}" data-pal-idx="${idx}" role="option" aria-selected="${idx === activeIndex ? "true" : "false"}">
-              <span class="sa-palette-item__icon" aria-hidden="true">${cmd.icon}</span>
+              <span class="sa-palette-item__icon" aria-hidden="true">${uiIcon(cmd.icon || "sparkle", { size: 15 })}</span>
               <span class="sa-palette-item__main">
                 <span class="sa-palette-item__title">${escHtml(cmd.title)}</span>
                 ${cmd.subtitle ? `<span class="sa-palette-item__sub">${escHtml(cmd.subtitle)}</span>` : ""}

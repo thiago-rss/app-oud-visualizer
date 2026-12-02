@@ -153,6 +153,14 @@ try {
   // Ignora se localStorage estiver bloqueado
 }
 
+/** @type {any} */ (state).slideTouchLock = false;
+try {
+  const savedSlideTouch = localStorage.getItem("oud_slide_touch_pref");
+  if (savedSlideTouch === "1") /** @type {any} */ (state).slideTouchLock = true;
+} catch {
+  // Ignora se localStorage estiver bloqueado
+}
+
 // Restaura preferências do Modo Linha / Interface de Áudio
 try {
   const savedInputProfile = localStorage.getItem("oud_input_profile_pref");
@@ -2140,6 +2148,15 @@ function syncControlsWithState() {
     btnTaper.setAttribute("aria-pressed", isTaperOn ? "true" : "false");
   }
 
+  const btnSlideTouch = document.getElementById("btn-slide-touch");
+  if (btnSlideTouch) {
+    const isSlideLock = Boolean(/** @type {any} */ (state).slideTouchLock);
+    setIconButtonContent(btnSlideTouch, "risha", state.lang === "en" ? " Touch Glissando (Zahfa)" : " Glissando Touch (Zahfa)", 14);
+    btnSlideTouch.classList.toggle("selected", isSlideLock);
+    btnSlideTouch.setAttribute("aria-pressed", isSlideLock ? "true" : "false");
+    document.getElementById("oud-neck")?.setAttribute("data-slide-touch", isSlideLock ? "1" : "0");
+  }
+
   document.getElementById("btn-toggle-sayr")?.classList.toggle("selected", state.showSayr);
   document.getElementById("btn-dir-asc")?.classList.toggle("selected", state.direction === "ASC");
   document.getElementById("btn-dir-desc")?.classList.toggle("selected", state.direction === "DESC");
@@ -3080,6 +3097,23 @@ function initApp() {
         ? (nextVal ? "Tapered acoustic neck enabled" : "Classic straight neck restored")
         : (nextVal ? "Braço físico (cônico) ativado" : "Braço reto clássico restaurado"),
       { type: "info", icon: "fingerboard", durationMs: 1700 }
+    );
+  });
+
+  document.getElementById("btn-slide-touch")?.addEventListener("click", () => {
+    const nextVal = !Boolean(/** @type {any} */ (state).slideTouchLock);
+    /** @type {any} */ (state).slideTouchLock = nextVal;
+    try {
+      localStorage.setItem("oud_slide_touch_pref", nextVal ? "1" : "0");
+    } catch {
+      // Ignora
+    }
+    syncControlsWithState();
+    showToast(
+      state.lang === "en"
+        ? (nextVal ? "Touch Glissando locked on fingerboard — drag along any string!" : "Normal page scroll restored on fingerboard")
+        : (nextVal ? "Glissando Touch travado no braço — arraste o dedo ao longo das cordas!" : "Rolagem normal restaurada no braço"),
+      { type: "info", icon: "risha", durationMs: 2100 }
     );
   });
 

@@ -240,26 +240,53 @@ try {
       );
       r.melographHasControls = Boolean(document.getElementById("sa-btn-melo-rec") && document.getElementById("sa-btn-melo-mic"));
 
-      // 6B. Braço Físico (Cônico) opcional — padrão straight -> liga tapered -> restaura straight
+      // 6A. Paleta Command+K: todos os itens devem exibir <svg> dentro de .sa-palette-item__icon (0 texto cru)
+      document.getElementById("sa-btn-palette")?.click();
+      await new Promise((t) => setTimeout(t, 140));
+      const palIcons = Array.from(document.querySelectorAll("#sa-palette-results .sa-palette-item__icon"));
+      const palMissingSvg = palIcons.filter((el) => !el.querySelector("svg") || (el.textContent || "").trim().length > 0).length;
+      r.paletteIconsOk = palIcons.length >= 10 && palMissingSvg === 0;
+      r.paletteCount = palIcons.length;
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await new Promise((t) => setTimeout(t, 80));
+
+            // 6B. Braço Físico (Cônico) opcional — padrão straight -> liga tapered -> restaura straight
       const neckSvg = document.getElementById("oud-neck");
       const profileInit = neckSvg?.getAttribute("data-neck-profile");
       document.getElementById("btn-tapered-neck")?.click();
       await new Promise((t) => setTimeout(t, 120));
       const profileTapered = neckSvg?.getAttribute("data-neck-profile");
       const firstString = neckSvg?.querySelector(".oud-course-string");
-      const sY1 = parseFloat(firstString?.getAttribute("y1") || "0");
-      const sY2 = parseFloat(firstString?.getAttribute("y2") || "0");
+      const isVertOrient = firstString?.getAttribute("data-orient") === "V";
+      const sPerp1 = parseFloat(firstString?.getAttribute(isVertOrient ? "x1" : "y1") || "0");
+      const sPerp2 = parseFloat(firstString?.getAttribute(isVertOrient ? "x2" : "y2") || "0");
       document.getElementById("btn-tapered-neck")?.click();
       await new Promise((t) => setTimeout(t, 100));
       const profileRestored = neckSvg?.getAttribute("data-neck-profile");
       r.taperedNeckWorks = Boolean(
         profileInit === "straight" &&
         profileTapered === "tapered" &&
-        Math.abs(sY2 - sY1) > 8 &&
+        Math.abs(sPerp2 - sPerp1) > 8 &&
         profileRestored === "straight"
       );
 
-      // 7. Troca de idioma PT -> EN -> PT
+      // 6C. URL limpa na barra de navegação + Glissando (Zahfa) ao longo do eixo real da corda
+      r.urlCleanAndShort = window.location.hash === "";
+      const neckRect = neckSvg?.getBoundingClientRect();
+      let zahfaOverlaySeen = false;
+      if (neckSvg && neckRect && neckRect.width > 100 && neckRect.height > 100) {
+        const p1x = isVertOrient ? (neckRect.left + neckRect.width * 0.42) : (neckRect.left + neckRect.width * 0.28);
+        const p1y = isVertOrient ? (neckRect.top + neckRect.height * 0.28) : (neckRect.top + neckRect.height * 0.50);
+        const p2x = isVertOrient ? p1x : (neckRect.left + neckRect.width * 0.48);
+        const p2y = isVertOrient ? (neckRect.top + neckRect.height * 0.48) : p1y;
+        neckSvg.dispatchEvent(new PointerEvent("pointerdown", { clientX: p1x, clientY: p1y, button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
+        neckSvg.dispatchEvent(new PointerEvent("pointermove", { clientX: p2x, clientY: p2y, button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
+        zahfaOverlaySeen = Boolean(document.getElementById("zahfa-slide-layer"));
+        neckSvg.dispatchEvent(new PointerEvent("pointerup", { clientX: p2x, clientY: p2y, button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
+      }
+      r.zahfaSlideWorks = zahfaOverlaySeen;
+
+            // 7. Troca de idioma PT -> EN -> PT
       document.getElementById("btn-lang")?.click();
       await new Promise((t) => setTimeout(t, 180));
       r.cmdKickerEN = (document.body.innerText.match(/cmdkicker[a-z]*/gi) || []);
@@ -374,7 +401,25 @@ try {
     fail(`Melógrafo incompleto: open=${data.melographOpen}, controls=${data.melographHasControls}`);
   }
 
-  if (data.taperedNeckWorks) {
+  if (data.paletteIconsOk) {
+    pass(`Paleta ⌘K alinhada com ícones SVG reais (${data.paletteCount} itens sem texto cru)`);
+  } else {
+    fail(`Paleta ⌘K com ícones quebrados: ok=${data.paletteIconsOk}, count=${data.paletteCount}`);
+  }
+
+    if (data.urlCleanAndShort) {
+    pass("Barra de endereços permanece limpa (sem despejar parâmetros na URL)");
+  } else {
+    fail("Barra de endereços ainda expõe hash longo durante o uso");
+  }
+
+  if (data.zahfaSlideWorks) {
+    pass("Glissando (Zahfa) contínuo nas cordas ativado por arraste (pointerdown -> pointermove -> pointerup)");
+  } else {
+    fail("Glissando (Zahfa) não renderizou overlay ao arrastar sobre o braço");
+  }
+
+    if (data.taperedNeckWorks) {
     pass("Braço Físico (Cônico) opcional: padrão reto, leque cônico das cordas e restauração verificados");
   } else {
     fail(`Braço Físico (Cônico) falhou: taperedNeckWorks=${data.taperedNeckWorks}`);

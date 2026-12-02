@@ -182,8 +182,8 @@ async function runCoreAndCurriculumTests() {
   console.log("\n=== 5. Testes Unitários Core & Integridade Curricular ===");
 
   const { DB } = await import(`file://${path.join(ROOT, "js/core/database.js")}`);
-  const { getDefaultState } = await import(`file://${path.join(ROOT, "js/core/urlState.js")}`);
-  const { getActiveStructure, getPhysicalX, getPositionBounds } =
+  const { getDefaultState, encodeStateToken, decodeStateToken } = await import(`file://${path.join(ROOT, "js/core/urlState.js")}`);
+  const { getActiveStructure, getPhysicalX, getQFromPhysicalX, getPositionBounds } =
     await import(`file://${path.join(ROOT, "js/core/modalEngine.js")}`);
   const { clampInt, applyStatePatch } =
     await import(`file://${path.join(ROOT, "js/core/stateTransitions.js")}`);
@@ -203,6 +203,15 @@ async function runCoreAndCurriculumTests() {
   const rastStruct = getActiveStructure({ ...baseState, mode: "MAQAM", entityId: "maqam_rast", rootQ: 0 });
   const x0 = getPhysicalX(0, 100, 600, false);
   const x12 = getPhysicalX(12, 100, 600, false);
+  const qBack = getQFromPhysicalX(x12, 100, 600, false);
+  if (Math.abs(qBack - 12) > 0.001) {
+    fail(`getQFromPhysicalX impreciso: esperado 12, obtido ${qBack}`);
+  }
+  const tok = encodeStateToken({ ...getDefaultState(), entityId: "maqam_hijaz", rootQ: 4 });
+  const dec = decodeStateToken(tok);
+  if (!tok || tok.includes("maqam_hijaz") || dec?.i !== "maqam_hijaz" || dec?.r !== 4) {
+    fail("Codec opaco de URL (#s=...) falhou no round-trip");
+  }
   const bounds = getPositionBounds("OPEN_FIRST_POS", 2);
   if (!rastStruct?.intervals?.includes(7) || x0 !== 68 || !(x12 > 100) || bounds?.startQ !== 0 || bounds?.endQ !== 8) {
     fail("modalEngine.js falhou na validação de Maqam Rast (3-), geometria física ou limites de posição");

@@ -24,6 +24,27 @@ export function getPhysicalX(qFromNut, nutX, neckLengthPx, isLeftHanded) {
 }
 
 /**
+ * Inversa analítica exata de getPhysicalX: converte coordenada de tela/SVG ao longo do braço
+ * em distância contínua em quartos de tom (`q` em [0, MAX_NECK_Q]) para Glissando (Zahfa).
+ *
+ * @param {number} coord
+ * @param {number} nutX
+ * @param {number} neckLengthPx
+ * @param {boolean} isLeftHanded
+ * @returns {number}
+ */
+export function getQFromPhysicalX(coord, nutX, neckLengthPx, isLeftHanded) {
+  const dir = isLeftHanded ? -1 : 1;
+  const distFromNut = (coord - nutX) * dir;
+  if (distFromNut <= 0) return 0;
+  const scaleLength = neckLengthPx / (1 - Math.pow(2, -MAX_NECK_Q / 24));
+  const ratio = distFromNut / scaleLength;
+  if (ratio >= 1 - Math.pow(2, -MAX_NECK_Q / 24)) return MAX_NECK_Q;
+  const q = -24 * Math.log2(Math.max(1e-6, 1 - ratio));
+  return Math.max(0, Math.min(MAX_NECK_Q, q));
+}
+
+/**
  * Retorna os limites (`startQ`, `endQ`, `thumbQ`, `anchorFinger1Q`) da posição anatômica selecionada.
  *
  * @param {string} shapeMode

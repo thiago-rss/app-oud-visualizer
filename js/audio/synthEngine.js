@@ -1120,6 +1120,157 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {})
 }
 
 /**
+ * Inicia uma voz física contínua de Glissando (Zahfa) em uma corda do Oud.
+ * Mantém a ressonância da ordem dupla (Karplus-Strong + caixa síria/egípcia) e modula
+ * o pitch continuamente via `playbackRate` sem re-palhetar, com leve textura tátil de deslize.
+ *
+ * @param {number} startFreq
+ * @param {number} [volume=0.42]
+ * @returns {{ updateFreq: (nextFreq: number) => void, stop: () => void }}
+ */
+export function startStringSlide(startFreq, volume = 0.42) {
+  const baseScaled = scaleFreqToA4(startFreq, currentReferenceA4Hz);
+  if (!Number.isFinite(baseScaled) || baseScaled <= 20) {
+    return { updateFreq: () => {}, stop: () => {} };
+  }
+
+  let stopped = false;
+  let lastScaledFreq = baseScaled;
+  /** @type {AudioBufferSourceNode | null} */
+  let activeStrSrc = null;
+  /** @type {GainNode | null} */
+  let activeNoteGain = null;
+  /** @type {AudioBufferSourceNode | null} */
+  let activeFricSrc = null;
+  /** @type {GainNode | null} */
+  let activeFricGain = null;
+  /** @type {AudioContext | null} */
+  let activeCtx = null;
+
+  withReadyAudio((ctx, _masterDest, bodyDest) => {
+    if (stopped) return;
+    activeCtx = ctx;
+    const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
+    const now = ctx.currentTime + 0.01;
+    const slideDur = 3.1;
+    const safeVol = Math.max(0.05, Math.min(0.85, volume));
+
+    // 1. Corda física dupla com sustentação estendida para o glissando
+    const stringBuf = synthesizeDoubleCourseOudBuffer(ctx, baseScaled, slideDur);
+    const stringSrc = ctx.createBufferSource();
+    stringSrc.buffer = stringBuf;
+    const initialRatio = Math.max(0.42, Math.min(2.5, lastScaledFreq / baseScaled));
+    stringSrc.playbackRate.setValueAtTime(initialRatio, now);
+
+    const noteGain = ctx.createGain();
+    noteGain.gain.setValueAtTime(safeVol * 1.14, now);
+
+    stringSrc.connect(noteGain);
+    noteGain.connect(bodyDest);
+    stringSrc.start(now);
+    stringSrc.stop(now + slideDur + 0.08);
+
+    activeStrSrc = stringSrc;
+    activeNoteGain = noteGain;
+
+    // 2. Golpe inicial da Risha
+    if (rishaThumpBuffer) {
+      const rishaSrc = ctx.createBufferSource();
+      rishaSrc.buffer = rishaThumpBuffer;
+      rishaSrc.playbackRate.setValueAtTime(0.94 + Math.random() * 0.12, now);
+
+      const rishaBP = ctx.createBiquadFilter();
+      rishaBP.type = "bandpass";
+      const baseRishaFreq = Math.min(cfg.rishaFreqMax, Math.max(cfg.rishaFreqMin, baseScaled * cfg.rishaFreqMult));
+      rishaBP.frequency.setValueAtTime(baseRishaFreq, now);
+      rishaBP.Q.setValueAtTime(cfg.rishaQ, now);
+
+      const rishaGain = ctx.createGain();
+      rishaGain.gain.setValueAtTime(safeVol * cfg.rishaLevel * 0.92, now);
+      rishaGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+
+      rishaSrc.connect(rishaBP);
+      rishaBP.connect(rishaGain);
+      rishaGain.connect(bodyDest);
+      rishaSrc.start(now);
+      rishaSrc.stop(now + 0.024);
+    }
+
+    // 3. Textura sutil de fricção de dedo sobre o braço sem trastes (acionada durante o movimento)
+    try {
+      const nLen = Math.floor(ctx.sampleRate * 0.5);
+      const nBuf = ctx.createBuffer(1, nLen, ctx.sampleRate);
+      const ch = nBuf.getChannelData(0);
+      for (let i = 0; i < nLen; i++) ch[i] = (Math.random() * 2 - 1) * 0.6;
+
+      const fricSrc = ctx.createBufferSource();
+      fricSrc.buffer = nBuf;
+      fricSrc.loop = true;
+
+      const fricBp = ctx.createBiquadFilter();
+      fricBp.type = "bandpass";
+      fricBp.frequency.setValueAtTime(1480, now);
+      fricBp.Q.setValueAtTime(2.6, now);
+
+      const fricGain = ctx.createGain();
+      fricGain.gain.setValueAtTime(0.0001, now);
+
+      fricSrc.connect(fricBp);
+      fricBp.connect(fricGain);
+      fricGain.connect(bodyDest);
+      fricSrc.start(now);
+      fricSrc.stop(now + slideDur + 0.1);
+
+      activeFricSrc = fricSrc;
+      activeFricGain = fricGain;
+    } catch {
+      // Textura de fricção é opcional
+    }
+  });
+
+  return {
+    updateFreq(nextFreq) {
+      if (stopped) return;
+      const nextScaled = scaleFreqToA4(nextFreq, currentReferenceA4Hz);
+      if (!Number.isFinite(nextScaled) || nextScaled <= 20) return;
+      const deltaSemis = Math.abs(12 * Math.log2(nextScaled / Math.max(20, lastScaledFreq)));
+      lastScaledFreq = nextScaled;
+
+      if (activeStrSrc && activeCtx) {
+        const now = activeCtx.currentTime;
+        const ratio = Math.max(0.42, Math.min(2.5, nextScaled / baseScaled));
+        activeStrSrc.playbackRate.setTargetAtTime(ratio, now, 0.014);
+
+        if (activeFricGain) {
+          const fricLevel = Math.min(0.022, deltaSemis * 0.018);
+          activeFricGain.gain.setTargetAtTime(Math.max(0.0001, fricLevel), now, 0.025);
+          activeFricGain.gain.setTargetAtTime(0.0001, now + 0.06, 0.045);
+        }
+      }
+    },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      if (activeCtx && activeNoteGain) {
+        const now = activeCtx.currentTime;
+        try {
+          activeNoteGain.gain.cancelScheduledValues(now);
+          activeNoteGain.gain.setTargetAtTime(0.0001, now, 0.075);
+          if (activeFricGain) {
+            activeFricGain.gain.cancelScheduledValues(now);
+            activeFricGain.gain.setTargetAtTime(0.0001, now, 0.02);
+          }
+          if (activeStrSrc) activeStrSrc.stop(now + 0.35);
+          if (activeFricSrc) activeFricSrc.stop(now + 0.12);
+        } catch {
+          // Ignora se já parado
+        }
+      }
+    }
+  };
+}
+
+/**
  * Clique discreto de contagem prévia (Count-in) para exercícios de Risha e prática guiada.
  * @param {boolean} [isAccent=false]
  */

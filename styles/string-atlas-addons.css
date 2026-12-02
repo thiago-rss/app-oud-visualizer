@@ -618,9 +618,15 @@ body[data-theme="light"] #oud-neck .note-node[data-jewel-free="1"] .free-hover-l
 }
 
 .sa-palette-item__icon {
-  width: 22px;
-  text-align: center;
-  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: rgba(226, 185, 99, 0.09);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 26px;
 }
 
 .sa-palette-item__main {
@@ -4081,4 +4087,23 @@ body[data-theme="light"] .tuner-calibrate-btn.is-calibrating {
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Glissando / Slide contínuo (Zahfa) sobre o braço do Oud (v5.0.2) */
+#oud-neck {
+  touch-action: pan-y;
+}
+#oud-neck[data-slide-touch="1"] {
+  touch-action: none;
+}
+#oud-neck.is-zahfa-sliding {
+  cursor: grabbing !important;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#oud-neck .oud-course-string.is-sliding {
+  stroke: #f6d57a !important;
+  stroke-width: 2.35 !important;
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 4px rgba(226, 185, 99, 0.75));
 }
