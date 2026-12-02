@@ -494,7 +494,7 @@ function renderPositionRegionsOverlay(svg, state, nutCoord, neckLengthPx, edgeSt
   const g = document.createElementNS(SVG_NS, "g");
   g.setAttribute("class", "region-overlay");
 
-  const isEn = state.lang === "en";
+  const isEn = state.lang !== "pt";
   const posBounds = getPositionBounds(state.shapeMode, state.boxAnchorQ);
   const pillBg = isLight ? "#fcfaf6" : "#17120f";
 
@@ -770,7 +770,7 @@ function renderHandShiftOverlay(svg, state, shiftOverlay, coordLookup, nutCoord,
   overlayG.setAttribute("class", "region-overlay shift-vector-overlay");
   overlayG.setAttribute("pointer-events", "none");
 
-  const isEn = state.lang === "en";
+  const isEn = state.lang !== "pt";
   const plumStroke = isLight ? "#6b3f8c" : "#c49be0";
   const pillBg = isLight ? "#fcfaf6" : "#1a1220";
 
@@ -1657,7 +1657,7 @@ export function renderOudNeckSVG(
   const TAPER_NUT_SCALE = 0.80;
   const TAPER_END_SCALE = 1.02;
   svg.setAttribute("data-neck-profile", isTapered ? "tapered" : "straight");
-  const isEn = state.lang === "en";
+  const isEn = state.lang !== "pt";
   const isLight = state.theme === "light";
   const showPegbox = /** @type {any} */ (state).showPegbox !== false;
 

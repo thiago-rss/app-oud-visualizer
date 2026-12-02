@@ -20,7 +20,7 @@ export function createLiveNeckFxController(deps) {
   let inspectedNote = null;
   let boundSvg = false;
 
-  const isEn = () => deps.getState?.()?.lang === "en";
+  const isEn = () => deps.getState?.()?.lang !== "pt";
 
   function ensureFxLayer(svg) {
     let layer = svg.querySelector("#sa-live-fx-layer");

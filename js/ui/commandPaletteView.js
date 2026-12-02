@@ -38,7 +38,7 @@ export function createCommandPaletteController(deps) {
   /** @type {number | null} */
   let dockPollTimer = null;
 
-  const isEn = () => deps.getState?.()?.lang === "en";
+  const isEn = () => deps.getState?.()?.lang !== "pt";
 
   function isEditableTarget(el) {
     if (!el || !(el instanceof HTMLElement)) return false;

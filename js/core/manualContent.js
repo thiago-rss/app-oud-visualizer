@@ -338,7 +338,7 @@ function normSearch(s) {
 export function searchManualChapters(lang, query) {
   const q = normSearch(query);
   if (!q) return MANUAL_CHAPTERS.slice();
-  const en = lang === "en";
+  const en = lang !== "pt";
   return MANUAL_CHAPTERS.filter((ch) => {
     const bag = [
       ch.titlePt,
@@ -363,7 +363,7 @@ export function searchManualChapters(lang, query) {
  * @returns {string}
  */
 export function renderManualMarkdown(lang = "pt") {
-  const en = lang === "en";
+  const en = lang !== "pt";
   const lines = [
     en
       ? "# App Oud Visualizer — Complete User Manual (v5.0.0)"

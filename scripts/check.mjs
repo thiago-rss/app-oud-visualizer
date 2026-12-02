@@ -599,7 +599,7 @@ async function runEngineeringAndMobileGuards() {
   const readmeSrc = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
   const vHtml = htmlSrc.match(/<span class="badge">(v\d+\.\d+\.\d+)<\/span>/)?.[1];
   const vSw = swSrc.match(/CACHE_NAME\s*=\s*["']oud-visualizer-(v\d+\.\d+\.\d+)["']/)?.[1];
-  const vReadme = readmeSrc.match(/# 🪕 Oud Visualizer — (v\d+\.\d+\.\d+)/)?.[1];
+  const vReadme = readmeSrc.match(/Oud Visualizer — (v\d+\.\d+\.\d+)/)?.[1];
   if (!vHtml || vHtml !== vSw || vHtml !== vReadme) {
     fail(`Versões dessincronizadas: index.html=${vHtml}, sw.js=${vSw}, README.md=${vReadme}`);
   } else {
@@ -883,14 +883,16 @@ async function runZeroEmojiUiAudit() {
     const htmlStr = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
     const i18nMod = await import(pathToFileURL(path.join(ROOT, "js/core/i18n.js")).href);
     const htmlI18nKeys = [...new Set([...htmlStr.matchAll(/data-i18n="([^"]+)"/g)].map((m) => m[1]))];
-    const missingPt = htmlI18nKeys.filter((k) => !(k in (i18nMod.UI_STRINGS?.pt || {})));
-    const missingEn = htmlI18nKeys.filter((k) => !(k in (i18nMod.UI_STRINGS?.en || {})));
-    if (missingPt.length || missingEn.length) {
-      fail(`Chaves data-i18n ausentes — PT: [${missingPt.join(", ")}] | EN: [${missingEn.join(", ")}]`);
-    } else {
-      ok(`Auditoria de chaves data-i18n aprovada (${htmlI18nKeys.length} chaves em PT e EN)`);
+    const { UI_STRINGS: allUiStrings, SUPPORTED_LANGS } = await import(`file://${path.join(ROOT, "js/core/i18n.js")}`);
+  const ptAllKeys = Object.keys(allUiStrings.pt || {});
+  for (const lg of SUPPORTED_LANGS) {
+    const missingHtml = htmlI18nKeys.filter((k) => !allUiStrings[lg]?.[k]);
+    const missingFull = ptAllKeys.filter((k) => !allUiStrings[lg]?.[k]);
+      if (missingHtml.length || missingFull.length) {
+        fail(`Chaves i18n ausentes em [${lg}] — HTML: [${missingHtml.join(", ")}] | Total: ${missingFull.length}`);
+      }
     }
-
+    ok(`Auditoria multilíngue aprovada (${htmlI18nKeys.length} chaves HTML / ${ptAllKeys.length} chaves UI em ${SUPPORTED_LANGS.length} idiomas: ${SUPPORTED_LANGS.join(", ").toUpperCase()})`);
     const iconsSrc = fs.readFileSync(path.join(ROOT, "js/ui/icons.js"), "utf8");
     const definedIcons = new Set([...iconsSrc.matchAll(/^\s{2}([a-zA-Z0-9_]+)\s*:/gm)].map((m) => m[1]));
     const usedIcons = new Set([...htmlStr.matchAll(/data-ui-icon="([^"]+)"/g)].map((m) => m[1]));

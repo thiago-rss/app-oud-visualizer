@@ -158,7 +158,7 @@ export function getAvailableEtudeKinds(lesson) {
  * @returns {TechnicalEtudeSpec}
  */
 export function generateTechnicalEtude(state, lesson, kind) {
-  const isEn = state?.lang === "en";
+  const isEn = state?.lang !== "pt";
   const activeStruct = getActiveStructure(state);
   const pool = buildPoolNotes(state, activeStruct);
   const effRootQ = ((activeStruct.effectiveRootQ % 24) + 24) % 24;

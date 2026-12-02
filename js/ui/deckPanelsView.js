@@ -1,3 +1,4 @@
+import { t } from "../core/i18n.js";
 // @ts-check
 import { uiIcon } from "./icons.js";
 
@@ -143,7 +144,7 @@ function renderModulationRadarCard() {
   const modCountEl = document.getElementById("deck-mod-count");
   if (!radarDescEl || !radarListEl) return;
 
-  const isEn = state.lang === "en";
+  const isEn = state.lang !== "pt";
   if (radarHeaderEl) {
  radarHeaderEl.textContent = safeT("symmetryCardTitle", " Escalas Vizinhas & Modulação", " Related Scales & Modulation");
   }
@@ -422,21 +423,21 @@ function syncCommandBarSummaries() {
   const shortIqa = iqa.name.split("(")[0].split("—")[0].trim();
   const dirArrow = state.mode === "MAQAM" ? (state.direction === "ASC" ? " ↑" : " ↓") : "";
   const shapeShort = state.shapeMode === "FULL_NECK"
-    ? (state.lang === "en" ? "Full" : "Completo")
+    ? t(state.lang, "shortShapeFull")
     : state.shapeMode === "OPEN_FIRST_POS"
-      ? (state.lang === "en" ? "I · 1st Pos" : "I · 1ª Pos")
+      ? t(state.lang, "shortShapePos1")
       : state.shapeMode === "POS_SECOND"
-        ? (state.lang === "en" ? "II · 2nd Pos" : "II · 2ª Pos")
+        ? t(state.lang, "shortShapePos2")
         : state.shapeMode === "POS_THIRD_BODY"
-          ? (state.lang === "en" ? "III · Body" : "III · Tampo")
-          : (state.lang === "en" ? "Box" : "Móvel");
+          ? t(state.lang, "shortShapePos3")
+          : t(state.lang, "shortShapeBox");
   const lblShort = state.labelMode === "NOTE_NAME"
-    ? (state.lang === "en" ? "Notes" : "Cifra")
+    ? t(state.lang, "shortLabelNote")
     : state.labelMode === "DEGREE"
-      ? (state.lang === "en" ? "Deg" : "Grau")
+      ? t(state.lang, "shortLabelDegree")
       : state.labelMode === "FINGER"
-        ? (state.lang === "en" ? "Fingers" : "Dedos")
-        : (state.lang === "en" ? "Arabic" : "Árabe");
+        ? t(state.lang, "shortLabelFinger")
+        : t(state.lang, "shortLabelArabic");
 
 
   const v0 = document.getElementById("cmd-val-0");
@@ -454,24 +455,24 @@ function syncCommandBarSummaries() {
     droneDot.style.display = state.droneActive ? "block" : "none";
   }
 
-  const setKicker = (sel, pt, en) => {
+  const setKicker = (sel, key) => {
     const el = document.querySelector(sel);
-    if (el) el.textContent = state.lang === "en" ? en : pt;
+    if (el) el.textContent = t(state.lang, key);
   };
-  setKicker('[data-i18n="menuSecStudy"]', "Áudio & Estudo", "Audio & Study");
-  setKicker('[data-i18n="menuSecPrefs"]', "Preferências", "Preferences");
-  setKicker('[data-i18n="menuSecApp"]', "Aplicativo", "App");
-  setKicker('[data-i18n="cmdKickerMizan"]', "Afinação & Nota Base", "Tuning & Root");
-  setKicker('[data-i18n="cmdKickerMode"]', "Modalidade", "Mode / Maqam");
-  setKicker('[data-i18n="cmdKickerNeck"]', "Espelho & Guias", "Fingerboard & Guides");
-  setKicker('[data-i18n="cmdKickerIqa"]', "Ritmo & Som", "Rhythm & Audio");
-  setKicker('[data-i18n="popoverNeckTitle"]', "Espelho, Posições & Visualização", "Fingerboard, Positions & View");
-  setKicker('[data-i18n="lblTradition"]', "Escola de Luthieria", "Luthierie Tradition");
-  setKicker('[data-i18n="lblVisualLayers"]', "Camadas & Ergonomia", "Layers & Ergonomics");
-  setKicker('[data-i18n="deckTabTheory"]', "Sobre a Escala", "Scale Guide");
-  setKicker('[data-i18n="deckTabModulation"]', "Radar de Modulação", "Modulation Radar");
-  setKicker('[data-i18n="deckTabStudy"]', "Guia de Estudos", "Study Guide");
-  setKicker('[data-i18n="deckTabGuide"]', "Guia de Estudos", "Study Guide");
+  setKicker('[data-i18n="menuSecStudy"]', "menuSecStudy");
+  setKicker('[data-i18n="menuSecPrefs"]', "menuSecPrefs");
+  setKicker('[data-i18n="menuSecApp"]', "menuSecApp");
+  setKicker('[data-i18n="cmdKickerMizan"]', "cmdKickerMizan");
+  setKicker('[data-i18n="cmdKickerMode"]', "cmdKickerMode");
+  setKicker('[data-i18n="cmdKickerNeck"]', "cmdKickerNeck");
+  setKicker('[data-i18n="cmdKickerIqa"]', "cmdKickerIqa");
+  setKicker('[data-i18n="popoverNeckTitle"]', "popoverNeckTitle");
+  setKicker('[data-i18n="lblTradition"]', "lblTradition");
+  setKicker('[data-i18n="lblVisualLayers"]', "lblVisualLayers");
+  setKicker('[data-i18n="deckTabTheory"]', "deckTabTheory");
+  setKicker('[data-i18n="deckTabModulation"]', "deckTabModulation");
+  setKicker('[data-i18n="deckTabStudy"]', "deckTabStudy");
+  setKicker('[data-i18n="deckTabGuide"]', "deckTabStudy");
 
   const studyCountBadge =
     document.getElementById("deck-study-count");
@@ -488,8 +489,8 @@ function syncCommandBarSummaries() {
   if (btnDeckCollapse) {
     btnDeckCollapse.setAttribute("aria-expanded", isSidebarCollapsed ? "false" : "true");
     btnDeckCollapse.textContent = isSidebarCollapsed
-      ? (state.lang === "en" ? "▸ Expand" : "▸ Expandir")
-      : (state.lang === "en" ? "▾ Collapse" : "▾ Recolher");
+      ? t(state.lang, "btnDeckExpand")
+      : t(state.lang, "btnDeckCollapse");
   }
 
   document.querySelectorAll(".btn-close-popover").forEach(btn => {
@@ -512,7 +513,7 @@ function syncCommandBarSummaries() {
     }
   };
 
-  setMobBtn(btnMobPlay, "play", state.lang === "en" ? "Play" : "Tocar");
+  setMobBtn(btnMobPlay, "play", state.lang !== "pt" ? "Play" : "Tocar");
   if (btnMobDrone) {
     btnMobDrone.classList.toggle("active-toggle", Boolean(state.droneActive));
     btnMobDrone.setAttribute("aria-pressed", state.droneActive ? "true" : "false");
@@ -520,12 +521,12 @@ function syncCommandBarSummaries() {
   }
   syncMobileMicButton();
   if (btnMobTools) {
-    setMobBtn(btnMobTools, "studio", state.lang === "en" ? "Studio" : "Estúdio");
+    setMobBtn(btnMobTools, "studio", state.lang !== "pt" ? "Studio" : "Estúdio");
   }
   if (btnMobTheory) {
     btnMobTheory.classList.toggle("active-toggle", !isSidebarCollapsed);
     btnMobTheory.setAttribute("aria-pressed", !isSidebarCollapsed ? "true" : "false");
-    setMobBtn(btnMobTheory, isSidebarCollapsed ? "study" : "close", state.lang === "en" ? "Study" : "Estudo");
+    setMobBtn(btnMobTheory, isSidebarCollapsed ? "study" : "close", state.lang !== "pt" ? "Study" : "Estudo");
   }
 
   const zenEntity = document.getElementById("zen-badge-entity");
@@ -552,12 +553,12 @@ function syncCommandBarSummaries() {
 
   const btnZenExit = document.getElementById("btn-zen-exit");
   if (btnZenExit) {
-    btnZenExit.textContent = state.lang === "en" ? "✕ Exit Zen (Esc / F)" : "✕ Sair Imersivo (Esc / F)";
+    btnZenExit.textContent = state.lang !== "pt" ? "✕ Exit Zen (Esc / F)" : "✕ Sair Imersivo (Esc / F)";
   }
 
   const btnInstall = document.getElementById("btn-install-pwa");
   if (btnInstall) {
- btnInstall.textContent = state.lang === "en" ? " Install App" : " Instalar App";
+ btnInstall.textContent = state.lang !== "pt" ? " Install App" : " Instalar App";
   }
 }
 

@@ -65,7 +65,7 @@ export function createThemePickerController(deps) {
     const host = document.getElementById("theme-picker-list");
     if (!host) return;
     const st = deps.getState?.() || {};
-    const en = st.lang === "en";
+    const en = st.lang !== "pt";
     const darks = STUDIO_THEMES.filter((t) => t.mode === "dark");
     const lights = STUDIO_THEMES.filter((t) => t.mode === "light");
     const renderItem = (th) => {
@@ -99,7 +99,7 @@ export function createThemePickerController(deps) {
     renderMenu();
     setOpen(false);
     deps.onThemeSelected?.(activeThemePalette);
-    const en = st?.lang === "en";
+    const en = st?.lang !== "pt";
     showToast(
       `${en ? activeThemePalette.nameEn : activeThemePalette.namePt}`,
       { type: "info", icon: "palette", durationMs: 1600 }

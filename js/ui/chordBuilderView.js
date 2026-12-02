@@ -62,7 +62,7 @@ export function createChordBuilderController(deps) {
   /** @type {Set<number>} */
   const selColors = new Set();
 
-  const isEn = () => deps.getState?.()?.lang === "en";
+  const isEn = () => deps.getState?.()?.lang !== "pt";
 
   function getBuiltIntervals() {
     const raw = [0];

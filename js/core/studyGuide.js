@@ -2663,7 +2663,7 @@ byLevel
 * @param {StudyModule} mod
 */
 export function localizeStudyModule(lang, mod) {
-const isEn = lang === "en";
+const isEn = lang !== "pt";
 /** @type {Record<StudyLevel, string>} */
 const levelMap = isEn
 ? { foundation: "Base", intermediate: "Interm.", advanced: "Adv.", mastery: "Master", world: "World" }
@@ -2683,7 +2683,7 @@ levelLabel: levelMap[mod.level]
 * @param {StudyLesson} lesson
 */
 export function localizeStudyLesson(lang, lesson) {
-const isEn = lang === "en";
+const isEn = lang !== "pt";
 return {
 ...lesson,
 title: isEn ? lesson.titleEn : lesson.titlePt,

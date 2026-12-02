@@ -1,7 +1,7 @@
 {
-  "name": "Oud Visualizer",
+  "name": "Oud Visualizer — Sayr Audio Labs",
   "short_name": "Oud Visualizer",
-  "description": "Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação",
+  "description": "Sayr Audio Labs — Estúdio microtonal 24-TET para Oud: Maqamat, Zahfa, Hazza, Melógrafo Guiado, Pauta e Luthieria",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,10 @@
   "background_color": "#0b0705",
   "theme_color": "#180f0a",
   "lang": "pt-BR",
-  "categories": ["music", "education"],
+  "categories": [
+    "music",
+    "education"
+  ],
   "icons": [
     {
       "src": "./assets/icon-oud.svg",

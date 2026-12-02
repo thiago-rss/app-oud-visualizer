@@ -143,7 +143,7 @@ export function createStudyCoachController(deps) {
     progressIntervalId: null
   };
 
-  const isEn = () => deps.getState?.()?.lang === "en";
+  const isEn = () => deps.getState?.()?.lang !== "pt";
 
   /**
    * @param {string} lessonId

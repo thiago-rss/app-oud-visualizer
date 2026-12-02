@@ -50,6 +50,7 @@ import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlE
 import { createStudyCoachController } from "./studyCoachView.js";
 import { createMelographController } from "./melographView.js";
 import { getActiveStructure } from "../core/modalEngine.js";
+import { t } from "../core/i18n.js";
 import { updateStaffZahfaLive } from "./staffRenderer.js";
 import { createLiveNeckFxController } from "./liveNeckFx.js";
 import { exportPlateAsPng, exportPlateAsSvg } from "../core/plateExporter.js";
@@ -175,9 +176,8 @@ export function initStringAtlasBridge(deps) {
     const btn = document.getElementById("btn-menu-colorblind");
     const en = isEn();
     if (btn) {
-      btn.textContent = colorblindMode
-        ? (en ? " Colorblind Shapes: ON" : " Formas & Daltonismo: ATIVO")
-        : (en ? " Colorblind Shapes: OFF" : " Formas & Daltonismo: OFF");
+      const cbTxt = colorblindMode ? t(getLang(), "btnColorblindOn") : t(getLang(), "btnColorblindOff");
+      setIconButtonContent(btn, "eye", " " + cbTxt.trim(), 14);
       btn.classList.toggle("active-toggle", colorblindMode);
     }
   }
@@ -331,7 +331,8 @@ export function initStringAtlasBridge(deps) {
     });
   }
 
-  const isEn = () => deps.getState?.()?.lang === "en";
+  const getLang = () => deps.getState?.()?.lang || "pt";
+  const isEn = () => getLang() !== "pt";
 
   if (deps.DB?.tunings) {
     mergeCustomTuningsIntoDb(deps.DB.tunings);
@@ -447,9 +448,16 @@ export function initStringAtlasBridge(deps) {
     }
 
     const en = isEn();
+    const lang = getLang();
+    const clarityKeyMap = {
+      FREE: "clarityFree",
+      POSITION: "clarityPosition",
+      FIRST_OCTAVE: "clarityFirstOctave",
+      FULL_NECK: "clarityFullNeck"
+    };
     const clarityButtonsHtml = NECK_CLARITY_LIST.map((item) => {
       const active = item.id === currentClarity ? "is-active" : "";
-      const label = en ? item.labelEn : item.labelPt;
+      const label = t(lang, clarityKeyMap[item.id] || "clarityPosition");
       const hint = en ? item.hintEn : item.hintPt;
       return `<button type="button" class="sa-pill-btn ${active}" data-sa-clarity="${item.id}" title="${hint}">${label}</button>`;
     }).join("");
@@ -466,50 +474,50 @@ export function initStringAtlasBridge(deps) {
 
     bar.innerHTML = `
       <div class="sa-toolbar-group" role="group" aria-label="${en ? "Fingerboard clarity" : "Clareza do braço"}">
-        <span class="sa-toolbar-label">${en ? "Clarity" : "Clareza"}</span>
+        <span class="sa-toolbar-label">${t(lang, "stageClarityLabel")}</span>
         <div class="sa-segmented">${clarityButtonsHtml}</div>
       </div>
 
       <div class="sa-toolbar-group sa-studio-hub-wrap">
         <button type="button" id="sa-btn-staff-toggle" class="sa-pill-btn ${staffVisible ? "is-active" : ""}" title="${en ? "Show/Hide 24-TET Staff" : "Exibir/Ocultar Pauta 24-TET"}">
-          ${uiIcon("staff", { size: 14 })} ${en ? "Staff" : "Pauta"}
+          ${uiIcon("staff", { size: 14 })} ${t(lang, "stageStaffBtn")}
         </button>
 
         <button type="button" id="sa-btn-studio-hub" class="sa-pill-btn ${studioHubOpen ? "is-active" : ""}" aria-haspopup="true" aria-expanded="${studioHubOpen ? "true" : "false"}" title="${en ? "Practice & creation tools" : "Ferramentas de prática, repertório e exportação"}">
-          ${uiIcon("studio", { size: 14 })} ${en ? "Tools" : "Ferramentas"} ▾
+          ${uiIcon("studio", { size: 14 })} ${t(lang, "stageToolsBtn")} ▾
         </button>
         <div id="sa-studio-hub-popover" class="sa-studio-hub-popover sa-tools-compact-popover" ${studioHubOpen ? "" : "hidden"}>
           <div class="mobile-sheet-grabber" aria-hidden="true"></div>
           <div class="mobile-sheet-header">
-            <strong class="mobile-sheet-title">${uiIcon("studio", { size: 16 })} ${en ? "Studio Tools" : "Ferramentas do Estúdio"}</strong>
+            <strong class="mobile-sheet-title">${uiIcon("studio", { size: 16 })} ${t(lang, "stageStudioToolsTitle")}</strong>
             <button type="button" class="mobile-sheet-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
           </div>
-          <div class="sa-a4-popover-title sa-hub-desktop-title">${en ? "Studio Tools" : "Ferramentas do Estúdio"}</div>
+          <div class="sa-a4-popover-title sa-hub-desktop-title">${t(lang, "stageStudioToolsTitle")}</div>
           <div class="sa-studio-hub-list">
             <button type="button" id="sa-btn-dulab-studio" class="sa-tool-row-btn">
-              <span class="sa-tool-row-head">${uiIcon("dulab", { size: 15 })} <strong>${en ? "Dulab, Sama'i & Motifs" : "Dulab, Sama'i & Motivos"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("dulab", { size: 15 })} <strong>${t(lang, "toolDulabTitle")}</strong></span>
               <small>${en ? "Classical repertoire in sections + loop recorder" : "Repertório clássico em seções + gravador"}</small>
             </button>
             <button type="button" id="sa-btn-chord-builder" class="sa-tool-row-btn">
-              <span class="sa-tool-row-head">${uiIcon("chords", { size: 15 })} <strong>${en ? "Chord Builder" : "Construtor de Acordes"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("chords", { size: 15 })} <strong>${t(lang, "toolChordBuilderTitle")}</strong></span>
               <small>${en ? "Build, audition, match Maqamat & save chords" : "Monte, ouça, ache Maqamat compatíveis e salve"}</small>
             </button>
             <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn">
-              <span class="sa-tool-row-head">${uiIcon("lab", { size: 15 })} <strong>${en ? "Modal Lab (Diff & 53-TET)" : "Lab Modal (Diff & 53-TET)"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("lab", { size: 15 })} <strong>${t(lang, "toolModalLabTitle")}</strong></span>
               <small>${en ? "Compare scales side by side & build custom scales" : "Comparar escalas, combinar blocos e afinações"}</small>
             </button>
             <button type="button" id="sa-btn-hub-ear" class="sa-tool-row-btn">
-              <span class="sa-tool-row-head">${uiIcon("ear", { size: 15 })} <strong>${en ? "Ear Trainer" : "Treino de Ouvido"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("ear", { size: 15 })} <strong>${t(lang, "toolEarTrainerTitle")}</strong></span>
               <small>${en ? "Neutral 3rds, quarter-tones & scale blocks" : "Terças neutras, quartos de tom e blocos"}</small>
             </button>
             <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn ${meloCtrl?.isPanelVisible?.() ? "is-active" : ""}">
-              <span class="sa-tool-row-head">${uiIcon("melograph", { size: 15 })} <strong>${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("melograph", { size: 15 })} <strong>${t(lang, "toolMelographTitle")}</strong></span>
               <small>${meloCtrl?.isPanelVisible?.()
                 ? (en ? "Visible above fingerboard — click to hide" : "Visível acima do braço — clique para ocultar")
                 : (en ? "Show/hide live pitch curve & cents heatmap" : "Exibir/ocultar curva de intonação ao vivo")}</small>
             </button>
             <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
-              <span class="sa-tool-row-head">${uiIcon("export", { size: 15 })} <strong>${en ? "Export & Sessions" : "Exportar & Sessões"}</strong></span>
+              <span class="sa-tool-row-head">${uiIcon("export", { size: 15 })} <strong>${t(lang, "toolExportTitle")}</strong></span>
               <small>${en ? "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json" : "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json"}</small>
             </button>
           </div>
@@ -522,7 +530,7 @@ export function initStringAtlasBridge(deps) {
     // Popover 0 (Afinação & Qarar): botão contextual de Afinações Salvas
     const p0Slot = document.getElementById("popover-0-scordatura-slot");
     if (p0Slot) {
-      p0Slot.innerHTML = `<button type="button" id="sa-btn-save-tuning" class="sa-mini-chip" title="${en ? "Save or manage custom Oud tunings" : "Salvar ou gerenciar afinações customizadas"}">${uiIcon("sparkle", { size: 14 })} ${en ? "Saved" : "Salvas"}</button>`;
+      p0Slot.innerHTML = `<button type="button" id="sa-btn-save-tuning" class="sa-mini-chip" title="${en ? "Save or manage custom Oud tunings" : "Salvar ou gerenciar afinações customizadas"}">${uiIcon("sparkle", { size: 14 })} ${t(lang, "btnSavedTunings")}</button>`;
     }
 
     // Popover 3 (Ritmo & Áudio): Mixer Independente, Tap Tempo & Diapasão Global A4
@@ -530,18 +538,18 @@ export function initStringAtlasBridge(deps) {
     if (p3Slot) {
       p3Slot.innerHTML = `
         <div class="sa-popover-studio-title">
-          <span>${uiIcon("sliders", { size: 14 })} ${en ? "Studio Mixer (Oud · Drone · Rhythm · Room)" : "Mixer do Estúdio (Oud · Drone · Ritmo · Sala)"}</span>
+          <span>${uiIcon("sliders", { size: 14 })} ${t(lang, "lblStudioMixer")}</span>
           <button type="button" id="sa-btn-popover-tap" class="sa-mini-chip" title="${en ? "Tap Tempo (BPM)" : "Marcar andamento por toque"}">${uiIcon("timer", { size: 14 })} Tap Tempo</button>
         </div>
         <div class="sa-popover-mixer-grid">
           <label><span>Oud</span><input type="range" id="sa-mixer-oud" min="0" max="1.4" step="0.05" value="${Number(mixLevels.oud ?? 1).toFixed(2)}" /></label>
           <label><span>Drone</span><input type="range" id="sa-mixer-drone" min="0" max="1.4" step="0.05" value="${Number(mixLevels.drone ?? 1).toFixed(2)}" /></label>
-          <label><span>${en ? "Rhythm" : "Ritmo"}</span><input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${Number(mixLevels.iqa ?? 1).toFixed(2)}" /></label>
-          <label><span>${en ? "Room" : "Sala"}</span><input type="range" id="sa-mixer-room" min="0" max="1.4" step="0.05" value="${Number(mixLevels.room ?? 0.7).toFixed(2)}" /></label>
+          <label><span>${t(lang, "lblRhythmShort")}</span><input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${Number(mixLevels.iqa ?? 1).toFixed(2)}" /></label>
+          <label><span>${t(lang, "lblRoomShort")}</span><input type="range" id="sa-mixer-room" min="0" max="1.4" step="0.05" value="${Number(mixLevels.room ?? 0.7).toFixed(2)}" /></label>
         </div>
 
         <div class="sa-popover-studio-title" style="margin-top:4px;">
-          <span>${uiIcon("staff", { size: 14 })} ${en ? "Concert Pitch (A4)" : "Diapasão Global (A4)"}</span>
+          <span>${uiIcon("staff", { size: 14 })} ${t(lang, "lblConcertPitch")}</span>
           <strong id="sa-a4-pop-val">${a4Label}</strong>
         </div>
         <div class="sa-a4-presets">${a4PresetsHtml}</div>
@@ -682,15 +690,15 @@ export function initStringAtlasBridge(deps) {
     const btnMenuDiag = document.getElementById("btn-menu-diagnostics");
     const btnMenuShort = document.getElementById("btn-menu-shortcuts");
     const btnMenuRearm = document.getElementById("btn-menu-rearm-audio");
-    if (btnMenuManual) setIconButtonContent(btnMenuManual, "books", en ? " User Manual" : " Manual de Instruções", 14);
-    if (btnMenuTut) setIconButtonContent(btnMenuTut, "compass", en ? " How to Use (Tutorial)" : " Como usar o app (Tutorial)", 14);
-    if (btnMenuDiag) setIconButtonContent(btnMenuDiag, "diagnostics", en ? " Studio Diagnostics" : " Diagnóstico do Estúdio", 14);
-    if (btnMenuShort) setIconButtonContent(btnMenuShort, "keyboard", en ? " Keyboard Shortcuts (?)" : " Atalhos de Teclado (?)", 14);
-    if (btnMenuRearm) setIconButtonContent(btnMenuRearm, "refresh", en ? " Re-arm Audio" : " Reativar Áudio", 14);
+    if (btnMenuManual) setIconButtonContent(btnMenuManual, "books", " " + t(lang, "btnMenuManual"), 14);
+    if (btnMenuTut) setIconButtonContent(btnMenuTut, "compass", " " + t(lang, "btnMenuTutorial"), 14);
+    if (btnMenuDiag) setIconButtonContent(btnMenuDiag, "diagnostics", " " + t(lang, "btnMenuDiagnostics"), 14);
+    if (btnMenuShort) setIconButtonContent(btnMenuShort, "keyboard", " " + t(lang, "btnMenuShortcuts"), 14);
+    if (btnMenuRearm) setIconButtonContent(btnMenuRearm, "refresh", " " + t(lang, "btnMenuRearmAudio"), 14);
     applyColorblindModeToDom();
     const btnMenuAssign = document.getElementById("btn-menu-assignment");
     if (btnMenuAssign) {
-      setIconButtonContent(btnMenuAssign, "study", en ? " Create Assignment (Teacher)" : " Criar Tarefa (Professor)", 14);
+      setIconButtonContent(btnMenuAssign, "study", " " + t(lang, "btnMenuAssignment"), 14);
     }
 
     bar.querySelectorAll("[data-sa-clarity]").forEach((btn) => {

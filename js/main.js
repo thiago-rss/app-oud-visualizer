@@ -35,12 +35,10 @@ import {
   safeJsonParse
 } from "./core/uiRuntime.js";
 import { GLOSSARY_ENTRIES } from "./core/glossary.js";
-import {
-  t,
+import { t,
   localizeEntity,
   localizeGlossaryEntry,
-  applyStaticTranslations
-} from "./core/i18n.js";
+  applyStaticTranslations, SUPPORTED_LANGS, LANG_META, normalizeAppLang } from "./core/i18n.js";
 import {
   STUDY_MODULES,
   getAllStudyLessons,
@@ -346,7 +344,7 @@ function saveStudyProgress() {
 function safeT(key, fallbackPt, fallbackEn) {
   const val = t(state.lang, /** @type {any} */ (key));
   if (val && val !== key) return val;
-  return state.lang === "en" ? fallbackEn : fallbackPt;
+  return state.lang !== "pt" ? fallbackEn : fallbackPt;
 }
 
 /**
@@ -645,7 +643,7 @@ function handlePivotAction(payload) {
   clearAllActivePlayback();
   clearShiftOverlay(false);
 
-  const isEn = state.lang === "en";
+  const isEn = state.lang !== "pt";
 
   if (payload.type === "UNISON_BRIDGE" && payload.targetCourse !== null) {
     suspendPitchDetection(950);
@@ -867,7 +865,7 @@ function handleTapTempoAction() {
   if (res.bpm !== null) {
     applyStudioBpmValue(res.bpm);
     showToast(
-      state.lang === "en" ? `Tap Tempo: ${res.bpm} BPM` : `Tap Tempo: ${res.bpm} BPM`,
+      state.lang !== "pt" ? `Tap Tempo: ${res.bpm} BPM` : `Tap Tempo: ${res.bpm} BPM`,
  { type: "info", icon: "", durationMs: 1100 }
     );
   }
@@ -988,7 +986,7 @@ function applyStudyLessonPreset(lessonId, opts = {}) {
   if (keptPhysicalTuning) {
     const curTuningObj = DB.tunings.find((tObj) => tObj.id === state.tuningId);
     const tLabel = curTuningObj
-      ? (state.lang === "en" ? (curTuningObj.nameEn || curTuningObj.name) : curTuningObj.name)
+      ? (state.lang !== "pt" ? (curTuningObj.nameEn || curTuningObj.name) : curTuningObj.name)
       : state.tuningId;
     stringAtlasBridge?.notifyTuningLocked?.(tLabel);
   }
@@ -2011,8 +2009,8 @@ function syncSelectionActionButtons() {
 
   if (btnInlineStaff) {
     btnInlineStaff.textContent = state.showStaff
- ? (state.lang === "en" ? " Hide Staff" : " Ocultar Pauta")
- : (state.lang === "en" ? " Show Staff" : " Exibir Pauta");
+ ? (state.lang !== "pt" ? " Hide Staff" : " Ocultar Pauta")
+ : (state.lang !== "pt" ? " Show Staff" : " Exibir Pauta");
   }
 
   if (hasSelection && pcQ !== null) {
@@ -2144,14 +2142,14 @@ function syncControlsWithState() {
   const btnPegbox = document.getElementById("btn-toggle-pegbox");
   if (btnPegbox) {
     const isPegboxOn = /** @type {any} */ (state).showPegbox !== false;
-    setIconButtonContent(btnPegbox, "oud", state.lang === "en" ? " Pegbox (Banjak)" : " Cabeçote (Banjak)", 14);
+    setIconButtonContent(btnPegbox, "oud", " " + t(state.lang, "btnTogglePegbox").trim(), 14);
     btnPegbox.classList.toggle("selected", isPegboxOn);
   }
 
   const btnTaper = document.getElementById("btn-tapered-neck");
   if (btnTaper) {
     const isTaperOn = Boolean(/** @type {any} */ (state).taperedNeck);
-    setIconButtonContent(btnTaper, "fingerboard", state.lang === "en" ? " Tapered Neck (Acoustic)" : " Braço Físico (Cônico)", 14);
+    setIconButtonContent(btnTaper, "fingerboard", " " + t(state.lang, "btnTaperedNeck").trim(), 14);
     btnTaper.classList.toggle("selected", isTaperOn);
     btnTaper.setAttribute("aria-pressed", isTaperOn ? "true" : "false");
   }
@@ -2159,7 +2157,7 @@ function syncControlsWithState() {
   const btnSlideTouch = document.getElementById("btn-slide-touch");
   if (btnSlideTouch) {
     const isSlideLock = Boolean(/** @type {any} */ (state).slideTouchLock);
-    setIconButtonContent(btnSlideTouch, "risha", state.lang === "en" ? " Touch Glissando (Zahfa)" : " Glissando Touch (Zahfa)", 14);
+    setIconButtonContent(btnSlideTouch, "risha", " " + t(state.lang, "btnSlideTouch").trim(), 14);
     btnSlideTouch.classList.toggle("selected", isSlideLock);
     btnSlideTouch.setAttribute("aria-pressed", isSlideLock ? "true" : "false");
     document.getElementById("oud-neck")?.setAttribute("data-slide-touch", isSlideLock ? "1" : "0");
@@ -2168,7 +2166,7 @@ function syncControlsWithState() {
   const btnZahfaSnap = document.getElementById("btn-zahfa-snap");
   if (btnZahfaSnap) {
     const isSnapOn = /** @type {any} */ (state).zahfaSnap !== false;
-    setIconButtonContent(btnZahfaSnap, "target", state.lang === "en" ? " Modal Snap (Zahfa)" : " Imã Modal (Zahfa)", 14);
+    setIconButtonContent(btnZahfaSnap, "target", " " + t(state.lang, "btnZahfaSnap").trim(), 14);
     btnZahfaSnap.classList.toggle("selected", isSnapOn);
     btnZahfaSnap.setAttribute("aria-pressed", isSnapOn ? "true" : "false");
   }
@@ -2181,22 +2179,22 @@ function syncControlsWithState() {
 
   const btnTheme = document.getElementById("btn-theme");
   if (btnTheme) {
-    btnTheme.textContent = state.theme === "light"
- ? safeT("btnThemeDark", " Tema Escuro", " Dark Theme")
- : safeT("btnThemeLight", " Tema Claro", " Light Theme");
+    const themeTxt = state.theme === "light"
+      ? t(state.lang, "btnThemeDark")
+      : t(state.lang, "btnThemeLight");
+    setIconButtonContent(btnTheme, state.theme === "light" ? "moon" : "sun", " " + themeTxt.trim(), 14);
   }
 
   const btnTimbre = document.getElementById("btn-timbre-profile");
   if (btnTimbre) {
     const isEgyptian = getOudTimbreProfile() === "egyptian";
-    btnTimbre.textContent = isEgyptian
- ? (state.lang === "en" ? " Tone: Egyptian (Warm)" : " Timbre: Egípcio (Encorpado)")
- : (state.lang === "en" ? " Tone: Syrian (Dry)" : " Timbre: Sírio (Seco)");
+    const timbreTxt = isEgyptian ? t(state.lang, "btnTimbreEgyptian") : t(state.lang, "btnTimbreSyrian");
+    setIconButtonContent(btnTimbre, "oud", " " + timbreTxt.trim(), 14);
   }
 
   const btnZen = document.getElementById("btn-zen-mode");
   if (btnZen) {
- btnZen.textContent = state.lang === "en" ? " Zen Stage (F)" : " Modo Imersivo (F)";
+    setIconButtonContent(btnZen, "zen", " " + t(state.lang, "btnZenEnter").trim(), 14);
     btnZen.classList.toggle("selected", isZenMode);
   }
 
@@ -2226,9 +2224,16 @@ function syncControlsWithState() {
   }
 
   const btnLang = document.getElementById("btn-lang");
+  const activeLangMeta = LANG_META[normalizeAppLang(state.lang)] || LANG_META.pt;
   if (btnLang) {
- btnLang.textContent = state.lang === "en" ? " Language: EN → PT" : " Idioma: PT → EN";
+    setIconButtonContent(btnLang, "globe", ` ${activeLangMeta.labelPrefix}: ${activeLangMeta.nativeName} (${activeLangMeta.short})`, 14);
   }
+  document.querySelectorAll("#lang-switcher-row [data-set-lang]").forEach((pill) => {
+    const code = pill.getAttribute("data-set-lang");
+    const isSel = code === activeLangMeta.code;
+    pill.classList.toggle("selected", isSel);
+    pill.setAttribute("aria-pressed", isSel ? "true" : "false");
+  });
 
   const btnToggleIqa = document.getElementById("btn-toggle-iqa");
   if (btnToggleIqa) {
@@ -2243,7 +2248,7 @@ function syncControlsWithState() {
 
   const btnHideStaffInline = document.getElementById("btn-hide-staff-inline");
   if (btnHideStaffInline) {
-    btnHideStaffInline.textContent = state.lang === "en" ? "— Hide Staff" : "— Ocultar Pauta";
+    btnHideStaffInline.textContent = t(state.lang, "btnHideStaffInline");
   }
 
   const btnStaffScale = document.getElementById("btn-staff-mode-scale");
@@ -2397,7 +2402,14 @@ function refreshAll() {
   syncCommandBarSummaries();
   syncLiveTunerUI();
   const droneBtn = document.getElementById("btn-drone");
-  if (droneBtn) updateDronePitch(state.droneActive, state.rootQ, droneBtn);
+  if (droneBtn) {
+    updateDronePitch(state.droneActive, state.rootQ, droneBtn);
+    const rootPc = PITCH_CLASSES_24[((state.rootQ % 24) + 24) % 24];
+    const droneLbl = state.droneActive
+      ? `${t(state.lang, "lblDronePrefix")}: ${rootPc?.flat || ""}`
+      : t(state.lang, "lblDroneOff");
+    setIconButtonContent(droneBtn, "volume", " " + droneLbl, 14);
+  }
   syncStateToUrl(state, buildUrlSyncOpts());
   stringAtlasBridge?.refreshUi?.();
 }
@@ -2828,8 +2840,37 @@ function initApp() {
     refreshAll();
   });
 
+  const applySelectedLang = (/** @type {string} */ targetLang) => {
+    const nextLang = normalizeAppLang(targetLang);
+    commitStatePatch({ lang: nextLang }, { syncControls: false, refresh: false });
+    try {
+      localStorage.setItem("oud_lang_pref", nextLang);
+    } catch {
+      // Ignora
+    }
+    applyStaticTranslations(state.lang);
+    syncControlsWithState();
+    refreshAll();
+    const m = LANG_META[nextLang] || LANG_META.pt;
+    showToast(`${m.labelPrefix}: ${m.nativeName} (${m.short})`, { type: "info", icon: "globe", durationMs: 1500 });
+  };
+
+  document.querySelectorAll("#lang-switcher-row [data-set-lang]").forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const code = pill.getAttribute("data-set-lang");
+      if (code) applySelectedLang(code);
+    });
+  });
+
   document.getElementById("btn-lang")?.addEventListener("click", () => {
-    commitStatePatch({ lang: state.lang === "pt" ? "en" : "pt" }, { syncControls: false, refresh: false });
+    const idx = SUPPORTED_LANGS.indexOf(normalizeAppLang(state.lang));
+    const nextLang = SUPPORTED_LANGS[(idx + 1) % SUPPORTED_LANGS.length];
+    commitStatePatch({ lang: nextLang }, { syncControls: false, refresh: false });
+    try {
+      localStorage.setItem("oud_lang_pref", nextLang);
+    } catch {
+      // Ignora
+    }
     syncControlsWithState();
     refreshAll();
   });
@@ -3109,7 +3150,7 @@ function initApp() {
     syncControlsWithState();
     refreshAll();
     showToast(
-      state.lang === "en"
+      state.lang !== "pt"
         ? (nextVal ? "Tapered acoustic neck enabled" : "Classic straight neck restored")
         : (nextVal ? "Braço físico (cônico) ativado" : "Braço reto clássico restaurado"),
       { type: "info", icon: "fingerboard", durationMs: 1700 }
@@ -3126,7 +3167,7 @@ function initApp() {
     }
     syncControlsWithState();
     showToast(
-      state.lang === "en"
+      state.lang !== "pt"
         ? (nextVal ? "Touch Glissando locked on fingerboard — drag along any string!" : "Normal page scroll restored on fingerboard")
         : (nextVal ? "Glissando Touch travado no braço — arraste o dedo ao longo das cordas!" : "Rolagem normal restaurada no braço"),
       { type: "info", icon: "risha", durationMs: 2100 }
@@ -3144,7 +3185,7 @@ function initApp() {
     syncControlsWithState();
     refreshAll();
     showToast(
-      state.lang === "en"
+      state.lang !== "pt"
         ? (nextVal ? "Modal magnetic snap enabled for Zahfa glissando" : "Free continuous microtonal Zahfa glissando enabled")
         : (nextVal ? "Imã modal ativado no Glissando (Zahfa)" : "Glissando (Zahfa) 100% livre ativado"),
       { type: "info", icon: "target", durationMs: 1850 }
@@ -3331,7 +3372,7 @@ window.addEventListener("beforeinstallprompt", (e) => {
     installBtn.type = "button";
     installBtn.className = "menu-item-btn";
     installBtn.setAttribute("role", "menuitem");
- installBtn.textContent = state.lang === "en" ? " Install App" : " Instalar App";
+ installBtn.textContent = " " + t(state.lang, "btnInstallApp");
     installBtn.addEventListener("click", async () => {
       if (!deferredInstallPrompt) return;
       setActiveHeaderMenu(null);
@@ -3633,7 +3674,7 @@ function ensureStringAtlasBridge() {
         navigator.clipboard.writeText(url).catch(() => {});
       }
       showToast(
-        state.lang === "en" ? "Custom Maqam link copied!" : "Link do Maqam customizado copiado!",
+        state.lang !== "pt" ? "Custom Maqam link copied!" : "Link do Maqam customizado copiado!",
  { type: "success", icon: "", durationMs: 2200 }
       );
     },

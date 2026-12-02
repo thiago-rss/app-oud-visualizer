@@ -4142,3 +4142,111 @@ body[data-theme="light"] .tuner-calibrate-btn.is-calibrating {
 .sa-melo-diag-focus.is-warn {
   color: #c49be0;
 }
+
+/* Etapa 4.1: Identidade Sayr Audio Labs + Seletor 6 Idiomas + Blindagem RTL */
+.brand-kicker {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #d4a84f;
+  line-height: 1.1;
+  margin-bottom: 1px;
+  opacity: 0.92;
+}
+
+.lang-switcher-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  padding: 2px 6px 6px;
+}
+
+.lang-pill-btn {
+  padding: 4px 2px;
+  border-radius: 6px;
+  border: 1px solid rgba(212,168,79,0.24);
+  background: rgba(255,255,255,0.05);
+  color: #c7b9a5;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.lang-pill-btn:hover {
+  color: #f5efe6;
+  border-color: #d4a84f;
+}
+
+.lang-pill-btn.selected {
+  color: #140e0a;
+  background: #d4a84f;
+  border-color: #d4a84f;
+}
+
+/* Blindagem RTL para Árabe: preserva eixos musicais, braço SVG, pauta, melógrafo e sinais +/- de cents */
+html[dir="rtl"] .svg-stage-container,
+html[dir="rtl"] #oud-neck,
+html[dir="rtl"] #oud-staff,
+html[dir="rtl"] .sa-melo-svg,
+html[dir="rtl"] .audio-split-capsule,
+html[dir="rtl"] .sa-melo-metrics,
+html[dir="rtl"] .sa-melo-heatmap,
+html[dir="rtl"] .lang-switcher-row {
+  direction: ltr;
+}
+
+html[dir="rtl"] .brand-kicker {
+  letter-spacing: 0.18em;
+}
+
+/* Etapa 4.1b: Alinhamento completo RTL (Árabe) para popovers, menus e caixas seletoras */
+html[dir="rtl"] .header-dropdown-popover,
+html[dir="rtl"] .header-menu-popover,
+html[dir="rtl"] .theme-picker-popover,
+html[dir="rtl"] .audio-dropdown-popover,
+html[dir="rtl"] .sa-studio-hub-popover,
+html[dir="rtl"] .sa-a4-popover {
+  left: 0;
+  right: auto;
+}
+
+/* Espelha os 4 popovers da barra de comando sob os 4 gatilhos no fluxo RTL */
+html[dir="rtl"] .popover-align-0 {
+  left: auto;
+  right: 0;
+}
+html[dir="rtl"] .popover-align-1 {
+  left: auto;
+  right: 16%;
+}
+html[dir="rtl"] .popover-align-2 {
+  right: auto;
+  left: 16%;
+}
+html[dir="rtl"] .popover-align-3 {
+  right: auto;
+  left: 0;
+}
+
+/* Alinhamento tipográfico natural à direita no modo Árabe */
+html[dir="rtl"] .menu-item-btn,
+html[dir="rtl"] .cmd-trigger,
+html[dir="rtl"] .sa-tool-row-btn,
+html[dir="rtl"] .sa-tool-row-head,
+html[dir="rtl"] .sa-tool-row-btn small,
+html[dir="rtl"] .menu-section-label,
+html[dir="rtl"] .brand-titles {
+  text-align: right;
+}
+
+html[dir="rtl"] .sa-melo-diag-focus {
+  margin-left: 0;
+  margin-right: auto;
+}
+
+html[dir="rtl"] body {
+  overflow-x: clip;
+}

@@ -41,7 +41,7 @@ export function createMotifStudioController(deps) {
   let recordedSteps = [];
   let neckCaptureBound = false;
 
-  const isEn = () => deps.getState?.()?.lang === "en";
+  const isEn = () => deps.getState?.()?.lang !== "pt";
 
   function clearNeckMotifHighlight() {
     if (typeof document === "undefined") return;

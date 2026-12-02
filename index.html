@@ -5,7 +5,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Oud Visualizer</title>
+  <title>Oud Visualizer — Sayr Audio Labs</title>
   <meta name="description" content="Método interativo 24-TET para Oud: Guia de Estudos, Detector de Intonação Microtonal, Modo Linha/Interface, Afinador 6 Ordens, Maqamat, Ajnas, Pauta 24-TET, Sayr, Iqa'at e Luthieria." />
   <meta name="theme-color" content="#100d0b" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -37,10 +37,11 @@
         <circle cx="32" cy="32" r="3" fill="#c99a49"/>
       </svg>
       <div class="brand-titles">
+        <div class="brand-kicker">Sayr Audio Labs</div>
         <h1>Oud Visualizer</h1>
         <div class="brand-subtitle">
           <span data-i18n="appSubtitle">Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação</span>
-          <span class="badge">v5.0.0</span>
+          <span class="badge">v5.1.0</span>
         </div>
       </div>
     </div>
@@ -97,7 +98,15 @@
  <button data-ui-icon="eye" data-ui-icon-size="14" id="btn-menu-colorblind" class="menu-item-btn" type="button" role="menuitem"> Formas & Daltonismo: OFF</button>
  <button data-ui-icon="zen" data-ui-icon-size="14" id="btn-zen-mode" class="menu-item-btn desktop-only-btn" type="button" role="menuitem" title="Atalho: Tecla F"> Imersivo (F)</button>
  <button data-ui-icon="sun" data-ui-icon-size="14" id="btn-theme" class="menu-item-btn mobile-hide-item" type="button" role="menuitem"> Claro</button>
- <button data-ui-icon="globe" data-ui-icon-size="14" id="btn-lang" class="menu-item-btn" type="button" role="menuitem"> PT | EN</button>
+ <button data-ui-icon="globe" data-ui-icon-size="14" id="btn-lang" class="menu-item-btn" type="button" role="menuitem"> Idioma: Português (PT)</button>
+          <div class="lang-switcher-row" id="lang-switcher-row" role="group" aria-label="Idioma / Language">
+            <button type="button" class="lang-pill-btn selected" data-set-lang="pt" title="Português">PT</button>
+            <button type="button" class="lang-pill-btn" data-set-lang="en" title="English">EN</button>
+            <button type="button" class="lang-pill-btn" data-set-lang="es" title="Español">ES</button>
+            <button type="button" class="lang-pill-btn" data-set-lang="fr" title="Français">FR</button>
+            <button type="button" class="lang-pill-btn" data-set-lang="ar" title="العربية">AR</button>
+            <button type="button" class="lang-pill-btn" data-set-lang="tr" title="Türkçe">TR</button>
+          </div>
 
           <div class="menu-divider"></div>
           <div class="menu-section-label" data-i18n="menuSecApp">Aplicativo</div>
@@ -480,7 +489,7 @@
             </div>
 
             <select id="select-tuner-device" class="tuner-input-select" aria-label="Dispositivo de entrada de áudio">
-              <option value="">Entrada Padrão do Sistema</option>
+              <option value="" data-i18n="tunerInputDefault">Entrada Padrão do Sistema</option>
             </select>
 
             <div id="tuner-channel-group" class="segmented-pills" role="group" aria-label="Canal da interface de áudio">
@@ -490,9 +499,9 @@
             </div>
 
             <select id="select-tuner-gate" class="tuner-input-select tuner-gate-select" aria-label="Sensibilidade da entrada (Noise Gate)">
-              <option value="0.004">Sens: Alta (Linha baixa)</option>
-              <option value="0.008" selected>Sens: Média (Padrão)</option>
-              <option value="0.018">Sens: Baixa (Ambiente)</option>
+              <option value="0.004" data-i18n="tunerGateHigh">Sens: Alta (Linha baixa)</option>
+              <option value="0.008" selected data-i18n="tunerGateMed">Sens: Média (Padrão)</option>
+              <option value="0.018" data-i18n="tunerGateLow">Sens: Baixa (Ambiente)</option>
             </select>
 
             <button type="button" id="btn-tuner-calibrate" class="ghost-btn compact-btn tuner-calibrate-btn" title="Mede o ruído da sala por 3 segundos e ajusta a sensibilidade automaticamente">

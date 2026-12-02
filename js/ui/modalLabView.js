@@ -33,7 +33,7 @@ export function createModalLabController(deps) {
   let activeDiffOverlay = null;
   let lastActiveTab = "diff";
 
-  const isEn = () => deps.getState?.()?.lang === "en";
+  const isEn = () => deps.getState?.()?.lang !== "pt";
 
   function pcLabel(pcQ) {
     const pcs = deps.getPitchClasses24?.() || [];

@@ -1,3 +1,4 @@
+import { normalizeAppLang, SUPPORTED_LANGS } from "./i18nLocales.js";
 // @ts-check
 import { DB } from "./database.js";
 
@@ -274,7 +275,7 @@ export function decodeStateToken(token) {
  */
 function applyCompactPayloadToState(state, d) {
   if (!d || typeof d !== "object") return;
-  if (d.l === "en" || d.l === "pt") state.lang = d.l;
+  if (typeof d.l === "string" && SUPPORTED_LANGS.includes(/** @type {any} */ (d.l))) state.lang = normalizeAppLang(d.l);
   if (typeof d.tr === "string" && VALID_TRADITIONS.has(d.tr)) state.tradition = d.tr;
   if (typeof d.o === "string" && VALID_ORIENTATIONS.has(d.o)) {
     state.orientation = /** @type {"HORIZONTAL"|"VERTICAL"} */ (d.o);
@@ -382,7 +383,7 @@ export function getInitialStateFromUrl() {
   if (rawHash) {
     const p = new URLSearchParams(rawHash);
     const langParam = p.get("lang");
-    if (langParam === "en" || langParam === "pt") state.lang = langParam;
+    if (langParam && SUPPORTED_LANGS.includes(/** @type {any} */ (langParam))) state.lang = normalizeAppLang(langParam);
 
     const trParam = p.get("tr");
     if (trParam && VALID_TRADITIONS.has(trParam)) state.tradition = trParam;

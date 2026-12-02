@@ -262,7 +262,7 @@ export function createMelographController(deps) {
   /** @type {Map<number, { count: number, sumCents: number, inTuneCount: number, label: string, micro: boolean }>} */
   const heatMap = new Map();
 
-  const isEn = () => deps.getState?.()?.lang === "en";
+  const isEn = () => deps.getState?.()?.lang !== "pt";
 
   function getActiveStructSafe() {
     try {

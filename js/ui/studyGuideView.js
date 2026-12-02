@@ -226,7 +226,7 @@ function getEtudeKindLabel(kind, isEn) {
 function syncEtudeCountInBadge(beatNum) {
   etudeCountInBeat = beatNum;
   document.querySelectorAll(".study-etude-live-status").forEach((el) => {
-    const isEn = state.lang === "en";
+    const isEn = state.lang !== "pt";
     if (beatNum > 0) {
       setIconButtonContent(el, "bell", isEn ? ` Count-in: ${beatNum} / 4` : ` Contagem: ${beatNum} / 4`, 14);
       el.classList.add("is-counting");
@@ -424,7 +424,7 @@ function renderStudyGuidePane() {
   const isIqaPlaying = typeof deps?.getIsIqaPlaying === "function" ? Boolean(deps.getIsIqaPlaying()) : false;
   const isTuningLocked = typeof getLockPhysicalTuning === "function" ? Boolean(getLockPhysicalTuning()) : false;
 
-  const isEn = state.lang === "en";
+  const isEn = state.lang !== "pt";
   const allLessons = getAllStudyLessons();
   const totalCount = allLessons.length;
   const doneCount = completedStudyLessons.size;

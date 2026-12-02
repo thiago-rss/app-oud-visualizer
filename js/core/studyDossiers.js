@@ -1231,7 +1231,7 @@ repertoire: [
 export function getLocalizedStudyDossier(lang, lessonId) {
 const raw = STUDY_DOSSIERS[lessonId];
 if (!raw) return null;
-const isEn = lang === "en";
+const isEn = lang !== "pt";
 
 return {
 tags: isEn ? raw.tagsEn : raw.tagsPt,

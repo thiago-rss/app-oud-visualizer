@@ -1,8 +1,11 @@
 // @ts-check
 
-/** @typedef {"pt" | "en"} AppLang */
+import { SUPPORTED_LANGS, LANG_META, EXTRA_UI_STRINGS, normalizeAppLang } from "./i18nLocales.js";
+export { SUPPORTED_LANGS, LANG_META, normalizeAppLang };
+/** @typedef {import("./i18nLocales.js").AppLang} AppLang */
 
 export const UI_STRINGS = {
+  ...EXTRA_UI_STRINGS,
   pt: {
     cmdKickerMizan: "Afinação & Nota Base",
     cmdKickerMode: "Modalidade",
@@ -169,7 +172,56 @@ export const UI_STRINGS = {
     catDegrees: "Notas",
     glossaryEmpty: "Nenhum termo encontrado para",
     glossaryTranslationLbl: "Tradução",
-    glossaryAppLbl: "No App"
+    glossaryAppLbl: "No App",
+    btnTimbreSyrian: "Timbre: Sírio (Seco)",
+    btnTimbreEgyptian: "Timbre: Egípcio (Encorpado)",
+    btnColorblindOff: "Formas & Daltonismo: OFF",
+    btnColorblindOn: "Formas & Daltonismo: ATIVO",
+    btnMenuManual: "Manual de Instruções",
+    btnMenuTutorial: "Como usar o app (Tutorial)",
+    btnMenuAssignment: "Criar Tarefa (Professor)",
+    btnMenuShortcuts: "Atalhos de Teclado (?)",
+    btnMenuDiagnostics: "Diagnóstico do Estúdio",
+    btnMenuRearmAudio: "Reativar Áudio",
+    btnHideStaffInline: "— Ocultar Pauta",
+    btnShowStaffInline: " Exibir Pauta",
+    btnDeckExpand: "▸ Expandir",
+    btnDeckCollapse: "▾ Recolher",
+    btnInstallApp: "Instalar App",
+    stageClarityLabel: "Clareza",
+    clarityFree: "Livre",
+    clarityPosition: "Posição",
+    clarityFirstOctave: "1ª Oitava",
+    clarityFullNeck: "Espelho Todo",
+    stageStaffBtn: "Pauta",
+    stageToolsBtn: "Ferramentas",
+    stageStudioToolsTitle: "Ferramentas do Estúdio",
+    toolDulabTitle: "Dulab, Sama'i & Motivos",
+    toolChordBuilderTitle: "Construtor de Acordes",
+    toolModalLabTitle: "Lab Modal (Diff & 53-TET)",
+    toolEarTrainerTitle: "Treino de Ouvido",
+    toolMelographTitle: "Melógrafo Guiado",
+    toolExportTitle: "Exportar & Sessões",
+    btnSavedTunings: "Salvas",
+    lblStudioMixer: "Mixer do Estúdio (Oud · Drone · Ritmo · Sala)",
+    lblConcertPitch: "Diapasão Global (A4)",
+    lblRhythmShort: "Ritmo",
+    lblRoomShort: "Sala",
+    lblDroneOff: "Drone: OFF",
+    lblDronePrefix: "Drone",
+    shortLabelNote: "Cifra",
+    shortLabelDegree: "Grau",
+    shortLabelFinger: "Dedos",
+    shortLabelArabic: "Árabe",
+    shortShapeFull: "Braço Todo",
+    shortShapePos1: "1ª Pos.",
+    shortShapePos2: "2ª Pos.",
+    shortShapePos3: "3ª Pos.",
+    shortShapeBox: "Móvel",
+    tunerInputDefault: "Entrada Padrão do Sistema",
+    tunerGateHigh: "Sens: Alta (Linha baixa)",
+    tunerGateMed: "Sens: Média (Padrão)",
+    tunerGateLow: "Sens: Baixa (Ambiente)"
   },
   en: {
     cmdKickerMizan: "Tuning & Root",
@@ -337,7 +389,56 @@ export const UI_STRINGS = {
     catDegrees: "Notes",
     glossaryEmpty: "No terms found for",
     glossaryTranslationLbl: "Literal",
-    glossaryAppLbl: "In the App"
+    glossaryAppLbl: "In the App",
+    btnTimbreSyrian: "Tone: Syrian (Dry)",
+    btnTimbreEgyptian: "Tone: Egyptian (Warm)",
+    btnColorblindOff: "Colorblind Shapes: OFF",
+    btnColorblindOn: "Colorblind Shapes: ON",
+    btnMenuManual: "User Manual",
+    btnMenuTutorial: "How to Use (Tutorial)",
+    btnMenuAssignment: "Create Assignment (Teacher)",
+    btnMenuShortcuts: "Keyboard Shortcuts (?)",
+    btnMenuDiagnostics: "Studio Diagnostics",
+    btnMenuRearmAudio: "Re-arm Audio",
+    btnHideStaffInline: "— Hide Staff",
+    btnShowStaffInline: " Show Staff",
+    btnDeckExpand: "▸ Expand",
+    btnDeckCollapse: "▾ Collapse",
+    btnInstallApp: "Install App",
+    stageClarityLabel: "Clarity",
+    clarityFree: "Clean",
+    clarityPosition: "Position",
+    clarityFirstOctave: "1st Octave",
+    clarityFullNeck: "Full Neck",
+    stageStaffBtn: "Staff",
+    stageToolsBtn: "Tools",
+    stageStudioToolsTitle: "Studio Tools",
+    toolDulabTitle: "Dulab, Sama'i & Motifs",
+    toolChordBuilderTitle: "Chord Builder",
+    toolModalLabTitle: "Modal Lab (Diff & 53-TET)",
+    toolEarTrainerTitle: "Ear Trainer",
+    toolMelographTitle: "Guided Melograph",
+    toolExportTitle: "Export & Sessions",
+    btnSavedTunings: "Saved",
+    lblStudioMixer: "Studio Mixer (Oud · Drone · Rhythm · Room)",
+    lblConcertPitch: "Concert Pitch (A4)",
+    lblRhythmShort: "Rhythm",
+    lblRoomShort: "Room",
+    lblDroneOff: "Drone: OFF",
+    lblDronePrefix: "Drone",
+    shortLabelNote: "Note",
+    shortLabelDegree: "Deg",
+    shortLabelFinger: "Fingers",
+    shortLabelArabic: "Arabic",
+    shortShapeFull: "Full Neck",
+    shortShapePos1: "1st Pos.",
+    shortShapePos2: "2nd Pos.",
+    shortShapePos3: "3rd Pos.",
+    shortShapeBox: "Movable",
+    tunerInputDefault: "System Default Input",
+    tunerGateHigh: "Sens: High (Low line)",
+    tunerGateMed: "Sens: Medium (Default)",
+    tunerGateLow: "Sens: Low (Room noise)"
   }
 };
 
@@ -1058,7 +1159,7 @@ export function t(lang, key) {
  */
 export function localizeEntity(lang, entity) {
   if (!entity) return entity;
-  if (lang !== "en") return entity;
+  if (lang === "pt") return entity;
   const tr = DB_EN[entity.id];
   if (!tr) return entity;
 
@@ -1096,7 +1197,7 @@ export function localizeEntity(lang, entity) {
  * @param {import("./glossary.js").GlossaryEntry} entry
  */
 export function localizeGlossaryEntry(lang, entry) {
-  if (lang !== "en") {
+  if (lang === "pt") {
     return { ...entry, categoryLabel: entry.category };
   }
   const tr = GLOSSARY_EN[entry.id];
@@ -1116,7 +1217,14 @@ export function localizeGlossaryEntry(lang, entry) {
  * @param {AppLang} lang
  */
 export function applyStaticTranslations(lang) {
-  document.documentElement.lang = lang === "en" ? "en" : "pt-BR";
+  const safeLang = normalizeAppLang(lang);
+  const meta = LANG_META[safeLang] || LANG_META.pt;
+  document.documentElement.lang = meta.htmlLang;
+  document.documentElement.dir = meta.dir;
+  if (document.body) {
+    document.body.dataset.lang = safeLang;
+    document.body.dataset.dir = meta.dir;
+  }
 
 
 function setElementTextPreservingIcon(el, text) {

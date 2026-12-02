@@ -337,14 +337,43 @@ try {
       await setSchool(origSchool);
       r.banjakSchoolsDistinct = schoolKeysSeen.length === 3 && schoolPaths.size === 3;
 
-            // 7. Troca de idioma PT -> EN -> PT
-      document.getElementById("btn-lang")?.click();
-      await new Promise((t) => setTimeout(t, 180));
-      r.cmdKickerEN = (document.body.innerText.match(/cmdkicker[a-z]*/gi) || []);
-      r.iconsAfterLang = document.querySelectorAll("button[data-ui-icon] > .ui-ico-slot svg").length;
-      document.getElementById("btn-lang")?.click();
-      await new Promise((t) => setTimeout(t, 180));
-      r.cmdKickerPT = (document.body.innerText.match(/cmdkicker[a-z]*/gi) || []);
+            // 7. Troca de idioma nos 6 idiomas (PT -> EN -> ES -> FR -> AR [RTL] -> TR -> PT)
+            const brandKickerTxt = document.querySelector(".brand-kicker")?.textContent?.trim() || "";
+            document.getElementById("btn-lang")?.click();
+            await new Promise((t) => setTimeout(t, 140));
+            r.cmdKickerEN = (document.body.innerText.match(/cmdkicker[a-z]*/gi) || []);
+            r.iconsAfterLang = document.querySelectorAll("button[data-ui-icon] > .ui-ico-slot svg").length;
+            const langChecks = [];
+            let rtlPopoverInViewport = false;
+            let arNoPtLeaks = false;
+            for (const code of ["es", "fr", "ar", "tr"]) {
+              document.querySelector('[data-set-lang="' + code + '"]')?.click();
+              await new Promise((t) => setTimeout(t, 130));
+              const expectedDir = code === "ar" ? "rtl" : "ltr";
+              const dirOk = document.documentElement.dir === expectedDir;
+              const leaks = (document.body.innerText.match(/cmdkicker[a-z]*/gi) || []).length;
+              if (code === "ar") {
+                const menuBtn = document.getElementById("btn-header-menu");
+                const menuPop = document.getElementById("header-menu-popover");
+                if (menuPop && !menuPop.classList.contains("open")) menuBtn?.click();
+                await new Promise((t) => setTimeout(t, 90));
+                const rect = menuPop?.getBoundingClientRect();
+                rtlPopoverInViewport = Boolean(rect && rect.width > 120 && rect.left >= -1 && rect.right <= window.innerWidth + 1);
+                const visibleTxt = (document.querySelector(".unified-command-bar")?.textContent || "")
+                  + " " + (document.getElementById("sa-stage-toolbar")?.textContent || "")
+                  + " " + (menuPop?.textContent || "");
+                arNoPtLeaks = !/(Modalidade|Espelho & Guias|Clareza|Ferramentas|Manual de Instruções|Timbre: Sírio)/i.test(visibleTxt);
+                if (menuPop?.classList.contains("open")) menuBtn?.click();
+              }
+              langChecks.push(dirOk && leaks === 0);
+            }
+            document.querySelector('[data-set-lang="pt"]')?.click();
+            await new Promise((t) => setTimeout(t, 140));
+            r.cmdKickerPT = (document.body.innerText.match(/cmdkicker[a-z]*/gi) || []);
+            r.multiLangRtlWorks = brandKickerTxt.toLowerCase().includes("sayr audio labs")
+              && langChecks.length === 4 && langChecks.every(Boolean)
+              && rtlPopoverInViewport && arNoPtLeaks
+              && document.documentElement.dir === "ltr";
 
       // 8. Áudio: acorde, escala, drone e ritmo
       document.getElementById("btn-play-scale")?.click();
@@ -468,6 +497,12 @@ try {
     pass("Etapa 1: Zahfa magnético, Vibrato (Hazza) com onda senoidal, Pauta ao vivo e Melógrafo verificados");
   } else {
     fail("Glissando (Zahfa) não renderizou overlay ao arrastar sobre o braço");
+  }
+
+    if (data.multiLangRtlWorks) {
+    pass("Etapa 4.1: Marca Sayr Audio Labs + 6 idiomas (PT/EN/ES/FR/AR[RTL]/TR) verificados");
+  } else {
+    fail("Etapa 4.1: Marca Sayr Audio Labs ou troca multilíngue/RTL falhou");
   }
 
     if (data.melographGuidedWorks) {

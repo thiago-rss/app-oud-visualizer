@@ -120,7 +120,7 @@ export function createOverlaysAndModals(deps) {
     const pitchClasses = deps.getPitchClasses24();
     const pcIdx = ((noteInfo.pitchClassQ % 24) + 24) % 24;
     const pc = pitchClasses[pcIdx] || pitchClasses[0];
-    const isEn = deps.getState().lang === "en";
+    const isEn = deps.getState().lang !== "pt";
     const quarterToneLabel = deps.t(deps.getState().lang, "quarterToneLabel");
 
     const microTag = pc.micro ? ` · ${quarterToneLabel}` : "";
@@ -254,7 +254,7 @@ export function createOverlaysAndModals(deps) {
     }
 
     const st = deps.getState();
-    const isEn = st.lang === "en";
+    const isEn = st.lang !== "pt";
     const entry = deps.localizeGlossaryEntry(st.lang, rawEntry);
 
     closeTermQuickCard();

@@ -18,7 +18,7 @@ import { showToast } from "./toastView.js";
  * @returns {{ title: string, html: string }}
  */
 export function buildReferenceSheetHtml(sheetKind, ctx) {
-  const en = ctx?.lang === "en";
+  const en = ctx?.lang !== "pt";
   const DB = ctx?.DB || {};
 
   const printCss = `
@@ -210,7 +210,7 @@ export function buildReferenceSheetHtml(sheetKind, ctx) {
  * @param {{ lang: "pt"|"en", DB: any }} ctx
  */
 function openPrintableReferenceSheet(sheetKind, ctx) {
-  const en = ctx?.lang === "en";
+  const en = ctx?.lang !== "pt";
   try {
     const { html } = buildReferenceSheetHtml(sheetKind, ctx);
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
@@ -249,7 +249,7 @@ export function createManualModalController(deps) {
   let searchQuery = "";
 
   function isEn() {
-    return deps.getState?.()?.lang === "en";
+    return deps.getState?.()?.lang !== "pt";
   }
 
   function closeModal() {

@@ -30,7 +30,7 @@ export function createTunerController(deps) {
    * @returns {string}
    */
   function getTunerErrorText(code) {
-    const isEn = deps.getState().lang === "en";
+    const isEn = deps.getState().lang !== "pt";
     const errDetail = deps.getTunerErrorDetail ? deps.getTunerErrorDetail() : "";
     if (code === "PERMISSION_DENIED") {
       return isEn
@@ -65,7 +65,7 @@ export function createTunerController(deps) {
     const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-tuner-device"));
     if (!sel) return;
 
-    const isEn = deps.getState().lang === "en";
+    const isEn = deps.getState().lang !== "pt";
     const currentId = deps.getPitchInputDeviceId();
     const devices = deps.getAvailableInputDevices() || [];
     sel.innerHTML = "";
@@ -148,7 +148,7 @@ export function createTunerController(deps) {
     if (!btnMobMic) return;
     const listeningNow = deps.isPitchListening();
     const isLine = deps.getPitchInputProfile() === "LINE";
-    const isEn = deps.getState().lang === "en";
+    const isEn = deps.getState().lang !== "pt";
 
     btnMobMic.classList.toggle("active-toggle", listeningNow);
     btnMobMic.setAttribute("aria-pressed", listeningNow ? "true" : "false");
@@ -173,7 +173,7 @@ export function createTunerController(deps) {
     container.innerHTML = "";
 
     const st = deps.getState();
-    const isEn = st.lang === "en";
+    const isEn = st.lang !== "pt";
     const tunings = deps.getTunings();
     const tuning = tunings.find((/** @type {any} */ x) => x.id === st.tuningId) || tunings[0];
     if (!tuning) return;
@@ -223,7 +223,7 @@ export function createTunerController(deps) {
     if (!bar || !noteMain || !noteSub || !dirHint || !centsEl || !hzEl || !needle) return;
 
     const st = deps.getState();
-    const isEn = st.lang === "en";
+    const isEn = st.lang !== "pt";
     const listeningNow = deps.isPitchListening();
     const mode = deps.getPitchDetectionMode();
     const isLine = deps.getPitchInputProfile() === "LINE";
@@ -339,7 +339,7 @@ export function createTunerController(deps) {
 
   function syncLiveTunerUI() {
     const st = deps.getState();
-    const isEn = st.lang === "en";
+    const isEn = st.lang !== "pt";
     const listeningNow = deps.isPitchListening();
     const mode = deps.getPitchDetectionMode();
     const profile = deps.getPitchInputProfile();
@@ -581,7 +581,7 @@ export function createTunerController(deps) {
       window.clearInterval(micCalTickTimer);
       micCalActive = false;
 
-      const isEn = deps.getState().lang === "en";
+      const isEn = deps.getState().lang !== "pt";
       const valid = micCalSamples.filter((x) => Number.isFinite(x) && x >= 0).sort((a, b) => a - b);
       if (valid.length < 4) {
         micCalNotice = isEn

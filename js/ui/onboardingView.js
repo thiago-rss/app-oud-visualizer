@@ -42,7 +42,7 @@ export function createOnboardingController(deps) {
   /** @type {((ev: KeyboardEvent) => void) | null} */
   let keydownHandler = null;
 
-  const isEn = () => deps.getState?.()?.lang === "en";
+  const isEn = () => deps.getState?.()?.lang !== "pt";
 
   function clearTargetHighlight() {
     if (highlightedEl) {

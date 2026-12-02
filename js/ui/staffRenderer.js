@@ -211,7 +211,7 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
   svg.setAttribute("viewBox", "0 0 1120 158");
 
   const isLight = state.theme === "light";
-  const isEn = state.lang === "en";
+  const isEn = state.lang !== "pt";
 
   // Paleta v2.8 — Contenção cromática: Ébano/Pergaminho, Latão e Ameixa (zero ciano)
   const studioStaff = getActiveStudioTheme()?.luthier?.staff;
@@ -588,7 +588,7 @@ export function updateStaffZahfaLive(detail) {
   }
 
   const isLight = document.body?.getAttribute("data-theme") === "light";
-  const isEn = document.documentElement?.lang === "en";
+  const isEn = document.documentElement?.lang !== "pt";
   const absQ = Number.isFinite(detail.absQ) ? Number(detail.absQ) : 24;
   const pcq = Number.isFinite(detail.pitchClassQ) ? ((Number(detail.pitchClassQ) % 24) + 24) % 24 : ((absQ % 24) + 24) % 24;
   const pc = PITCH_CLASSES_24[pcq] || PITCH_CLASSES_24[0];

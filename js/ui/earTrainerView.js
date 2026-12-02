@@ -71,7 +71,7 @@ export function createEarTrainerController(deps) {
   let liveHoldRelQ = null;
   let liveHoldCount = 0;
 
-  const isEn = () => deps.getState?.()?.lang === "en";
+  const isEn = () => deps.getState?.()?.lang !== "pt";
 
   function getRootFreqHz() {
     const st = deps.getState?.() || {};
