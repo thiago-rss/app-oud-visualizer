@@ -294,6 +294,13 @@ try {
         neckSvg.dispatchEvent(new PointerEvent("pointerup", { clientX: p3x, clientY: p3y, button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
       }
       const meloHasCurveAfterZahfa = Boolean(document.querySelector("#sa-melograph-bar .sa-melo-svg"));
+      const meloHasGhost = Boolean(document.querySelector('#sa-melograph-bar [data-melo-ghost="1"]'));
+      const meloHasDiagnosis = Boolean(document.getElementById("sa-melo-diagnosis"));
+      const ghostBtn = document.getElementById("sa-btn-melo-ghost");
+      ghostBtn?.click();
+      const ghostHiddenAfterToggle = !document.querySelector('#sa-melograph-bar [data-melo-ghost="1"]');
+      ghostBtn?.click();
+      r.melographGuidedWorks = meloHasGhost && meloHasDiagnosis && ghostHiddenAfterToggle;
       const snapBtn = document.getElementById("btn-zahfa-snap");
       const snapInit = snapBtn?.classList.contains("selected");
       snapBtn?.click();
@@ -461,6 +468,12 @@ try {
     pass("Etapa 1: Zahfa magnético, Vibrato (Hazza) com onda senoidal, Pauta ao vivo e Melógrafo verificados");
   } else {
     fail("Glissando (Zahfa) não renderizou overlay ao arrastar sobre o braço");
+  }
+
+    if (data.melographGuidedWorks) {
+    pass("Etapa 3: Melógrafo Guiado (trilho Sayr + toggle + diagnóstico por Grau/Jins) verificado");
+  } else {
+    fail("Etapa 3: Melógrafo Guiado não renderizou trilho fantasma ou diagnóstico");
   }
 
     if (data.banjakSchoolsDistinct) {

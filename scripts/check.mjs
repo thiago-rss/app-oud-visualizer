@@ -228,6 +228,23 @@ async function runCoreAndCurriculumTests() {
       fail("Modularização Etapa 2 (pegboxRenderer.js / zahfaController.js) inconsistente");
     }
     fail("Etapa 2: pegboxRenderer.js (3 escolas de Banjak/Cravelhas) & zahfaController.js OK");
+    const { buildGuidedGhostTrack, computeMelographDiagnosis } = await import(`file://${path.join(ROOT, "js/ui/melographView.js")}`);
+    const { PITCH_CLASSES_24 } = await import(`file://${path.join(ROOT, "js/core/database.js")}`);
+    const rastStruct = getActiveStructure({ ...getDefaultState(), mode: "MAQAM", entityId: "maqam_rast", rootQ: 0 });
+    const ghost = buildGuidedGhostTrack(rastStruct, PITCH_CLASSES_24, 0);
+    const diag = computeMelographDiagnosis(
+      [
+        [0, { count: 4, sumCents: 4, inTuneCount: 4, label: "C", micro: false }],
+        [7, { count: 5, sumCents: 65, inTuneCount: 1, label: "E-", micro: true }],
+        [18, { count: 3, sumCents: -36, inTuneCount: 0, label: "A", micro: false }]
+      ],
+      rastStruct,
+      PITCH_CLASSES_24
+    );
+    if (ghost.steps.length < 4 || !diag.hasData || diag.worstDegree?.label !== "E-" || diag.worstDegree?.status !== "SHARP" || diag.microAvgAbsCents !== 13 || diag.upperAvgAbsCents !== 12) {
+      fail(`Etapa 3 (Melógrafo Guiado) falhou: ghost=${ghost.steps.length}, diag=${JSON.stringify(diag)}`);
+    }
+    fail("Etapa 3: Melógrafo Guiado (trilho Sayr + diagnóstico por Grau & Jins) OK");
   } else {
     ok("modalEngine.js (Maqam Rast 24-TET, geometria física e limites de posição) OK");
   }

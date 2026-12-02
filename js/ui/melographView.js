@@ -1,17 +1,14 @@
 // @ts-check
-import { uiIcon, setIconButtonContent } from "./icons.js";
+import { uiIcon } from "./icons.js";
 /**
- * Melógrafo ao Vivo & Raio-X de Taqsim (v3.17.0)
- * Inspirado no String Atlas: analisa a performance em tempo real via detector YIN,
- * registra um rastro contínuo de cents/alturas, monta um Heatmap por Pitch Class 24-TET
- * e exibe estatísticas de desvio médio em cents por grau.
+ * Melógrafo Guiado & Raio-X de Taqsim (Etapa 3)
+ * Analisa a performance em tempo real via detector YIN ou Zahfa/Hazza,
+ * sobrepõe o trilho fantasma do Sayr/escala ativa, monta o Heatmap 24-TET
+ * e gera diagnóstico automático de tendência de afinação por grau e Jins.
  */
 
 import { showToast } from "./toastView.js";
 
-/**
- * @param {any} deps
- */
 /**
  * Formata amostras capturadas do Melógrafo em CSV (UTF-8) para análise externa.
  * @param {Array<{ ts: number, pcq: number, label: string, cents: number, status: string, freqHz: number }>} samplesList
@@ -30,6 +27,214 @@ export function formatMelographCsv(samplesList) {
   return rows.join("\n");
 }
 
+/**
+ * Constrói o trilho fantasma (ghost track) do Sayr ou da escala/Jins ativo
+ * para guiar visualmente a afinação no Melógrafo.
+ *
+ * @param {any} activeStruct
+ * @param {Array<{ flat?: string, micro?: boolean }>} pitchClasses24
+ * @param {number} [sayrPhraseIndex=0]
+ * @returns {{
+ *   source: "SAYR" | "SCALE",
+ *   entityName: string,
+ *   steps: Array<{
+ *     stepIndex: number,
+ *     offsetQ: number,
+ *     pcq: number,
+ *     label: string,
+ *     degree: string,
+ *     micro: boolean,
+ *     jinsRole: "LOWER" | "UPPER" | "GHAMMAZ",
+ *     idealCentsDev: number
+ *   }>
+ * }}
+ */
+export function buildGuidedGhostTrack(activeStruct, pitchClasses24, sayrPhraseIndex = 0) {
+  const pcs = Array.isArray(pitchClasses24) ? pitchClasses24 : [];
+  if (!activeStruct || !Array.isArray(activeStruct.intervals) || activeStruct.intervals.length === 0) {
+    return { source: "SCALE", entityName: "", steps: [] };
+  }
+
+  const entity = activeStruct.entity || {};
+  const rootQ = ((Math.round(Number(activeStruct.effectiveRootQ || 0)) % 24) + 24) % 24;
+  const ghammazQ = Array.isArray(activeStruct.ghammazOffsets) && Number.isFinite(activeStruct.ghammazOffsets[0])
+    ? Number(activeStruct.ghammazOffsets[0])
+    : 14;
+  const centsMap = activeStruct.centsMap || {};
+
+  const degByMod = new Map();
+  activeStruct.intervals.forEach((intQ, idx) => {
+    const modQ = ((Math.round(Number(intQ)) % 24) + 24) % 24;
+    if (!degByMod.has(modQ)) {
+      degByMod.set(modQ, String(activeStruct.degrees?.[idx] ?? idx + 1));
+    }
+  });
+
+  // Tenta extrair frase do Sayr do Maqam ativo; cai para os intervalos da escala caso não exista
+  let rawOffsets = null;
+  let source = /** @type {"SAYR" | "SCALE"} */ ("SCALE");
+  const phrases = Array.isArray(entity.sayr_phrases) ? entity.sayr_phrases : null;
+  if (phrases && phrases.length > 0) {
+    const phrase = phrases[Math.max(0, Math.min(phrases.length - 1, sayrPhraseIndex))] || phrases[0];
+    const seq = Array.isArray(phrase?.steps_q)
+      ? phrase.steps_q
+      : (Array.isArray(phrase?.offsets_q) ? phrase.offsets_q : (Array.isArray(phrase) ? phrase : null));
+    if (seq && seq.length >= 2) {
+      rawOffsets = seq;
+      source = "SAYR";
+    }
+  } else if (Array.isArray(entity.sayr_q) && entity.sayr_q.length >= 2) {
+    rawOffsets = entity.sayr_q;
+    source = "SAYR";
+  }
+
+  if (!rawOffsets) {
+    rawOffsets = activeStruct.intervals.slice(0, 10);
+  }
+
+  const steps = rawOffsets.slice(0, 14).map((rawQ, idx) => {
+    const offsetQ = Number(rawQ) || 0;
+    const modQ = ((Math.round(offsetQ) % 24) + 24) % 24;
+    const pcq = ((rootQ + modQ) % 24 + 24) % 24;
+    const pc = pcs[pcq] || {};
+    const jinsRole = modQ === ((Math.round(ghammazQ) % 24) + 24) % 24
+      ? "GHAMMAZ"
+      : (offsetQ <= ghammazQ ? "LOWER" : "UPPER");
+    const idealCentsDev = Number(centsMap[offsetQ] ?? centsMap[modQ] ?? 0) || 0;
+    return {
+      stepIndex: idx,
+      offsetQ,
+      pcq,
+      label: pc.flat || String(pcq),
+      degree: degByMod.get(modQ) || String(idx + 1),
+      micro: Boolean(pc.micro),
+      jinsRole,
+      idealCentsDev
+    };
+  });
+
+  return {
+    source,
+    entityName: String(entity.name_pt || entity.name || entity.id || ""),
+    steps
+  };
+}
+
+/**
+ * Calcula relatório automático de tendência de afinação por grau e por Jins (Base vs. Superior).
+ *
+ * @param {Map<number, { count: number, sumCents: number, inTuneCount: number, label: string, micro: boolean }> | Array<[number, any]>} heatMapSource
+ * @param {any} activeStruct
+ * @param {Array<{ flat?: string, micro?: boolean }>} pitchClasses24
+ */
+export function computeMelographDiagnosis(heatMapSource, activeStruct, pitchClasses24) {
+  const entries = heatMapSource instanceof Map
+    ? Array.from(heatMapSource.entries())
+    : (Array.isArray(heatMapSource) ? heatMapSource : []);
+
+  if (!entries.length) {
+    return {
+      hasData: false,
+      totalDegrees: 0,
+      microAvgAbsCents: null,
+      fixedAvgAbsCents: null,
+      lowerAvgAbsCents: null,
+      upperAvgAbsCents: null,
+      driftBias: "BALANCED",
+      worstDegree: null,
+      degrees: []
+    };
+  }
+
+  const pcs = Array.isArray(pitchClasses24) ? pitchClasses24 : [];
+  const rootQ = ((Math.round(Number(activeStruct?.effectiveRootQ || 0)) % 24) + 24) % 24;
+  const ghammazQ = Array.isArray(activeStruct?.ghammazOffsets) && Number.isFinite(activeStruct.ghammazOffsets[0])
+    ? Number(activeStruct.ghammazOffsets[0])
+    : 14;
+  const intervals = Array.isArray(activeStruct?.intervals) ? activeStruct.intervals : [];
+  const degreesList = Array.isArray(activeStruct?.degrees) ? activeStruct.degrees : [];
+
+  const degreeMetaByPcq = new Map();
+  intervals.forEach((intQ, idx) => {
+    const modQ = ((Math.round(Number(intQ)) % 24) + 24) % 24;
+    const pcq = ((rootQ + modQ) % 24 + 24) % 24;
+    if (!degreeMetaByPcq.has(pcq)) {
+      degreeMetaByPcq.set(pcq, {
+        degree: String(degreesList[idx] ?? idx + 1),
+        jinsBucket: Number(intQ) <= ghammazQ ? "LOWER" : "UPPER"
+      });
+    }
+  });
+
+  let microWeightedSum = 0;
+  let microCount = 0;
+  let fixedWeightedSum = 0;
+  let fixedCount = 0;
+  let lowerWeightedSum = 0;
+  let lowerCount = 0;
+  let upperWeightedSum = 0;
+  let upperCount = 0;
+  let signedSum = 0;
+  let totalCount = 0;
+
+  const degrees = entries.map(([pcq, info]) => {
+    const count = Math.max(1, Number(info.count || 0));
+    const avgCents = Number((Number(info.sumCents || 0) / count).toFixed(1));
+    const absAvg = Math.abs(avgCents);
+    const pc = pcs[pcq] || {};
+    const micro = Boolean(info.micro ?? pc.micro);
+    const meta = degreeMetaByPcq.get(pcq) || { degree: "—", jinsBucket: "LOWER" };
+    const status = absAvg <= 8 ? "LOCKED" : (avgCents > 8 ? "SHARP" : "FLAT");
+
+    signedSum += Number(info.sumCents || 0);
+    totalCount += count;
+    if (micro) {
+      microWeightedSum += absAvg * count;
+      microCount += count;
+    } else {
+      fixedWeightedSum += absAvg * count;
+      fixedCount += count;
+    }
+    if (meta.jinsBucket === "UPPER") {
+      upperWeightedSum += absAvg * count;
+      upperCount += count;
+    } else {
+      lowerWeightedSum += absAvg * count;
+      lowerCount += count;
+    }
+
+    return {
+      pcq,
+      label: info.label || pc.flat || String(pcq),
+      degree: meta.degree,
+      jinsBucket: meta.jinsBucket,
+      micro,
+      count,
+      avgCents,
+      absAvgCents: Number(absAvg.toFixed(1)),
+      inTunePct: Math.round((Number(info.inTuneCount || 0) / count) * 100),
+      status
+    };
+  });
+
+  degrees.sort((a, b) => b.absAvgCents - a.absAvgCents || b.count - a.count);
+  const globalSignedAvg = totalCount > 0 ? signedSum / totalCount : 0;
+  const driftBias = Math.abs(globalSignedAvg) <= 5 ? "BALANCED" : (globalSignedAvg > 5 ? "SHARP" : "FLAT");
+  const worstDegree = degrees.find(d => d.status !== "LOCKED") || degrees[0] || null;
+
+  return {
+    hasData: true,
+    totalDegrees: degrees.length,
+    microAvgAbsCents: microCount > 0 ? Number((microWeightedSum / microCount).toFixed(1)) : null,
+    fixedAvgAbsCents: fixedCount > 0 ? Number((fixedWeightedSum / fixedCount).toFixed(1)) : null,
+    lowerAvgAbsCents: lowerCount > 0 ? Number((lowerWeightedSum / lowerCount).toFixed(1)) : null,
+    upperAvgAbsCents: upperCount > 0 ? Number((upperWeightedSum / upperCount).toFixed(1)) : null,
+    driftBias,
+    worstDegree,
+    degrees
+  };
+}
+
 function triggerTextDownload(content, mime, filename) {
   if (typeof document === "undefined" || typeof Blob === "undefined") return;
   const blob = new Blob([content], { type: mime });
@@ -43,9 +248,13 @@ function triggerTextDownload(content, mime, filename) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+/**
+ * @param {any} deps
+ */
 export function createMelographController(deps) {
   let panelVisible = false;
   let recording = false;
+  let showGhostTrack = true;
   let startedAt = 0;
   let lastRecordTs = 0;
   /** @type {{ ts: number, pcq: number, label: string, cents: number, status: string, freqHz: number }[]} */
@@ -54,6 +263,18 @@ export function createMelographController(deps) {
   const heatMap = new Map();
 
   const isEn = () => deps.getState?.()?.lang === "en";
+
+  function getActiveStructSafe() {
+    try {
+      const st = deps.getState?.();
+      if (st && typeof deps.getActiveStructure === "function") {
+        return deps.getActiveStructure(st);
+      }
+    } catch {
+      // Ignora se estrutura não estiver disponível
+    }
+    return null;
+  }
 
   function resetSession() {
     samples = [];
@@ -96,12 +317,17 @@ export function createMelographController(deps) {
       revealMelographBar();
       showToast(
         isEn()
-          ? "Pitch Graph opened above the fingerboard"
-          : "Gráfico de Afinação aberto acima do braço",
+          ? "Guided Melograph opened above the fingerboard"
+          : "Melógrafo Guiado aberto acima do braço",
         { type: "info", icon: "melograph", durationMs: 1800 }
       );
     }
     deps.onPanelToggle?.(panelVisible);
+  }
+
+  function toggleGhostTrack() {
+    showGhostTrack = !showGhostTrack;
+    renderMelographBar();
   }
 
   function toggleRecording() {
@@ -116,8 +342,8 @@ export function createMelographController(deps) {
       renderMelographBar();
       showToast(
         isEn()
-          ? "Pitch graph recording started — play on your Oud!"
-          : "Gráfico de afinação gravando — toque no seu Oud!",
+          ? "Pitch graph recording started — follow the Sayr guide!"
+          : "Gráfico de afinação gravando — siga o trilho do Sayr!",
         { type: "success", icon: "melograph", durationMs: 1900 }
       );
     } else {
@@ -150,6 +376,10 @@ export function createMelographController(deps) {
       return;
     }
     const st = deps.getState?.() || {};
+    const pcs = deps.getPitchClasses24?.() || [];
+    const activeStruct = getActiveStructSafe();
+    const ghostTrack = buildGuidedGhostTrack(activeStruct, pcs, st.sayrPhraseIndex || 0);
+    const diagnosis = computeMelographDiagnosis(heatMap, activeStruct, pcs);
     const inTuneHits = samples.filter((s) => s.status === "IN_TUNE").length;
     const payload = {
       exportedAt: new Date().toISOString(),
@@ -160,6 +390,8 @@ export function createMelographController(deps) {
         inTunePct: Math.round((inTuneHits / samples.length) * 100),
         meanAbsCents: Number((samples.reduce((acc, s) => acc + Math.abs(s.cents), 0) / samples.length).toFixed(2))
       },
+      ghostTrack,
+      diagnosis,
       heatmap: Array.from(heatMap.entries()).map(([pcq, info]) => ({
         pcq,
         label: info.label,
@@ -237,49 +469,128 @@ export function createMelographController(deps) {
     renderMelographBar();
   }
 
-  function buildSparklineSvg() {
-    if (samples.length < 2) {
-      return `<div class="sa-melo-empty">${isEn() ? "Play notes with Mic / Line on to draw the real-time pitch curve..." : "Ligue Mic / Linha e toque no Oud para traçar a curva contínua em cents..."}</div>`;
+  /**
+   * Constrói o SVG do Melógrafo com faixa de tolerância ±8¢, trilho fantasma do Sayr e curva real.
+   * @param {ReturnType<typeof buildGuidedGhostTrack>} ghostTrack
+   */
+  function buildSparklineSvg(ghostTrack) {
+    const w = 380;
+    const h = 68;
+    const midY = h / 2;
+    const padX = 16;
+    const innerW = w - padX * 2;
+    const bandHalfH = (8 / 50) * (h * 0.42);
+
+    // Trilho fantasma do Sayr/escala ativa
+    let ghostSvg = "";
+    if (showGhostTrack && ghostTrack.steps.length >= 2) {
+      const steps = ghostTrack.steps;
+      const minOff = Math.min(...steps.map(s => s.offsetQ));
+      const maxOff = Math.max(...steps.map(s => s.offsetQ));
+      const spanOff = Math.max(1, maxOff - minOff);
+      const pts = steps.map((st, idx) => {
+        const x = padX + (idx / Math.max(1, steps.length - 1)) * innerW;
+        // Projeta a silhueta melódica do Sayr discretamente dentro do gráfico
+        const norm = (st.offsetQ - minOff) / spanOff;
+        const y = h - 14 - norm * (h - 28);
+        return { x, y, st };
+      });
+      const poly = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+      const nodes = pts.map(p => {
+        const col = p.st.micro ? "#c49be0" : (p.st.jinsRole === "GHAMMAZ" ? "#f3c969" : "rgba(226,185,99,0.72)");
+        return `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.st.micro ? "3.2" : "2.5"}" fill="${col}" opacity="0.72" />
+          <text x="${p.x.toFixed(1)}" y="${Math.max(9.5, p.y - 5.5).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="7.6" font-weight="700" opacity="0.78">${p.st.label}</text>
+        `;
+      }).join("");
+      ghostSvg = `
+        <g data-melo-ghost="1">
+          <polyline fill="none" stroke="rgba(196,155,224,0.42)" stroke-width="1.6" stroke-dasharray="4,3" points="${poly}" />
+          ${nodes}
+        </g>
+      `;
     }
 
-    const w = 360;
-    const h = 54;
-    const midY = h / 2;
-    const slice = samples.slice(-64);
-    const stepX = w / Math.max(1, slice.length - 1);
+    // Curva real de cents tocados
+    let liveSvg = "";
+    if (samples.length >= 2) {
+      const slice = samples.slice(-64);
+      const stepX = innerW / Math.max(1, slice.length - 1);
+      const pts = slice.map((s, idx) => {
+        const clampedC = Math.max(-50, Math.min(50, s.cents));
+        const x = padX + idx * stepX;
+        const y = midY - (clampedC / 50) * (h * 0.42);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      });
+      liveSvg = `<polyline data-melo-live="1" fill="none" stroke="#e2b963" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" points="${pts.join(" ")}" />`;
+    }
 
-    const pts = slice.map((s, idx) => {
-      const clampedC = Math.max(-50, Math.min(50, s.cents));
-      const x = idx * stepX;
-      const y = midY - (clampedC / 50) * (h * 0.42);
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    });
+    const emptyHint = samples.length < 2
+      ? `<text x="${(w / 2).toFixed(1)}" y="${(h - 4).toFixed(1)}" text-anchor="middle" fill="rgba(239,230,216,0.58)" font-size="8.2" font-weight="600">${isEn() ? "Play with Mic or slide (Zahfa) to trace live cents over the Sayr guide" : "Toque com Mic ou deslize (Zahfa) para traçar seus cents sobre o trilho do Sayr"}</text>`
+      : "";
 
     return `
       <svg class="sa-melo-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true">
-        <line x1="0" y1="${midY}" x2="${w}" y2="${midY}" stroke="rgba(226,185,99,0.28)" stroke-dasharray="3,3" stroke-width="1" />
-        <polyline fill="none" stroke="#e2b963" stroke-width="2" points="${pts.join(" ")}" />
+        <rect x="0" y="${(midY - bandHalfH).toFixed(1)}" width="${w}" height="${(bandHalfH * 2).toFixed(1)}" fill="rgba(92, 214, 154, 0.11)" />
+        <line x1="0" y1="${midY}" x2="${w}" y2="${midY}" stroke="rgba(226,185,99,0.34)" stroke-dasharray="3,3" stroke-width="1" />
+        ${ghostSvg}
+        ${liveSvg}
+        ${emptyHint}
       </svg>
     `;
   }
 
-  function buildHeatmapChipsHtml() {
-    if (!heatMap.size) return "";
+  /**
+   * Monta o cartão de diagnóstico automático por Grau e Jins.
+   * @param {ReturnType<typeof computeMelographDiagnosis>} diag
+   */
+  function buildDiagnosisHtml(diag) {
+    if (!diag || !diag.hasData) return "";
     const en = isEn();
-    const sorted = Array.from(heatMap.entries())
-      .sort((a, b) => b[1].count - a[1].count)
-      .slice(0, 8);
+    const parts = [];
 
-    return sorted
-      .map(([, info]) => {
-        const avgCents = Math.round(info.sumCents / Math.max(1, info.count));
-        const signed = avgCents > 0 ? `+${avgCents}¢` : `${avgCents}¢`;
-        const microCls = info.micro ? "is-micro" : "";
-        return `<span class="sa-heat-chip ${microCls}" title="${en ? "Hits" : "Toques"}: ${info.count} · ${en ? "Avg drift" : "Média"}: ${signed}">
-          <strong>${info.label}</strong> <small>${signed} (${info.count}×)</small>
-        </span>`;
-      })
-      .join("");
+    if (diag.microAvgAbsCents !== null) {
+      parts.push(`${en ? "Quarter-tones" : "Microtons"}: <strong>±${diag.microAvgAbsCents}¢</strong>`);
+    }
+    if (diag.lowerAvgAbsCents !== null) {
+      parts.push(`${en ? "Lower Jins" : "Jins Base"}: <strong>±${diag.lowerAvgAbsCents}¢</strong>`);
+    }
+    if (diag.upperAvgAbsCents !== null) {
+      parts.push(`${en ? "Upper Jins" : "Jins Superior"}: <strong>±${diag.upperAvgAbsCents}¢</strong>`);
+    }
+
+    let focusHtml = "";
+    if (diag.worstDegree) {
+      const w = diag.worstDegree;
+      const signed = w.avgCents > 0 ? `+${w.avgCents}¢` : `${w.avgCents}¢`;
+      const trendTxt = w.status === "LOCKED"
+        ? (en ? "locked in tune" : "cravado na afinação")
+        : (w.status === "SHARP" ? (en ? "tending sharp" : "tendência alta") : (en ? "tending flat" : "tendência baixa"));
+      const cls = w.status === "LOCKED" ? "is-ok" : "is-warn";
+      focusHtml = `<span class="sa-melo-diag-focus ${cls}">${en ? "Focus" : "Foco"}: <strong>${w.label}</strong> (${w.degree}º · ${signed} ${trendTxt})</span>`;
+    }
+
+    return `
+      <div id="sa-melo-diagnosis" class="sa-melo-diagnosis" data-drift-bias="${diag.driftBias}">
+        <span class="sa-melo-diag-title">${uiIcon("target", { size: 12 })} ${en ? "Jins & Degree Diagnosis" : "Diagnóstico por Grau & Jins"}</span>
+        <span class="sa-melo-diag-stats">${parts.join(" · ")}</span>
+        ${focusHtml}
+      </div>
+    `;
+  }
+
+  function buildHeatmapChipsHtml(diag) {
+    if (!diag || !diag.hasData) return "";
+    const en = isEn();
+    return diag.degrees.slice(0, 8).map((d) => {
+      const signed = d.avgCents > 0 ? `+${d.avgCents}¢` : `${d.avgCents}¢`;
+      const microCls = d.micro ? "is-micro" : "";
+      const arrow = d.status === "SHARP" ? "▲" : (d.status === "FLAT" ? "▼" : "●");
+      const jinsTag = d.jinsBucket === "UPPER" ? (en ? "Up" : "Sup") : (en ? "Low" : "Base");
+      return `<span class="sa-heat-chip ${microCls}" title="${en ? "Degree" : "Grau"} ${d.degree} · ${jinsTag} · ${en ? "Hits" : "Toques"}: ${d.count} · ${en ? "Avg" : "Média"}: ${signed}">
+        <strong>${d.label}</strong> <small>${arrow} ${signed} (${d.count}×)</small>
+      </span>`;
+    }).join("");
   }
 
   function renderMelographBar() {
@@ -312,6 +623,12 @@ export function createMelographController(deps) {
     bar.hidden = false;
 
     const en = isEn();
+    const st = deps.getState?.() || {};
+    const pcs = deps.getPitchClasses24?.() || [];
+    const activeStruct = getActiveStructSafe();
+    const ghostTrack = buildGuidedGhostTrack(activeStruct, pcs, st.sayrPhraseIndex || 0);
+    const diagnosis = computeMelographDiagnosis(heatMap, activeStruct, pcs);
+
     const elapsedSec = recording && startedAt ? Math.max(1, Math.round((Date.now() - startedAt) / 1000)) : 0;
     const totalHits = samples.length;
     const inTuneHits = samples.filter((s) => s.status === "IN_TUNE").length;
@@ -323,7 +640,7 @@ export function createMelographController(deps) {
     bar.innerHTML = `
       <div class="sa-melo-header">
         <div class="sa-melo-title-group">
-          <span class="sa-toolbar-label">${uiIcon("melograph", { size: 14 })} ${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</span>
+          <span class="sa-toolbar-label">${uiIcon("melograph", { size: 14 })} ${en ? "Guided Melograph" : "Melógrafo Guiado"}</span>
           <span class="sa-melo-metrics">
             ${en ? "Samples" : "Amostras"}: <strong>${totalHits}</strong> ·
             ${en ? "In-tune" : "Na afinação"}: <strong>${accPct}%</strong> ·
@@ -332,6 +649,7 @@ export function createMelographController(deps) {
           </span>
         </div>
         <div class="sa-melo-actions">
+          <button type="button" id="sa-btn-melo-ghost" class="sa-mini-chip ${showGhostTrack ? "is-active" : ""}" title="${en ? "Toggle Sayr / Scale ghost guide" : "Mostrar/ocultar trilho fantasma do Sayr"}">${uiIcon("target", { size: 13 })} ${en ? "Sayr Guide" : "Trilho Sayr"}</button>
           ${!deps.isPitchListening?.() ? `<button type="button" id="sa-btn-melo-mic" class="sa-mini-chip" title="${en ? "Open live tuner / microphone" : "Abrir afinador e ligar microfone"}">${uiIcon("mic", { size: 13 })} ${en ? "Enable Mic" : "Ligar Mic"}</button>` : ""}
           <button type="button" id="sa-btn-melo-rec" class="sa-mini-chip ${recording ? "is-active" : ""}">
             ${recording ? (en ? "■ Stop X-Ray" : "■ Pausar Raio-X") : (en ? "● Record X-Ray" : "● Gravar Raio-X")}
@@ -344,11 +662,13 @@ export function createMelographController(deps) {
       </div>
 
       <div class="sa-melo-body">
-        ${buildSparklineSvg()}
-        <div class="sa-melo-heatmap">${buildHeatmapChipsHtml()}</div>
+        ${buildSparklineSvg(ghostTrack)}
+        ${buildDiagnosisHtml(diagnosis)}
+        <div class="sa-melo-heatmap">${buildHeatmapChipsHtml(diagnosis)}</div>
       </div>
     `;
 
+    bar.querySelector("#sa-btn-melo-ghost")?.addEventListener("click", toggleGhostTrack);
     bar.querySelector("#sa-btn-melo-mic")?.addEventListener("click", () => { deps.onOpenLivePitch?.(); window.setTimeout(renderMelographBar, 250); });
     bar.querySelector("#sa-btn-melo-rec")?.addEventListener("click", toggleRecording);
     bar.querySelector("#sa-btn-melo-csv")?.addEventListener("click", exportCsv);
@@ -363,6 +683,7 @@ export function createMelographController(deps) {
     renderMelographBar,
     onLiveDetection,
     toggleRecording,
+    toggleGhostTrack,
     openPanel,
     closePanel,
     togglePanel,

@@ -49,6 +49,7 @@ import { buildMicrotonalMidiBytes, buildMidiEventsFromEntity, downloadMidiFile }
 import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlExporter.js";
 import { createStudyCoachController } from "./studyCoachView.js";
 import { createMelographController } from "./melographView.js";
+import { getActiveStructure } from "../core/modalEngine.js";
 import { updateStaffZahfaLive } from "./staffRenderer.js";
 import { createLiveNeckFxController } from "./liveNeckFx.js";
 import { exportPlateAsPng, exportPlateAsSvg } from "../core/plateExporter.js";
@@ -1584,6 +1585,7 @@ export function initStringAtlasBridge(deps) {
   meloCtrl = createMelographController({
     getState: deps.getState,
     getPitchClasses24: deps.getPitchClasses24,
+    getActiveStructure: (st) => getActiveStructure(st),
     getA4Hz: () => currentA4,
     isPitchListening: () => Boolean(deps.isPitchListening?.()),
     onOpenLivePitch: () => deps.onOpenLivePitch?.(),

@@ -4107,3 +4107,38 @@ body[data-theme="light"] .tuner-calibrate-btn.is-calibrating {
   opacity: 1 !important;
   filter: drop-shadow(0 0 4px rgba(226, 185, 99, 0.75));
 }
+
+/* Etapa 3: Diagnóstico por Grau & Jins no Melógrafo Guiado */
+.sa-melo-diagnosis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(212, 168, 79, 0.22);
+  font-size: 0.78rem;
+  color: #c7b9a5;
+}
+.sa-melo-diag-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+  color: #d4a84f;
+}
+.sa-melo-diag-stats strong {
+  color: #f5efe6;
+}
+.sa-melo-diag-focus {
+  margin-left: auto;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+.sa-melo-diag-focus.is-ok {
+  color: #d4a84f;
+}
+.sa-melo-diag-focus.is-warn {
+  color: #c49be0;
+}
