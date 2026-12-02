@@ -30,6 +30,8 @@ const CORE_ASSETS = [
   "./js/audio/synthEngine.js",
   "./js/audio/pitchEngine.js",
   "./js/ui/neckRenderer.js",
+  "./js/ui/pegboxRenderer.js",
+  "./js/ui/zahfaController.js",
   "./js/ui/staffRenderer.js",
   "./styles/string-atlas-addons.css",
   "./js/core/pitchStabilizer.js",

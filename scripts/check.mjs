@@ -220,6 +220,14 @@ async function runCoreAndCurriculumTests() {
   const bounds = getPositionBounds("OPEN_FIRST_POS", 2);
   if (!rastStruct?.intervals?.includes(7) || x0 !== 68 || !(x12 > 100) || bounds?.startQ !== 0 || bounds?.endQ !== 8) {
     fail("modalEngine.js falhou na validação de Maqam Rast (3-), geometria física ou limites de posição");
+    const { PEGBOX_STYLES, createOctagramStarPath } = await import(`file://${path.join(ROOT, "js/ui/pegboxRenderer.js")}`);
+    const { isRecentZahfaDrag } = await import(`file://${path.join(ROOT, "js/ui/zahfaController.js")}`);
+    const profiles = new Set(["damascus", "cairo", "istanbul"].map((k) => PEGBOX_STYLES[k]?.banjakProfile));
+    const pegProfiles = new Set(["damascus", "cairo", "istanbul"].map((k) => PEGBOX_STYLES[k]?.pegProfile));
+    if (profiles.size !== 3 || pegProfiles.size !== 3 || createOctagramStarPath(0, 0, 10, 5).split(" ").length !== 16 || typeof isRecentZahfaDrag !== "function") {
+      fail("Modularização Etapa 2 (pegboxRenderer.js / zahfaController.js) inconsistente");
+    }
+    fail("Etapa 2: pegboxRenderer.js (3 escolas de Banjak/Cravelhas) & zahfaController.js OK");
   } else {
     ok("modalEngine.js (Maqam Rast 24-TET, geometria física e limites de posição) OK");
   }

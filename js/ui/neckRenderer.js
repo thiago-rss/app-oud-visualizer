@@ -3,71 +3,31 @@ import { DB, PITCH_CLASSES_24, TRADITION_PALETTES } from "../core/database.js";
 import {
   MAX_NECK_Q,
   getPhysicalX,
-  getQFromPhysicalX,
-  applyZahfaMagneticSnap,
   getPositionBounds,
   getActiveStructure,
   evaluateShapeAndFinger,
   evaluateShiftPivot,
   selectBestChordVoicingPerCourse
 } from "../core/modalEngine.js";
-import { playPluckedNote, startStringSlide } from "../audio/synthEngine.js";
+import { playPluckedNote } from "../audio/synthEngine.js";
 import { computeJewelVisualTier, loadNeckClarityMode } from "../core/neckClarity.js";
 import { getActiveStudioTheme } from "../core/themes.js";
+import {
+  PEGBOX_STYLES,
+  createOctagramStarPath,
+  appendSculptedPeg,
+  appendCourseCartouche,
+  appendPegStringCoil,
+  renderVerticalPegboxBody,
+  renderHorizontalPegboxBody
+} from "./pegboxRenderer.js";
+import {
+  updateZahfaContext,
+  bindZahfaSlideController,
+  isRecentZahfaDrag
+} from "./zahfaController.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
-
-/**
- * Paletas artesanais dedicadas do cabeçote (Banjak) e cravelhas (Mafatih)
- * alinhadas às 3 escolas de luthieria do aplicativo.
- */
-const PEGBOX_STYLES = {
-  damascus: {
-    woodLight: "#4c311f",
-    woodMid: "#2c1b10",
-    woodDark: "#150c07",
-    chamberTop: "#090604",
-    chamberBot: "#17100b",
-    purfling: "#e8decb",
-    purflingOpacity: "0.78",
-    trim: "#d4a84f",
-    pegLight: "#362b25",
-    pegDark: "#100b09",
-    collar: "#dfb55e",
-    eye: "#f4ecdc",
-    crownShape: "octagram"
-  },
-  cairo: {
-    woodLight: "#66391d",
-    woodMid: "#3c1f0e",
-    woodDark: "#1b0d06",
-    chamberTop: "#0c0603",
-    chamberBot: "#1e1109",
-    purfling: "#ebd2a0",
-    purflingOpacity: "0.72",
-    trim: "#dda142",
-    pegLight: "#64351b",
-    pegDark: "#241006",
-    collar: "#ebbd5b",
-    eye: "#faf0dc",
-    crownShape: "octagram"
-  },
-  istanbul: {
-    woodLight: "#342e32",
-    woodMid: "#1e1a1d",
-    woodDark: "#0d0b0d",
-    chamberTop: "#060507",
-    chamberBot: "#141115",
-    purfling: "#dcd5ca",
-    purflingOpacity: "0.62",
-    trim: "#c9a568",
-    pegLight: "#2e292d",
-    pegDark: "#0b090b",
-    collar: "#ddd5c8",
-    eye: "#efe8dc",
-    crownShape: "lozenge"
-  }
-};
 
 /**
  * Cache leve da geometria do último render do braço para atualizar o
@@ -95,28 +55,6 @@ let lastLiveDetection = null;
 /** @type {{ selectedPitch: any, onNeckJewelSelect: any, labelMode: string, highlightedStep: number }} */
 let lastFreeExploreMeta = { selectedPitch: null, onNeckJewelSelect: null, labelMode: "NOTE_NAME", highlightedStep: -1 };
 
-
-function createOctagramStarPath(cx, cy, outerR, innerR) {
-  const points = [];
-  for (let i = 0; i < 16; i++) {
-    const r = i % 2 === 0 ? outerR : innerR;
-    const angle = (i * Math.PI) / 8 - Math.PI / 2;
-    points.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
-  }
-  return points.join(" ");
-}
-
-/**
- * Separa o rótulo da ordem (ex.: "6ª C") em ordinal + cifra para tipografia nas cabeças das cravelhas.
- * @param {string} label
- */
-function parseCourseLabel(label) {
-  const parts = String(label || "").trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return { ord: parts[0], note: parts.slice(1).join("") };
-  }
-  return { ord: "", note: parts[0] || "" };
-}
 
 /**
  * Desenha uma cápsula opaca com borda e texto centralizado para leitura nítida em qualquer fundo.
@@ -146,413 +84,6 @@ function appendPillLabel(parent, cx, cy, text, strokeColor, textColor, bgColor, 
   parent.appendChild(lbl);
 
   return { width: approxWidth, height };
-}
-
-/**
- * Desenha uma cravelha (Miftah) torneada com colar metálico, cabeça esculpida em medalhão,
- * broche de madrepérola (Sadaf) e o botão/rótulo da corda solta integrado sempre na horizontal legível.
- *
- * @param {SVGElement} parent
- * @param {{
- *   baseX: number,
- *   baseY: number,
- *   side: "TOP"|"BOTTOM"|"LEFT"|"RIGHT",
- *   pegStyle: typeof PEGBOX_STYLES.damascus,
- *   courseObj: any,
- *   isEn: boolean,
- *   onPegClick: () => void
- * }} opts
- * @returns {{ headX: number, headY: number }}
- */
-function appendSculptedPeg(parent, opts) {
-  const { baseX, baseY, side, pegStyle, courseObj, isEn, onPegClick } = opts;
-
-  const isHorizontalPeg = side === "LEFT" || side === "RIGHT";
-  const angleDeg = side === "TOP" ? 0 : (side === "BOTTOM" ? 180 : (side === "LEFT" ? -90 : 90));
-  const headDist = isHorizontalPeg ? 29.5 : 34;
-
-  let headX = baseX;
-  let headY = baseY;
-  if (side === "TOP") headY -= headDist;
-  else if (side === "BOTTOM") headY += headDist;
-  else if (side === "LEFT") headX -= headDist;
-  else if (side === "RIGHT") headX += headDist;
-
-  const rootG = document.createElementNS(SVG_NS, "g");
-  rootG.setAttribute("class", "peg-node");
-
-  const title = document.createElementNS(SVG_NS, "title");
-  title.textContent = isEn
-    ? `Click to hear open course ${courseObj.label} (${courseObj.freq_hz.toFixed(1)} Hz)`
-    : `Clique para ouvir a ordem solta ${courseObj.label} (${courseObj.freq_hz.toFixed(1)} Hz)`;
-  rootG.appendChild(title);
-
-  // Grupo rotacionado: haste, colares, silhueta torneada da cabeça, moldura e broche de madrepérola
-  const geomG = document.createElementNS(SVG_NS, "g");
-  geomG.setAttribute("transform", `translate(${baseX.toFixed(1)}, ${baseY.toFixed(1)}) rotate(${angleDeg})`);
-
-  if (isHorizontalPeg) {
-    // Modo Vertical (cravelhas saindo para ESQUERDA ou DIREITA)
-    const hitArea = document.createElementNS(SVG_NS, "rect");
-    hitArea.setAttribute("x", "-12");
-    hitArea.setAttribute("y", "-48");
-    hitArea.setAttribute("width", "24");
-    hitArea.setAttribute("height", "49");
-    hitArea.setAttribute("fill", "transparent");
-    geomG.appendChild(hitArea);
-
-    // Haste torneada em balaústre côncavo (estilo luthieria clássica)
-    const neck = document.createElementNS(SVG_NS, "path");
-    neck.setAttribute("d", "M -3.2,0 C -2.8,-4.5 -1.6,-8.5 -2.2,-13.2 L 2.2,-13.2 C 1.6,-8.5 2.8,-4.5 3.2,0 Z");
-    neck.setAttribute("fill", "url(#pegHeadGrad)");
-    neck.setAttribute("stroke", "#080605");
-    neck.setAttribute("stroke-width", "0.75");
-    geomG.appendChild(neck);
-
-    const baseCollar = document.createElementNS(SVG_NS, "rect");
-    baseCollar.setAttribute("x", "-4.6");
-    baseCollar.setAttribute("y", "-3.2");
-    baseCollar.setAttribute("width", "9.2");
-    baseCollar.setAttribute("height", "3.2");
-    baseCollar.setAttribute("rx", "1.4");
-    baseCollar.setAttribute("fill", pegStyle.collar);
-    baseCollar.setAttribute("stroke", "#140d07");
-    baseCollar.setAttribute("stroke-width", "0.55");
-    geomG.appendChild(baseCollar);
-
-    const waistRing = document.createElementNS(SVG_NS, "ellipse");
-    waistRing.setAttribute("cx", "0");
-    waistRing.setAttribute("cy", "-12.6");
-    waistRing.setAttribute("rx", "4.0");
-    waistRing.setAttribute("ry", "1.6");
-    waistRing.setAttribute("fill", pegStyle.collar);
-    waistRing.setAttribute("stroke", "#140d07");
-    waistRing.setAttribute("stroke-width", "0.5");
-    geomG.appendChild(waistRing);
-
-    // Cabeça esculpida em tulipa / coroa barroca trilobada
-    const head = document.createElementNS(SVG_NS, "path");
-    head.setAttribute(
-      "d",
-      "M -2.6,-13.4 C -7.8,-15.2 -11.4,-19.8 -11.0,-26.8 C -10.8,-31.4 -12.6,-36.0 -9.6,-40.6 C -7.0,-44.4 -3.2,-44.2 0,-46.8 C 3.2,-44.2 7.0,-44.4 9.6,-40.6 C 12.6,-36.0 10.8,-31.4 11.0,-26.8 C 11.4,-19.8 7.8,-15.2 2.6,-13.4 Z"
-    );
-    head.setAttribute("fill", "url(#pegHeadGrad)");
-    head.setAttribute("stroke", pegStyle.trim);
-    head.setAttribute("stroke-width", "1.2");
-    geomG.appendChild(head);
-
-    const innerFrame = document.createElementNS(SVG_NS, "path");
-    innerFrame.setAttribute(
-      "d",
-      "M -1.8,-16.0 C -5.8,-17.5 -8.4,-21.4 -8.2,-27.0 C -8.0,-31.0 -9.4,-34.8 -7.2,-38.2 C -5.2,-41.0 -2.4,-41.2 0,-43.2 C 2.4,-41.2 5.2,-41.0 7.2,-38.2 C 9.4,-34.8 8.0,-31.0 8.2,-27.0 C 8.4,-21.4 5.8,-17.5 1.8,-16.0 Z"
-    );
-    innerFrame.setAttribute("fill", "rgba(8, 5, 4, 0.36)");
-    innerFrame.setAttribute("stroke", pegStyle.trim);
-    innerFrame.setAttribute("stroke-width", "0.7");
-    innerFrame.setAttribute("stroke-opacity", "0.62");
-    geomG.appendChild(innerFrame);
-
-    // Tríade de cravos de madrepérola (Sadaf) na coroa da cravelha
-    [
-      { x: 0, y: -42.8, r: 1.9, eye: 1.2 },
-      { x: -6.4, y: -39.4, r: 1.15, eye: 0.7 },
-      { x: 6.4, y: -39.4, r: 1.15, eye: 0.7 }
-    ].forEach(p => {
-      const pr = document.createElementNS(SVG_NS, "circle");
-      pr.setAttribute("cx", String(p.x));
-      pr.setAttribute("cy", String(p.y));
-      pr.setAttribute("r", String(p.r));
-      pr.setAttribute("fill", pegStyle.collar);
-      geomG.appendChild(pr);
-
-      const pd = document.createElementNS(SVG_NS, "circle");
-      pd.setAttribute("cx", String(p.x));
-      pd.setAttribute("cy", String(p.y));
-      pd.setAttribute("r", String(p.eye));
-      pd.setAttribute("fill", pegStyle.eye);
-      geomG.appendChild(pd);
-    });
-  } else {
-    // Modo Horizontal (cravelhas saindo para CIMA ou BAIXO)
-    const hitArea = document.createElementNS(SVG_NS, "rect");
-    hitArea.setAttribute("x", "-15");
-    hitArea.setAttribute("y", "-53");
-    hitArea.setAttribute("width", "30");
-    hitArea.setAttribute("height", "54");
-    hitArea.setAttribute("fill", "transparent");
-    geomG.appendChild(hitArea);
-
-    // Haste torneada em balaústre côncavo com duplo colar dourado
-    const neck = document.createElementNS(SVG_NS, "path");
-    neck.setAttribute("d", "M -3.6,0 C -3.0,-5.4 -1.8,-10.5 -2.5,-16.8 L 2.5,-16.8 C 1.8,-10.5 3.0,-5.4 3.6,0 Z");
-    neck.setAttribute("fill", "url(#pegHeadGrad)");
-    neck.setAttribute("stroke", "#080605");
-    neck.setAttribute("stroke-width", "0.8");
-    geomG.appendChild(neck);
-
-    const baseCollar = document.createElementNS(SVG_NS, "rect");
-    baseCollar.setAttribute("x", "-5.2");
-    baseCollar.setAttribute("y", "-3.6");
-    baseCollar.setAttribute("width", "10.4");
-    baseCollar.setAttribute("height", "3.7");
-    baseCollar.setAttribute("rx", "1.6");
-    baseCollar.setAttribute("fill", pegStyle.collar);
-    baseCollar.setAttribute("stroke", "#140d07");
-    baseCollar.setAttribute("stroke-width", "0.6");
-    geomG.appendChild(baseCollar);
-
-    const midBead = document.createElementNS(SVG_NS, "ellipse");
-    midBead.setAttribute("cx", "0");
-    midBead.setAttribute("cy", "-9.2");
-    midBead.setAttribute("rx", "3.2");
-    midBead.setAttribute("ry", "1.35");
-    midBead.setAttribute("fill", pegStyle.collar);
-    midBead.setAttribute("opacity", "0.88");
-    geomG.appendChild(midBead);
-
-    const waistCollar = document.createElementNS(SVG_NS, "ellipse");
-    waistCollar.setAttribute("cx", "0");
-    waistCollar.setAttribute("cy", "-16.2");
-    waistCollar.setAttribute("rx", "4.6");
-    waistCollar.setAttribute("ry", "1.8");
-    waistCollar.setAttribute("fill", pegStyle.collar);
-    waistCollar.setAttribute("stroke", "#140d07");
-    waistCollar.setAttribute("stroke-width", "0.55");
-    geomG.appendChild(waistCollar);
-
-    // Cabeça esculpida opulenta em flor-de-tulipa / coroa otomana trilobada
-    const head = document.createElementNS(SVG_NS, "path");
-    head.setAttribute(
-      "d",
-      "M -3.2,-17.0 C -9.6,-19.0 -14.2,-24.2 -13.6,-31.8 C -13.2,-37.2 -15.6,-42.2 -11.6,-47.0 C -8.2,-51.0 -3.8,-50.0 0,-53.2 C 3.8,-50.0 8.2,-51.0 11.6,-47.0 C 15.6,-42.2 13.2,-37.2 13.6,-31.8 C 14.2,-24.2 9.6,-19.0 3.2,-17.0 Z"
-    );
-    head.setAttribute("fill", "url(#pegHeadGrad)");
-    head.setAttribute("stroke", pegStyle.trim);
-    head.setAttribute("stroke-width", "1.3");
-    geomG.appendChild(head);
-
-    // Brilho lateral especular na madeira torneada
-    const sheen = document.createElementNS(SVG_NS, "path");
-    sheen.setAttribute("d", "M -10.2,-24.5 C -12.0,-30.5 -12.8,-39.5 -8.8,-44.8");
-    sheen.setAttribute("fill", "none");
-    sheen.setAttribute("stroke", "rgba(255, 248, 232, 0.26)");
-    sheen.setAttribute("stroke-width", "1.2");
-    sheen.setAttribute("stroke-linecap", "round");
-    geomG.appendChild(sheen);
-
-    // Moldura interna incrustada acompanhando os três lóbulos
-    const innerFrame = document.createElementNS(SVG_NS, "path");
-    innerFrame.setAttribute(
-      "d",
-      "M -2.2,-19.8 C -7.2,-21.4 -10.8,-25.6 -10.4,-32.0 C -10.0,-36.4 -11.8,-40.4 -8.8,-44.0 C -6.2,-47.0 -2.8,-46.8 0,-49.0 C 2.8,-46.8 6.2,-47.0 8.8,-44.0 C 11.8,-40.4 10.0,-36.4 10.4,-32.0 C 10.8,-25.6 7.2,-21.4 2.2,-19.8 Z"
-    );
-    innerFrame.setAttribute("fill", "rgba(8, 5, 4, 0.40)");
-    innerFrame.setAttribute("stroke", pegStyle.trim);
-    innerFrame.setAttribute("stroke-width", "0.8");
-    innerFrame.setAttribute("stroke-opacity", "0.66");
-    geomG.appendChild(innerFrame);
-
-    // Cravos laterais de madrepérola nos lóbulos da coroa + broche central
-    [-7.6, 7.6].forEach(lx => {
-      const sidePearl = document.createElementNS(SVG_NS, "circle");
-      sidePearl.setAttribute("cx", String(lx));
-      sidePearl.setAttribute("cy", "-44.8");
-      sidePearl.setAttribute("r", "1.35");
-      sidePearl.setAttribute("fill", pegStyle.collar);
-      geomG.appendChild(sidePearl);
-
-      const sideEye = document.createElementNS(SVG_NS, "circle");
-      sideEye.setAttribute("cx", String(lx));
-      sideEye.setAttribute("cy", "-44.8");
-      sideEye.setAttribute("r", "0.8");
-      sideEye.setAttribute("fill", pegStyle.eye);
-      geomG.appendChild(sideEye);
-    });
-
-    const pearlRing = document.createElementNS(SVG_NS, "circle");
-    pearlRing.setAttribute("cx", "0");
-    pearlRing.setAttribute("cy", "-47.2");
-    pearlRing.setAttribute("r", "2.4");
-    pearlRing.setAttribute("fill", pegStyle.collar);
-    geomG.appendChild(pearlRing);
-
-    const pearlDot = document.createElementNS(SVG_NS, "circle");
-    pearlDot.setAttribute("cx", "0");
-    pearlDot.setAttribute("cy", "-47.2");
-    pearlDot.setAttribute("r", "1.55");
-    pearlDot.setAttribute("fill", pegStyle.eye);
-    geomG.appendChild(pearlDot);
-  }
-
-  rootG.appendChild(geomG);
-
-  // Tipografia sempre reta e legível (fora da rotação da geometria)
-  const { ord, note } = parseCourseLabel(courseObj.label);
-  const labelG = document.createElementNS(SVG_NS, "g");
-  labelG.setAttribute("pointer-events", "none");
-
-  if (isHorizontalPeg) {
-    // Texto em linha única deslocado levemente para dentro (afastado do broche de madrepérola)
-    const tx = headX + (side === "LEFT" ? 2.6 : -2.6);
-    const ty = headY + 3.4;
-
-    const textEl = document.createElementNS(SVG_NS, "text");
-    textEl.setAttribute("x", String(tx));
-    textEl.setAttribute("y", String(ty));
-    textEl.setAttribute("text-anchor", "middle");
-    textEl.setAttribute("font-weight", "800");
-
-    if (ord) {
-      const tOrd = document.createElementNS(SVG_NS, "tspan");
-      tOrd.setAttribute("fill", pegStyle.collar);
-      tOrd.setAttribute("font-size", "7.4");
-      tOrd.textContent = `${ord} `;
-      textEl.appendChild(tOrd);
-    }
-
-    const tNote = document.createElementNS(SVG_NS, "tspan");
-    tNote.setAttribute("fill", "#f8f1e4");
-    tNote.setAttribute("font-size", "10.2");
-    tNote.textContent = note;
-    textEl.appendChild(tNote);
-
-    labelG.appendChild(textEl);
-  } else {
-    // Texto empilhado (ordinal em latão + cifra principal em marfim) afastado do broche
-    const yShift = side === "TOP" ? 2.4 : -2.2;
-
-    if (ord) {
-      const ordText = document.createElementNS(SVG_NS, "text");
-      ordText.setAttribute("x", String(headX));
-      ordText.setAttribute("y", String(headY - 3.6 + yShift));
-      ordText.setAttribute("text-anchor", "middle");
-      ordText.setAttribute("fill", pegStyle.collar);
-      ordText.setAttribute("font-size", "7.6");
-      ordText.setAttribute("font-weight", "800");
-      ordText.textContent = ord;
-      labelG.appendChild(ordText);
-    }
-
-    const noteText = document.createElementNS(SVG_NS, "text");
-    noteText.setAttribute("x", String(headX));
-    noteText.setAttribute("y", String(headY + 7.6 + yShift));
-    noteText.setAttribute("text-anchor", "middle");
-    noteText.setAttribute("fill", "#f8f1e4");
-    noteText.setAttribute("font-size", "11.4");
-    noteText.setAttribute("font-weight", "800");
-    noteText.textContent = note;
-    labelG.appendChild(noteText);
-  }
-
-  rootG.appendChild(labelG);
-
-  rootG.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    onPegClick();
-  });
-
-  parent.appendChild(rootG);
-  return { headX, headY };
-}
-
-/**
- * Desenha o cartucho clicável da ordem (usado quando o cabeçote Banjak está oculto).
- */
-function appendCourseCartouche(parent, cx, cy, label, opts) {
-  const { width, height, fontSize, isLight, courseObj, isEn, onClick } = opts;
-
-  const g = document.createElementNS(SVG_NS, "g");
-  g.setAttribute("class", "course-cartouche-btn");
-
-  const title = document.createElementNS(SVG_NS, "title");
-  title.textContent = isEn
-    ? `Click to hear ${courseObj.label} (${courseObj.freq_hz.toFixed(1)} Hz)`
-    : `Clique para ouvir ${courseObj.label} (${courseObj.freq_hz.toFixed(1)} Hz)`;
-  g.appendChild(title);
-
-  const bgFill = isLight ? "#fcfaf6" : "#181310";
-  const strokeCol = isLight ? "#8f5e1c" : "#c99a49";
-  const textFill = isLight ? "#2b1e14" : "#efe6d8";
-
-  const rect = document.createElementNS(SVG_NS, "rect");
-  rect.setAttribute("x", String(cx - width / 2));
-  rect.setAttribute("y", String(cy - height / 2));
-  rect.setAttribute("width", String(width));
-  rect.setAttribute("height", String(height));
-  rect.setAttribute("rx", "5.5");
-  rect.setAttribute("fill", bgFill);
-  rect.setAttribute("fill-opacity", "0.96");
-  rect.setAttribute("stroke", strokeCol);
-  rect.setAttribute("stroke-width", "1.2");
-  g.appendChild(rect);
-
-  const text = document.createElementNS(SVG_NS, "text");
-  text.setAttribute("x", String(cx));
-  text.setAttribute("y", String(cy + fontSize * 0.35));
-  text.setAttribute("text-anchor", "middle");
-  text.setAttribute("fill", textFill);
-  text.setAttribute("font-size", String(fontSize));
-  text.setAttribute("font-weight", "800");
-  text.setAttribute("pointer-events", "none");
-  text.textContent = label;
-  g.appendChild(text);
-
-  g.addEventListener("click", (ev) => {
-    ev.stopPropagation();
-    onClick();
-  });
-
-  parent.appendChild(g);
-}
-
-/**
- * Desenha o enrolamento helicoidal metálico da corda ao redor do pino dentro da câmara do Banjak.
- */
-function appendPegStringCoil(parent, cx, cy, isVert, isWoundBass) {
-  const coilColor = isWoundBass ? "#d69842" : "#dbe4f0";
-  const coilShadow = isWoundBass ? "#5c340b" : "#475569";
-
-  const g = document.createElementNS(SVG_NS, "g");
-  g.setAttribute("pointer-events", "none");
-
-  const sleeve = document.createElementNS(SVG_NS, "rect");
-  if (isVert) {
-    sleeve.setAttribute("x", String(cx - 5.2));
-    sleeve.setAttribute("y", String(cy - 2.6));
-    sleeve.setAttribute("width", "10.4");
-    sleeve.setAttribute("height", "5.2");
-  } else {
-    sleeve.setAttribute("x", String(cx - 2.6));
-    sleeve.setAttribute("y", String(cy - 5.2));
-    sleeve.setAttribute("width", "5.2");
-    sleeve.setAttribute("height", "10.4");
-  }
-  sleeve.setAttribute("rx", "1.5");
-  sleeve.setAttribute("fill", coilShadow);
-  sleeve.setAttribute("stroke", coilColor);
-  sleeve.setAttribute("stroke-width", "0.85");
-  g.appendChild(sleeve);
-
-  [-2.6, 0, 2.6].forEach((offset) => {
-    const ridge = document.createElementNS(SVG_NS, "line");
-    if (isVert) {
-      ridge.setAttribute("x1", String(cx + offset));
-      ridge.setAttribute("y1", String(cy - 2.4));
-      ridge.setAttribute("x2", String(cx + offset));
-      ridge.setAttribute("y2", String(cy + 2.4));
-    } else {
-      ridge.setAttribute("x1", String(cx - 2.4));
-      ridge.setAttribute("y1", String(cy + offset));
-      ridge.setAttribute("x2", String(cx + 2.4));
-      ridge.setAttribute("y2", String(cy + offset));
-    }
-    ridge.setAttribute("stroke", coilColor);
-    ridge.setAttribute("stroke-width", "1.1");
-    ridge.setAttribute("stroke-linecap", "round");
-    g.appendChild(ridge);
-  });
-
-  parent.appendChild(g);
 }
 
 /**
@@ -1535,7 +1066,7 @@ function appendNoteJewel(
   group.setAttribute("aria-label", a11yNoteLabel);
 
   group.addEventListener("click", (ev) => {
-    if (Date.now() - lastZahfaEndTs < 260) {
+    if (isRecentZahfaDrag(260)) {
       ev.preventDefault();
       ev.stopPropagation();
       return;
@@ -2015,7 +1546,7 @@ function renderFreeChromaticLayer(svg, ctx) {
       const fingerEst = qFromNut === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil(qFromNut / 2)));
 
       g.addEventListener("click", (ev) => {
-        if (Date.now() - lastZahfaEndTs < 260) {
+        if (isRecentZahfaDrag(260)) {
           ev.preventDefault();
           ev.stopPropagation();
           return;
@@ -2083,349 +1614,6 @@ function finalizeLivePitchLayer(svg, contextSnapshot) {
  * @param {{ onToggleRegion?: (regionId: string) => void, onPlayRegion?: (regionId: string) => void, onPivotAction?: (payload: any) => void, onPegPluck?: (courseObj: any) => void, playingRegionId?: string | null, highlightedRegionNodeKey?: string | null, activeShiftOverlay?: any }} [regionInteractions]
  * @returns {{ course: number, freq: number }[]}
  */
-
-/** @type {any} */
-let latestZahfaCtx = null;
-let lastZahfaEndTs = 0;
-
-/**
- * Converte evento de ponteiro (mouse/touch/stylus) para coordenadas internas do viewBox SVG.
- * @param {SVGSVGElement} svg
- * @param {PointerEvent} ev
- * @returns {{ x: number, y: number } | null}
- */
-function clientToSvgPoint(svg, ev) {
-  const ctm = svg.getScreenCTM?.();
-  if (ctm && typeof ctm.inverse === "function") {
-    const pt = svg.createSVGPoint();
-    pt.x = ev.clientX;
-    pt.y = ev.clientY;
-    const mapped = pt.matrixTransform(ctm.inverse());
-    return { x: mapped.x, y: mapped.y };
-  }
-  const rect = svg.getBoundingClientRect();
-  const vb = svg.viewBox?.baseVal;
-  if (!rect.width || !rect.height || !vb || !vb.width || !vb.height) return null;
-  return {
-    x: vb.x + ((ev.clientX - rect.left) / rect.width) * vb.width,
-    y: vb.y + ((ev.clientY - rect.top) / rect.height) * vb.height
-  };
-}
-
-/**
- * Formata nota 24-TET + desvio em cents para a cápsula ao vivo do Glissando (Zahfa).
- * @param {number} openAbsQ
- * @param {number} qCont
- */
-function formatZahfaPitchLabel(openAbsQ, qCont) {
-  const absCont = openAbsQ + qCont;
-  const nearestAbsQ = Math.round(absCont);
-  const centsOff = Math.round((absCont - nearestAbsQ) * 50);
-  const pcq = ((nearestAbsQ % 24) + 24) % 24;
-  const pc = PITCH_CLASSES_24[pcq] || PITCH_CLASSES_24[0];
-  const signed = centsOff === 0 ? "0¢" : (centsOff > 0 ? `+${centsOff}¢` : `${centsOff}¢`);
-  return {
-    name: pc.flat,
-    isMicro: Boolean(pc.micro),
-    centsText: signed
-  };
-}
-
-/**
- * Liga o controlador de Glissando / Slide contínuo (Zahfa) uma única vez ao SVG do braço.
- * Clique curto (< 8 px): comportamento normal de seleção/palhetada.
- * Pressionar e arrastar ao longo da corda (>= 8 px): glissando contínuo sem re-palhetar.
- *
- * @param {SVGSVGElement} svg
- */
-function bindZahfaSlideController(svg) {
-  if (!svg || svg.dataset.zahfaBound === "1") return;
-  svg.dataset.zahfaBound = "1";
-
-  /**
-   * @type {{
-   *   pointerId: number,
-   *   courseObj: any,
-   *   startAxis: number,
-   *   startPerp: number,
-   *   startQ: number,
-   *   startLabel: string,
-   *   active: boolean,
-   *   voice: { updateFreq: (f: number) => void, setVibrato?: (d: number, r?: number) => void, stop: () => void } | null,
-   *   ctx: any,
-   *   lastEmitTs: number,
-   *   wavePhase: number
-   * } | null}
-   */
-  let drag = null;
-
-  const removeSlideLayer = () => {
-    svg.querySelector("#zahfa-slide-layer")?.remove();
-    svg.classList.remove("is-zahfa-sliding");
-    svg.querySelectorAll(".oud-course-string.is-sliding").forEach(el => el.classList.remove("is-sliding"));
-  };
-
-  /** @param {Record<string, any>} detail */
-  const emitZahfaLive = (detail) => {
-    if (typeof window === "undefined" || typeof CustomEvent === "undefined") return;
-    try {
-      window.dispatchEvent(new CustomEvent("oud:zahfa-live", { detail }));
-    } catch {
-      // Ignora em ambientes sem DOM completo
-    }
-  };
-
-  /**
-   * @param {number} x1
-   * @param {number} y1
-   * @param {number} x2
-   * @param {number} y2
-   * @param {number} ampPx
-   * @param {number} phase
-   * @param {boolean} isVert
-   */
-  const buildHazzaWavePath = (x1, y1, x2, y2, ampPx, phase, isVert) => {
-    const dist = Math.hypot(x2 - x1, y2 - y1);
-    const span = Math.max(dist, 54);
-    const sx = dist < 12 ? (isVert ? x2 : x2 - 28) : x1;
-    const sy = dist < 12 ? (isVert ? y2 - 28 : y2) : y1;
-    const ex = dist < 12 ? (isVert ? x2 : x2 + 28) : x2;
-    const ey = dist < 12 ? (isVert ? y2 + 28 : y2) : y2;
-
-    const steps = 24;
-    const cycles = Math.max(2.5, Math.min(7, span / 26));
-    const parts = [];
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const bx = sx + (ex - sx) * t;
-      const by = sy + (ey - sy) * t;
-      const env = Math.sin(t * Math.PI);
-      const wave = Math.sin(t * cycles * Math.PI * 2 + phase) * ampPx * env;
-      const px = isVert ? bx + wave : bx;
-      const py = isVert ? by : by + wave;
-      parts.push(`${i === 0 ? "M" : "L"} ${px.toFixed(1)},${py.toFixed(1)}`);
-    }
-    return parts.join(" ");
-  };
-
-  /**
-   * @param {any} d
-   * @param {number} qCurr
-   * @param {{ snapped: boolean, vibDepth: number }} fx
-   */
-  const renderSlideOverlay = (d, qCurr, fx) => {
-    const { isVert, isLeftHanded, nutCoord, neckLengthPx, getCoursePerpAtQ, coursePositions } = d.ctx;
-    const resolvePerp = (/** @type {number} */ qv) =>
-      typeof getCoursePerpAtQ === "function"
-        ? (getCoursePerpAtQ(d.courseObj.course, qv) ?? coursePositions.get(d.courseObj.course))
-        : coursePositions.get(d.courseObj.course);
-
-    const a1 = getPhysicalX(d.startQ, nutCoord, neckLengthPx, isVert ? false : isLeftHanded);
-    const a2 = getPhysicalX(qCurr, nutCoord, neckLengthPx, isVert ? false : isLeftHanded);
-    const p1 = resolvePerp(d.startQ);
-    const p2 = resolvePerp(qCurr);
-    if (p1 === undefined || p2 === undefined) return;
-
-    const x1 = isVert ? p1 : a1;
-    const y1 = isVert ? a1 : p1;
-    const x2 = isVert ? p2 : a2;
-    const y2 = isVert ? a2 : p2;
-
-    const openAbsQ = Number.isFinite(d.courseObj.abs_q) ? d.courseObj.abs_q : 0;
-    const info = formatZahfaPitchLabel(openAbsQ, qCurr);
-    const hasHazza = fx.vibDepth >= 2.0;
-    const strokeCol = hasHazza
-      ? "#d8b4f8"
-      : (fx.snapped ? "#5cd69a" : (info.isMicro ? "#c49be0" : "#e2b963"));
-
-    let layer = svg.querySelector("#zahfa-slide-layer");
-    if (!layer) {
-      layer = document.createElementNS(SVG_NS, "g");
-      layer.setAttribute("id", "zahfa-slide-layer");
-      layer.setAttribute("pointer-events", "none");
-      svg.appendChild(layer);
-    }
-
-    const snapTag = fx.snapped ? " · Maqam" : "";
-    const hazzaTag = hasHazza ? ` · ~±${Math.round(fx.vibDepth)}¢` : "";
-    const pillText = `${d.startLabel} → ${info.name} (${info.centsText})${snapTag}${hazzaTag}`;
-    const pillW = Math.max(108, pillText.length * 6.45 + 22);
-    const maxW = isVert ? 460 : 1120;
-    const maxH = isVert ? 1085 : 430;
-    const pillX = Math.max(pillW / 2 + 8, Math.min(maxW - pillW / 2 - 8, x2));
-    const pillY = Math.max(22, Math.min(maxH - 22, y2 - 28));
-
-    const waveAmp = hasHazza ? Math.min(7.5, 1.8 + fx.vibDepth * 0.20) : 0;
-    const waveHtml = hasHazza
-      ? `<path data-hazza="1" d="${buildHazzaWavePath(x1, y1, x2, y2, waveAmp, d.wavePhase, isVert)}" fill="none" stroke="${strokeCol}" stroke-width="2.4" stroke-linecap="round" opacity="0.96" />`
-      : `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${strokeCol}" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="4,2" opacity="0.95" />`;
-
-    const snapHalo = fx.snapped
-      ? `<circle data-zahfa-snap="1" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="21" fill="none" stroke="#5cd69a" stroke-width="1.6" stroke-dasharray="3,2.5" opacity="0.88" />`
-      : "";
-
-    layer.innerHTML = `
-      <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
-        stroke="${strokeCol}" stroke-width="6.5" stroke-linecap="round" opacity="0.24" />
-      ${waveHtml}
-      <circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="5.5" fill="${strokeCol}" opacity="0.72" />
-      ${snapHalo}
-      <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="${hasHazza ? "18" : "16"}" fill="${info.isMicro || hasHazza ? "rgba(196,155,224,0.22)" : "rgba(226,185,99,0.22)"}" stroke="${strokeCol}" stroke-width="2" />
-      <circle cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="7.5" fill="${strokeCol}" stroke="#ffffff" stroke-width="1.8" />
-      <rect x="${(pillX - pillW / 2).toFixed(1)}" y="${(pillY - 12).toFixed(1)}" width="${pillW.toFixed(1)}" height="23" rx="11.5"
-        fill="rgba(16, 12, 10, 0.93)" stroke="${strokeCol}" stroke-width="1.35" />
-      <text x="${pillX.toFixed(1)}" y="${(pillY + 3.5).toFixed(1)}" text-anchor="middle" fill="#fff8eb"
-        font-size="10.6" font-weight="800" font-family="system-ui, -apple-system, sans-serif">${pillText}</text>
-    `;
-  };
-
-  svg.addEventListener("pointerdown", (ev) => {
-    if (ev.button !== 0 && ev.pointerType === "mouse") return;
-    const ctx = latestZahfaCtx;
-    if (!ctx || !ctx.tuning || !Array.isArray(ctx.tuning.courses)) return;
-
-    const targetEl = /** @type {Element | null} */ (ev.target instanceof Element ? ev.target : null);
-    if (targetEl?.closest(".peg-node, .region-play-btn, .shift-pivot-btn, .rosette-group")) return;
-
-    const pt = clientToSvgPoint(svg, ev);
-    if (!pt) return;
-
-    const { isVert, isLeftHanded, nutCoord, neckLengthPx, coursePositions, getCoursePerpAtQ } = ctx;
-    const axisCoord = isVert ? pt.y : pt.x;
-    const perpCoord = isVert ? pt.x : pt.y;
-    const dir = (!isVert && isLeftHanded) ? -1 : 1;
-    const distFromNut = (axisCoord - nutCoord) * dir;
-    if (distFromNut < -44 || distFromNut > neckLengthPx + 18) return;
-
-    const startQ = distFromNut <= 0 ? 0 : getQFromPhysicalX(axisCoord, nutCoord, neckLengthPx, isVert ? false : isLeftHanded);
-
-    let bestCourse = null;
-    let bestDist = Infinity;
-    ctx.tuning.courses.forEach((/** @type {any} */ cObj) => {
-      const cPerp = typeof getCoursePerpAtQ === "function"
-        ? getCoursePerpAtQ(cObj.course, startQ)
-        : coursePositions.get(cObj.course);
-      if (cPerp === undefined) return;
-      const d = Math.abs(perpCoord - cPerp);
-      if (d < bestDist) {
-        bestDist = d;
-        bestCourse = cObj;
-      }
-    });
-
-    if (!bestCourse || bestDist > 26) return;
-
-    const openAbsQ = Number.isFinite(bestCourse.abs_q) ? bestCourse.abs_q : 0;
-    const startInfo = formatZahfaPitchLabel(openAbsQ, startQ);
-
-    drag = {
-      pointerId: ev.pointerId,
-      courseObj: bestCourse,
-      startAxis: axisCoord,
-      startPerp: perpCoord,
-      startQ,
-      startLabel: startInfo.name,
-      active: false,
-      voice: null,
-      ctx,
-      lastEmitTs: 0,
-      wavePhase: 0
-    };
-  });
-
-  svg.addEventListener("pointermove", (ev) => {
-    if (!drag || ev.pointerId !== drag.pointerId) return;
-    const pt = clientToSvgPoint(svg, ev);
-    if (!pt) return;
-
-    const { isVert, isLeftHanded, nutCoord, neckLengthPx, activeIntervals, effectiveRootQ, zahfaSnapEnabled } = drag.ctx;
-    const axisCoord = isVert ? pt.y : pt.x;
-    const perpCoord = isVert ? pt.x : pt.y;
-    const axisDelta = Math.abs(axisCoord - drag.startAxis);
-    const perpDelta = Math.abs(perpCoord - drag.startPerp);
-
-    if (!drag.active) {
-      if (axisDelta < 8 && perpDelta < 10) return;
-      drag.active = true;
-      svg.classList.add("is-zahfa-sliding");
-      try {
-        svg.setPointerCapture(ev.pointerId);
-      } catch {
-        // Ignora
-      }
-      svg.querySelectorAll(`.oud-course-string[data-course="${drag.courseObj.course}"]`)
-        .forEach(el => el.classList.add("is-sliding"));
-
-      const startFreq = drag.courseObj.freq_hz * Math.pow(2, drag.startQ / 24);
-      drag.voice = startStringSlide(startFreq, 0.44);
-    }
-
-    const openAbsQ = Number.isFinite(drag.courseObj.abs_q) ? drag.courseObj.abs_q : 0;
-    const qRaw = getQFromPhysicalX(axisCoord, nutCoord, neckLengthPx, isVert ? false : isLeftHanded);
-
-    const snapRes = zahfaSnapEnabled
-      ? applyZahfaMagneticSnap(qRaw, openAbsQ, activeIntervals || [], effectiveRootQ || 0, 0.72)
-      : { q: qRaw, snapped: false, targetQ: null, pullAmount: 0, inScale: false };
-    const qCurr = snapRes.q;
-
-    const vibDepth = perpDelta > 6 ? Math.min(28, (perpDelta - 6) * 1.15) : 0;
-    const vibRate = 5.0 + Math.min(1.6, Math.max(0, perpDelta - 6) * 0.055);
-    if (vibDepth > 0) drag.wavePhase += 0.55;
-
-    const currFreq = drag.courseObj.freq_hz * Math.pow(2, qCurr / 24);
-    drag.voice?.updateFreq(currFreq);
-    drag.voice?.setVibrato?.(vibDepth, vibRate);
-    renderSlideOverlay(drag, qCurr, { snapped: snapRes.snapped, vibDepth });
-
-    const nowTs = Date.now();
-    if (nowTs - drag.lastEmitTs >= 55) {
-      drag.lastEmitTs = nowTs;
-      const absCont = openAbsQ + qCurr;
-      const nearestAbsQ = Math.round(absCont);
-      const centsOff = Math.round((absCont - nearestAbsQ) * 50);
-      const pcq = ((nearestAbsQ % 24) + 24) % 24;
-      const pc = PITCH_CLASSES_24[pcq] || PITCH_CLASSES_24[0];
-      emitZahfaLive({
-        active: true,
-        source: "ZAHFA",
-        freqHz: currFreq,
-        absQ: nearestAbsQ,
-        continuousAbsQ: absCont,
-        pitchClassQ: pcq,
-        centsOff,
-        noteName: pc.flat,
-        arabicName: pc.arabic,
-        isMicro: Boolean(pc.micro),
-        inScale: snapRes.inScale || snapRes.snapped,
-        snapped: snapRes.snapped,
-        vibratoCents: Math.round(vibDepth),
-        status: Math.abs(centsOff) <= 8 ? "IN_TUNE" : "CLOSE",
-        course: drag.courseObj.course,
-        qFromNut: qCurr
-      });
-    }
-  });
-
-  const finishDrag = (/** @type {PointerEvent} */ ev) => {
-    if (!drag || ev.pointerId !== drag.pointerId) return;
-    const wasActive = drag.active;
-    if (drag.voice) drag.voice.stop();
-    try {
-      if (svg.hasPointerCapture?.(ev.pointerId)) svg.releasePointerCapture(ev.pointerId);
-    } catch {
-      // Ignora
-    }
-    drag = null;
-    if (wasActive) {
-      lastZahfaEndTs = Date.now();
-      emitZahfaLive({ active: false, source: "ZAHFA" });
-      window.setTimeout(removeSlideLayer, 140);
-    }
-  };
-
-  svg.addEventListener("pointerup", finishDrag);
-  svg.addEventListener("pointercancel", finishDrag);
-}
 
 export function renderOudNeckSVG(
   state,
@@ -2670,75 +1858,19 @@ export function renderOudNeckSVG(
     const pegRowsRight = pegRowsLeft.map(y => y - 5);
 
     if (showPegbox) {
-      const pegboxG = document.createElementNS(SVG_NS, "g");
-      pegboxG.setAttribute("class", "oud-pegbox-group");
-
-      const midY = (nutY + shoulderY) / 2;
-      const bodyPath = document.createElementNS(SVG_NS, "path");
-      bodyPath.setAttribute(
-        "d",
-        `M ${nutLeftX.toFixed(1)},${nutY} C ${(nutLeftX + 9).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX - 4).toFixed(1)},${(midY - 12).toFixed(1)} ${shoulderLeftX.toFixed(1)},${shoulderY} C ${(shoulderLeftX - 4).toFixed(1)},${capPeakY} ${(shoulderLeftX + 26).toFixed(1)},${capPeakY} ${(centerX - 18).toFixed(1)},${capDipY} Q ${centerX.toFixed(1)},${(capDipY + 4).toFixed(1)} ${(centerX + 18).toFixed(1)},${capDipY} C ${(shoulderRightX - 26).toFixed(1)},${capPeakY} ${(shoulderRightX + 4).toFixed(1)},${capPeakY} ${shoulderRightX.toFixed(1)},${shoulderY} C ${(shoulderRightX + 4).toFixed(1)},${(midY - 12).toFixed(1)} ${(nutRightX - 9).toFixed(1)},${(nutY - 34).toFixed(1)} ${nutRightX.toFixed(1)},${nutY} Z`
-      );
-      bodyPath.setAttribute("fill", "url(#pegboxWoodGrad)");
-      bodyPath.setAttribute("stroke", pegStyle.trim);
-      bodyPath.setAttribute("stroke-width", "1.9");
-      pegboxG.appendChild(bodyPath);
-
-      // Filetes curvos de madrepérola acompanhando as bochechas em S
-      [
-        `M ${(nutLeftX + 4.8).toFixed(1)},${nutY - 2} C ${(nutLeftX + 13).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX + 1).toFixed(1)},${(midY - 12).toFixed(1)} ${(shoulderLeftX + 5.2).toFixed(1)},${shoulderY}`,
-        `M ${(nutRightX - 4.8).toFixed(1)},${nutY - 2} C ${(nutRightX - 13).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderRightX - 1).toFixed(1)},${(midY - 12).toFixed(1)} ${(shoulderRightX - 5.2).toFixed(1)},${shoulderY}`
-      ].forEach(dStr => {
-        const pLine = document.createElementNS(SVG_NS, "path");
-        pLine.setAttribute("d", dStr);
-        pLine.setAttribute("fill", "none");
-        pLine.setAttribute("stroke", pegStyle.purfling);
-        pLine.setAttribute("stroke-width", "1.4");
-        pLine.setAttribute("stroke-dasharray", "6,3,1.8,3");
-        pLine.setAttribute("opacity", pegStyle.purflingOpacity);
-        pegboxG.appendChild(pLine);
+      renderVerticalPegboxBody(svg, {
+        traditionKey,
+        pegStyle,
+        nutY,
+        nutLeftX,
+        nutRightX,
+        shoulderY,
+        shoulderLeftX,
+        shoulderRightX,
+        capPeakY,
+        capDipY,
+        centerX
       });
-
-      // Câmara interna esculpida com arcos orgânicos
-      const chamberPath = document.createElementNS(SVG_NS, "path");
-      chamberPath.setAttribute(
-        "d",
-        `M ${(nutLeftX + 11.5).toFixed(1)},${nutY - 2} C ${(nutLeftX + 18).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX + 8).toFixed(1)},${(midY - 10).toFixed(1)} ${(shoulderLeftX + 12.5).toFixed(1)},${shoulderY + 5} Q ${centerX.toFixed(1)},${shoulderY + 12} ${(shoulderRightX - 12.5).toFixed(1)},${shoulderY + 5} C ${(shoulderRightX - 8).toFixed(1)},${(midY - 10).toFixed(1)} ${(nutRightX - 18).toFixed(1)},${(nutY - 34).toFixed(1)} ${(nutRightX - 11.5).toFixed(1)},${nutY - 2} Z`
-      );
-      chamberPath.setAttribute("fill", "url(#pegChamberGrad)");
-      chamberPath.setAttribute("stroke", "rgba(212, 168, 79, 0.42)");
-      chamberPath.setAttribute("stroke-width", "1.05");
-      pegboxG.appendChild(chamberPath);
-
-      const depthShade = document.createElementNS(SVG_NS, "rect");
-      depthShade.setAttribute("x", String((nutLeftX + 12).toFixed(1)));
-      depthShade.setAttribute("y", String(nutY - 14));
-      depthShade.setAttribute("width", String(((nutRightX - nutLeftX) - 24).toFixed(1)));
-      depthShade.setAttribute("height", "12");
-      depthShade.setAttribute("fill", "rgba(0, 0, 0, 0.42)");
-      pegboxG.appendChild(depthShade);
-
-      // Ornamento incrustado na barra superior em lira (estrelinha + dois cravos nas volutas)
-      const jewelY = capDipY + 6.5;
-      const star = document.createElementNS(SVG_NS, "polygon");
-      star.setAttribute("points", createOctagramStarPath(centerX, jewelY, 5.2, 2.7));
-      star.setAttribute("fill", "rgba(212, 168, 79, 0.34)");
-      star.setAttribute("stroke", pegStyle.trim);
-      star.setAttribute("stroke-width", "0.9");
-      pegboxG.appendChild(star);
-
-      [shoulderLeftX + 12, shoulderRightX - 12].forEach(vx => {
-        const dot = document.createElementNS(SVG_NS, "circle");
-        dot.setAttribute("cx", String(vx.toFixed(1)));
-        dot.setAttribute("cy", String((capPeakY + 9).toFixed(1)));
-        dot.setAttribute("r", "2.1");
-        dot.setAttribute("fill", pegStyle.eye);
-        dot.setAttribute("stroke", pegStyle.trim);
-        dot.setAttribute("stroke-width", "0.75");
-        pegboxG.appendChild(dot);
-      });
-
-      svg.appendChild(pegboxG);
     }
 
     const openZoneRect = document.createElementNS(SVG_NS, "rect");
@@ -2963,6 +2095,7 @@ export function renderOudNeckSVG(
           baseX: pegCheekX,
           baseY: pegY,
           side: pegSide,
+          traditionKey,
           pegStyle,
           courseObj: cObj,
           isEn,
@@ -3140,7 +2273,7 @@ export function renderOudNeckSVG(
 
     renderHandShiftOverlay(svg, state, activeShift, coordLookup, nutY, neckLengthPx, leftX, rightX, true, isLight);
 
-    latestZahfaCtx = {
+    updateZahfaContext({
       isVert: true,
       isLeftHanded: state.leftHanded,
       tuning,
@@ -3151,7 +2284,7 @@ export function renderOudNeckSVG(
       activeIntervals: activeStruct.intervals,
       effectiveRootQ,
       zahfaSnapEnabled: /** @type {any} */ (state).zahfaSnap !== false
-    };
+    });
     bindZahfaSlideController(svg);
 
     finalizeLivePitchLayer(svg, {
@@ -3279,79 +2412,20 @@ export function renderOudNeckSVG(
   };
 
   if (showPegbox) {
-    const pegboxG = document.createElementNS(SVG_NS, "g");
-    pegboxG.setAttribute("class", "oud-pegbox-group");
-
-    const midX = (nutX + shoulderX) / 2;
-    // Silhueta opulenta em lira: curvas S nas bochechas + duas volutas + vale côncavo no topo
-    const bodyPath = document.createElementNS(SVG_NS, "path");
-    bodyPath.setAttribute(
-      "d",
-      `M ${nutX},${nutTopY.toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 10).toFixed(1)} ${(midX + awayDir * 18).toFixed(1)},${(shoulderTopY - 4).toFixed(1)} ${shoulderX.toFixed(1)},${shoulderTopY.toFixed(1)} C ${capPeakX.toFixed(1)},${(shoulderTopY - 5).toFixed(1)} ${capPeakX.toFixed(1)},${(shoulderTopY + 32).toFixed(1)} ${capDipX.toFixed(1)},${(centerY - 22).toFixed(1)} Q ${(capDipX - awayDir * 5).toFixed(1)},${centerY.toFixed(1)} ${capDipX.toFixed(1)},${(centerY + 22).toFixed(1)} C ${capPeakX.toFixed(1)},${(shoulderBotY - 32).toFixed(1)} ${capPeakX.toFixed(1)},${(shoulderBotY + 5).toFixed(1)} ${shoulderX.toFixed(1)},${shoulderBotY.toFixed(1)} C ${(midX + awayDir * 18).toFixed(1)},${(shoulderBotY + 4).toFixed(1)} ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 10).toFixed(1)} ${nutX},${nutBotY.toFixed(1)} Z`
-    );
-    bodyPath.setAttribute("fill", "url(#pegboxWoodGrad)");
-    bodyPath.setAttribute("stroke", pegStyle.trim);
-    bodyPath.setAttribute("stroke-width", "2.0");
-    pegboxG.appendChild(bodyPath);
-
-    // Filete curvo de madrepérola (Sadaf) acompanhando a curva S das bochechas
-    [
-      `M ${nutX + awayDir * 2},${(nutTopY + 5.2).toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 15).toFixed(1)} ${(midX + awayDir * 18).toFixed(1)},${(shoulderTopY + 1.5).toFixed(1)} ${(shoulderX - awayDir * 1).toFixed(1)},${(shoulderTopY + 5.5).toFixed(1)}`,
-      `M ${nutX + awayDir * 2},${(nutBotY - 5.2).toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 15).toFixed(1)} ${(midX + awayDir * 18).toFixed(1)},${(shoulderBotY - 1.5).toFixed(1)} ${(shoulderX - awayDir * 1).toFixed(1)},${(shoulderBotY - 5.5).toFixed(1)}`
-    ].forEach(dStr => {
-      const pLine = document.createElementNS(SVG_NS, "path");
-      pLine.setAttribute("d", dStr);
-      pLine.setAttribute("fill", "none");
-      pLine.setAttribute("stroke", pegStyle.purfling);
-      pLine.setAttribute("stroke-width", "1.5");
-      pLine.setAttribute("stroke-dasharray", "7,3.5,1.8,3.5");
-      pLine.setAttribute("opacity", pegStyle.purflingOpacity);
-      pegboxG.appendChild(pLine);
+    renderHorizontalPegboxBody(svg, {
+      traditionKey,
+      pegStyle,
+      nutX,
+      nutTopY,
+      nutBotY,
+      shoulderX,
+      shoulderTopY,
+      shoulderBotY,
+      capPeakX,
+      capDipX,
+      centerY,
+      awayDir
     });
-
-    // Câmara interna vazada com bordas curvilíneas e arco côncavo acolhedor
-    const chamberFarX = shoulderX - awayDir * 8;
-    const chamberPath = document.createElementNS(SVG_NS, "path");
-    chamberPath.setAttribute(
-      "d",
-      `M ${nutX + awayDir * 2},${(nutTopY + 12).toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 20).toFixed(1)} ${(midX + awayDir * 16).toFixed(1)},${(shoulderTopY + 9).toFixed(1)} ${chamberFarX.toFixed(1)},${(shoulderTopY + 13).toFixed(1)} Q ${(chamberFarX - awayDir * 8).toFixed(1)},${centerY.toFixed(1)} ${chamberFarX.toFixed(1)},${(shoulderBotY - 13).toFixed(1)} C ${(midX + awayDir * 16).toFixed(1)},${(shoulderBotY - 9).toFixed(1)} ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 20).toFixed(1)} ${nutX + awayDir * 2},${(nutBotY - 12).toFixed(1)} Z`
-    );
-    chamberPath.setAttribute("fill", "url(#pegChamberGrad)");
-    chamberPath.setAttribute("stroke", "rgba(212, 168, 79, 0.42)");
-    chamberPath.setAttribute("stroke-width", "1.1");
-    pegboxG.appendChild(chamberPath);
-
-    // Sombra sutil logo atrás da pestana sugerindo a dobra inclinada do Banjak
-    const depthShadeX = awayDir < 0 ? nutX - 16 : nutX + 2;
-    const depthShade = document.createElementNS(SVG_NS, "rect");
-    depthShade.setAttribute("x", String(depthShadeX));
-    depthShade.setAttribute("y", String((nutTopY + 12).toFixed(1)));
-    depthShade.setAttribute("width", "14");
-    depthShade.setAttribute("height", String(((nutBotY - nutTopY) - 24).toFixed(1)));
-    depthShade.setAttribute("fill", "rgba(0, 0, 0, 0.44)");
-    pegboxG.appendChild(depthShade);
-
-    // Medalhão octagrama discreto na barra em lira + 2 cravos de madrepérola nas volutas
-    const medX = capDipX - awayDir * 8;
-    const star = document.createElementNS(SVG_NS, "polygon");
-    star.setAttribute("points", createOctagramStarPath(medX, centerY, 6.2, 3.2));
-    star.setAttribute("fill", "rgba(212, 168, 79, 0.34)");
-    star.setAttribute("stroke", pegStyle.trim);
-    star.setAttribute("stroke-width", "0.95");
-    pegboxG.appendChild(star);
-
-    [shoulderTopY + 14, shoulderBotY - 14].forEach(vy => {
-      const vDot = document.createElementNS(SVG_NS, "circle");
-      vDot.setAttribute("cx", String((capPeakX - awayDir * 11).toFixed(1)));
-      vDot.setAttribute("cy", String(vy.toFixed(1)));
-      vDot.setAttribute("r", "2.4");
-      vDot.setAttribute("fill", pegStyle.eye);
-      vDot.setAttribute("stroke", pegStyle.trim);
-      vDot.setAttribute("stroke-width", "0.85");
-      pegboxG.appendChild(vDot);
-    });
-
-    svg.appendChild(pegboxG);
   }
 
   const openZoneRect = document.createElementNS(SVG_NS, "rect");
@@ -3575,6 +2649,7 @@ export function renderOudNeckSVG(
         baseX: pegX,
         baseY: pegCheekY,
         side: pegSide,
+        traditionKey,
         pegStyle,
         courseObj: cObj,
         isEn,
@@ -3752,7 +2827,7 @@ export function renderOudNeckSVG(
 
   renderHandShiftOverlay(svg, state, activeShift, coordLookup, nutX, neckLengthPx, bodyTopY, bodyBotY, false, isLight);
 
-  latestZahfaCtx = {
+  updateZahfaContext({
     isVert: false,
     isLeftHanded: state.leftHanded,
     tuning,
@@ -3763,7 +2838,7 @@ export function renderOudNeckSVG(
     activeIntervals: activeStruct.intervals,
     effectiveRootQ,
     zahfaSnapEnabled: /** @type {any} */ (state).zahfaSnap !== false
-  };
+  });
   bindZahfaSlideController(svg);
 
   finalizeLivePitchLayer(svg, {

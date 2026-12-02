@@ -301,6 +301,35 @@ try {
       snapBtn?.click();
       r.zahfaSlideWorks = zahfaOverlaySeen && hazzaWaveSeen && staffZahfaSeen && meloHasCurveAfterZahfa && Boolean(snapInit && snapOff);
 
+            // 6D. Etapa 2: Banjak + Cravelhas mudam silhueta/escola entre Damasco, Cairo e Istambul
+      const tradSelect = Array.from(document.querySelectorAll("select")).find(
+        (s) => Array.from(s.options).some((o) => o.value === "cairo")
+      );
+      const setSchool = async (key) => {
+        if (tradSelect) {
+          tradSelect.value = key;
+          tradSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        } else {
+          document.querySelector('[data-tradition="' + key + '"]')?.click();
+        }
+        await new Promise((t) => setTimeout(t, 110));
+      };
+      const origSchool = tradSelect?.value || "damascus";
+      const schoolPaths = new Set();
+      const schoolKeysSeen = [];
+      for (const sk of ["damascus", "cairo", "istanbul"]) {
+        await setSchool(sk);
+        const pb = document.querySelector("#oud-neck .oud-pegbox-group");
+        const bd = pb?.querySelector(".oud-banjak-body")?.getAttribute("d") || "";
+        const pegAttr = document.querySelector("#oud-neck .peg-node")?.getAttribute("data-peg-school") || "";
+        if (pb?.getAttribute("data-banjak-school") === sk && pegAttr === sk && bd.length > 40) {
+          schoolKeysSeen.push(sk);
+          schoolPaths.add(bd);
+        }
+      }
+      await setSchool(origSchool);
+      r.banjakSchoolsDistinct = schoolKeysSeen.length === 3 && schoolPaths.size === 3;
+
             // 7. Troca de idioma PT -> EN -> PT
       document.getElementById("btn-lang")?.click();
       await new Promise((t) => setTimeout(t, 180));
@@ -432,6 +461,12 @@ try {
     pass("Etapa 1: Zahfa magnético, Vibrato (Hazza) com onda senoidal, Pauta ao vivo e Melógrafo verificados");
   } else {
     fail("Glissando (Zahfa) não renderizou overlay ao arrastar sobre o braço");
+  }
+
+    if (data.banjakSchoolsDistinct) {
+    pass("Etapa 2: Banjak e cravelhas distintos nas 3 escolas de luthieria (Damasco, Cairo e Istambul)");
+  } else {
+    fail("Etapa 2: Banjak/cravelhas não diferenciaram as 3 escolas de luthieria no SVG");
   }
 
     if (data.taperedNeckWorks) {
