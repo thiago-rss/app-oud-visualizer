@@ -49,6 +49,7 @@ import { buildMicrotonalMidiBytes, buildMidiEventsFromEntity, downloadMidiFile }
 import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlExporter.js";
 import { createStudyCoachController } from "./studyCoachView.js";
 import { createMelographController } from "./melographView.js";
+import { updateStaffZahfaLive } from "./staffRenderer.js";
 import { createLiveNeckFxController } from "./liveNeckFx.js";
 import { exportPlateAsPng, exportPlateAsSvg } from "../core/plateExporter.js";
 import { loadSnapshots, saveSnapshot, deleteSnapshot, buildFullBackupJson, importFullBackupJson } from "../core/sessionSnapshots.js";
@@ -1592,6 +1593,17 @@ export function initStringAtlasBridge(deps) {
     }
   });
 
+  if (typeof window !== "undefined" && !/** @type {any} */ (window).__oudZahfaLiveBridgeBound) {
+    /** @type {any} */ (window).__oudZahfaLiveBridgeBound = true;
+    window.addEventListener("oud:zahfa-live", (ev) => {
+      const detail = /** @type {CustomEvent} */ (ev)?.detail;
+      updateStaffZahfaLive(detail);
+      if (detail?.active) {
+        meloCtrl?.onLiveDetection?.(detail);
+      }
+    });
+  }
+
   coachCtrl = createStudyCoachController({
     getState: deps.getState,
     getPitchClasses24: deps.getPitchClasses24,
@@ -1684,6 +1696,7 @@ export function initStringAtlasBridge(deps) {
   paletteCtrl = createCommandPaletteController({
     onOpenManual: () => manualCtrl?.openModal?.(),
     onToggleTaperedNeck: () => document.getElementById("btn-tapered-neck")?.click(),
+    onToggleZahfaSnap: () => document.getElementById("btn-zahfa-snap")?.click(),
     getState: deps.getState,
     DB: deps.DB,
     getAllStudyLessons: deps.getAllStudyLessons,

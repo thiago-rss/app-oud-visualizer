@@ -23,6 +23,7 @@ const BOOLEAN_STATE_KEYS = [
   "showPositionsMap",
   "octavePathOnly",
   "taperedNeck",
+  "zahfaSnap",
 ];
 
 /**

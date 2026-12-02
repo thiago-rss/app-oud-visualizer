@@ -161,6 +161,14 @@ try {
   // Ignora se localStorage estiver bloqueado
 }
 
+/** @type {any} */ (state).zahfaSnap = true;
+try {
+  const savedZahfaSnap = localStorage.getItem("oud_zahfa_snap_pref");
+  if (savedZahfaSnap === "0") /** @type {any} */ (state).zahfaSnap = false;
+} catch {
+  // Ignora se localStorage estiver bloqueado
+}
+
 // Restaura preferências do Modo Linha / Interface de Áudio
 try {
   const savedInputProfile = localStorage.getItem("oud_input_profile_pref");
@@ -2157,6 +2165,14 @@ function syncControlsWithState() {
     document.getElementById("oud-neck")?.setAttribute("data-slide-touch", isSlideLock ? "1" : "0");
   }
 
+  const btnZahfaSnap = document.getElementById("btn-zahfa-snap");
+  if (btnZahfaSnap) {
+    const isSnapOn = /** @type {any} */ (state).zahfaSnap !== false;
+    setIconButtonContent(btnZahfaSnap, "target", state.lang === "en" ? " Modal Snap (Zahfa)" : " Imã Modal (Zahfa)", 14);
+    btnZahfaSnap.classList.toggle("selected", isSnapOn);
+    btnZahfaSnap.setAttribute("aria-pressed", isSnapOn ? "true" : "false");
+  }
+
   document.getElementById("btn-toggle-sayr")?.classList.toggle("selected", state.showSayr);
   document.getElementById("btn-dir-asc")?.classList.toggle("selected", state.direction === "ASC");
   document.getElementById("btn-dir-desc")?.classList.toggle("selected", state.direction === "DESC");
@@ -3114,6 +3130,24 @@ function initApp() {
         ? (nextVal ? "Touch Glissando locked on fingerboard — drag along any string!" : "Normal page scroll restored on fingerboard")
         : (nextVal ? "Glissando Touch travado no braço — arraste o dedo ao longo das cordas!" : "Rolagem normal restaurada no braço"),
       { type: "info", icon: "risha", durationMs: 2100 }
+    );
+  });
+
+  document.getElementById("btn-zahfa-snap")?.addEventListener("click", () => {
+    const nextVal = /** @type {any} */ (state).zahfaSnap === false;
+    /** @type {any} */ (state).zahfaSnap = nextVal;
+    try {
+      localStorage.setItem("oud_zahfa_snap_pref", nextVal ? "1" : "0");
+    } catch {
+      // Ignora
+    }
+    syncControlsWithState();
+    refreshAll();
+    showToast(
+      state.lang === "en"
+        ? (nextVal ? "Modal magnetic snap enabled for Zahfa glissando" : "Free continuous microtonal Zahfa glissando enabled")
+        : (nextVal ? "Imã modal ativado no Glissando (Zahfa)" : "Glissando (Zahfa) 100% livre ativado"),
+      { type: "info", icon: "target", durationMs: 1850 }
     );
   });
 

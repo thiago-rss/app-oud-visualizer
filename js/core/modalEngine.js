@@ -45,6 +45,64 @@ export function getQFromPhysicalX(coord, nutX, neckLengthPx, isLeftHanded) {
 }
 
 /**
+ * Aplica atração magnética suave (smoothstep) aos graus do Maqam/escala ativa durante o Glissando (Zahfa).
+ * Mantém o deslize contínuo fora da zona de encaixe e puxa gentilmente para o centro do grau modal
+ * quando o dedo entra dentro do raio de atração (±21 cents = 0.42 quartos de tom).
+ *
+ * @param {number} qCont
+ * @param {number} openAbsQ
+ * @param {number[]} activeIntervals
+ * @param {number} effectiveRootQ
+ * @param {number} [strength=0.72]
+ * @returns {{ q: number, snapped: boolean, targetQ: number | null, pullAmount: number, inScale: boolean }}
+ */
+export function applyZahfaMagneticSnap(qCont, openAbsQ, activeIntervals, effectiveRootQ, strength = 0.72) {
+  const safeQ = Math.max(0, Math.min(MAX_NECK_Q, Number.isFinite(qCont) ? qCont : 0));
+  if (!Array.isArray(activeIntervals) || activeIntervals.length === 0 || strength <= 0) {
+    return { q: safeQ, snapped: false, targetQ: null, pullAmount: 0, inScale: false };
+  }
+
+  const intervalSet = new Set(activeIntervals.map(iq => ((Math.round(iq) % 24) + 24) % 24));
+  const rootMod = ((Math.round(effectiveRootQ || 0) % 24) + 24) % 24;
+  const absCont = openAbsQ + safeQ;
+
+  let bestAbsQ = null;
+  let bestDist = Infinity;
+  const minCand = Math.floor(absCont) - 1;
+  const maxCand = Math.ceil(absCont) + 1;
+
+  for (let cand = minCand; cand <= maxCand; cand++) {
+    const offset = ((cand - rootMod) % 24 + 24) % 24;
+    if (!intervalSet.has(offset)) continue;
+    const dist = absCont - cand;
+    if (Math.abs(dist) < Math.abs(bestDist)) {
+      bestDist = dist;
+      bestAbsQ = cand;
+    }
+  }
+
+  const MAGNET_RADIUS_Q = 0.42;
+  if (bestAbsQ === null || Math.abs(bestDist) > MAGNET_RADIUS_Q) {
+    return { q: safeQ, snapped: false, targetQ: null, pullAmount: 0, inScale: false };
+  }
+
+  const norm = Math.abs(bestDist) / MAGNET_RADIUS_Q;
+  const smooth = 1 - (norm * norm * (3 - 2 * norm));
+  const pull = Math.max(0, Math.min(1, strength)) * smooth;
+  const snappedAbs = absCont - bestDist * pull;
+  const snappedQ = Math.max(0, Math.min(MAX_NECK_Q, snappedAbs - openAbsQ));
+  const targetQ = bestAbsQ - openAbsQ;
+
+  return {
+    q: snappedQ,
+    snapped: pull >= 0.28,
+    targetQ: targetQ >= 0 && targetQ <= MAX_NECK_Q ? targetQ : null,
+    pullAmount: pull,
+    inScale: true
+  };
+}
+
+/**
  * Retorna os limites (`startQ`, `endQ`, `thumbQ`, `anchorFinger1Q`) da posição anatômica selecionada.
  *
  * @param {string} shapeMode

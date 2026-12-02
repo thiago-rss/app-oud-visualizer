@@ -1131,11 +1131,13 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {})
 export function startStringSlide(startFreq, volume = 0.42) {
   const baseScaled = scaleFreqToA4(startFreq, currentReferenceA4Hz);
   if (!Number.isFinite(baseScaled) || baseScaled <= 20) {
-    return { updateFreq: () => {}, stop: () => {} };
+    return { updateFreq: () => {}, setVibrato: () => {}, stop: () => {} };
   }
 
   let stopped = false;
   let lastScaledFreq = baseScaled;
+  let targetVibDepth = 0;
+  let targetVibRate = 5.4;
   /** @type {AudioBufferSourceNode | null} */
   let activeStrSrc = null;
   /** @type {GainNode | null} */
@@ -1144,6 +1146,10 @@ export function startStringSlide(startFreq, volume = 0.42) {
   let activeFricSrc = null;
   /** @type {GainNode | null} */
   let activeFricGain = null;
+  /** @type {OscillatorNode | null} */
+  let activeVibOsc = null;
+  /** @type {GainNode | null} */
+  let activeVibGain = null;
   /** @type {AudioContext | null} */
   let activeCtx = null;
 
@@ -1172,6 +1178,26 @@ export function startStringSlide(startFreq, volume = 0.42) {
 
     activeStrSrc = stringSrc;
     activeNoteGain = noteGain;
+
+    // 1B. LFO de Vibrato (Hazza) modulando diretamente stringSrc.detune em cents
+    try {
+      const vibOsc = ctx.createOscillator();
+      vibOsc.type = "sine";
+      vibOsc.frequency.setValueAtTime(targetVibRate, now);
+
+      const vibGain = ctx.createGain();
+      vibGain.gain.setValueAtTime(targetVibDepth, now);
+
+      vibOsc.connect(vibGain);
+      vibGain.connect(stringSrc.detune);
+      vibOsc.start(now);
+      vibOsc.stop(now + slideDur + 0.12);
+
+      activeVibOsc = vibOsc;
+      activeVibGain = vibGain;
+    } catch {
+      // LFO opcional
+    }
 
     // 2. Golpe inicial da Risha
     if (rishaThumpBuffer) {
@@ -1248,6 +1274,18 @@ export function startStringSlide(startFreq, volume = 0.42) {
         }
       }
     },
+    setVibrato(depthCents, rateHz = 5.6) {
+      if (stopped) return;
+      const safeDepth = Math.max(0, Math.min(34, Number.isFinite(depthCents) ? depthCents : 0));
+      const safeRate = Math.max(3.8, Math.min(7.8, Number.isFinite(rateHz) ? rateHz : 5.6));
+      targetVibDepth = safeDepth;
+      targetVibRate = safeRate;
+      if (activeCtx && activeVibGain && activeVibOsc) {
+        const now = activeCtx.currentTime;
+        activeVibGain.gain.setTargetAtTime(safeDepth, now, 0.035);
+        activeVibOsc.frequency.setTargetAtTime(safeRate, now, 0.055);
+      }
+    },
     stop() {
       if (stopped) return;
       stopped = true;
@@ -1260,8 +1298,13 @@ export function startStringSlide(startFreq, volume = 0.42) {
             activeFricGain.gain.cancelScheduledValues(now);
             activeFricGain.gain.setTargetAtTime(0.0001, now, 0.02);
           }
+          if (activeVibGain) {
+            activeVibGain.gain.cancelScheduledValues(now);
+            activeVibGain.gain.setTargetAtTime(0, now, 0.03);
+          }
           if (activeStrSrc) activeStrSrc.stop(now + 0.35);
           if (activeFricSrc) activeFricSrc.stop(now + 0.12);
+          if (activeVibOsc) activeVibOsc.stop(now + 0.36);
         } catch {
           // Ignora se já parado
         }

@@ -568,3 +568,61 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
     svg.appendChild(empty2);
   }
 }
+
+
+/**
+ * Atualiza um painel não-destrutivo sobre o Compasso Inspetor da Pauta Musical
+ * durante o Glissando (Zahfa) e Vibrato (Hazza) em tempo real.
+ *
+ * @param {{ active?: boolean, absQ?: number, pitchClassQ?: number, centsOff?: number, noteName?: string, arabicName?: string, isMicro?: boolean, snapped?: boolean, vibratoCents?: number, course?: number } | null} detail
+ */
+export function updateStaffZahfaLive(detail) {
+  if (typeof document === "undefined") return;
+  const svg = document.getElementById("oud-staff");
+  if (!svg) return;
+
+  const existing = svg.querySelector("#staff-zahfa-live-layer");
+  if (!detail || !detail.active) {
+    existing?.remove();
+    return;
+  }
+
+  const isLight = document.body?.getAttribute("data-theme") === "light";
+  const isEn = document.documentElement?.lang === "en";
+  const absQ = Number.isFinite(detail.absQ) ? Number(detail.absQ) : 24;
+  const pcq = Number.isFinite(detail.pitchClassQ) ? ((Number(detail.pitchClassQ) % 24) + 24) % 24 : ((absQ % 24) + 24) % 24;
+  const pc = PITCH_CLASSES_24[pcq] || PITCH_CLASSES_24[0];
+  const octNum = Math.floor(absQ / 24) + 2;
+  const cents = Math.round(Number(detail.centsOff || 0));
+  const centsTxt = cents === 0 ? "0¢" : (cents > 0 ? `+${cents}¢` : `${cents}¢`);
+  const vib = Math.round(Number(detail.vibratoCents || 0));
+
+  const accent = vib >= 2 ? "#c49be0" : (detail.snapped ? "#3fb97c" : (detail.isMicro ? "#b37ce6" : "#d4a84f"));
+  const bgFill = isLight ? "rgba(252, 248, 240, 0.96)" : "rgba(21, 16, 13, 0.96)";
+  const textMain = isLight ? "#241911" : "#f7efe2";
+  const textMuted = isLight ? "#6d5b49" : "#b9aa96";
+
+  let layer = existing;
+  if (!layer) {
+    layer = document.createElementNS(SVG_NS, "g");
+    layer.setAttribute("id", "staff-zahfa-live-layer");
+    layer.setAttribute("pointer-events", "none");
+    svg.appendChild(layer);
+  }
+
+  const statusLine = detail.snapped
+    ? (isEn ? "MAQAM LOCKED" : "ENCAIXADO NO MAQAM")
+    : (isEn ? "CONTINUOUS GLIDE" : "DESLIZE CONTÍNUO");
+  const hazzaLine = vib >= 2
+    ? `HAZZA ~ ±${vib}¢`
+    : (detail.course ? `${detail.course}ª ${isEn ? "Course" : "Ordem"} · ${centsTxt}` : centsTxt);
+
+  layer.innerHTML = `
+    <rect x="866" y="10" width="242" height="134" rx="10" fill="${bgFill}" stroke="${accent}" stroke-width="2" />
+    <text x="987" y="28" text-anchor="middle" fill="${accent}" font-size="9.5" font-weight="800" letter-spacing="0.6">ZAHFA · HAZZA LIVE</text>
+    <text x="987" y="67" text-anchor="middle" fill="${detail.isMicro ? "#c49be0" : textMain}" font-size="27" font-weight="800">${pc.flat}${octNum}</text>
+    <text x="987" y="88" text-anchor="middle" fill="${accent}" font-size="11.5" font-weight="700">${pc.arabic} · ${centsTxt}</text>
+    <text x="987" y="110" text-anchor="middle" fill="${textMuted}" font-size="10" font-weight="700">${hazzaLine}</text>
+    <text x="987" y="131" text-anchor="middle" fill="${accent}" font-size="9" font-weight="800" letter-spacing="0.4">${statusLine}</text>
+  `;
+}

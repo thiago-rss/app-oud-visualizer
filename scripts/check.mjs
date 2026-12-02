@@ -183,7 +183,7 @@ async function runCoreAndCurriculumTests() {
 
   const { DB } = await import(`file://${path.join(ROOT, "js/core/database.js")}`);
   const { getDefaultState, encodeStateToken, decodeStateToken } = await import(`file://${path.join(ROOT, "js/core/urlState.js")}`);
-  const { getActiveStructure, getPhysicalX, getQFromPhysicalX, getPositionBounds } =
+  const { getActiveStructure, getPhysicalX, getQFromPhysicalX, applyZahfaMagneticSnap, getPositionBounds } =
     await import(`file://${path.join(ROOT, "js/core/modalEngine.js")}`);
   const { clampInt, applyStatePatch } =
     await import(`file://${path.join(ROOT, "js/core/stateTransitions.js")}`);
@@ -204,6 +204,11 @@ async function runCoreAndCurriculumTests() {
   const x0 = getPhysicalX(0, 100, 600, false);
   const x12 = getPhysicalX(12, 100, 600, false);
   const qBack = getQFromPhysicalX(x12, 100, 600, false);
+  const snapHit = applyZahfaMagneticSnap(7.18, 0, [0, 4, 7, 10, 14, 18, 21, 24], 0, 0.72);
+  const snapMiss = applyZahfaMagneticSnap(5.5, 0, [0, 4, 7, 10, 14, 18, 21, 24], 0, 0.72);
+  if (!snapHit.snapped || Math.abs(snapHit.q - 7) >= 0.12 || snapMiss.snapped) {
+    fail(`applyZahfaMagneticSnap inesperado: hit=${JSON.stringify(snapHit)}, miss=${JSON.stringify(snapMiss)}`);
+  }
   if (Math.abs(qBack - 12) > 0.001) {
     fail(`getQFromPhysicalX impreciso: esperado 12, obtido ${qBack}`);
   }

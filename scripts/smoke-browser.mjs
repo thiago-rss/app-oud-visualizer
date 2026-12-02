@@ -270,21 +270,36 @@ try {
         profileRestored === "straight"
       );
 
-      // 6C. URL limpa na barra de navegação + Glissando (Zahfa) ao longo do eixo real da corda
+      // 6C. URL limpa + Glissando (Zahfa) + Vibrato (Hazza) perpendicular + Pauta/Melógrafo ao vivo
       r.urlCleanAndShort = window.location.hash === "";
       const neckRect = neckSvg?.getBoundingClientRect();
       let zahfaOverlaySeen = false;
+      let hazzaWaveSeen = false;
+      let staffZahfaSeen = false;
       if (neckSvg && neckRect && neckRect.width > 100 && neckRect.height > 100) {
         const p1x = isVertOrient ? (neckRect.left + neckRect.width * 0.42) : (neckRect.left + neckRect.width * 0.28);
         const p1y = isVertOrient ? (neckRect.top + neckRect.height * 0.28) : (neckRect.top + neckRect.height * 0.50);
-        const p2x = isVertOrient ? p1x : (neckRect.left + neckRect.width * 0.48);
-        const p2y = isVertOrient ? (neckRect.top + neckRect.height * 0.48) : p1y;
+        const p2x = isVertOrient ? (p1x + 18) : (neckRect.left + neckRect.width * 0.42);
+        const p2y = isVertOrient ? (neckRect.top + neckRect.height * 0.42) : (p1y + 18);
+        const p3x = isVertOrient ? (p1x + 22) : (neckRect.left + neckRect.width * 0.52);
+        const p3y = isVertOrient ? (neckRect.top + neckRect.height * 0.52) : (p1y + 22);
         neckSvg.dispatchEvent(new PointerEvent("pointerdown", { clientX: p1x, clientY: p1y, button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
         neckSvg.dispatchEvent(new PointerEvent("pointermove", { clientX: p2x, clientY: p2y, button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
-        zahfaOverlaySeen = Boolean(document.getElementById("zahfa-slide-layer"));
-        neckSvg.dispatchEvent(new PointerEvent("pointerup", { clientX: p2x, clientY: p2y, button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
+        await new Promise((t) => setTimeout(t, 80));
+        neckSvg.dispatchEvent(new PointerEvent("pointermove", { clientX: p3x, clientY: p3y, button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
+        const zLayer = document.getElementById("zahfa-slide-layer");
+        zahfaOverlaySeen = Boolean(zLayer);
+        hazzaWaveSeen = Boolean(zLayer?.querySelector('[data-hazza="1"]'));
+        staffZahfaSeen = Boolean(document.getElementById("staff-zahfa-live-layer"));
+        neckSvg.dispatchEvent(new PointerEvent("pointerup", { clientX: p3x, clientY: p3y, button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
       }
-      r.zahfaSlideWorks = zahfaOverlaySeen;
+      const meloHasCurveAfterZahfa = Boolean(document.querySelector("#sa-melograph-bar .sa-melo-svg"));
+      const snapBtn = document.getElementById("btn-zahfa-snap");
+      const snapInit = snapBtn?.classList.contains("selected");
+      snapBtn?.click();
+      const snapOff = !snapBtn?.classList.contains("selected");
+      snapBtn?.click();
+      r.zahfaSlideWorks = zahfaOverlaySeen && hazzaWaveSeen && staffZahfaSeen && meloHasCurveAfterZahfa && Boolean(snapInit && snapOff);
 
             // 7. Troca de idioma PT -> EN -> PT
       document.getElementById("btn-lang")?.click();
@@ -414,7 +429,7 @@ try {
   }
 
   if (data.zahfaSlideWorks) {
-    pass("Glissando (Zahfa) contínuo nas cordas ativado por arraste (pointerdown -> pointermove -> pointerup)");
+    pass("Etapa 1: Zahfa magnético, Vibrato (Hazza) com onda senoidal, Pauta ao vivo e Melógrafo verificados");
   } else {
     fail("Glissando (Zahfa) não renderizou overlay ao arrastar sobre o braço");
   }

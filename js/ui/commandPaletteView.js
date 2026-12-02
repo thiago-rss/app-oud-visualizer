@@ -370,6 +370,15 @@ export function createCommandPaletteController(deps) {
         run: () => deps.onToggleTaperedNeck?.()
       },
       {
+        id: "act_zahfa_snap",
+        category: catAct,
+        icon: "target",
+        title: en ? "Toggle Zahfa Modal Magnetic Snap" : "Alternar Imã Modal no Glissando (Zahfa)",
+        subtitle: en ? "Gently attract slides to active Maqam degrees + Hazza vibrato" : "Atração suave aos graus do Maqam ativo durante o deslize",
+        keywords: "zahfa hazza slide glissando vibrato ima modal snap magnetico",
+        run: () => deps.onToggleZahfaSnap?.()
+      },
+      {
         id: "act_diagnostics",
         category: catAct,
         icon: "diagnostics",

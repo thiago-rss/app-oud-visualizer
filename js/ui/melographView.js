@@ -186,11 +186,14 @@ export function createMelographController(deps) {
    * @param {any} detection
    */
   function onLiveDetection(detection) {
-    if (!recording || !detection || !detection.active) return;
+    const isZahfaSource = detection?.source === "ZAHFA";
+    if (!detection || !detection.active) return;
+    if (!recording && !(isZahfaSource && panelVisible)) return;
     if (detection.status === "OUT_OF_SCALE") return;
 
     const now = Date.now();
-    if (now - lastRecordTs < 110) return;
+    const minInterval = isZahfaSource ? 65 : 110;
+    if (now - lastRecordTs < minInterval) return;
     lastRecordTs = now;
 
     const pcs = deps.getPitchClasses24?.() || [];
