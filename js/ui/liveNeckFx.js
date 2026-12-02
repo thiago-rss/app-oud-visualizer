@@ -1,3 +1,4 @@
+import { t } from "../core/i18n.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
@@ -149,13 +150,9 @@ export function createLiveNeckFxController(deps) {
       footerBar.prepend(strip);
     }
 
-    const en = isEn();
+    const lang = deps.getState?.()?.lang || "pt";
     if (!inspectedNote) {
-      strip.innerHTML = `<span class="sa-inspector-hint">${
-        en
-          ? "Click any note on the fingerboard to hear and inspect · Hover highlights octaves"
-          : "Toque em qualquer nota no espelho para ouvir e inspecionar · Passar o mouse revela oitavas"
-      }</span>`;
+      strip.innerHTML = `<span class="sa-inspector-hint">${t(lang, "liveFooterHint")}</span>`;
       return;
     }
 
@@ -166,10 +163,10 @@ export function createLiveNeckFxController(deps) {
     const a4 = deps.getA4Hz?.() || loadSavedA4Hz();
     const calibratedHz = scaleFreqToA4(inspectedNote.freq, a4);
     const microTag = pcObj.micro
-      ? `<span class="sa-insp-badge sa-insp-badge--micro">¼ ${en ? "tone" : "tom"}</span>`
+      ? `<span class="sa-insp-badge sa-insp-badge--micro">${t(lang, "liveQuarterTone")}</span>`
       : "";
     const posTag = inspectedNote.qFromNut === 0
-      ? (en ? "Open" : "Solta")
+      ? t(lang, "staffOpenWord")
       : `q=${inspectedNote.qFromNut}`;
 
     strip.innerHTML = `
@@ -177,12 +174,12 @@ export function createLiveNeckFxController(deps) {
         <strong class="sa-insp-note">${noteLatin}</strong>
         ${noteArabic ? `<span class="sa-insp-arabic">${noteArabic}</span>` : ""}
         ${microTag}
-        <span class="sa-insp-meta">${inspectedNote.course}ª ${en ? "Course" : "Ordem"} · ${posTag} · ${calibratedHz.toFixed(1)} Hz <small>(A4=${a4})</small></span>
+        <span class="sa-insp-meta">${t(lang, `courseOrd${inspectedNote.course}`)} ${t(lang, "courseWord")} · ${posTag} · ${calibratedHz.toFixed(1)} Hz <small>(A4=${a4})</small></span>
       </div>
       <div class="sa-insp-actions">
-        <button type="button" id="sa-insp-play" class="sa-mini-chip">${uiIcon("volume", { size: 14 })} ${en ? "Play" : "Ouvir"}</button>
-        <button type="button" id="sa-insp-root" class="sa-mini-chip">${uiIcon("target", { size: 14 })} ${en ? "Set Qarar" : "Definir Tônica"}</button>
-        <button type="button" id="sa-insp-clear" class="sa-mini-chip" title="${en ? "Clear" : "Limpar"}">✕</button>
+        <button type="button" id="sa-insp-play" class="sa-mini-chip">${uiIcon("volume", { size: 14 })} ${t(lang, "livePlayBtn")}</button>
+        <button type="button" id="sa-insp-root" class="sa-mini-chip">${uiIcon("target", { size: 14 })} ${t(lang, "liveSetRootBtn")}</button>
+        <button type="button" id="sa-insp-clear" class="sa-mini-chip" title="${t(lang, "liveClearBtn")}">✕</button>
       </div>
     `;
 

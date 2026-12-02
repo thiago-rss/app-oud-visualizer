@@ -12,6 +12,7 @@ import {
   applyStudioThemeToDom
 } from "../core/themes.js";
 import { showToast } from "./toastView.js";
+import { t } from "../core/i18n.js";
 
 /**
  * @param {{
@@ -65,26 +66,28 @@ export function createThemePickerController(deps) {
     const host = document.getElementById("theme-picker-list");
     if (!host) return;
     const st = deps.getState?.() || {};
-    const en = st.lang !== "pt";
-    const darks = STUDIO_THEMES.filter((t) => t.mode === "dark");
-    const lights = STUDIO_THEMES.filter((t) => t.mode === "light");
+    const lang = st.lang || "pt";
+    const darks = STUDIO_THEMES.filter((th) => th.mode === "dark");
+    const lights = STUDIO_THEMES.filter((th) => th.mode === "light");
     const renderItem = (th) => {
       const sel = th.id === activeThemePalette.id ? "selected" : "";
       const dots = th.swatches.map((c) => `<span class="theme-swatch-dot" style="background:${c}"></span>`).join("");
+      const thName = t(lang, `theme_${th.id}_name`) || th.nameEn;
+      const thSub = t(lang, `theme_${th.id}_sub`) || th.subtitleEn;
       return `
         <button type="button" class="theme-swatch-item ${sel}" data-select-palette="${th.id}" role="menuitemradio" aria-checked="${sel ? "true" : "false"}">
           <span class="theme-swatch-meta">
-            <strong>${th.icon ? th.icon + " " : ""}${en ? th.nameEn : th.namePt}</strong>
-            <small>${en ? th.subtitleEn : th.subtitlePt}</small>
+            <strong>${th.icon ? th.icon + " " : ""}${thName}</strong>
+            <small>${thSub}</small>
           </span>
           <span class="theme-swatch-dots">${dots}</span>
         </button>`;
     };
     host.innerHTML = `
-      <div class="menu-section-label">${en ? "Dark Studio Themes" : "Temas Escuros (Estúdio & Palco)"}</div>
+      <div class="menu-section-label">${t(lang, "themeSecDark")}</div>
       ${darks.map(renderItem).join("")}
       <div class="menu-divider"></div>
-      <div class="menu-section-label">${en ? "Light Reading Themes" : "Temas Claros (Dia & Leitura)"}</div>
+      <div class="menu-section-label">${t(lang, "themeSecLight")}</div>
       ${lights.map(renderItem).join("")}
     `;
   }
@@ -99,9 +102,9 @@ export function createThemePickerController(deps) {
     renderMenu();
     setOpen(false);
     deps.onThemeSelected?.(activeThemePalette);
-    const en = st?.lang !== "pt";
+    const lang = st?.lang || "pt";
     showToast(
-      `${en ? activeThemePalette.nameEn : activeThemePalette.namePt}`,
+      `${t(lang, `theme_${activeThemePalette.id}_name`) || activeThemePalette.nameEn}`,
       { type: "info", icon: "palette", durationMs: 1600 }
     );
   }

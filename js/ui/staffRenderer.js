@@ -1,3 +1,4 @@
+import { t } from "../core/i18n.js";
 // @ts-check
 import { PITCH_CLASSES_24 } from "../core/database.js";
 import { getActiveStructure } from "../core/modalEngine.js";
@@ -484,7 +485,7 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
   inspHeader.setAttribute("font-size", "9.5");
   inspHeader.setAttribute("font-weight", "800");
   inspHeader.setAttribute("letter-spacing", "0.6");
-  inspHeader.textContent = isEn ? "NOTE INSPECTOR (24-TET)" : "COMPASSO INSPETOR (24-TET)";
+  inspHeader.textContent = t(state.lang, "staffInspectorHeader");
   svg.appendChild(inspHeader);
 
   if (selectedPitch && (typeof selectedPitch.pitchClassQ === "number" || typeof selectedPitch.absQ === "number")) {
@@ -515,7 +516,7 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
     arabicLbl.setAttribute("fill", theme.plum);
     arabicLbl.setAttribute("font-size", "12");
     arabicLbl.setAttribute("font-weight", "700");
-    arabicLbl.textContent = `${pcData.arabic} • ${isEn ? "Deg" : "Grau"} ${degTxt}`;
+    arabicLbl.textContent = `${pcData.arabic} • ${t(state.lang, "staffDegShort")} ${degTxt}`;
     svg.appendChild(arabicLbl);
 
     const detailLine = document.createElementNS(SVG_NS, "text");
@@ -527,13 +528,13 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
     detailLine.setAttribute("font-weight", "600");
     if (selectedPitch.course) {
       const fTxt = selectedPitch.qFromNut === 0
-        ? (isEn ? "Open" : "Solta")
-        : `${isEn ? "Finger" : "Dedo"} ${selectedPitch.finger ?? ""}`;
-      detailLine.textContent = `${selectedPitch.course}ª ${isEn ? "Course" : "Ordem"} • ${fTxt}`;
+        ? t(state.lang, "staffOpenWord")
+        : `${t(state.lang, "staffFingerWord")} ${selectedPitch.finger ?? ""}`;
+      detailLine.textContent = `${t(state.lang, `courseOrd${selectedPitch.course}`)} ${t(state.lang, "courseWord")} • ${fTxt}`;
     } else {
       detailLine.textContent = pcData.micro
-        ? (isEn ? "Quarter-tone (Microtonal 24-TET)" : "Quarto de Tom (Microtonal 24-TET)")
-        : (isEn ? "Fixed pitch (12-TET)" : "Altura Fixa (12-TET)");
+        ? t(state.lang, "staffMicroDesc")
+        : t(state.lang, "staffFixedDesc");
     }
     svg.appendChild(detailLine);
 
@@ -544,7 +545,7 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
     hintLine.setAttribute("fill", theme.gold);
     hintLine.setAttribute("font-size", "9");
     hintLine.setAttribute("font-weight", "700");
-    hintLine.textContent = isEn ? "Double-click neck jewel to set Tonic" : "Duplo clique no braço define Tônica";
+    hintLine.textContent = t(state.lang, "staffDblClickHint");
     svg.appendChild(hintLine);
   } else {
     const empty1 = document.createElementNS(SVG_NS, "text");
@@ -554,7 +555,7 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
     empty1.setAttribute("fill", theme.textMuted);
     empty1.setAttribute("font-size", "11");
     empty1.setAttribute("font-weight", "600");
-    empty1.textContent = isEn ? "Click a note on the staff" : "Toque uma nota na pauta";
+    empty1.textContent = t(state.lang, "staffEmptyLine1");
     svg.appendChild(empty1);
 
     const empty2 = document.createElementNS(SVG_NS, "text");
@@ -564,7 +565,7 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
     empty2.setAttribute("fill", theme.textMuted);
     empty2.setAttribute("font-size", "11");
     empty2.setAttribute("font-weight", "600");
-    empty2.textContent = isEn ? "or on the Oud fingerboard" : "ou no espelho do Oud";
+    empty2.textContent = t(state.lang, "staffEmptyLine2");
     svg.appendChild(empty2);
   }
 }
@@ -588,7 +589,7 @@ export function updateStaffZahfaLive(detail) {
   }
 
   const isLight = document.body?.getAttribute("data-theme") === "light";
-  const isEn = document.documentElement?.lang !== "pt";
+  const liveLang = document.body?.dataset?.lang || (document.documentElement?.lang?.slice(0, 2) || "pt");
   const absQ = Number.isFinite(detail.absQ) ? Number(detail.absQ) : 24;
   const pcq = Number.isFinite(detail.pitchClassQ) ? ((Number(detail.pitchClassQ) % 24) + 24) % 24 : ((absQ % 24) + 24) % 24;
   const pc = PITCH_CLASSES_24[pcq] || PITCH_CLASSES_24[0];
@@ -611,11 +612,11 @@ export function updateStaffZahfaLive(detail) {
   }
 
   const statusLine = detail.snapped
-    ? (isEn ? "MAQAM LOCKED" : "ENCAIXADO NO MAQAM")
-    : (isEn ? "CONTINUOUS GLIDE" : "DESLIZE CONTÍNUO");
+    ? t(liveLang, "staffZahfaLocked")
+    : t(liveLang, "staffZahfaGlide");
   const hazzaLine = vib >= 2
     ? `HAZZA ~ ±${vib}¢`
-    : (detail.course ? `${detail.course}ª ${isEn ? "Course" : "Ordem"} · ${centsTxt}` : centsTxt);
+    : (detail.course ? `${t(liveLang, `courseOrd${detail.course}`)} ${t(liveLang, "courseWord")} · ${centsTxt}` : centsTxt);
 
   layer.innerHTML = `
     <rect x="866" y="10" width="242" height="134" rx="10" fill="${bgFill}" stroke="${accent}" stroke-width="2" />

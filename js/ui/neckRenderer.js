@@ -1,3 +1,4 @@
+import { t } from "../core/i18n.js";
 // @ts-check
 import { DB, PITCH_CLASSES_24, TRADITION_PALETTES } from "../core/database.js";
 import {
@@ -505,8 +506,8 @@ function renderPositionRegionsOverlay(svg, state, nutCoord, neckLengthPx, edgeSt
       q2: 7,
       color: isLight ? "#5c4e3c" : "#e2d9c8",
       activeFill: isLight ? "#f0e7d8" : "#2a231d",
-      labelHoriz: isEn ? "I · 1st Pos (Nut)" : "I · 1ª Pos (Pestana)",
-      labelVert: isEn ? "I · 1st Pos" : "I · 1ª Pos"
+      labelHoriz: t(state.lang, "pos1Horiz"),
+      labelVert: t(state.lang, "pos1Vert")
     },
     {
       id: "POS_SECOND",
@@ -514,8 +515,8 @@ function renderPositionRegionsOverlay(svg, state, nutCoord, neckLengthPx, edgeSt
       q2: 10,
       color: isLight ? "#9a6515" : "#d4a84f",
       activeFill: isLight ? "#fbf2de" : "#2d2111",
-      labelHoriz: isEn ? "II · 2nd Pos (Mid)" : "II · 2ª Pos (Média)",
-      labelVert: isEn ? "II · 2nd Pos" : "II · 2ª Pos"
+      labelHoriz: t(state.lang, "pos2Horiz"),
+      labelVert: t(state.lang, "pos2Vert")
     },
     {
       id: "POS_THIRD_BODY",
@@ -523,8 +524,8 @@ function renderPositionRegionsOverlay(svg, state, nutCoord, neckLengthPx, edgeSt
       q2: 16,
       color: isLight ? "#6b3f8c" : "#c49be0",
       activeFill: isLight ? "#f4eafb" : "#281933",
-      labelHoriz: isEn ? "III · 3rd Pos (Body)" : "III · 3ª Pos (Tampo)",
-      labelVert: isEn ? "III · Body" : "III · Tampo"
+      labelHoriz: t(state.lang, "pos3Horiz"),
+      labelVert: t(state.lang, "pos3Vert")
     }
   ];
 
@@ -715,7 +716,7 @@ function renderPositionRegionsOverlay(svg, state, nutCoord, neckLengthPx, edgeSt
   if (state.shapeMode !== "FULL_NECK") {
     const thumbCoord = getPhysicalX(posBounds.thumbQ, nutCoord, neckLengthPx, isVert ? false : state.leftHanded);
     const thumbColor = isLight ? "#6b3f8c" : "#c49be0";
-    const thumbText = isEn ? `▲ Thumb (${posBounds.thumbQ}q)` : `▲ Polegar (${posBounds.thumbQ}q)`;
+    const thumbText = `▲ ${t(state.lang, "thumbWord")} (${posBounds.thumbQ}q)`;
 
     const thumbG = document.createElementNS(SVG_NS, "g");
     thumbG.setAttribute("pointer-events", "none");
@@ -1060,9 +1061,10 @@ function appendNoteJewel(
   const roleDesc = isRoot
     ? (isEn ? "Root Note" : "Nota Base")
     : (isGhammaz
-      ? (isEn ? "Pivot Note" : "Nota de Apoio")
-      : (isMicroNote ? (isEn ? "Quarter-tone" : "Quarto de tom") : (isEn ? "Scale note" : "Nota da escala")));
-  const a11yNoteLabel = `${displayText} · ${roleDesc} · ${isEn ? `Course ${courseNumber}` : `${courseNumber}ª ordem`}`;
+      ? t(document.body?.dataset?.lang || (isEn ? "en" : "pt"), "roleGhammaz")
+      : (isMicroNote ? t(document.body?.dataset?.lang || (isEn ? "en" : "pt"), "roleMicro") : t(document.body?.dataset?.lang || (isEn ? "en" : "pt"), "roleScale")));
+  const _nLang = document.body?.dataset?.lang || (isEn ? "en" : "pt");
+  const a11yNoteLabel = `${displayText} · ${roleDesc} · ${t(_nLang, `courseOrd${courseNumber}`)} ${t(_nLang, "courseWord")}`;
   group.setAttribute("aria-label", a11yNoteLabel);
 
   group.addEventListener("click", (ev) => {
@@ -1315,9 +1317,11 @@ if (showPositionsMap && isSelectedActiveNote && pivotInfo && pivotInfo.isPivot) 
     pivotBtnG.setAttribute("class", "pivot-pill-btn");
 
     const pTip = document.createElementNS(SVG_NS, "title");
+    const _pLang = document.body?.dataset?.lang || (isEn ? "en" : "pt");
+    const locPivotBadge = isUnisonBridge && pivotInfo.targetCourse ? `=${t(_pLang, `courseOrd${pivotInfo.targetCourse}`)}` : pivotInfo.badge;
     pTip.textContent = isUnisonBridge
-      ? (isEn ? `Click to preview unison bridge with ${pivotInfo.targetCourse}th open course` : `Clique para ver ponte de uníssono com a ${pivotInfo.targetCourse}ª ordem solta`)
-      : (isEn ? `Click to shift hand via ${pivotInfo.badge}` : `Clique para mover a posição da mão via ${pivotInfo.badge}`);
+      ? `${t(_pLang, "pivotUnisonPrefix")} ${t(_pLang, `courseOrd${pivotInfo.targetCourse}`)}`
+      : `${t(_pLang, "pivotShiftPrefix")} ${locPivotBadge}`;
     pivotBtnG.appendChild(pTip);
 
     const pRect = document.createElementNS(SVG_NS, "rect");
@@ -1339,7 +1343,7 @@ if (showPositionsMap && isSelectedActiveNote && pivotInfo && pivotInfo.isPivot) 
     pTag.setAttribute("font-size", "8.3");
     pTag.setAttribute("font-weight", "800");
     pTag.setAttribute("pointer-events", "none");
-    pTag.textContent = pivotInfo.badge;
+    pTag.textContent = locPivotBadge;
     pivotBtnG.appendChild(pTag);
 
     pivotBtnG.addEventListener("click", (ev) => {
@@ -2099,6 +2103,7 @@ export function renderOudNeckSVG(
           pegStyle,
           courseObj: cObj,
           isEn,
+          lang: state.lang,
           onPegClick: () => triggerOpenCourseSound(cObj)
         });
         pegPositions.set(cObj.course, { headX: pos.headX, headY: pos.headY, side: pegSide });
@@ -2111,6 +2116,7 @@ export function renderOudNeckSVG(
           isLight,
           courseObj: cObj,
           isEn,
+          lang: state.lang,
           onClick: () => triggerOpenCourseSound(cObj)
         });
       }
@@ -2519,7 +2525,7 @@ export function renderOudNeckSVG(
   nutTag.setAttribute("fill", extColors.nutTag);
   nutTag.setAttribute("font-size", "9.2");
   nutTag.setAttribute("font-weight", "800");
-  nutTag.textContent = isEn ? "NUT (ANF)" : "PESTANA (ANF)";
+  nutTag.textContent = t(state.lang, "nutTagLabel");
   svg.appendChild(nutTag);
 
   for (let q = 1; q <= MAX_NECK_Q; q++) {
@@ -2653,6 +2659,7 @@ export function renderOudNeckSVG(
         pegStyle,
         courseObj: cObj,
         isEn,
+        lang: state.lang,
         onPegClick: () => triggerOpenCourseSound(cObj)
       });
       pegPositions.set(cObj.course, { headX: pos.headX, headY: pos.headY, side: pegSide });
@@ -2665,6 +2672,7 @@ export function renderOudNeckSVG(
         isLight,
         courseObj: cObj,
         isEn,
+        lang: state.lang,
         onClick: () => triggerOpenCourseSound(cObj)
       });
     }

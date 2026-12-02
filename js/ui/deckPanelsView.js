@@ -222,7 +222,7 @@ function renderModulationRadarCard() {
         </span>
       </div>
       <div class="mod-target-title">
-        ${locTarget.name} <span style="color:var(--accent); font-weight:700;">${isEn ? "in" : "em"} ${targetPitch.flat}</span>
+        ${locTarget.name} <span style="color:var(--accent); font-weight:700;">${t(state.lang, "modInWord")} ${targetPitch.flat}</span>
       </div>
       <div class="mod-route-desc">${reasonText}</div>
       <div class="mod-route-actions">
@@ -513,7 +513,7 @@ function syncCommandBarSummaries() {
     }
   };
 
-  setMobBtn(btnMobPlay, "play", state.lang !== "pt" ? "Play" : "Tocar");
+  setMobBtn(btnMobPlay, "play", t(state.lang, "mobPlay"));
   if (btnMobDrone) {
     btnMobDrone.classList.toggle("active-toggle", Boolean(state.droneActive));
     btnMobDrone.setAttribute("aria-pressed", state.droneActive ? "true" : "false");
@@ -521,12 +521,12 @@ function syncCommandBarSummaries() {
   }
   syncMobileMicButton();
   if (btnMobTools) {
-    setMobBtn(btnMobTools, "studio", state.lang !== "pt" ? "Studio" : "Estúdio");
+    setMobBtn(btnMobTools, "studio", t(state.lang, "mobStudio"));
   }
   if (btnMobTheory) {
     btnMobTheory.classList.toggle("active-toggle", !isSidebarCollapsed);
     btnMobTheory.setAttribute("aria-pressed", !isSidebarCollapsed ? "true" : "false");
-    setMobBtn(btnMobTheory, isSidebarCollapsed ? "study" : "close", state.lang !== "pt" ? "Study" : "Estudo");
+    setMobBtn(btnMobTheory, isSidebarCollapsed ? "study" : "close", t(state.lang, "mobStudy"));
   }
 
   const zenEntity = document.getElementById("zen-badge-entity");
@@ -553,12 +553,12 @@ function syncCommandBarSummaries() {
 
   const btnZenExit = document.getElementById("btn-zen-exit");
   if (btnZenExit) {
-    btnZenExit.textContent = state.lang !== "pt" ? "✕ Exit Zen (Esc / F)" : "✕ Sair Imersivo (Esc / F)";
+    btnZenExit.textContent = t(state.lang, "zenExitFull");
   }
 
   const btnInstall = document.getElementById("btn-install-pwa");
   if (btnInstall) {
- btnInstall.textContent = state.lang !== "pt" ? " Install App" : " Instalar App";
+ btnInstall.textContent = " " + t(state.lang, "btnInstallApp");
   }
 }
 

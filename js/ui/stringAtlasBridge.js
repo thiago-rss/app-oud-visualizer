@@ -496,29 +496,29 @@ export function initStringAtlasBridge(deps) {
           <div class="sa-studio-hub-list">
             <button type="button" id="sa-btn-dulab-studio" class="sa-tool-row-btn">
               <span class="sa-tool-row-head">${uiIcon("dulab", { size: 15 })} <strong>${t(lang, "toolDulabTitle")}</strong></span>
-              <small>${en ? "Classical repertoire in sections + loop recorder" : "Repertório clássico em seções + gravador"}</small>
+              <small>${t(lang, "toolDulabSub")}</small>
             </button>
             <button type="button" id="sa-btn-chord-builder" class="sa-tool-row-btn">
               <span class="sa-tool-row-head">${uiIcon("chords", { size: 15 })} <strong>${t(lang, "toolChordBuilderTitle")}</strong></span>
-              <small>${en ? "Build, audition, match Maqamat & save chords" : "Monte, ouça, ache Maqamat compatíveis e salve"}</small>
+              <small>${t(lang, "toolChordBuilderSub")}</small>
             </button>
             <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn">
               <span class="sa-tool-row-head">${uiIcon("lab", { size: 15 })} <strong>${t(lang, "toolModalLabTitle")}</strong></span>
-              <small>${en ? "Compare scales side by side & build custom scales" : "Comparar escalas, combinar blocos e afinações"}</small>
+              <small>${t(lang, "toolModalLabSub")}</small>
             </button>
             <button type="button" id="sa-btn-hub-ear" class="sa-tool-row-btn">
               <span class="sa-tool-row-head">${uiIcon("ear", { size: 15 })} <strong>${t(lang, "toolEarTrainerTitle")}</strong></span>
-              <small>${en ? "Neutral 3rds, quarter-tones & scale blocks" : "Terças neutras, quartos de tom e blocos"}</small>
+              <small>${t(lang, "toolEarTrainerSub")}</small>
             </button>
             <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn ${meloCtrl?.isPanelVisible?.() ? "is-active" : ""}">
               <span class="sa-tool-row-head">${uiIcon("melograph", { size: 15 })} <strong>${t(lang, "toolMelographTitle")}</strong></span>
               <small>${meloCtrl?.isPanelVisible?.()
-                ? (en ? "Visible above fingerboard — click to hide" : "Visível acima do braço — clique para ocultar")
-                : (en ? "Show/hide live pitch curve & cents heatmap" : "Exibir/ocultar curva de intonação ao vivo")}</small>
+                ? t(lang, "toolMelographOnSub")
+                : t(lang, "toolMelographOffSub")}</small>
             </button>
             <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
               <span class="sa-tool-row-head">${uiIcon("export", { size: 15 })} <strong>${t(lang, "toolExportTitle")}</strong></span>
-              <small>${en ? "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json" : "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json"}</small>
+              <small>${t(lang, "toolExportSub")}</small>
             </button>
           </div>
         </div>

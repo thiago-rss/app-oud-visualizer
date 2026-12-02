@@ -1,6 +1,7 @@
 // @ts-check
 
 import { SUPPORTED_LANGS, LANG_META, EXTRA_UI_STRINGS, normalizeAppLang } from "./i18nLocales.js";
+import { CATALOG_LOCALES, GLOSSARY_LOCALES } from "./i18nCatalogLocales.js";
 export { SUPPORTED_LANGS, LANG_META, normalizeAppLang };
 /** @typedef {import("./i18nLocales.js").AppLang} AppLang */
 
@@ -221,7 +222,73 @@ export const UI_STRINGS = {
     tunerInputDefault: "Entrada Padrão do Sistema",
     tunerGateHigh: "Sens: Alta (Linha baixa)",
     tunerGateMed: "Sens: Média (Padrão)",
-    tunerGateLow: "Sens: Baixa (Ambiente)"
+    tunerGateLow: "Sens: Baixa (Ambiente)",
+    nutTagLabel: "PESTANA (ANF)",
+    courseOrd1: "1ª",
+    courseOrd2: "2ª",
+    courseOrd3: "3ª",
+    courseOrd4: "4ª",
+    courseOrd5: "5ª",
+    courseOrd6: "6ª",
+    courseWord: "Ordem",
+    pegClickPrefix: "Clique para ouvir a ordem solta",
+    pos1Horiz: "I · 1ª Pos (Pestana)",
+    pos1Vert: "I · 1ª Pos",
+    pos2Horiz: "II · 2ª Pos (Média)",
+    pos2Vert: "II · 2ª Pos",
+    pos3Horiz: "III · 3ª Pos (Tampo)",
+    pos3Vert: "III · Tampo",
+    thumbWord: "Polegar",
+    roleRoot: "Nota Base",
+    roleGhammaz: "Nota de Apoio",
+    roleMicro: "Quarto de tom",
+    roleScale: "Nota da escala",
+    pivotUnisonPrefix: "Clique para ver ponte de uníssono com a ordem solta",
+    pivotShiftPrefix: "Clique para mover a posição da mão via",
+    staffInspectorHeader: "COMPASSO INSPETOR (24-TET)",
+    staffDegShort: "Grau",
+    staffOpenWord: "Solta",
+    staffFingerWord: "Dedo",
+    staffMicroDesc: "Quarto de Tom (Microtonal 24-TET)",
+    staffFixedDesc: "Altura Fixa (12-TET)",
+    staffDblClickHint: "Duplo clique no braço define Tônica",
+    staffEmptyLine1: "Toque uma nota na pauta",
+    staffEmptyLine2: "ou no espelho do Oud",
+    staffZahfaLocked: "ENCAIXADO NO MAQAM",
+    staffZahfaGlide: "DESLIZE CONTÍNUO",
+    liveFooterHint: "Toque em qualquer nota no espelho para ouvir e inspecionar · Passar o mouse revela oitavas",
+    liveQuarterTone: "¼ tom",
+    livePlayBtn: "Ouvir",
+    liveSetRootBtn: "Definir Tônica",
+    liveClearBtn: "Limpar",
+    toolDulabSub: "Repertório clássico em seções + gravador",
+    toolChordBuilderSub: "Monte, ouça, ache Maqamat compatíveis e salve",
+    toolModalLabSub: "Comparar escalas, combinar blocos e afinações",
+    toolEarTrainerSub: "Terças neutras, quartos de tom e blocos",
+    toolMelographOnSub: "Visível acima do braço — clique para ocultar",
+    toolMelographOffSub: "Exibir/ocultar curva de intonação ao vivo",
+    toolExportSub: "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json",
+    themeSecDark: "Temas Escuros (Estúdio & Palco)",
+    themeSecLight: "Temas Claros (Dia & Leitura)",
+    theme_layl_name: "Layl · Damasco Clássico",
+    theme_layl_sub: "Abeto âmbar, ébano profundo, latão e ameixa",
+    theme_bosphorus_name: "Bosphorus · Istambul",
+    theme_bosphorus_sub: "Abeto claro anatólio, espelho ardósia & prata-azul",
+    theme_baghdad_name: "Baghdad · Cedro & Esmeralda",
+    theme_baghdad_sub: "Tampo de cedro vermelho, jacarandá, cobre & esmeralda",
+    theme_oled_name: "Stage OLED · Concerto Preto",
+    theme_oled_sub: "Oud negro de concerto, ouro luminoso e alto contraste",
+    theme_nahar_name: "Nahar · Cairo Dourado",
+    theme_nahar_sub: "Abeto mel envelhecido, jacarandá e pergaminho claro",
+    theme_andalus_name: "Al-Andalus · Córdoba",
+    theme_andalus_sub: "Cipreste solar, golpeador terracota & azul azulejo",
+    theme_manuscript_name: "Manuscript · Gravura",
+    theme_manuscript_sub: "Tampo marfim de estúdio, espelho grafite & tinta nítida",
+    mobPlay: "Tocar",
+    mobStudio: "Estúdio",
+    mobStudy: "Estudo",
+    zenExitFull: "✕ Sair Imersivo (Esc / F)",
+    modInWord: "em"
   },
   en: {
     cmdKickerMizan: "Tuning & Root",
@@ -438,7 +505,73 @@ export const UI_STRINGS = {
     tunerInputDefault: "System Default Input",
     tunerGateHigh: "Sens: High (Low line)",
     tunerGateMed: "Sens: Medium (Default)",
-    tunerGateLow: "Sens: Low (Room noise)"
+    tunerGateLow: "Sens: Low (Room noise)",
+    nutTagLabel: "NUT (ANF)",
+    courseOrd1: "1st",
+    courseOrd2: "2nd",
+    courseOrd3: "3rd",
+    courseOrd4: "4th",
+    courseOrd5: "5th",
+    courseOrd6: "6th",
+    courseWord: "Course",
+    pegClickPrefix: "Click to hear open course",
+    pos1Horiz: "I · 1st Pos (Nut)",
+    pos1Vert: "I · 1st Pos",
+    pos2Horiz: "II · 2nd Pos (Mid)",
+    pos2Vert: "II · 2nd Pos",
+    pos3Horiz: "III · 3rd Pos (Body)",
+    pos3Vert: "III · Body",
+    thumbWord: "Thumb",
+    roleRoot: "Root Note",
+    roleGhammaz: "Pivot Note",
+    roleMicro: "Quarter-tone",
+    roleScale: "Scale note",
+    pivotUnisonPrefix: "Click to preview unison bridge with open course",
+    pivotShiftPrefix: "Click to shift hand position via",
+    staffInspectorHeader: "NOTE INSPECTOR (24-TET)",
+    staffDegShort: "Deg",
+    staffOpenWord: "Open",
+    staffFingerWord: "Finger",
+    staffMicroDesc: "Quarter-tone (Microtonal 24-TET)",
+    staffFixedDesc: "Fixed pitch (12-TET)",
+    staffDblClickHint: "Double-click neck jewel to set Tonic",
+    staffEmptyLine1: "Click a note on the staff",
+    staffEmptyLine2: "or on the Oud fingerboard",
+    staffZahfaLocked: "MAQAM LOCKED",
+    staffZahfaGlide: "CONTINUOUS GLIDE",
+    liveFooterHint: "Click any note on the fingerboard to hear and inspect · Hover highlights octaves",
+    liveQuarterTone: "¼ tone",
+    livePlayBtn: "Play",
+    liveSetRootBtn: "Set Qarar",
+    liveClearBtn: "Clear",
+    toolDulabSub: "Classical repertoire in sections + loop recorder",
+    toolChordBuilderSub: "Build, audition, match Maqamat & save chords",
+    toolModalLabSub: "Compare scales side by side & build custom scales",
+    toolEarTrainerSub: "Neutral 3rds, quarter-tones & scale blocks",
+    toolMelographOnSub: "Visible above fingerboard — click to hide",
+    toolMelographOffSub: "Show/hide live pitch curve & cents heatmap",
+    toolExportSub: "PNG 2×, SVG, MIDI 24-TET, MusicXML & .json",
+    themeSecDark: "Dark Studio Themes",
+    themeSecLight: "Light Reading Themes",
+    theme_layl_name: "Layl · Classic Damascus",
+    theme_layl_sub: "Amber spruce, deep ebony, aged brass & plum",
+    theme_bosphorus_name: "Bosphorus · Istanbul Night",
+    theme_bosphorus_sub: "Pale Anatolian spruce, slate ebony & silver-blue",
+    theme_baghdad_name: "Baghdad · Cedar & Emerald",
+    theme_baghdad_sub: "Red cedar top, dark rosewood, copper & emerald",
+    theme_oled_name: "Stage OLED · Concert Black",
+    theme_oled_sub: "Obsidian concert Oud, radiant gold & high contrast",
+    theme_nahar_name: "Nahar · Golden Cairo",
+    theme_nahar_sub: "Aged honey spruce, rosewood & warm parchment",
+    theme_andalus_name: "Al-Andalus · Córdoba",
+    theme_andalus_sub: "Sunlit cypress, terracotta pickguard & tile cobalt",
+    theme_manuscript_name: "Manuscript · Engraving",
+    theme_manuscript_sub: "Studio ivory top, matte graphite neck & crisp ink",
+    mobPlay: "Play",
+    mobStudio: "Studio",
+    mobStudy: "Study",
+    zenExitFull: "✕ Exit Zen (Esc / F)",
+    modInWord: "in"
   }
 };
 
@@ -1160,7 +1293,9 @@ export function t(lang, key) {
 export function localizeEntity(lang, entity) {
   if (!entity) return entity;
   if (lang === "pt") return entity;
-  const tr = DB_EN[entity.id];
+  const baseTr = DB_EN[entity.id];
+  const extTr = (lang !== "en" && CATALOG_LOCALES[lang]?.[entity.id]) || null;
+  const tr = extTr ? { ...(baseTr || {}), ...extTr } : baseTr;
   if (!tr) return entity;
 
   const localized = {
@@ -1197,18 +1332,32 @@ export function localizeEntity(lang, entity) {
  * @param {import("./glossary.js").GlossaryEntry} entry
  */
 export function localizeGlossaryEntry(lang, entry) {
+  if (!entry) return entry;
   if (lang === "pt") {
     return { ...entry, categoryLabel: entry.category };
   }
-  const tr = GLOSSARY_EN[entry.id];
-  if (!tr) return { ...entry, categoryLabel: entry.category };
+  const ext = (lang !== "en" && GLOSSARY_LOCALES[lang]?.[entry.id]) || null;
+  if (ext) {
+    return {
+      ...entry,
+      term: ext.term || entry.term,
+      transliteration: ext.transliteration || entry.transliteration,
+      categoryLabel: ext.categoryLabel || entry.category,
+      definition: ext.definition || entry.definition,
+      appNote: ext.appNote || entry.appNote
+    };
+  }
+  const en = GLOSSARY_EN[entry.id];
+  if (!en) {
+    return { ...entry, categoryLabel: entry.category };
+  }
   return {
     ...entry,
-    term: tr.term || entry.term,
-    literal: tr.literal || entry.literal,
-    categoryLabel: tr.categoryLabel || entry.category,
-    definition: tr.definition || entry.definition,
-    oudApplication: tr.oudApplication || entry.oudApplication
+    term: en.term || entry.term,
+    transliteration: en.transliteration || entry.transliteration,
+    categoryLabel: en.category || entry.category,
+    definition: en.definition || entry.definition,
+    appNote: en.appNote || entry.appNote
   };
 }
 

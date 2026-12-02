@@ -1,3 +1,4 @@
+import { t } from "../core/i18n.js";
 // @ts-check
 /**
  * pegboxRenderer.js — Luthieria artesanal do cabeçote (Banjak) e cravelhas (Mafatih)
@@ -508,7 +509,8 @@ export function renderHorizontalPegboxBody(svg, cfg) {
  * @returns {{ headX: number, headY: number }}
  */
 export function appendSculptedPeg(parent, opts) {
-  const { baseX, baseY, side, traditionKey, pegStyle, courseObj, isEn, onPegClick } = opts;
+  const { baseX, baseY, side, traditionKey, pegStyle, courseObj, isEn, lang: optLang, onPegClick } = opts;
+  const lang = optLang || (isEn ? "en" : "pt");
   const school = traditionKey === "cairo" || traditionKey === "istanbul"
     ? traditionKey
     : (pegStyle?.schoolKey === "cairo" || pegStyle?.schoolKey === "istanbul" ? pegStyle.schoolKey : "damascus");
@@ -529,9 +531,10 @@ export function appendSculptedPeg(parent, opts) {
   rootG.setAttribute("data-peg-school", school);
 
   const title = document.createElementNS(SVG_NS, "title");
-  title.textContent = isEn
-    ? `Click to hear open course ${courseObj.label} (${courseObj.freq_hz.toFixed(1)} Hz)`
-    : `Clique para ouvir a ordem solta ${courseObj.label} (${courseObj.freq_hz.toFixed(1)} Hz)`;
+  const locOrd = courseObj?.course ? t(lang, `courseOrd${courseObj.course}`) : "";
+  const parsedCourse = parseCourseLabel(courseObj.label);
+  const locCourseLbl = locOrd ? `${locOrd} ${parsedCourse.note}` : courseObj.label;
+  title.textContent = `${t(lang, "pegClickPrefix")} ${locCourseLbl} (${courseObj.freq_hz.toFixed(1)} Hz)`;
   rootG.appendChild(title);
 
   const geomG = document.createElementNS(SVG_NS, "g");
@@ -748,7 +751,8 @@ export function appendSculptedPeg(parent, opts) {
   rootG.appendChild(geomG);
 
   // Tipografia sempre reta e legível (fora da rotação da geometria)
-  const { ord, note } = parseCourseLabel(courseObj.label);
+  const { ord: rawOrd, note } = parseCourseLabel(courseObj.label);
+  const ord = courseObj?.course ? t(lang, `courseOrd${courseObj.course}`) : rawOrd;
   const labelG = document.createElementNS(SVG_NS, "g");
   labelG.setAttribute("pointer-events", "none");
 
@@ -823,15 +827,17 @@ export function appendSculptedPeg(parent, opts) {
  * @param {{ width: number, height: number, fontSize: number, isLight: boolean, courseObj: any, isEn: boolean, onClick: () => void }} opts
  */
 export function appendCourseCartouche(parent, cx, cy, label, opts) {
-  const { width, height, fontSize, isLight, courseObj, isEn, onClick } = opts;
+  const { width, height, fontSize, isLight, courseObj, isEn, lang: optLang, onClick } = opts;
+  const lang = optLang || (isEn ? "en" : "pt");
 
   const g = document.createElementNS(SVG_NS, "g");
   g.setAttribute("class", "course-cartouche-btn");
 
   const title = document.createElementNS(SVG_NS, "title");
-  title.textContent = isEn
-    ? `Click to hear ${courseObj.label} (${courseObj.freq_hz.toFixed(1)} Hz)`
-    : `Clique para ouvir ${courseObj.label} (${courseObj.freq_hz.toFixed(1)} Hz)`;
+  const locOrd = courseObj?.course ? t(lang, `courseOrd${courseObj.course}`) : "";
+  const parsedC = parseCourseLabel(courseObj.label);
+  const locCartLbl = locOrd ? `${locOrd} ${parsedC.note}` : label;
+  title.textContent = `${t(lang, "pegClickPrefix")} ${locCartLbl} (${courseObj.freq_hz.toFixed(1)} Hz)`;
   g.appendChild(title);
 
   const bgFill = isLight ? "#fcfaf6" : "#181310";
@@ -858,7 +864,7 @@ export function appendCourseCartouche(parent, cx, cy, label, opts) {
   text.setAttribute("font-size", String(fontSize));
   text.setAttribute("font-weight", "800");
   text.setAttribute("pointer-events", "none");
-  text.textContent = label;
+  text.textContent = locCartLbl;
   g.appendChild(text);
 
   g.addEventListener("click", (ev) => {
