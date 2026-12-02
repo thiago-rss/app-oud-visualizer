@@ -1,3 +1,4 @@
+import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon } from "./icons.js";
 /**
@@ -262,7 +263,7 @@ export function createMelographController(deps) {
   /** @type {Map<number, { count: number, sumCents: number, inTuneCount: number, label: string, micro: boolean }>} */
   const heatMap = new Map();
 
-  const isEn = () => deps.getState?.()?.lang !== "pt";
+  const getLang = () => deps.getState?.()?.lang || "pt";
 
   function getActiveStructSafe() {
     try {
@@ -316,9 +317,7 @@ export function createMelographController(deps) {
     if (panelVisible) {
       revealMelographBar();
       showToast(
-        isEn()
-          ? "Guided Melograph opened above the fingerboard"
-          : "Melógrafo Guiado aberto acima do braço",
+        toolT(getLang(), "meloOpenedToast"),
         { type: "info", icon: "melograph", durationMs: 1800 }
       );
     }
@@ -341,9 +340,7 @@ export function createMelographController(deps) {
       }
       renderMelographBar();
       showToast(
-        isEn()
-          ? "Pitch graph recording started — follow the Sayr guide!"
-          : "Gráfico de afinação gravando — siga o trilho do Sayr!",
+        toolT(getLang(), "meloRecStartToast"),
         { type: "success", icon: "melograph", durationMs: 1900 }
       );
     } else {
@@ -351,9 +348,7 @@ export function createMelographController(deps) {
       renderMelographBar();
       const total = samples.length;
       showToast(
-        isEn()
-          ? `X-Ray paused (${total} pitch samples captured)`
-          : `Raio-X pausado (${total} amostras capturadas)`,
+        toolT(getLang(), "meloRecStopToast", { total }),
         { type: "info", icon: "■", durationMs: 2000 }
       );
     }
@@ -361,18 +356,18 @@ export function createMelographController(deps) {
 
   function exportCsv() {
     if (!samples.length) {
-      showToast(isEn() ? "Record a few seconds before exporting" : "Toque e grave alguns segundos antes de exportar", { type: "warn", durationMs: 1800 });
+      showToast(toolT(getLang(), "meloNeedRecToast"), { type: "warn", durationMs: 1800 });
       return;
     }
     const csv = formatMelographCsv(samples);
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
     triggerTextDownload(csv, "text/csv;charset=utf-8", `oud-melograph-${stamp}.csv`);
-    showToast(isEn() ? "Melograph CSV exported" : "Melógrafo exportado em .csv!", { type: "success", icon: "", durationMs: 1800 });
+    showToast(toolT(getLang(), "meloCsvToast"), { type: "success", icon: "", durationMs: 1800 });
   }
 
   function exportJson() {
     if (!samples.length) {
-      showToast(isEn() ? "Record a few seconds before exporting" : "Toque e grave alguns segundos antes de exportar", { type: "warn", durationMs: 1800 });
+      showToast(toolT(getLang(), "meloNeedRecToast"), { type: "warn", durationMs: 1800 });
       return;
     }
     const st = deps.getState?.() || {};
@@ -404,14 +399,14 @@ export function createMelographController(deps) {
     };
     const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
     triggerTextDownload(JSON.stringify(payload, null, 2), "application/json;charset=utf-8", `oud-melograph-${stamp}.json`);
-    showToast(isEn() ? "Melograph JSON exported" : "Melógrafo exportado em .json!", { type: "success", icon: "", durationMs: 1800 });
+    showToast(toolT(getLang(), "meloJsonToast"), { type: "success", icon: "", durationMs: 1800 });
   }
 
   function clearSession() {
     recording = false;
     resetSession();
     renderMelographBar();
-    showToast(isEn() ? "Pitch graph cleared" : "Gráfico de afinação limpo", { type: "info", durationMs: 1400 });
+    showToast(toolT(getLang(), "meloClearedToast"), { type: "info", durationMs: 1400 });
   }
 
   /**
@@ -526,7 +521,7 @@ export function createMelographController(deps) {
     }
 
     const emptyHint = samples.length < 2
-      ? `<text x="${(w / 2).toFixed(1)}" y="${(h - 4).toFixed(1)}" text-anchor="middle" fill="rgba(239,230,216,0.58)" font-size="8.2" font-weight="600">${isEn() ? "Play with Mic or slide (Zahfa) to trace live cents over the Sayr guide" : "Toque com Mic ou deslize (Zahfa) para traçar seus cents sobre o trilho do Sayr"}</text>`
+      ? `<text x="${(w / 2).toFixed(1)}" y="${(h - 4).toFixed(1)}" text-anchor="middle" fill="rgba(239,230,216,0.58)" font-size="8.2" font-weight="600">${toolT(getLang(), "meloEmptySvgHint")}</text>`
       : "";
 
     return `
@@ -546,17 +541,17 @@ export function createMelographController(deps) {
    */
   function buildDiagnosisHtml(diag) {
     if (!diag || !diag.hasData) return "";
-    const en = isEn();
+    const lg = getLang();
     const parts = [];
 
     if (diag.microAvgAbsCents !== null) {
-      parts.push(`${en ? "Quarter-tones" : "Microtons"}: <strong>±${diag.microAvgAbsCents}¢</strong>`);
+      parts.push(`${toolT(lg, "meloDiagMicro")}: <strong>±${diag.microAvgAbsCents}¢</strong>`);
     }
     if (diag.lowerAvgAbsCents !== null) {
-      parts.push(`${en ? "Lower Jins" : "Jins Base"}: <strong>±${diag.lowerAvgAbsCents}¢</strong>`);
+      parts.push(`${toolT(lg, "meloDiagLower")}: <strong>±${diag.lowerAvgAbsCents}¢</strong>`);
     }
     if (diag.upperAvgAbsCents !== null) {
-      parts.push(`${en ? "Upper Jins" : "Jins Superior"}: <strong>±${diag.upperAvgAbsCents}¢</strong>`);
+      parts.push(`${toolT(lg, "meloDiagUpper")}: <strong>±${diag.upperAvgAbsCents}¢</strong>`);
     }
 
     let focusHtml = "";
@@ -564,15 +559,15 @@ export function createMelographController(deps) {
       const w = diag.worstDegree;
       const signed = w.avgCents > 0 ? `+${w.avgCents}¢` : `${w.avgCents}¢`;
       const trendTxt = w.status === "LOCKED"
-        ? (en ? "locked in tune" : "cravado na afinação")
-        : (w.status === "SHARP" ? (en ? "tending sharp" : "tendência alta") : (en ? "tending flat" : "tendência baixa"));
+        ? toolT(lg, "meloTrendLocked")
+        : (w.status === "SHARP" ? toolT(lg, "meloTrendSharp") : toolT(lg, "meloTrendFlat"));
       const cls = w.status === "LOCKED" ? "is-ok" : "is-warn";
-      focusHtml = `<span class="sa-melo-diag-focus ${cls}">${en ? "Focus" : "Foco"}: <strong>${w.label}</strong> (${w.degree}º · ${signed} ${trendTxt})</span>`;
+      focusHtml = `<span class="sa-melo-diag-focus ${cls}">${toolT(lg, "meloFocusLabel")}: <strong>${w.label}</strong> (${w.degree}º · ${signed} ${trendTxt})</span>`;
     }
 
     return `
       <div id="sa-melo-diagnosis" class="sa-melo-diagnosis" data-drift-bias="${diag.driftBias}">
-        <span class="sa-melo-diag-title">${uiIcon("target", { size: 12 })} ${en ? "Jins & Degree Diagnosis" : "Diagnóstico por Grau & Jins"}</span>
+        <span class="sa-melo-diag-title">${uiIcon("target", { size: 12 })} ${toolT(lg, "meloDiagTitle")}</span>
         <span class="sa-melo-diag-stats">${parts.join(" · ")}</span>
         ${focusHtml}
       </div>
@@ -581,13 +576,13 @@ export function createMelographController(deps) {
 
   function buildHeatmapChipsHtml(diag) {
     if (!diag || !diag.hasData) return "";
-    const en = isEn();
+    const lg = getLang();
     return diag.degrees.slice(0, 8).map((d) => {
       const signed = d.avgCents > 0 ? `+${d.avgCents}¢` : `${d.avgCents}¢`;
       const microCls = d.micro ? "is-micro" : "";
       const arrow = d.status === "SHARP" ? "▲" : (d.status === "FLAT" ? "▼" : "●");
-      const jinsTag = d.jinsBucket === "UPPER" ? (en ? "Up" : "Sup") : (en ? "Low" : "Base");
-      return `<span class="sa-heat-chip ${microCls}" title="${en ? "Degree" : "Grau"} ${d.degree} · ${jinsTag} · ${en ? "Hits" : "Toques"}: ${d.count} · ${en ? "Avg" : "Média"}: ${signed}">
+      const jinsTag = d.jinsBucket === "UPPER" ? toolT(lg, "meloUpShort") : toolT(lg, "meloLowShort");
+      return `<span class="sa-heat-chip ${microCls}" title="${toolT(lg, "meloDegWord")} ${d.degree} · ${jinsTag} · ${toolT(lg, "meloHitsWord")}: ${d.count} · ${toolT(lg, "meloAvgWord")}: ${signed}">
         <strong>${d.label}</strong> <small>${arrow} ${signed} (${d.count}×)</small>
       </span>`;
     }).join("");
@@ -622,7 +617,7 @@ export function createMelographController(deps) {
     }
     bar.hidden = false;
 
-    const en = isEn();
+    const lg = getLang();
     const st = deps.getState?.() || {};
     const pcs = deps.getPitchClasses24?.() || [];
     const activeStruct = getActiveStructSafe();
@@ -640,24 +635,24 @@ export function createMelographController(deps) {
     bar.innerHTML = `
       <div class="sa-melo-header">
         <div class="sa-melo-title-group">
-          <span class="sa-toolbar-label">${uiIcon("melograph", { size: 14 })} ${en ? "Guided Melograph" : "Melógrafo Guiado"}</span>
+          <span class="sa-toolbar-label">${uiIcon("melograph", { size: 14 })} ${toolT(lg, "meloTitle")}</span>
           <span class="sa-melo-metrics">
-            ${en ? "Samples" : "Amostras"}: <strong>${totalHits}</strong> ·
-            ${en ? "In-tune" : "Na afinação"}: <strong>${accPct}%</strong> ·
-            ${en ? "Avg offset" : "Desvio médio"}: <strong>${avgAbsCents}¢</strong>
+            ${toolT(lg, "meloSamples")}: <strong>${totalHits}</strong> ·
+            ${toolT(lg, "meloInTune")}: <strong>${accPct}%</strong> ·
+            ${toolT(lg, "meloAvgOffset")}: <strong>${avgAbsCents}¢</strong>
             ${recording ? ` · <strong>${elapsedSec}s</strong>` : ""}
           </span>
         </div>
         <div class="sa-melo-actions">
-          <button type="button" id="sa-btn-melo-ghost" class="sa-mini-chip ${showGhostTrack ? "is-active" : ""}" title="${en ? "Toggle Sayr / Scale ghost guide" : "Mostrar/ocultar trilho fantasma do Sayr"}">${uiIcon("target", { size: 13 })} ${en ? "Sayr Guide" : "Trilho Sayr"}</button>
-          ${!deps.isPitchListening?.() ? `<button type="button" id="sa-btn-melo-mic" class="sa-mini-chip" title="${en ? "Open live tuner / microphone" : "Abrir afinador e ligar microfone"}">${uiIcon("mic", { size: 13 })} ${en ? "Enable Mic" : "Ligar Mic"}</button>` : ""}
+          <button type="button" id="sa-btn-melo-ghost" class="sa-mini-chip ${showGhostTrack ? "is-active" : ""}" title="${toolT(lg, "meloSayrGuideTitle")}">${uiIcon("target", { size: 13 })} ${toolT(lg, "meloSayrGuideBtn")}</button>
+          ${!deps.isPitchListening?.() ? `<button type="button" id="sa-btn-melo-mic" class="sa-mini-chip" title="${toolT(lg, "meloMicTitle")}">${uiIcon("mic", { size: 13 })} ${toolT(lg, "meloMicBtn")}</button>` : ""}
           <button type="button" id="sa-btn-melo-rec" class="sa-mini-chip ${recording ? "is-active" : ""}">
-            ${recording ? (en ? "■ Stop X-Ray" : "■ Pausar Raio-X") : (en ? "● Record X-Ray" : "● Gravar Raio-X")}
+            ${recording ? toolT(lg, "meloStopXray") : toolT(lg, "meloRecXray")}
           </button>
-          <button type="button" id="sa-btn-melo-csv" class="sa-mini-chip" title="${en ? "Export samples as CSV" : "Exportar amostras em CSV"}">${uiIcon("download", { size: 14 })} CSV</button>
-          <button type="button" id="sa-btn-melo-json" class="sa-mini-chip" title="${en ? "Export full report as JSON" : "Exportar relatório JSON"}">${uiIcon("download", { size: 14 })} JSON</button>
-          <button type="button" id="sa-btn-melo-clear" class="sa-mini-chip" title="${en ? "Clear samples" : "Limpar amostras"}">${uiIcon("trash", { size: 14 })}</button>
-          <button type="button" id="sa-btn-melo-hide" class="sa-mini-chip" title="${en ? "Close pitch graph" : "Fechar gráfico"}">✕</button>
+          <button type="button" id="sa-btn-melo-csv" class="sa-mini-chip" title="${toolT(lg, "meloCsvTitle")}">${uiIcon("download", { size: 14 })} CSV</button>
+          <button type="button" id="sa-btn-melo-json" class="sa-mini-chip" title="${toolT(lg, "meloJsonTitle")}">${uiIcon("download", { size: 14 })} JSON</button>
+          <button type="button" id="sa-btn-melo-clear" class="sa-mini-chip" title="${toolT(lg, "meloClearTitle")}">${uiIcon("trash", { size: 14 })}</button>
+          <button type="button" id="sa-btn-melo-hide" class="sa-mini-chip" title="${toolT(lg, "meloCloseTitle")}">✕</button>
         </div>
       </div>
 

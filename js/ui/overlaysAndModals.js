@@ -1,3 +1,4 @@
+import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 
 /**
@@ -120,11 +121,11 @@ export function createOverlaysAndModals(deps) {
     const pitchClasses = deps.getPitchClasses24();
     const pcIdx = ((noteInfo.pitchClassQ % 24) + 24) % 24;
     const pc = pitchClasses[pcIdx] || pitchClasses[0];
-    const isEn = deps.getState().lang !== "pt";
-    const quarterToneLabel = deps.t(deps.getState().lang, "quarterToneLabel");
+    const lg = deps.getState().lang || "pt";
+    const quarterToneLabel = deps.t(lg, "quarterToneLabel");
 
     const microTag = pc.micro ? ` · ${quarterToneLabel}` : "";
-    const degTag = noteInfo.degree ? ` · ${isEn ? "Deg" : "Grau"} ${noteInfo.degree}` : "";
+    const degTag = noteInfo.degree ? ` · ${toolT(lg, "ovlDegShort")} ${noteInfo.degree}` : "";
     const centsVal = typeof noteInfo.centsDev === "number" && noteInfo.centsDev !== 0
       ? ` (${noteInfo.centsDev > 0 ? "+" : ""}${noteInfo.centsDev}¢)`
       : "";
@@ -254,7 +255,7 @@ export function createOverlaysAndModals(deps) {
     }
 
     const st = deps.getState();
-    const isEn = st.lang !== "pt";
+    const lg = st.lang || "pt";
     const entry = deps.localizeGlossaryEntry(st.lang, rawEntry);
 
     closeTermQuickCard();
@@ -270,14 +271,14 @@ export function createOverlaysAndModals(deps) {
           <strong>${deps.escapeHtml(entry.term)}</strong>
           ${entry.arabic ? `<span class="term-quick-arabic" lang="ar">${deps.escapeHtml(entry.arabic)}</span>` : ""}
         </div>
-        <button type="button" class="term-quick-close" id="btn-close-term-quick" aria-label="${isEn ? "Close" : "Fechar"}">✕</button>
+        <button type="button" class="term-quick-close" id="btn-close-term-quick" aria-label="${toolT(lg, "ovlClose")}">✕</button>
       </div>
       ${entry.literal ? `<div class="term-quick-literal">${deps.escapeHtml(deps.t(st.lang, "glossaryTranslationLbl"))}: "${deps.escapeHtml(entry.literal)}"</div>` : ""}
       <p class="term-quick-def">${deps.escapeHtml(entry.definition)}</p>
  ${entry.oudApplication ? `<div class="term-quick-app"> <strong>${deps.escapeHtml(deps.t(st.lang, "glossaryAppLbl"))}:</strong> ${deps.escapeHtml(entry.oudApplication)}</div>` : ""}
       <div class="term-quick-foot">
         <button type="button" class="ghost-btn compact-btn" id="btn-term-quick-full">
- ${isEn ? "Open full Glossary" : "Ver no Glossário completo"}
+ ${toolT(lg, "ovlOpenGlossary")}
         </button>
       </div>
     `;

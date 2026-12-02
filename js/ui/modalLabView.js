@@ -1,3 +1,4 @@
+import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
@@ -33,7 +34,8 @@ export function createModalLabController(deps) {
   let activeDiffOverlay = null;
   let lastActiveTab = "diff";
 
-  const isEn = () => deps.getState?.()?.lang !== "pt";
+  const getLang = () => deps.getState?.()?.lang || "pt";
+  const isEn = () => getLang() !== "pt";
 
   function pcLabel(pcQ) {
     const pcs = deps.getPitchClasses24?.() || [];
@@ -109,12 +111,13 @@ export function createModalLabController(deps) {
       host.insertAdjacentElement("beforebegin", banner);
     }
 
-    const en = isEn();
+    const lg = getLang();
+    const en = lg !== "pt";
     const onlyANames = diff.onlyAPcQ.map(pcLabel).join(", ") || "—";
     const onlyBNames = diff.onlyBPcQ.map(pcLabel).join(", ") || "—";
     const shiftsTxt = diff.shifts.length
       ? diff.shifts.map((s) => `${pcLabel((diff.rootQ + s.fromQ) % 24)} → ${pcLabel((diff.rootQ + s.toQ) % 24)} (${s.deltaCents > 0 ? "+" : ""}${s.deltaCents}¢)`).join(" · ")
-      : (diff.summary.identical ? (en ? "Identical pitch set" : "Mesmo conjunto de notas") : "");
+      : (diff.summary.identical ? toolT(lg, "mlIdenticalShort") : "");
 
     banner.innerHTML = `
       <div class="sa-diff-banner-info">
@@ -122,15 +125,15 @@ export function createModalLabController(deps) {
         <span class="sa-diff-vs">vs</span>
         <span class="sa-diff-pill is-b">B: ${maqamB.name}</span>
         <span class="sa-diff-meta">
-          ${en ? "Only A" : "Só A"}: <strong>${onlyANames}</strong> ·
-          ${en ? "Only B" : "Só B"}: <strong>${onlyBNames}</strong>
+          ${toolT(lg, "mlOnlyA")}: <strong>${onlyANames}</strong> ·
+          ${toolT(lg, "mlOnlyB")}: <strong>${onlyBNames}</strong>
           ${shiftsTxt ? ` · <em>${shiftsTxt}</em>` : ""}
         </span>
       </div>
       <div class="sa-diff-banner-actions">
-        <button type="button" class="sa-mini-chip" id="sa-diff-swap">⇄ ${en ? "Swap A ↔ B" : "Trocar A ↔ B"}</button>
-        <button type="button" class="sa-mini-chip" id="sa-diff-reopen">${uiIcon("lab", { size: 14 })} ${en ? "Lab" : "Lab"}</button>
-        <button type="button" class="sa-mini-chip" id="sa-diff-clear">✕ ${en ? "Exit Compare" : "Sair da Comparação"}</button>
+        <button type="button" class="sa-mini-chip" id="sa-diff-swap">⇄ ${toolT(lg, "mlSwapAB")}</button>
+        <button type="button" class="sa-mini-chip" id="sa-diff-reopen">${uiIcon("lab", { size: 14 })} ${toolT(lg, "mlLabShort")}</button>
+        <button type="button" class="sa-mini-chip" id="sa-diff-clear">✕ ${toolT(lg, "mlExitDiff")}</button>
       </div>
     `;
 
@@ -183,7 +186,8 @@ export function createModalLabController(deps) {
     });
 
     const render = () => {
-      const en = isEn();
+      const lg = getLang();
+    const en = lg !== "pt";
       const rootQ = Number(deps.getState?.()?.rootQ) || 0;
       const rootName = pcLabel(rootQ);
 
@@ -214,41 +218,41 @@ export function createModalLabController(deps) {
                 <strong>${s.deltaCents > 0 ? "+" : ""}${s.deltaCents}¢</strong>
               </span>
             `).join("")
-          : `<span class="sa-empty-hint">${diff.summary.identical ? (en ? "Identical pitch classes on this tonic." : "Conjuntos idênticos nesta tônica.") : (en ? "Structural interval difference across degrees." : "Diferença estrutural distribuída nos graus.")}</span>`;
+          : `<span class="sa-empty-hint">${diff.summary.identical ? toolT(lg, "mlIdenticalLong") : (en ? "Structural interval difference across degrees." : "Diferença estrutural distribuída nos graus.")}</span>`;
 
         bodyHtml = `
           <div class="sa-lab-selectors">
             <label class="sa-lab-field">
-              <span>${en ? "Base Maqam (A)" : "Maqam Base (A)"}</span>
+              <span>${toolT(lg, "mlBaseA")}</span>
               <select id="sa-diff-sel-a" class="sa-lab-select">${optsA}</select>
             </label>
-            <button type="button" class="sa-mini-chip" id="sa-diff-modal-swap" title="${en ? "Swap A and B" : "Inverter A e B"}">⇄</button>
+            <button type="button" class="sa-mini-chip" id="sa-diff-modal-swap" title="${toolT(lg, "mlSwapTitle")}">⇄</button>
             <label class="sa-lab-field">
-              <span>${en ? "Compare Maqam (B)" : "Comparar com (B)"}</span>
+              <span>${toolT(lg, "mlCompareB")}</span>
               <select id="sa-diff-sel-b" class="sa-lab-select">${optsB}</select>
             </label>
           </div>
 
           <div class="sa-lab-subhead">
-            <span>${en ? `Scale Comparison on Root ${rootName}` : `Mapa Comparativo sobre Nota Base ${rootName}`}</span>
+            <span>${toolT(lg, "mlMapHeader", { root: rootName })}</span>
             <div class="sa-lab-legend">
-              <span class="sa-diff-pill is-shared">${en ? "Shared" : "Comuns"} (${diff.summary.shared})</span>
-              <span class="sa-diff-pill is-a">${en ? "Only A" : "Só A"} (${diff.summary.onlyA})</span>
-              <span class="sa-diff-pill is-b">${en ? "Only B" : "Só B"} (${diff.summary.onlyB})</span>
+              <span class="sa-diff-pill is-shared">${toolT(lg, "mlShared")} (${diff.summary.shared})</span>
+              <span class="sa-diff-pill is-a">${toolT(lg, "mlOnlyA")} (${diff.summary.onlyA})</span>
+              <span class="sa-diff-pill is-b">${toolT(lg, "mlOnlyB")} (${diff.summary.onlyB})</span>
             </div>
           </div>
 
           <div class="sa-diff-24-strip">${stripCells.join("")}</div>
 
           <div class="sa-lab-shifts">
-            <strong>${en ? "Notes That Change (A → B):" : "Notas que Mudam (A → B):"}</strong>
+            <strong>${toolT(lg, "mlChangesTitle")}</strong>
             <div class="sa-lab-shifts-list">${shiftsHtml}</div>
           </div>
 
           <div class="sa-diag-actions">
-            <button type="button" class="sa-pill-btn" id="sa-diff-play-a">▶ ${en ? "Hear A" : "Ouvir A"}</button>
-            <button type="button" class="sa-pill-btn" id="sa-diff-play-b">▶ ${en ? "Hear B" : "Ouvir B"}</button>
-            <button type="button" class="sa-pill-btn is-active" id="sa-diff-apply-stage">${uiIcon("scaleBalance", { size: 14 })} ${en ? "Compare on Neck" : "Comparar no Braço"}</button>
+            <button type="button" class="sa-pill-btn" id="sa-diff-play-a">▶ ${toolT(lg, "mlHearA")}</button>
+            <button type="button" class="sa-pill-btn" id="sa-diff-play-b">▶ ${toolT(lg, "mlHearB")}</button>
+            <button type="button" class="sa-pill-btn is-active" id="sa-diff-apply-stage">${uiIcon("scaleBalance", { size: 14 })} ${toolT(lg, "mlCompareNeck")}</button>
           </div>
         `;
       } else if (tab === "tuning") {
@@ -270,19 +274,19 @@ export function createModalLabController(deps) {
           <div class="sa-workflow-list">${profileCards}</div>
           <div class="sa-lab-preview-box">
             <div class="sa-lab-subhead" style="margin-top:0;">
-              <strong>${en ? "Active Tuning Adjustments" : "Ajustes de Afinação Ativos"}</strong>
+              <strong>${toolT(lg, "mlActiveAdj")}</strong>
               <span>${savedScl && activeTemp === "custom_scl" ? savedScl.description : activeTemp}</span>
             </div>
             <div class="sa-risha-strip" style="margin-top:8px;">${previewChips}</div>
           </div>
           <div class="sa-lab-saved-block" style="margin-top:12px;">
             <div class="sa-lab-subhead" style="margin-top:0;">
-              <strong>${en ? "Import Tuning File (.scl) or Paste Text" : "Importar Arquivo de Afinação (.scl) ou Colar Texto"}</strong>
+              <strong>${toolT(lg, "mlImportSclTitle")}</strong>
               <label class="sa-mini-chip" style="cursor:pointer;">${uiIcon("folder", { size: 14 })} .scl<input type="file" id="sa-scl-file-input" accept=".scl,text/plain" hidden /></label>
             </div>
             <textarea id="sa-scl-textarea" class="sa-scl-textarea" rows="5">${sclTextVal}</textarea>
             <div class="sa-diag-actions">
-              <button type="button" id="sa-scl-apply-btn" class="sa-pill-btn is-active">${uiIcon("staff", { size: 14 })} ${en ? "Load Tuning (.scl)" : "Carregar Afinação (.scl)"}</button>
+              <button type="button" id="sa-scl-apply-btn" class="sa-pill-btn is-active">${uiIcon("staff", { size: 14 })} ${toolT(lg, "mlLoadSclBtn")}</button>
             </div>
           </div>`;
       } else {
@@ -300,9 +304,9 @@ export function createModalLabController(deps) {
         const upperOpts = ajnas.map((j) => `<option value="${j.id}" ${j.id === upperObj?.id ? "selected" : ""}>${j.name}</option>`).join("");
         const pivots = [
           { q: 6, label: en ? "b3 (6q)" : "b3 (6q)" },
-          { q: 10, label: en ? "4th (10q — Tetrachord)" : "4ª Justa (10q — Tetracorde)" },
+          { q: 10, label: toolT(lg, "mlGhammaz4") },
           { q: 12, label: en ? "#4 (12q)" : "#4 (12q)" },
-          { q: 14, label: en ? "5th (14q — Pentachord)" : "5ª Justa (14q — Pentacorde)" }
+          { q: 14, label: toolT(lg, "mlGhammaz5") }
         ];
         const pivotOpts = pivots.map((p) => `<option value="${p.q}" ${p.q === ghammazQ ? "selected" : ""}>${p.label}</option>`).join("");
 
@@ -328,71 +332,71 @@ export function createModalLabController(deps) {
                     <small style="display:block; opacity:0.75;">${s.lowerId} + ${s.upperId} · Ghammaz ${s.ghammazQ}q</small>
                   </div>
                   <div class="sa-saved-tuning-actions">
-                    <button type="button" class="sa-mini-chip" data-sa-cmq-apply="${mId}">${en ? "Apply" : "Aplicar"}</button>
+                    <button type="button" class="sa-mini-chip" data-sa-cmq-apply="${mId}">${toolT(lg, "mlApply")}</button>
                     <button type="button" class="sa-mini-chip" data-sa-cmq-link="${mId}">${uiIcon("link", { size: 14 })}</button>
                     <button type="button" class="sa-mini-chip sa-danger-chip" data-sa-cmq-del="${mId}">✕</button>
                   </div>
                 </div>
               `;
             }).join("")
-          : `<p class="sa-empty-hint">${en ? "No custom scales saved yet." : "Nenhuma escala personalizada salva ainda."}</p>`;
+          : `<p class="sa-empty-hint">${toolT(lg, "mlNoCustomScales")}</p>`;
 
         bodyHtml = `
           <div class="sa-lab-builder-grid">
             <label class="sa-lab-field">
-              <span>${en ? "1st Block (Lower Jins)" : "1º Bloco (Base / Jins)"}</span>
+              <span>${toolT(lg, "mlLowerJins")}</span>
               <select id="sa-bld-lower" class="sa-lab-select">${lowerOpts}</select>
             </label>
             <label class="sa-lab-field">
-              <span>${en ? "Pivot Note (Ghammaz)" : "Nota de Apoio (Ghammaz)"}</span>
+              <span>${toolT(lg, "mlPivotGhammaz")}</span>
               <select id="sa-bld-pivot" class="sa-lab-select">${pivotOpts}</select>
             </label>
             <label class="sa-lab-field">
-              <span>${en ? "2nd Block (Upper Jins)" : "2º Bloco (Agudo / Jins)"}</span>
+              <span>${toolT(lg, "mlUpperJins")}</span>
               <select id="sa-bld-upper" class="sa-lab-select">${upperOpts}</select>
             </label>
             <label class="sa-lab-field">
-              <span>${en ? "Custom Maqam Name (optional)" : "Nome do Maqam (opcional)"}</span>
-              <input type="text" id="sa-bld-name" class="sa-coach-note-input" maxlength="60" value="${customName.replace(/"/g, "&quot;")}" placeholder="${en ? "e.g. Bayati Shuri" : "ex.: Bayati Shuri"}" />
+              <span>${toolT(lg, "mlCustomNameLbl")}</span>
+              <input type="text" id="sa-bld-name" class="sa-coach-note-input" maxlength="60" value="${customName.replace(/"/g, "&quot;")}" placeholder="${toolT(lg, "mlCustomNamePh")}" />
             </label>
           </div>
 
           <div class="sa-lab-preview-box">
             <div class="sa-lab-subhead">
               <strong>${preview ? preview.name : ""}</strong>
-              <span>${en ? `Tonic ${rootName}` : `Tônica ${rootName}`}</span>
+              <span>${toolT(lg, "mlTonicLbl", { root: rootName })}</span>
             </div>
             <div class="sa-cr-motif" style="margin-top:6px;">${previewNotesHtml}</div>
           </div>
 
           <div class="sa-diag-actions">
-            <button type="button" class="sa-pill-btn" id="sa-bld-play">▶ ${en ? "Preview Scale" : "Ouvir Escala"}</button>
-            <button type="button" class="sa-pill-btn" id="sa-bld-copy-link"> ${en ? "Copy Share Link" : "Copiar Link"}</button>
-            <button type="button" class="sa-pill-btn is-active" id="sa-bld-save-apply"> ${en ? "Save & Apply to Oud" : "Salvar & Aplicar no Oud"}</button>
+            <button type="button" class="sa-pill-btn" id="sa-bld-play">▶ ${toolT(lg, "mlPreviewScale")}</button>
+            <button type="button" class="sa-pill-btn" id="sa-bld-copy-link"> ${toolT(lg, "mlCopyLink")}</button>
+            <button type="button" class="sa-pill-btn is-active" id="sa-bld-save-apply"> ${toolT(lg, "mlSaveApply")}</button>
           </div>
 
           <div class="sa-lab-saved-block">
-            <h4 style="margin:10px 0 6px; font-size:0.78rem; color:var(--brass,#c99a49);">${en ? "Saved Custom Maqamat" : "Maqamat Customizados Salvos"}</h4>
+            <h4 style="margin:10px 0 6px; font-size:0.78rem; color:var(--brass,#c99a49);">${toolT(lg, "mlSavedCustomTitle")}</h4>
             <div class="sa-lab-saved-list">${savedHtml}</div>
           </div>
         `;
       }
 
       modal.innerHTML = `
-        <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Scale Laboratory" : "Laboratório de Escalas"}">
+        <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "mlTitle")}">
           <div class="sa-modal-header">
-            <h3> ${en ? "Scale Laboratory" : "Laboratório de Escalas"}</h3>
-            <button type="button" class="sa-modal-close" id="sa-lab-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
+            <h3> ${toolT(lg, "mlTitle")}</h3>
+            <button type="button" class="sa-modal-close" id="sa-lab-close" aria-label="${toolT(lg, "mlClose")}">✕</button>
           </div>
           <div class="sa-lab-tabs" role="tablist">
             <button type="button" role="tab" aria-selected="${tab === "diff" ? "true" : "false"}" class="sa-pill-btn ${tab === "diff" ? "is-active" : ""}" data-sa-lab-tab="diff">
-               ${en ? "Compare Scales (A vs B)" : "Comparar Escalas (A vs B)"}
+               ${toolT(lg, "mlTabDiff")}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "builder" ? "true" : "false"}" class="sa-pill-btn ${tab === "builder" ? "is-active" : ""}" data-sa-lab-tab="builder">
-               ${en ? "Build Scale (Blocks)" : "Criar Escala (Blocos)"}
+               ${toolT(lg, "mlTabBuild")}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "tuning" ? "true" : "false"}" class="sa-pill-btn ${tab === "tuning" ? "is-active" : ""}" data-sa-lab-tab="tuning">
-               ${en ? "Historical Tunings (.scl)" : "Afinações Históricas (.scl)"}
+               ${toolT(lg, "mlTabTuning")}
             </button>
           </div>
           <div class="sa-modal-body">${bodyHtml}</div>
@@ -437,7 +441,7 @@ export function createModalLabController(deps) {
           deps.onApplyMaqam?.(selA);
           closeModal();
           window.setTimeout(syncDiffOverlayOnStage, 35);
-          showToast(en ? "Scale comparison active on neck" : "Comparação de escalas ativa no braço", { type: "success", icon: "scaleBalance", durationMs: 2000 });
+          showToast(toolT(lg, "mlDiffActiveToast"), { type: "success", icon: "scaleBalance", durationMs: 2000 });
         });
       } else if (tab === "tuning") {
         modal.querySelectorAll("[data-sa-temp-id]").forEach((btn) => {
@@ -447,7 +451,7 @@ export function createModalLabController(deps) {
             setActiveTemperamentId(id);
             deps.onTemperamentChanged?.(id);
             render();
-            showToast(en ? `Temperament: ${id}` : `Entonação ativa: ${id}`, { type: "success", icon: "staff", durationMs: 1800 });
+            showToast(toolT(lg, "mlTempActiveToast", { id }), { type: "success", icon: "staff", durationMs: 1800 });
           });
         });
         modal.querySelector("#sa-scl-file-input")?.addEventListener("change", (ev) => {
@@ -460,11 +464,11 @@ export function createModalLabController(deps) {
         modal.querySelector("#sa-scl-apply-btn")?.addEventListener("click", () => {
           const ta = /** @type {HTMLTextAreaElement | null} */ (modal.querySelector("#sa-scl-textarea"));
           const parsed = saveCustomSclFromText(ta?.value || "");
-          if (!parsed) { showToast(en ? "Invalid Scala (.scl) format" : "Formato Scala (.scl) inválido", { type: "error", durationMs: 2200 }); return; }
+          if (!parsed) { showToast(toolT(lg, "mlSclInvalidToast"), { type: "error", durationMs: 2200 }); return; }
           setActiveTemperamentId("custom_scl");
           deps.onTemperamentChanged?.("custom_scl");
           render();
-          showToast(en ? `Scala loaded: ${parsed.description}` : `Scala carregada: ${parsed.description}`, { type: "success", icon: "staff", durationMs: 2200 });
+          showToast(toolT(lg, "mlSclLoadedToast", { desc: parsed.description }), { type: "success", icon: "staff", durationMs: 2200 });
         });
       } else {
         modal.querySelector("#sa-bld-lower")?.addEventListener("change", (ev) => {
@@ -509,7 +513,7 @@ export function createModalLabController(deps) {
           deps.onCustomMaqamatChanged?.(built.id);
           closeModal();
           showToast(
-            en ? `Custom Maqam saved & applied: ${built.name}` : `Maqam customizado salvo e aplicado: ${built.name}`,
+            toolT(lg, "mlCustomSavedToast", { name: built.name }),
             { type: "success", icon: "puzzle", durationMs: 2200 }
           );
         });
@@ -522,7 +526,7 @@ export function createModalLabController(deps) {
           deps.onCustomMaqamatChanged?.(built.id);
           deps.onCopyCustomMaqamLink?.(built);
           showToast(
-            en ? `Shareable link copied (${encodeCustomMaqamParam(built.customSpec)})` : "Link do Maqam Jins + Jins copiado!",
+            toolT(lg, "mlLinkCopiedToast"),
             { type: "success", icon: "link", durationMs: 2200 }
           );
         });
@@ -543,7 +547,7 @@ export function createModalLabController(deps) {
             if (found) {
               deps.onCustomMaqamatChanged?.(id);
               deps.onCopyCustomMaqamLink?.(found);
-              showToast(en ? "Custom Maqam link copied" : "Link do Maqam customizado copiado!", { type: "success", icon: "link", durationMs: 1800 });
+              showToast(toolT(lg, "mlLinkCopiedToast"), { type: "success", icon: "link", durationMs: 1800 });
             }
           });
         });
@@ -555,7 +559,7 @@ export function createModalLabController(deps) {
             mergeCustomMaqamatIntoDb(deps.DB.maqamat, deps.DB.ajnas);
             deps.onCustomMaqamatChanged?.(null);
             render();
-            showToast(en ? "Custom scale deleted" : "Escala personalizada removida", { type: "info", durationMs: 1500 });
+            showToast(toolT(lg, "mlCustomDeletedToast"), { type: "info", durationMs: 1500 });
           });
         });
       }

@@ -1,3 +1,4 @@
+import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
@@ -71,7 +72,29 @@ export function createEarTrainerController(deps) {
   let liveHoldRelQ = null;
   let liveHoldCount = 0;
 
-  const isEn = () => deps.getState?.()?.lang !== "pt";
+  const getLang = () => deps.getState?.()?.lang || "pt";
+  const isEn = () => getLang() !== "pt";
+  const DRILL_KEYS = {
+    thirds_micro: { t: "earDrill3rdTitle", d: "earDrill3rdDesc" },
+    neutral_3rds: { t: "earDrill3rdTitle", d: "earDrill3rdDesc" },
+    quarter_tones: { t: "earDrillQtTitle", d: "earDrillQtDesc" },
+    seconds_micro: { t: "earDrillQtTitle", d: "earDrillQtDesc" },
+    ajnas_signature: { t: "earDrillJinsTitle", d: "earDrillJinsDesc" }
+  };
+  const OPT_KEYS = {
+    min3: "earOptMin3", m3: "earOptMin3",
+    neut3: "earOptNeut3", neutral3: "earOptNeut3", rast3: "earOptNeut3",
+    maj3: "earOptMaj3", M3: "earOptMaj3",
+    b2: "earOptFlat2", min2: "earOptFlat2",
+    neut2: "earOptNeut2", bayati2: "earOptNeut2",
+    maj2: "earOptMaj2", M2: "earOptMaj2",
+    jins_rast: "earOptJRast",
+    jins_bayati: "earOptJBayati",
+    jins_hijaz: "earOptJHijaz"
+  };
+  const locDrillTitle = (d) => DRILL_KEYS[d.id] ? toolT(getLang(), DRILL_KEYS[d.id].t) : (isEn() ? d.titleEn : d.titlePt);
+  const locDrillDesc = (d) => DRILL_KEYS[d.id] ? toolT(getLang(), DRILL_KEYS[d.id].d) : (isEn() ? d.descEn : d.descPt);
+  const locOptLabel = (o) => o ? (OPT_KEYS[o.id] ? toolT(getLang(), OPT_KEYS[o.id]) : (isEn() ? o.labelEn : o.labelPt)) : "";
 
   function getRootFreqHz() {
     const st = deps.getState?.() || {};
@@ -127,7 +150,7 @@ export function createEarTrainerController(deps) {
     const drill = EAR_DRILLS.find((d) => d.id === drillId) || EAR_DRILLS[0];
     const chosenOpt = drill.options.find((o) => o.id === chosenId);
     const correctOpt = drill.options.find((o) => o.id === currentQuestion.optionId);
-    const en = isEn();
+    const lg = getLang();
 
     if (!currentQuestion.answered) {
       scoreTotal += 1;
@@ -138,21 +161,17 @@ export function createEarTrainerController(deps) {
         lastFeedback = {
           ok: true,
           pickedId: chosenId,
-          text: en
-            ? `Correct! ${correctOpt?.labelEn || ""}`
-            : `Correto! ${correctOpt?.labelPt || ""}`
+          text: toolT(lg, "earCorrect", { answer: locOptLabel(correctOpt) })
         };
         showToast(lastFeedback.text, { type: "success", icon: "✓", durationMs: 1800 });
       } else {
         streak = 0;
-        const rightLbl = en ? correctOpt?.labelEn : correctOpt?.labelPt;
-        const pickedLbl = en ? chosenOpt?.labelEn : chosenOpt?.labelPt;
+        const rightLbl = locOptLabel(correctOpt);
+        const pickedLbl = locOptLabel(chosenOpt);
         lastFeedback = {
           ok: false,
           pickedId: chosenId,
-          text: en
-            ? `You picked "${pickedLbl}" — answer: ${rightLbl}`
-            : `Você marcou "${pickedLbl}" — resposta: ${rightLbl}`
+          text: toolT(lg, "earWrong", { picked: pickedLbl, answer: rightLbl })
         };
         showToast(lastFeedback.text, { type: "warn", icon: "", durationMs: 2400 });
       }
@@ -230,7 +249,7 @@ export function createEarTrainerController(deps) {
     const modal = document.getElementById("sa-ear-trainer-modal");
     if (!modal) return;
 
-    const en = isEn();
+    const lg = getLang();
     const drill = EAR_DRILLS.find((d) => d.id === drillId) || EAR_DRILLS[0];
     const pcs = deps.getPitchClasses24?.() || [];
     const st = deps.getState?.() || {};
@@ -239,14 +258,14 @@ export function createEarTrainerController(deps) {
 
     const drillTabsHtml = EAR_DRILLS.map((d) => {
       const active = d.id === drillId ? "is-active" : "";
-      const title = en ? d.titleEn : d.titlePt;
+      const title = locDrillTitle(d);
       const shortTitle = title.split(":")[0];
       return `<button type="button" class="sa-mini-chip ${active}" data-sa-ear-drill="${d.id}">${shortTitle}</button>`;
     }).join("");
 
     const optionsHtml = drill.options
       .map((opt) => {
-        const lbl = en ? opt.labelEn : opt.labelPt;
+        const lbl = locOptLabel(opt);
         let extraCls = "";
         if (currentQuestion?.answered) {
           if (opt.id === currentQuestion.optionId) extraCls = "is-correct";
@@ -259,34 +278,34 @@ export function createEarTrainerController(deps) {
     const accPct = scoreTotal > 0 ? Math.round((scoreCorrect / scoreTotal) * 100) : 0;
 
     modal.innerHTML = `
-      <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${en ? "Ear Trainer" : "Treino de Ouvido"}">
+      <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "earTitle")}">
         <div class="sa-modal-header">
-          <h3>${uiIcon("headphones", { size: 14 })} ${en ? "Ear Trainer" : "Treino de Ouvido"}</h3>
+          <h3>${uiIcon("headphones", { size: 14 })} ${toolT(lg, "earTitle")}</h3>
           <button type="button" id="sa-close-ear-modal" class="sa-mini-chip">✕</button>
         </div>
 
         <div class="sa-ear-stats-bar">
-          <span>${en ? "Score" : "Pontuação"}: <strong>${scoreCorrect}/${scoreTotal}</strong> (${accPct}%)</span>
-          <span>${uiIcon("flame", { size: 14 })} ${en ? "Streak" : "Sequência"}: <strong>${streak}</strong></span>
-          <span>${en ? "Root Note" : "Nota Base"}: <strong>${rootName}</strong></span>
+          <span>${toolT(lg, "earScore")}: <strong>${scoreCorrect}/${scoreTotal}</strong> (${accPct}%)</span>
+          <span>${uiIcon("flame", { size: 14 })} ${toolT(lg, "earStreak")}: <strong>${streak}</strong></span>
+          <span>${toolT(lg, "earRoot")}: <strong>${rootName}</strong></span>
         </div>
 
         <div class="sa-ear-drill-pills">${drillTabsHtml}</div>
 
         <div class="sa-modal-section">
-          <div class="sa-ear-drill-title">${en ? drill.titleEn : drill.titlePt}</div>
-          <p class="sa-empty-hint">${en ? drill.descEn : drill.descPt}</p>
+          <div class="sa-ear-drill-title">${locDrillTitle(drill)}</div>
+          <p class="sa-empty-hint">${locDrillDesc(drill)}</p>
 
           <div class="sa-export-btn-row">
-            <button type="button" id="sa-ear-play-btn" class="sa-pill-btn is-active">▶ ${en ? "Play Prompt" : "Ouvir Pergunta"}</button>
-            <button type="button" id="sa-ear-next-btn" class="sa-pill-btn">${uiIcon("refresh", { size: 14 })} ${en ? "Next & Play" : "Próxima e Ouvir"}</button>
+            <button type="button" id="sa-ear-play-btn" class="sa-pill-btn is-active">▶ ${toolT(lg, "earPlayPrompt")}</button>
+            <button type="button" id="sa-ear-next-btn" class="sa-pill-btn">${uiIcon("refresh", { size: 14 })} ${toolT(lg, "earNextPlay")}</button>
             <button type="button" id="sa-ear-yin-toggle" class="sa-pill-btn ${oudAnswerMode ? "is-active" : ""}" aria-pressed="${oudAnswerMode ? "true" : "false"}">
-              ${uiIcon("mic", { size: 14 })} ${oudAnswerMode ? (en ? "Oud Listener: ON" : "Escuta no Oud: ATIVA") : (en ? "Answer on Oud" : "Responder no Oud")}
+              ${uiIcon("mic", { size: 14 })} ${oudAnswerMode ? toolT(lg, "earOudOn") : toolT(lg, "earOudOff")}
             </button>
           </div>
           ${oudAnswerMode ? `
             <div class="sa-ear-live-bar">
-              <span>${uiIcon("mic", { size: 14 })} ${en ? "Play the matching interval/Jins on your Oud..." : "Toque no Oud o intervalo/Jins ouvido..."}</span>
+              <span>${uiIcon("mic", { size: 14 })} ${toolT(lg, "earOudHint")}</span>
               <strong id="sa-ear-live-readout">${lastLiveNoteLabel || "—"}</strong>
             </div>
           ` : ""}
@@ -320,7 +339,7 @@ export function createEarTrainerController(deps) {
       if (oudAnswerMode) {
         deps.onEnsureLivePitch?.();
         showToast(
-          en ? "Oud answer mode ON — play what you hear on your Oud!" : "Escuta ativa — toque a resposta no seu Oud!",
+          toolT(lg, "earOudToast"),
           { type: "success", icon: "mic", durationMs: 2200 }
         );
       }

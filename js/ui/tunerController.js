@@ -1,3 +1,4 @@
+import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon } from "./icons.js";
 
@@ -30,49 +31,28 @@ export function createTunerController(deps) {
    * @returns {string}
    */
   function getTunerErrorText(code) {
-    const isEn = deps.getState().lang !== "pt";
+    const lg = deps.getState().lang || "pt";
     const errDetail = deps.getTunerErrorDetail ? deps.getTunerErrorDetail() : "";
-    if (code === "PERMISSION_DENIED") {
-      return isEn
-        ? "Audio input permission denied. Allow microphone access in browser settings and try again."
-        : "Permissão de entrada de áudio negada. Libere o acesso nas configurações do navegador e tente novamente.";
-    }
-    if (code === "NO_MICROPHONE") {
-      return isEn
-        ? "No microphone or USB audio interface detected on this device."
-        : "Nenhum microfone ou interface de áudio USB foi encontrado neste dispositivo.";
-    }
-    if (code === "INSECURE_CONTEXT") {
-      return isEn
-        ? "Audio capture requires HTTPS (GitHub Pages) or localhost."
-        : "A captura de áudio exige conexão segura HTTPS (GitHub Pages) ou localhost.";
-    }
-    if (code === "UNSUPPORTED") {
-      return isEn
-        ? "This browser does not support Web Audio input capture."
-        : "Este navegador não oferece suporte à captura de áudio pela Web Audio API.";
-    }
+    if (code === "PERMISSION_DENIED") return toolT(lg, "tunErrPerm");
+    if (code === "NO_MICROPHONE") return toolT(lg, "tunErrNoMic");
+    if (code === "INSECURE_CONTEXT") return toolT(lg, "tunErrHttps");
+    if (code === "UNSUPPORTED") return toolT(lg, "tunErrUnsupported");
     const suffix = errDetail ? ` (${errDetail})` : "";
-    return (
-      (isEn
-        ? "Could not start the audio input. Check your USB interface connection or browser mic permissions."
-        : "Não foi possível iniciar a entrada de áudio. Verifique a conexão da interface USB ou a permissão nos Ajustes.") +
-      suffix
-    );
+    return toolT(lg, "tunErrGeneric") + suffix;
   }
 
   function renderAudioInputDeviceOptions() {
     const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-tuner-device"));
     if (!sel) return;
 
-    const isEn = deps.getState().lang !== "pt";
+    const lg = deps.getState().lang || "pt";
     const currentId = deps.getPitchInputDeviceId();
     const devices = deps.getAvailableInputDevices() || [];
     sel.innerHTML = "";
 
     const defaultOpt = document.createElement("option");
     defaultOpt.value = "";
-    defaultOpt.textContent = isEn ? "System Default Input" : "Entrada Padrão do Sistema";
+    defaultOpt.textContent = toolT(lg, "tunDefaultInput");
     sel.appendChild(defaultOpt);
 
     let foundSaved = currentId === "";
@@ -80,7 +60,7 @@ export function createTunerController(deps) {
       if (!dev.deviceId) return;
       const opt = document.createElement("option");
       opt.value = dev.deviceId;
-      opt.textContent = dev.label || (isEn ? `Audio Input ${idx + 1}` : `Entrada de Áudio ${idx + 1}`);
+      opt.textContent = dev.label || toolT(lg, "tunAudioInputN", { n: idx + 1 });
       sel.appendChild(opt);
       if (dev.deviceId === currentId) {
         foundSaved = true;
@@ -157,8 +137,8 @@ export function createTunerController(deps) {
     const lblEl = btnMobMic.querySelector(".mob-tab-lbl");
     const iconName = isLine ? "lineIn" : "mic";
     const lbl = isLine
-      ? (listeningNow ? (isEn ? "Line ON" : "Linha ON") : (isEn ? "Line" : "Linha"))
-      : (listeningNow ? (isEn ? "Live ON" : "Ao Vivo") : (isEn ? "Tuner" : "Afinar"));
+      ? (listeningNow ? toolT(deps.getState().lang, "tunLineOn") : toolT(deps.getState().lang, "tunLine"))
+      : (listeningNow ? toolT(deps.getState().lang, "tunLiveOn") : toolT(deps.getState().lang, "tunTuner"));
     if (icoEl && lblEl) {
       icoEl.innerHTML = uiIcon(iconName, { size: 18 });
       lblEl.textContent = lbl;
@@ -185,8 +165,8 @@ export function createTunerController(deps) {
     autoBtn.type = "button";
     autoBtn.className = `tuner-course-btn ${lockedCourse === null ? "is-locked" : ""}`;
     autoBtn.dataset.courseLock = "AUTO";
-    autoBtn.textContent = isEn ? "Auto" : "Auto";
-    autoBtn.title = isEn ? "Automatically detect the nearest open course" : "Detectar automaticamente a ordem mais próxima";
+    autoBtn.textContent = toolT(st.lang, "tunAuto");
+    autoBtn.title = toolT(st.lang, "tunAutoTitle");
     container.appendChild(autoBtn);
 
     const orderedCourses = [...tuning.courses].sort((a, b) => b.course - a.course);
@@ -238,25 +218,25 @@ export function createTunerController(deps) {
 
       if (!listeningNow) {
         noteSub.textContent = isLine
-          ? (isEn ? "Line input paused" : "Entrada de linha pausada")
-          : (isEn ? "Microphone paused" : "Microfone pausado");
+          ? toolT(st.lang, "tunLinePaused")
+          : toolT(st.lang, "tunMicPaused");
         dirHint.textContent = isLine
-          ? (isEn ? "Click 'Start Line' to listen" : "Clique em 'Ligar Linha' para escutar")
-          : (isEn ? "Click 'Start Mic' to listen" : "Clique em 'Ligar Microfone' para escutar");
+          ? toolT(st.lang, "tunClickStartLine")
+          : toolT(st.lang, "tunClickStartMic");
       } else if (mode === "TUNER") {
         const locked = deps.getLockedTunerCourse();
         const tunings = deps.getTunings();
         const tuning = tunings.find((/** @type {any} */ x) => x.id === st.tuningId) || tunings[0];
         const lockedObj = locked !== null && tuning ? tuning.courses.find((/** @type {any} */ c) => c.course === locked) : null;
         noteSub.textContent = lockedObj
-          ? (isEn ? `Target: ${lockedObj.label} (${lockedObj.freq_hz.toFixed(1)} Hz)` : `Alvo: ${lockedObj.label} (${lockedObj.freq_hz.toFixed(1)} Hz)`)
-          : (isEn ? "Pluck any open course" : "Toque qualquer corda solta");
-        dirHint.textContent = isEn ? "Listening..." : "Aguardando sinal...";
+          ? toolT(st.lang, "tunTargetLabel", { label: lockedObj.label, hz: lockedObj.freq_hz.toFixed(1) })
+          : toolT(st.lang, "tunPluckOpen");
+        dirHint.textContent = toolT(st.lang, "tunListening");
       } else {
-        noteSub.textContent = isEn ? "Play a note on your Oud" : "Toque uma nota no Oud";
+        noteSub.textContent = toolT(st.lang, "tunPlayNote");
         dirHint.textContent = isLine
-          ? (isEn ? "Listening via Cable / Interface..." : "Escutando pelo cabo / interface...")
-          : (isEn ? "Listening to your Oud..." : "Escutando seu Oud...");
+          ? toolT(st.lang, "tunListeningLine")
+          : toolT(st.lang, "tunListeningMic");
       }
 
       if (mode === "TUNER") {
@@ -287,9 +267,9 @@ export function createTunerController(deps) {
     if (det.mode === "TUNER") {
       noteSub.textContent = `${det.courseLabel} • ${det.arabicName} (${det.targetFreqHz.toFixed(1)} Hz)`;
     } else {
-      const degPart = det.degree ? ` • ${isEn ? "Deg" : "Grau"} ${det.degree}` : "";
+      const degPart = det.degree ? ` • ${toolT(st.lang, "ovlDegShort")} ${det.degree}` : "";
       const tradPart = det.traditionalCentsDev !== 0
-        ? ` (${det.traditionalCentsDev > 0 ? "+" : ""}${det.traditionalCentsDev}¢ ${isEn ? "trad." : "trad."})`
+        ? ` (${det.traditionalCentsDev > 0 ? "+" : ""}${det.traditionalCentsDev}¢ ${toolT(st.lang, "tunTradShort")})`
         : "";
       noteSub.textContent = `${det.noteName}${det.octave} • ${det.arabicName}${degPart}${tradPart}`;
     }
@@ -297,33 +277,33 @@ export function createTunerController(deps) {
     const isVert = st.orientation === "VERTICAL";
     if (det.mode === "TUNER") {
       if (det.direction === "OK") {
-        dirHint.textContent = isEn ? "✓ Course in tune" : "✓ Ordem afinada";
+        dirHint.textContent = toolT(st.lang, "tunCourseInTune");
       } else if (det.direction === "FLAT") {
-        dirHint.textContent = isEn ? "↑ Tune up (tighten peg)" : "↑ Subir afinação (apertar cravelha)";
+        dirHint.textContent = toolT(st.lang, "tunTuneUp");
       } else {
-        dirHint.textContent = isEn ? "↓ Tune down (loosen peg)" : "↓ Descer afinação (afrouxar cravelha)";
+        dirHint.textContent = toolT(st.lang, "tunTuneDown");
       }
     } else if (!det.inScale) {
       dirHint.textContent = isEn
         ? `Outside active mode • Nearest ${det.noteName}`
         : `Fora do modo ativo • Mais próxima: ${det.noteName}`;
     } else if (det.direction === "OK") {
-      dirHint.textContent = isEn ? "✓ In tune" : "✓ Afinado";
+      dirHint.textContent = toolT(st.lang, "tunInTune");
     } else if (det.direction === "FLAT") {
       if (isVert) {
-        dirHint.textContent = isEn ? "↓ Move finger down (sharper)" : "↓ Descer dedo (mais agudo)";
+        dirHint.textContent = toolT(st.lang, "tunFingerDown");
       } else {
         dirHint.textContent = st.leftHanded
-          ? (isEn ? "← Move finger toward body (sharper)" : "← Avançar dedo ao tampo (mais agudo)")
-          : (isEn ? "Move finger forward → (sharper)" : "Avançar dedo → (mais agudo)");
+          ? toolT(st.lang, "tunFingerBodyLeft")
+          : toolT(st.lang, "tunFingerFwd");
       }
     } else {
       if (isVert) {
-        dirHint.textContent = isEn ? "↑ Move finger up (flatter)" : "↑ Subir dedo à pestana (mais grave)";
+        dirHint.textContent = toolT(st.lang, "tunFingerUp");
       } else {
         dirHint.textContent = st.leftHanded
-          ? (isEn ? "Move finger to nut → (flatter)" : "Recuar dedo à pestana → (mais grave)")
-          : (isEn ? "← Move finger back (flatter)" : "← Recuar dedo (mais grave)");
+          ? toolT(st.lang, "tunFingerNutRight")
+          : toolT(st.lang, "tunFingerBack");
       }
     }
 
@@ -367,21 +347,21 @@ export function createTunerController(deps) {
       btnMenuTuner.classList.toggle("active-toggle", listeningNow || isBarOpen);
       btnMenuTuner.textContent = listeningNow
         ? (isLine
- ? (isEn ? " Line Input: ON" : " Escuta Linha: ATIVA")
- : (isEn ? " Live Tuner: ON" : " Escuta ao Vivo: ATIVA"))
- : (isEn ? " Tuner & Live Pitch" : " Afinador & Escuta ao Vivo");
+ ? toolT(st.lang, "tunBtnLineActive")
+ : toolT(st.lang, "tunBtnLiveActive"))
+ : toolT(st.lang, "tunBtnLiveIdle");
     }
 
     const btnPopoverTuner = document.getElementById("btn-popover-open-tuner");
     if (btnPopoverTuner) {
       btnPopoverTuner.textContent = listeningNow && mode === "TUNER"
- ? (isEn ? " Tuner Active" : " Afinador Ativo")
- : (isEn ? " Tune 6 Courses" : " Afinar 6 Ordens");
+ ? toolT(st.lang, "tunBtn6Active")
+ : toolT(st.lang, "tunBtn6Idle");
     }
 
     const lblPopoverTuner = document.querySelector('[data-i18n="lblPopoverTuner"]');
     if (lblPopoverTuner) {
-      lblPopoverTuner.textContent = isEn ? "Tuner & Live Pitch" : "Afinador & Escuta";
+      lblPopoverTuner.textContent = toolT(st.lang, "tunPopoverTitle");
     }
 
     const statusPill = document.getElementById("tuner-status-pill");
@@ -389,15 +369,15 @@ export function createTunerController(deps) {
       statusPill.classList.toggle("is-listening", listeningNow);
       statusPill.classList.toggle("is-error", Boolean(errCode));
       if (errCode) {
-        statusPill.textContent = isEn ? "● Input unavailable" : "● Entrada indisponível";
+        statusPill.textContent = toolT(st.lang, "tunStatUnavail");
       } else if (listeningNow) {
         statusPill.textContent = isLine
-          ? (isEn ? `● Listening (Line • ${channel})` : `● Escutando (Linha • ${channel})`)
-          : (isEn ? "● Listening (Mic ON)" : "● Escutando (Mic ON)");
+          ? toolT(st.lang, "tunStatLine", { ch: channel })
+          : toolT(st.lang, "tunStatMic");
       } else {
         statusPill.textContent = isLine
-          ? (isEn ? "● Line paused" : "● Linha pausada")
-          : (isEn ? "● Mic paused" : "● Microfone pausado");
+          ? toolT(st.lang, "tunStatLinePaused")
+          : toolT(st.lang, "tunStatMicPaused");
       }
     }
 
@@ -406,12 +386,12 @@ export function createTunerController(deps) {
       btnMicToggle.className = listeningNow ? "danger-ghost compact-btn" : "primary compact-btn";
       if (listeningNow) {
         btnMicToggle.textContent = isLine
- ? (isEn ? " Stop Line" : " Pausar Linha")
- : (isEn ? " Stop Mic" : " Pausar Microfone");
+ ? toolT(st.lang, "tunStopLine")
+ : toolT(st.lang, "tunStopMic");
       } else {
         btnMicToggle.textContent = isLine
- ? (isEn ? " Start Line" : " Ligar Linha")
- : (isEn ? " Start Mic" : " Ligar Microfone");
+ ? toolT(st.lang, "tunStartLine")
+ : toolT(st.lang, "tunStartMic");
       }
     }
 
@@ -420,11 +400,11 @@ export function createTunerController(deps) {
       const btnMode = btn.dataset.tunerMode;
       btn.classList.toggle("selected", btnMode === mode);
       if (btnMode === "MAQAM_24TET") {
- btn.textContent = isEn ? " Active Scale" : " Escala Ativa";
+ btn.textContent = toolT(st.lang, "tunModeScale");
       } else if (btnMode === "CHROMATIC_24TET") {
- btn.textContent = isEn ? " Chromatic (1/4 Tone)" : " Cromático (1/4 Tom)";
+ btn.textContent = toolT(st.lang, "tunModeChrom");
       } else if (btnMode === "TUNER") {
- btn.textContent = isEn ? " 6-Course Tuner" : " Afinador 6 Ordens";
+ btn.textContent = toolT(st.lang, "tunMode6Course");
       }
     });
 
@@ -435,7 +415,7 @@ export function createTunerController(deps) {
       if (p === "MIC") {
  btn.textContent = " Mic";
       } else if (p === "LINE") {
- btn.textContent = isEn ? " Cable / Interface" : " Cabo / Interface";
+ btn.textContent = toolT(st.lang, "tunSourceLine");
       }
     });
 
@@ -449,9 +429,9 @@ export function createTunerController(deps) {
       const curGate = deps.getPitchNoiseGate();
       const opts = gateSel.options;
       if (opts.length >= 3) {
-        opts[0].textContent = isEn ? "Sens: High (Low Line)" : "Sens: Alta (Linha baixa)";
-        opts[1].textContent = isEn ? "Sens: Medium (Default)" : "Sens: Média (Padrão)";
-        opts[2].textContent = isEn ? "Sens: Low (Noisy Room)" : "Sens: Baixa (Ambiente)";
+        opts[0].textContent = toolT(st.lang, "tunGateHigh");
+        opts[1].textContent = toolT(st.lang, "tunGateMed");
+        opts[2].textContent = toolT(st.lang, "tunGateLow");
       }
       const stdVals = [0.004, 0.008, 0.018];
       const matchedStd = stdVals.find((v) => Math.abs(v - curGate) < 0.0006);
@@ -467,7 +447,7 @@ export function createTunerController(deps) {
         }
         const gateDb = Math.round(20 * Math.log10(Math.max(1e-5, curGate)));
         autoOpt.value = curGate.toFixed(4);
-        autoOpt.textContent = isEn ? `Sens: Calibrated (${gateDb} dB)` : `Sens: Calibrada (${gateDb} dB)`;
+        autoOpt.textContent = toolT(st.lang, "tunGateCal", { db: gateDb });
         gateSel.value = autoOpt.value;
       }
     }
@@ -492,15 +472,15 @@ export function createTunerController(deps) {
       btnCal.classList.toggle("is-calibrating", micCalActive);
       if (micCalActive) {
         const secsLeft = Math.max(1, Math.ceil((micCalEndsAt - Date.now()) / 1000));
- btnCal.textContent = isEn ? ` Calibrating (${secsLeft}s)...` : ` Calibrando (${secsLeft}s)...`;
+ btnCal.textContent = toolT(st.lang, "tunCalibrating", { secs: secsLeft });
       } else {
- btnCal.textContent = isEn ? " Calibrate Mic" : " Calibrar Mic";
+ btnCal.textContent = toolT(st.lang, "tunCalibrateMic");
       }
     }
 
     const btnRefTone = document.getElementById("btn-tuner-ref-tone");
     if (btnRefTone) {
- btnRefTone.textContent = isEn ? " Reference Tone" : " Ouvir Referência";
+ btnRefTone.textContent = toolT(st.lang, "tunRefTone");
     }
 
     const feedbackEl = document.getElementById("tuner-feedback-msg");
@@ -510,23 +490,15 @@ export function createTunerController(deps) {
  feedbackEl.textContent = ` ${getTunerErrorText(errCode)}`;
       } else if (micCalActive) {
         const secsLeft = Math.max(1, Math.ceil((micCalEndsAt - Date.now()) / 1000));
-        feedbackEl.textContent = isEn
- ? ` Measuring room noise (${secsLeft}s)... Keep your Oud quiet for a moment.`
- : ` Medindo o ruído da sala (${secsLeft}s)... Deixe o Oud em silêncio por um instante.`;
+        feedbackEl.textContent = toolT(st.lang, "tunMeasuring", { secs: secsLeft });
       } else if (micCalNotice) {
         feedbackEl.textContent = micCalNotice;
       } else if (listeningNow && isLine) {
-        feedbackEl.textContent = isEn
- ? " Line (Interface) mode: piezo sidechain filter active and continuous tracking over Drone & Iqa'."
- : " Modo Cabo / Interface: filtro para captador ativo; funciona junto com Drone e Ritmo (use fones).";
+        feedbackEl.textContent = toolT(st.lang, "tunLineTip");
       } else if (listeningNow && (st.droneActive || isIqaPlaying)) {
-        feedbackEl.textContent = isEn
- ? " Tip: use headphones (or switch to Line DI with an interface) when combining Drone/Iqa' with pitch detection."
- : " Dica: use fones de ouvido (ou mude para Cabo / Interface) ao combinar Drone ou Ritmo com o afinador.";
+        feedbackEl.textContent = toolT(st.lang, "tunHeadphoneTip");
       } else if (listeningNow && mode === "MAQAM_24TET") {
-        feedbackEl.textContent = isEn
-          ? "Target follows the active Maqam/Jins intervals including traditional microtonal deviations (cents_dev)."
-          : "O afinador acompanha as notas e quartos de tom da escala selecionada.";
+        feedbackEl.textContent = toolT(st.lang, "tunMaqamTip");
       } else {
         feedbackEl.textContent = "";
       }
@@ -584,9 +556,7 @@ export function createTunerController(deps) {
       const isEn = deps.getState().lang !== "pt";
       const valid = micCalSamples.filter((x) => Number.isFinite(x) && x >= 0).sort((a, b) => a - b);
       if (valid.length < 4) {
-        micCalNotice = isEn
- ? " Could not read enough audio samples. Check your microphone input and try again."
- : " Não foi possível medir o sinal do microfone. Verifique a entrada de áudio e tente novamente.";
+        micCalNotice = toolT(deps.getState().lang, "tunCalFail");
         syncLiveTunerUI();
         return;
       }
@@ -605,9 +575,7 @@ export function createTunerController(deps) {
 
       const noiseDb = Math.round(20 * Math.log10(Math.max(1e-5, p85)));
       const gateDb = Math.round(20 * Math.log10(Math.max(1e-5, recommended)));
-      micCalNotice = isEn
-        ? `✓ Calibrated! Room noise: ${noiseDb} dB → sensitivity threshold set to ${gateDb} dB.`
-        : `✓ Calibrado! Ruído da sala: ${noiseDb} dB → limiar ajustado para ${gateDb} dB.`;
+      micCalNotice = toolT(deps.getState().lang, "tunCalSuccess", { noiseDb, gateDb });
       syncLiveTunerUI();
 
       window.setTimeout(() => {

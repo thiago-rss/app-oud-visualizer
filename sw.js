@@ -17,6 +17,7 @@ const CORE_ASSETS = [
   "./js/core/i18n.js",
   "./js/core/i18nLocales.js",
   "./js/core/i18nCatalogLocales.js",
+  "./js/core/i18nToolsLocales.js",
   "./js/core/manualContent.js",
   "./js/core/studyGuide.js",
   "./js/core/studyDossiers.js",

@@ -1,3 +1,4 @@
+import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
@@ -42,7 +43,7 @@ export function createOnboardingController(deps) {
   /** @type {((ev: KeyboardEvent) => void) | null} */
   let keydownHandler = null;
 
-  const isEn = () => deps.getState?.()?.lang !== "pt";
+  const getLang = () => deps.getState?.()?.lang || "pt";
 
   function clearTargetHighlight() {
     if (highlightedEl) {
@@ -81,46 +82,34 @@ export function createOnboardingController(deps) {
   }
 
   function getSteps() {
-    const en = isEn();
+    const lg = getLang();
     return [
       {
         icon: "sliders",
-        shortLabel: en ? "Controls" : "Controles",
-        title: en ? "Choose Tuning, Scale & Rhythm" : "Escolha Afinação, Escala e Ritmo",
-        body: en
-          ? "Use the top control bar to pick your Oud tuning, choose a root note, explore scales (Maqamat), blocks (Ajnas) or chords, adjust hand position, and turn on rhythmic accompaniment."
-          : "Na barra superior de controles você escolhe a afinação do seu Oud, define a Nota Base, explora escalas (Maqamat), blocos ou acordes, ajusta a posição da mão e liga o ritmo de acompanhamento.",
-        tip: en
-          ? "Click any of the 4 cards in the top bar to open its options without leaving the neck."
-          : "Clique em qualquer um dos 4 blocos da barra superior para abrir as opções sem sair da visão do braço.",
+        shortLabel: toolT(lg, "onb1Short"),
+        title: toolT(lg, "onb1Title"),
+        body: toolT(lg, "onb1Body"),
+        tip: toolT(lg, "onb1Tip"),
         highlightSelector: ".command-bar-shell",
         ctaLabel: null,
         ctaAction: null
       },
       {
         icon: "oud",
-        shortLabel: en ? "Neck" : "Braço",
-        title: en ? "Explore the Interactive Neck & Pegs" : "Explore o Braço Interativo e as Cravelhas",
-        body: en
-          ? "Click any note on the neck or any tuning peg on the headstock to hear the Oud sound. Double-click any note to set it as the new Root Note and isolate a 1-octave path."
-          : "Clique em qualquer nota no braço ou nas cravelhas do cabeçote para ouvir o som do Oud. Dê duplo clique em uma nota para defini-la como nova Nota Base e ver um caminho claro de 1 oitava.",
-        tip: en
-          ? "Use the bar above the neck to switch between Free Mode, Position, 1st Octave, and Full Neck."
-          : "Use os botões acima do braço para alternar entre Modo Livre, Posição, 1ª Oitava e Espelho Todo.",
+        shortLabel: toolT(lg, "onb2Short"),
+        title: toolT(lg, "onb2Title"),
+        body: toolT(lg, "onb2Body"),
+        tip: toolT(lg, "onb2Tip"),
         highlightSelector: "#oud-neck",
         ctaLabel: null,
         ctaAction: null
       },
       {
         icon: "staff",
-        shortLabel: en ? "Staff & Audio" : "Partitura & Som",
-        title: en ? "Sheet Music, Drone & Rhythms" : "Partitura, Drone e Acompanhamento Rítmico",
-        body: en
-          ? "Toggle the interactive sheet music whenever you want to connect notes on the staff with fingerings on the neck. Turn on the continuous reference note (Drone) and rhythmic cycles to train your ear and timing."
-          : "Ative ou oculte a partitura interativa quando quiser relacionar cada nota escrita com o ponto exato no braço. Ligue o Drone (nota contínua de referência) e os ritmos para treinar ouvido e pulsação.",
-        tip: en
-          ? "Click a note directly on the staff to highlight every place it appears on the neck."
-          : "Clique em uma nota na partitura para destacar automaticamente todos os lugares onde ela aparece no braço.",
+        shortLabel: toolT(lg, "onb3Short"),
+        title: toolT(lg, "onb3Title"),
+        body: toolT(lg, "onb3Body"),
+        tip: toolT(lg, "onb3Tip"),
         highlightSelector: "#staff-stage-box",
         fallbackSelector: "#sa-btn-staff-toggle",
         ctaLabel: null,
@@ -128,44 +117,32 @@ export function createOnboardingController(deps) {
       },
       {
         icon: "mic",
-        shortLabel: en ? "Tuner" : "Afinador",
-        title: en ? "Tuner & Real-Time Pitch Listener" : "Afinador e Escuta ao Vivo do Seu Oud",
-        body: en
-          ? "Play your real Oud using your microphone or a cable/audio interface. Tune all 6 courses, check quarter-tones against the active scale, and use the fine precision gauge (±4¢) for accurate intonation."
-          : "Toque seu Oud real pelo microfone ou por cabo/interface de áudio. Afine as 6 ordens, confira a afinação dos quartos de tom na escala escolhida e acompanhe o indicador de precisão fina (±4¢).",
-        tip: en
-          ? "Using headphones helps keep the Drone and Rhythm from bleeding into the microphone."
-          : "Se estiver usando microfone junto com Drone ou Ritmo, prefira fones de ouvido para leitura mais limpa.",
+        shortLabel: toolT(lg, "onb4Short"),
+        title: toolT(lg, "onb4Title"),
+        body: toolT(lg, "onb4Body"),
+        tip: toolT(lg, "onb4Tip"),
         highlightSelector: "#btn-header-menu",
-        ctaLabel: en ? "Open Tuner & Live Pitch" : "Abrir Afinador ao Vivo",
+        ctaLabel: toolT(lg, "onb4Cta"),
         ctaAction: () => deps.onOpenLivePitch?.()
       },
       {
         icon: "study",
-        shortLabel: en ? "Study" : "Estudos",
-        title: en ? "Guided Lessons, Risha Practice & Notes" : "Guia de Estudos, Treino de Risha e Progresso",
-        body: en
-          ? "In the Study Guide at the bottom, each lesson has 3 organized tabs: Lesson Guide (mission and deep dive), Practice (Risha patterns, Listen & Repeat, Live Pitch Check, and 10m warm-up), and My Progress (mastery stage and personal notes)."
-          : "No Guia de Estudos abaixo do braço, cada lição reúne 3 abas: Guia da Lição (missão e aprofundamento), Praticar (Treino de Risha, Ouça e Repita, Testar Afinação e aquecimento) e Meu Progresso (nível e anotações pessoais).",
-        tip: en
-          ? "Click '▶ Apply to Oud' in any lesson to set up the scale, position, and rhythm automatically."
-          : "Clique em '▶ Aplicar no Oud' em qualquer lição para configurar escala, posição e ritmo automaticamente.",
+        shortLabel: toolT(lg, "onb5Short"),
+        title: toolT(lg, "onb5Title"),
+        body: toolT(lg, "onb5Body"),
+        tip: toolT(lg, "onb5Tip"),
         highlightSelector: ".studio-deck",
-        ctaLabel: en ? "Go to Study Guide" : "Ir para o Guia de Estudos",
+        ctaLabel: toolT(lg, "onb5Cta"),
         ctaAction: () => deps.onOpenStudyTab?.()
       },
       {
         icon: "sparkle",
-        shortLabel: en ? "Shortcuts" : "Atalhos",
-        title: en ? "Quick Search, Focus Mode & Menu " : "Busca Rápida, Modo Imersivo e Menu ",
-        body: en
-          ? "Press K (or /) anytime to jump straight to any scale, lesson, or tool. Press F for distraction-free Focus Mode, or Esc to stop all audio immediately. You can reopen this tutorial anytime from the  menu at the top right."
-          : "Pressione K (ou /) para ir direto a qualquer escala, lição ou ferramenta. Use F para entrar no Modo Imersivo sem distrações e Esc para parar todo o áudio. Sempre que quiser rever este guia, abra o menu  no canto superior direito.",
-        tip: en
-          ? "In the  menu you also find the Glossary, Themes, Language (PT | EN), and Keyboard Shortcuts."
-          : "No menu  você também encontra o Glossário Musical, Temas, Idioma (PT | EN) e Atalhos de Teclado.",
+        shortLabel: toolT(lg, "onb6Short"),
+        title: toolT(lg, "onb6Title"),
+        body: toolT(lg, "onb6Body"),
+        tip: toolT(lg, "onb6Tip"),
         highlightSelector: "#btn-header-menu",
-        ctaLabel: en ? "Open Quick Search (K)" : "Abrir Busca Rápida (K)",
+        ctaLabel: toolT(lg, "onb6Cta"),
         ctaAction: () => deps.onOpenPalette?.()
       }
     ];
@@ -194,7 +171,7 @@ export function createOnboardingController(deps) {
     document.body.appendChild(modal);
 
     const render = () => {
-      const en = isEn();
+      const lg = getLang();
       const steps = getSteps();
       const step = steps[stepIdx] || steps[0];
       const pct = Math.round(((stepIdx + 1) / steps.length) * 100);
@@ -220,18 +197,18 @@ export function createOnboardingController(deps) {
           <div class="sa-modal-header sa-tutorial-header">
             <div class="sa-tutorial-title-wrap">
               <span class="sa-tutorial-kicker">
-                ${uiIcon("compass", { size: 14 })} ${en ? "Interactive Tutorial" : "Tutorial Interativo"} · ${stepIdx + 1}/${steps.length}
+                ${uiIcon("compass", { size: 14 })} ${toolT(lg, "onbKicker")} · ${stepIdx + 1}/${steps.length}
               </span>
               <h3 id="sa-onb-title"><span class="ui-ico-slot" aria-hidden="true">${uiIcon(step.icon || "compass", { size: 18 })}</span> <span>${step.title}</span></h3>
             </div>
-            <button type="button" class="sa-modal-close" id="sa-onb-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
+            <button type="button" class="sa-modal-close" id="sa-onb-close" aria-label="${toolT(lg, "onbClose")}">✕</button>
           </div>
 
           <div class="sa-tutorial-progress-track" aria-hidden="true">
             <div class="sa-tutorial-progress-fill" style="width:${pct}%"></div>
           </div>
 
-          <div class="sa-tutorial-steps-nav" role="tablist" aria-label="${en ? "Tutorial steps" : "Passos do tutorial"}">
+          <div class="sa-tutorial-steps-nav" role="tablist" aria-label="${toolT(lg, "onbStepsAria")}">
             ${stepPillsHtml}
           </div>
 
@@ -240,7 +217,7 @@ export function createOnboardingController(deps) {
 
             ${step.tip ? `
               <div class="sa-tutorial-tip">
-                <strong>${uiIcon("lightbulb", { size: 14 })} ${en ? "Tip:" : "Dica:"}</strong> ${step.tip}
+                <strong>${uiIcon("lightbulb", { size: 14 })} ${toolT(lg, "onbTipLabel")}</strong> ${step.tip}
               </div>
             ` : ""}
 
@@ -252,13 +229,13 @@ export function createOnboardingController(deps) {
 
             <div class="sa-onb-footer">
               <span class="sa-tutorial-kbd-hint">
-                ${en ? "Use ← → keys or Esc to close" : "Use as setas ← → ou Esc para fechar"}
+                ${toolT(lg, "onbKbdHint")}
               </span>
               <div class="sa-onb-nav">
-                <button type="button" class="sa-mini-chip" id="sa-onb-skip">${en ? "Close" : "Fechar"}</button>
-                ${stepIdx > 0 ? `<button type="button" class="sa-mini-chip" id="sa-onb-prev">← ${en ? "Back" : "Voltar"}</button>` : ""}
+                <button type="button" class="sa-mini-chip" id="sa-onb-skip">${toolT(lg, "onbClose")}</button>
+                ${stepIdx > 0 ? `<button type="button" class="sa-mini-chip" id="sa-onb-prev">← ${toolT(lg, "onbBack")}</button>` : ""}
                 <button type="button" class="sa-pill-btn is-active" id="sa-onb-next">
-                  ${stepIdx < steps.length - 1 ? (en ? "Next →" : "Próximo →") : (en ? "Start Exploring" : "Começar a Explorar")}
+                  ${stepIdx < steps.length - 1 ? toolT(lg, "onbNext") : toolT(lg, "onbStart")}
                 </button>
               </div>
             </div>

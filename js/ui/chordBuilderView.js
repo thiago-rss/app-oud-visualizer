@@ -1,3 +1,4 @@
+import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
@@ -62,7 +63,8 @@ export function createChordBuilderController(deps) {
   /** @type {Set<number>} */
   const selColors = new Set();
 
-  const isEn = () => deps.getState?.()?.lang !== "pt";
+  const getLang = () => deps.getState?.()?.lang || "pt";
+  const isEn = () => getLang() !== "pt";
 
   function getBuiltIntervals() {
     const raw = [0];
@@ -101,7 +103,7 @@ export function createChordBuilderController(deps) {
       id,
       name: `${uiIcon("sparkle", { size: 14 })} ${info.symbol} — ${isEn() ? info.nameEn : info.namePt}`,
       short_symbol: info.shortSymbol,
-      description: `${isEn() ? "Built chord" : "Acorde construído"} (${info.degrees.join(" – ")}).`,
+      description: `${toolT(getLang(), "cbBuiltDesc")} (${info.degrees.join(" – ")}).`,
       traditional_root_q: rootQ,
       intervals_q: info.intervalsQ,
       degrees: info.degrees,
@@ -118,7 +120,7 @@ export function createChordBuilderController(deps) {
 
     deps.onApplyBuiltChord?.(id, rootQ);
     showToast(
-      isEn() ? `Projected on Oud: ${info.symbol}` : `Projetado no Oud: ${info.symbol}`,
+      toolT(getLang(), "cbProjectedToast", { symbol: info.symbol }),
       { type: "success", icon: "oud", durationMs: 1800 }
     );
   }
@@ -141,7 +143,13 @@ export function createChordBuilderController(deps) {
     }
 
     const render = () => {
-      const en = isEn();
+      const lg = getLang();
+      const en = lg !== "pt";
+      const optKeyByGroup = {
+        "data-cb-third": { NONE: "cbOptNone", 4: "cbOptSus2", 6: "cbOptMin3", 7: "cbOptNeut3", 8: "cbOptMaj3", 10: "cbOptSus4" },
+        "data-cb-fifth": { NONE: "cbOptNone", 12: "cbOptDim5", 14: "cbOptPerf5", 16: "cbOptAug5" },
+        "data-cb-seventh": { NONE: "cbOptNone", 18: "cbOptSixth", 20: "cbOptMin7", 21: "cbOptNeut7", 22: "cbOptMaj7" }
+      };
       const pcs = deps.getPitchClasses24?.() || [];
       const rootPc = pcs[rootQ] || { flat: "C", arabic: "Rast" };
       const intervals = getBuiltIntervals();
@@ -158,11 +166,11 @@ export function createChordBuilderController(deps) {
         <option value="${pc.q}" ${pc.q === rootQ ? "selected" : ""}>${pc.flat} (${pc.arabic})${pc.micro ? " · ¼t" : ""}</option>
       `).join("");
 
-      const mkGroup = (opts, curVal, attr) => opts.map((o) => `
-        <button type="button" class="sa-mini-chip ${curVal === o.q ? "is-active" : ""}" ${attr}="${o.q === null ? "NONE" : o.q}">
-          ${en ? o.en : o.pt}
-        </button>
-      `).join("");
+      const mkGroup = (opts, curVal, attr) => opts.map((o) => {
+        const k = optKeyByGroup[attr]?.[o.q === null ? "NONE" : o.q];
+        const lbl = k ? toolT(lg, k) : (en ? o.en : o.pt);
+        return `<button type="button" class="sa-mini-chip ${curVal === o.q ? "is-active" : ""}" ${attr}="${o.q === null ? "NONE" : o.q}">${lbl}</button>`;
+      }).join("");
 
       const colorsHtml = COLOR_OPTS.map((c) => `
         <button type="button" class="sa-mini-chip ${selColors.has(c.q) ? "is-active" : ""}" data-cb-color="${c.q}">
@@ -172,25 +180,25 @@ export function createChordBuilderController(deps) {
 
       const compatHtml = compat.length
         ? compat.map((m) => `<span class="sa-heat-chip">${m.name}</span>`).join("")
-        : `<span style="font-size:0.75rem; color:var(--text-muted);">${en ? "Free / open chord" : "Acorde livre / aberto"}</span>`;
+        : `<span style="font-size:0.75rem; color:var(--text-muted);">${toolT(lg, "cbFreeChord")}</span>`;
 
       const savedHtml = savedList.length
         ? savedList.map((c) => `
             <div class="sa-saved-tuning-row">
               <span><strong>${c.name}</strong> <small style="color:var(--text-muted);">(${(c.degrees || []).join("–")})</small></span>
               <span style="display:flex; gap:4px;">
-                <button type="button" class="sa-mini-chip" data-cb-load="${c.id}">${uiIcon("oud", { size: 14 })} ${en ? "Use" : "Usar"}</button>
-                <button type="button" class="sa-mini-chip" data-cb-del="${c.id}" aria-label="${en ? "Delete" : "Excluir"}">✕</button>
+                <button type="button" class="sa-mini-chip" data-cb-load="${c.id}">${uiIcon("oud", { size: 14 })} ${toolT(lg, "cbUse")}</button>
+                <button type="button" class="sa-mini-chip" data-cb-del="${c.id}" aria-label="${toolT(lg, "cbDelete")}">✕</button>
               </span>
             </div>
           `).join("")
-        : `<p class="sa-empty-hint" style="margin:4px 0;">${en ? "No custom chords saved yet." : "Nenhum acorde customizado salvo ainda."}</p>`;
+        : `<p class="sa-empty-hint" style="margin:4px 0;">${toolT(lg, "cbEmptySaved")}</p>`;
 
       modal.innerHTML = `
-        <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${en ? "Chord Builder" : "Construtor de Acordes"}">
+        <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "cbTitle")}">
           <div class="sa-modal-header">
-            <h3>${uiIcon("chords", { size: 14 })} ${en ? "Chord Builder" : "Construtor de Acordes"}</h3>
-            <button type="button" class="sa-modal-close" id="sa-cb-close" aria-label="${en ? "Close" : "Fechar"}">✕</button>
+            <h3>${uiIcon("chords", { size: 14 })} ${toolT(lg, "cbTitle")}</h3>
+            <button type="button" class="sa-modal-close" id="sa-cb-close" aria-label="${toolT(lg, "cbClose")}">✕</button>
           </div>
           <div class="sa-modal-body">
             <div class="sa-cb-preview">
@@ -199,52 +207,52 @@ export function createChordBuilderController(deps) {
                 <div class="sa-cb-name">${en ? info.nameEn : info.namePt}</div>
               </div>
               <div class="sa-cb-notes">
-                <span><strong>${en ? "Notes:" : "Notas:"}</strong> ${noteNames.join(" · ")}</span>
-                <span><strong>${en ? "Degrees:" : "Graus:"}</strong> ${info.degrees.join(" – ")}</span>
+                <span><strong>${toolT(lg, "cbNotesLbl")}</strong> ${noteNames.join(" · ")}</span>
+                <span><strong>${toolT(lg, "cbDegreesLbl")}</strong> ${info.degrees.join(" – ")}</span>
               </div>
             </div>
 
             <div class="sa-cb-grid">
               <div class="sa-cb-row">
-                <label for="sa-cb-root">${en ? "Root Note (Qarar)" : "Nota Base (Qarar)"}</label>
+                <label for="sa-cb-root">${toolT(lg, "cbRootLbl")}</label>
                 <select id="sa-cb-root" class="study-chapter-select">${rootOptions}</select>
               </div>
               <div class="sa-cb-row">
-                <label>${en ? "3rd / Suspension" : "3ª / Suspensão"}</label>
+                <label>${toolT(lg, "cbThirdLbl")}</label>
                 <div class="sa-cr-speeds">${mkGroup(THIRD_OPTS, selThird, "data-cb-third")}</div>
               </div>
               <div class="sa-cb-row">
-                <label>${en ? "5th Quality" : "Qualidade da 5ª"}</label>
+                <label>${toolT(lg, "cbFifthLbl")}</label>
                 <div class="sa-cr-speeds">${mkGroup(FIFTH_OPTS, selFifth, "data-cb-fifth")}</div>
               </div>
               <div class="sa-cb-row">
-                <label>${en ? "6th / 7th" : "6ª / 7ª"}</label>
+                <label>${toolT(lg, "cbSeventhLbl")}</label>
                 <div class="sa-cr-speeds">${mkGroup(SEVENTH_OPTS, selSeventh, "data-cb-seventh")}</div>
               </div>
               <div class="sa-cb-row">
-                <label>${en ? "Color Tones & Microtones" : "Coloridos & Tensões (Opcional)"}</label>
+                <label>${toolT(lg, "cbColorsLbl")}</label>
                 <div class="sa-cr-speeds">${colorsHtml}</div>
               </div>
             </div>
 
             <div class="sa-cb-compat">
-              <div class="sa-toolbar-label" style="margin-bottom:5px;">${en ? "Compatible Maqamat & Scales" : "Maqamat & Escalas Compatíveis"}</div>
+              <div class="sa-toolbar-label" style="margin-bottom:5px;">${toolT(lg, "cbCompatTitle")}</div>
               <div class="sa-melo-heatmap">${compatHtml}</div>
             </div>
 
             <div class="sa-dulab-controls" style="margin-top:12px;">
               <div class="sa-cr-speeds">
-                <button type="button" id="sa-cb-strum" class="sa-pill-btn">${uiIcon("volume", { size: 14 })} ${en ? "Strum" : "Rasguear"}</button>
-                <button type="button" id="sa-cb-arp" class="sa-pill-btn">${uiIcon("note", { size: 14 })} ${en ? "Arpeggiate" : "Arpejar"}</button>
+                <button type="button" id="sa-cb-strum" class="sa-pill-btn">${uiIcon("volume", { size: 14 })} ${toolT(lg, "cbStrum")}</button>
+                <button type="button" id="sa-cb-arp" class="sa-pill-btn">${uiIcon("note", { size: 14 })} ${toolT(lg, "cbArp")}</button>
               </div>
               <div class="sa-cr-speeds">
-                <button type="button" id="sa-cb-save" class="sa-pill-btn">${uiIcon("save", { size: 14 })} ${en ? "Save to Dictionary" : "Salvar no Dicionário"}</button>
-                <button type="button" id="sa-cb-project" class="sa-pill-btn is-active">${uiIcon("oud", { size: 14 })} ${en ? "Project on Oud" : "Projetar no Oud"}</button>
+                <button type="button" id="sa-cb-save" class="sa-pill-btn">${uiIcon("save", { size: 14 })} ${toolT(lg, "cbSaveDict")}</button>
+                <button type="button" id="sa-cb-project" class="sa-pill-btn is-active">${uiIcon("oud", { size: 14 })} ${toolT(lg, "cbProjectOud")}</button>
               </div>
             </div>
 
             <div class="sa-lab-saved-block" style="margin-top:12px;">
-              <div class="sa-toolbar-label" style="margin-bottom:4px;">${en ? "Saved Custom Chords" : "Meus Acordes Salvos"}</div>
+              <div class="sa-toolbar-label" style="margin-bottom:4px;">${toolT(lg, "cbSavedTitle")}</div>
               <div class="sa-saved-tuning-list">${savedHtml}</div>
             </div>
           </div>
@@ -297,7 +305,7 @@ export function createChordBuilderController(deps) {
           id,
           name: `${uiIcon("sparkle", { size: 14 })} ${info.symbol} — ${en ? info.nameEn : info.namePt}`,
           short_symbol: info.shortSymbol,
-          description: `${en ? "Custom chord" : "Acorde personalizado"} (${info.degrees.join(" – ")}).`,
+          description: `${toolT(lg, "cbCustomDesc")} (${info.degrees.join(" – ")}).`,
           traditional_root_q: rootQ,
           intervals_q: info.intervalsQ,
           degrees: info.degrees,
@@ -307,7 +315,7 @@ export function createChordBuilderController(deps) {
         };
         saveCustomChordRecord(rec);
         syncCustomChordsIntoDb(deps.DB);
-        showToast(en ? `Saved: ${info.symbol}` : `Acorde salvo no dicionário: ${info.symbol}`, { type: "success", icon: "save", durationMs: 1800 });
+        showToast(toolT(lg, "cbSavedToast", { symbol: info.symbol }), { type: "success", icon: "save", durationMs: 1800 });
         render();
       });
       modal.querySelectorAll("[data-cb-load]").forEach((b) => {
