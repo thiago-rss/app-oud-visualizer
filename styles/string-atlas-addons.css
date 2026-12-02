@@ -4063,3 +4063,22 @@ body[data-theme="light"] .tuner-calibrate-btn.is-calibrating {
     white-space: nowrap;
   }
 }
+
+/* Melógrafo no topo do palco (v5.0.1) */
+.sa-melograph-bar {
+  margin: 0.45rem 0.65rem 0.2rem;
+}
+.sa-melograph-bar.is-opening {
+  animation: saMeloReveal 0.36s ease-out;
+  border-color: var(--accent);
+}
+@keyframes saMeloReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

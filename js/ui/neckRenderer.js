@@ -597,8 +597,13 @@ export function updateLivePitchOverlayOnNeck(detection) {
   // =========================================================================
   // MODO AFINADOR DAS 6 ORDENS: destaca a corda solta alvo + cravelha ativa
   // =========================================================================
+  const resolveCoursePerp = (/** @type {number} */ courseNum, /** @type {number} */ qVal) =>
+    typeof ctx.getCoursePerpAtQ === "function"
+      ? ctx.getCoursePerpAtQ(courseNum, qVal)
+      : coursePositions.get(courseNum);
+
   if (det.mode === "TUNER" && det.courseNumber !== null) {
-    const perp = coursePositions.get(det.courseNumber);
+    const perp = resolveCoursePerp(det.courseNumber, 0);
     if (perp === undefined) return;
 
     const openAxis = getPhysicalX(0, nutCoord, neckLengthPx, isVert ? false : isLeftHanded);
@@ -706,7 +711,7 @@ export function updateLivePitchOverlayOnNeck(detection) {
     tuning.courses.forEach((/** @type {any} */ cObj) => {
       const qFromNut = det.targetAbsQ - cObj.abs_q;
       if (qFromNut < 0 || qFromNut > MAX_NECK_Q) return;
-      const perp = coursePositions.get(cObj.course);
+      const perp = resolveCoursePerp(cObj.course, qFromNut);
       if (perp === undefined) return;
       const axis = getPhysicalX(qFromNut, nutCoord, neckLengthPx, isVert ? false : isLeftHanded);
       const shapeEval = evaluateShapeAndFinger(qFromNut, shapeMode, boxAnchorQ);
@@ -762,8 +767,9 @@ export function updateLivePitchOverlayOnNeck(detection) {
   if (primary.qFromNut > 0 && actualQ >= 0.15 && actualQ <= MAX_NECK_Q + 0.35) {
     const clampedQ = Math.max(0.15, Math.min(MAX_NECK_Q, actualQ));
     const liveAxis = getPhysicalX(clampedQ, nutCoord, neckLengthPx, isVert ? false : isLeftHanded);
-    const lx = isVert ? primary.x : liveAxis;
-    const ly = isVert ? liveAxis : primary.y;
+    const livePerp = resolveCoursePerp(primary.course, clampedQ);
+    const lx = isVert ? (livePerp ?? primary.x) : liveAxis;
+    const ly = isVert ? liveAxis : (livePerp ?? primary.y);
     const pxDist = Math.hypot(lx - primary.x, ly - primary.y);
 
     if (pxDist > 2.2) {
@@ -1802,7 +1808,7 @@ function renderFreeChromaticLayer(svg, ctx) {
     loadNeckClarityMode();
   if (clarityMode !== "FREE") return;
 
-  const { isVert, isLeftHanded, isLight, tuning, nutCoord, neckLengthPx, coursePositions } = ctx;
+  const { isVert, isLeftHanded, isLight, tuning, nutCoord, neckLengthPx, coursePositions, getCoursePerpAtQ, isTapered } = ctx;
   if (!tuning || !Array.isArray(tuning.courses)) return;
 
   const { selectedPitch, onNeckJewelSelect, labelMode } = lastFreeExploreMeta;
@@ -1811,8 +1817,8 @@ function renderFreeChromaticLayer(svg, ctx) {
   layer.setAttribute("id", "free-chromatic-layer");
 
   tuning.courses.forEach((/** @type {any} */ cObj) => {
-    const perp = coursePositions.get(cObj.course);
-    if (perp === undefined) return;
+    const basePerp = coursePositions.get(cObj.course);
+    if (basePerp === undefined) return;
     const openAbsQ = Number.isFinite(cObj.abs_q) ? cObj.abs_q : (Number.isFinite(cObj.open_q) ? cObj.open_q : 0);
     const openFreq = Number.isFinite(cObj.freq_hz) && cObj.freq_hz > 20
       ? cObj.freq_hz
@@ -1829,6 +1835,9 @@ function renderFreeChromaticLayer(svg, ctx) {
       const axis = getPhysicalX(qFromNut, nutCoord, neckLengthPx, isVert ? false : isLeftHanded);
       const prevAxis = getPhysicalX(Math.max(0, qFromNut - 0.5), nutCoord, neckLengthPx, isVert ? false : isLeftHanded);
       const nextAxis = getPhysicalX(Math.min(MAX_NECK_Q, qFromNut + 0.5), nutCoord, neckLengthPx, isVert ? false : isLeftHanded);
+      const perp = typeof getCoursePerpAtQ === "function"
+        ? (getCoursePerpAtQ(cObj.course, qFromNut) ?? basePerp)
+        : basePerp;
 
       const nx = isVert ? perp : axis;
       const ny = isVert ? axis : perp;
@@ -1854,7 +1863,7 @@ function renderFreeChromaticLayer(svg, ctx) {
       const hitRect = document.createElementNS(SVG_NS, "rect");
       const aMin = Math.min(prevAxis, nextAxis);
       const aSpan = Math.max(10, Math.abs(nextAxis - prevAxis));
-      const pHalf = 14;
+      const pHalf = isTapered ? 11.5 : 14;
       if (isVert) {
         hitRect.setAttribute("x", String((nx - pHalf).toFixed(1)));
         hitRect.setAttribute("y", String(aMin.toFixed(1)));
@@ -2064,6 +2073,10 @@ export function renderOudNeckSVG(
   };
 
   const isVert = state.orientation === "VERTICAL";
+  const isTapered = Boolean(/** @type {any} */ (state).taperedNeck);
+  const TAPER_NUT_SCALE = 0.72;
+  const TAPER_END_SCALE = 1.04;
+  svg.setAttribute("data-neck-profile", isTapered ? "tapered" : "straight");
   const isEn = state.lang === "en";
   const isLight = state.theme === "light";
   const showPegbox = /** @type {any} */ (state).showPegbox !== false;
@@ -2227,12 +2240,26 @@ export function renderOudNeckSVG(
 
     const openRailY = getPhysicalX(0, nutY, neckLengthPx, false);
 
+    const getVertScaleAtY = (/** @type {number} */ yVal) => {
+      if (!isTapered) return 1;
+      const t = (yVal - nutY) / neckLengthPx;
+      const tClamped = Math.max(0, t);
+      return TAPER_NUT_SCALE + (TAPER_END_SCALE - TAPER_NUT_SCALE) * tClamped;
+    };
+    const scaleVertX = (/** @type {number} */ baseX, /** @type {number} */ yVal) =>
+      centerX + (baseX - centerX) * getVertScaleAtY(yVal);
+
+    const nutLeftSpan = scaleVertX(leftX, nutY);
+    const nutRightSpan = scaleVertX(rightX, nutY);
+    const endLeftSpan = scaleVertX(leftX, neckEndY);
+    const endRightSpan = scaleVertX(rightX, neckEndY);
+
     // Geometria do Banjak Vertical (coroa Mihrab livre no topo + pinos alternados)
-    const nutLeftX = leftX - 14;
-    const nutRightX = rightX + 14;
+    const nutLeftX = nutLeftSpan - (isTapered ? 12 : 14);
+    const nutRightX = nutRightSpan + (isTapered ? 12 : 14);
     const shoulderY = 36;
-    const shoulderLeftX = leftX + 6;
-    const shoulderRightX = rightX - 6;
+    const shoulderLeftX = isTapered ? (nutLeftX + 14) : (leftX + 6);
+    const shoulderRightX = isTapered ? (nutRightX - 14) : (rightX - 6);
     const crownTipY = 12;
 
     const getVertCheekX = (/** @type {number} */ py, /** @type {"LEFT"|"RIGHT"} */ side) => {
@@ -2323,9 +2350,9 @@ export function renderOudNeckSVG(
     }
 
     const openZoneRect = document.createElementNS(SVG_NS, "rect");
-    openZoneRect.setAttribute("x", String(leftX - 12));
+    openZoneRect.setAttribute("x", String((nutLeftX + 2).toFixed(1)));
     openZoneRect.setAttribute("y", String(openRailY - 17));
-    openZoneRect.setAttribute("width", String((rightX - leftX) + 24));
+    openZoneRect.setAttribute("width", String(((nutRightX - nutLeftX) - 4).toFixed(1)));
     openZoneRect.setAttribute("height", "34");
     openZoneRect.setAttribute("rx", "6");
     openZoneRect.setAttribute("fill", showPegbox ? "rgba(226, 217, 200, 0.05)" : (isLight ? "rgba(143, 94, 28, 0.08)" : "rgba(226, 217, 200, 0.06)"));
@@ -2343,16 +2370,19 @@ export function renderOudNeckSVG(
     openLbl.textContent = isEn ? "OPEN" : "SOLTA";
     svg.appendChild(openLbl);
 
+    const bodyLeftEdgeX = endLeftSpan - 20;
+    const bodyRightEdgeX = endRightSpan + 20;
     const neckPolygon = document.createElementNS(SVG_NS, "polygon");
-    neckPolygon.setAttribute("points", `${leftX - 14},${nutY} ${rightX + 14},${nutY} ${rightX + 20},${neckEndY} ${leftX - 20},${neckEndY}`);
+    neckPolygon.setAttribute("class", "oud-neck-polygon");
+    neckPolygon.setAttribute("points", `${nutLeftX.toFixed(1)},${nutY} ${nutRightX.toFixed(1)},${nutY} ${bodyRightEdgeX.toFixed(1)},${neckEndY} ${bodyLeftEdgeX.toFixed(1)},${neckEndY}`);
     neckPolygon.setAttribute("fill", "url(#ebonyGrad)");
     neckPolygon.setAttribute("stroke", palette.rosetteRing);
     neckPolygon.setAttribute("stroke-width", "2");
     svg.appendChild(neckPolygon);
 
     [
-      { x1: leftX - 11, x2: leftX - 17 },
-      { x1: rightX + 11, x2: rightX + 17 }
+      { x1: nutLeftX + 3, x2: bodyLeftEdgeX + 3 },
+      { x1: nutRightX - 3, x2: bodyRightEdgeX - 3 }
     ].forEach(strip => {
       const line = document.createElementNS(SVG_NS, "line");
       line.setAttribute("x1", String(strip.x1));
@@ -2386,18 +2416,18 @@ export function renderOudNeckSVG(
     }
 
     const nutLine = document.createElementNS(SVG_NS, "line");
-    nutLine.setAttribute("x1", String(leftX - 15));
+    nutLine.setAttribute("x1", String((nutLeftX - 1).toFixed(1)));
     nutLine.setAttribute("y1", String(nutY));
-    nutLine.setAttribute("x2", String(rightX + 15));
+    nutLine.setAttribute("x2", String((nutRightX + 1).toFixed(1)));
     nutLine.setAttribute("y2", String(nutY));
     nutLine.setAttribute("stroke", "#f5ebd8");
     nutLine.setAttribute("stroke-width", "9");
     svg.appendChild(nutLine);
 
     const nutBorder = document.createElementNS(SVG_NS, "line");
-    nutBorder.setAttribute("x1", String(leftX - 15));
+    nutBorder.setAttribute("x1", String((nutLeftX - 1).toFixed(1)));
     nutBorder.setAttribute("y1", String(nutY + 4.5));
-    nutBorder.setAttribute("x2", String(rightX + 15));
+    nutBorder.setAttribute("x2", String((nutRightX + 1).toFixed(1)));
     nutBorder.setAttribute("y2", String(nutY + 4.5));
     nutBorder.setAttribute("stroke", "#78350f");
     nutBorder.setAttribute("stroke-width", "1.5");
@@ -2419,10 +2449,12 @@ export function renderOudNeckSVG(
       if (!isMicro && !state.showSemiGuides) continue;
 
       const gy = getPhysicalX(q, nutY, neckLengthPx, false);
+      const gLeft = isTapered ? (scaleVertX(leftX, gy) - 10) : (leftX - 12);
+      const gRight = isTapered ? (scaleVertX(rightX, gy) + 10) : (rightX + 12);
       const gLine = document.createElementNS(SVG_NS, "line");
-      gLine.setAttribute("x1", String(leftX - 12));
+      gLine.setAttribute("x1", String(gLeft.toFixed(1)));
       gLine.setAttribute("y1", String(gy));
-      gLine.setAttribute("x2", String(rightX + 12));
+      gLine.setAttribute("x2", String(gRight.toFixed(1)));
       gLine.setAttribute("y2", String(gy));
       gLine.setAttribute("stroke", isMicro ? "rgba(196, 155, 224, 0.24)" : "rgba(212, 168, 79, 0.24)");
       gLine.setAttribute("stroke-width", isMicro ? "1" : "1.4");
@@ -2467,10 +2499,20 @@ export function renderOudNeckSVG(
       svg.appendChild(pegStringLayer);
     }
 
+    const getVertCourseXAtQ = (/** @type {number} */ courseNum, /** @type {number} */ qVal) => {
+      const baseX = coursePositions.get(courseNum);
+      if (baseX === undefined) return undefined;
+      if (!isTapered) return baseX;
+      const yAtQ = getPhysicalX(qVal, nutY, neckLengthPx, false);
+      return scaleVertX(baseX, yAtQ);
+    };
+
     tuning.courses.forEach((cObj, cIdx) => {
       const posIndex = state.leftHanded ? cIdx : (5 - cIdx);
-      const cx = leftX + posIndex * courseSpacingX;
-      coursePositions.set(cObj.course, cx);
+      const cxBase = leftX + posIndex * courseSpacingX;
+      const cx = scaleVertX(cxBase, nutY);
+      const cxFar = scaleVertX(cxBase, soundboardFarY);
+      coursePositions.set(cObj.course, cxBase);
 
       const pegSide = posIndex < 3 ? "LEFT" : "RIGHT";
       const pegTier = posIndex < 3 ? posIndex : (5 - posIndex);
@@ -2589,9 +2631,9 @@ export function renderOudNeckSVG(
         sLine.setAttribute("class", "oud-course-string");
         sLine.setAttribute("data-course", String(cObj.course));
         sLine.setAttribute("data-orient", "V");
-        sLine.setAttribute("x1", String(cx + offsetX));
+        sLine.setAttribute("x1", String((cx + offsetX).toFixed(1)));
         sLine.setAttribute("y1", String(nutY));
-        sLine.setAttribute("x2", String(cx + offsetX));
+        sLine.setAttribute("x2", String((cxFar + offsetX).toFixed(1)));
         sLine.setAttribute("y2", String(soundboardFarY));
         sLine.setAttribute("stroke", isWoundBass ? (palette.bassString || "#c98b3c") : (palette.trebleString || "#e2e8f0"));
         sLine.setAttribute("stroke-width", isWoundBass ? "1.65" : "1.15");
@@ -2630,9 +2672,10 @@ export function renderOudNeckSVG(
         }
 
         const ny = getPhysicalX(qFromNut, nutY, neckLengthPx, false);
-        coordLookup.set(nodeKey, { x: cx, y: ny });
+        const nxNote = scaleVertX(cxBase, ny);
+        coordLookup.set(nodeKey, { x: nxNote, y: ny });
         registerLiveJewel(absQ, {
-          x: cx,
+          x: nxNote,
           y: ny,
           course: cObj.course,
           qFromNut,
@@ -2641,7 +2684,7 @@ export function renderOudNeckSVG(
         });
 
         if (isSelectedActiveNote) {
-          visibleActiveNodes.push({ x: cx, y: ny, absQ, modOffsetQ: offsetFromRoot });
+          visibleActiveNodes.push({ x: nxNote, y: ny, absQ, modOffsetQ: offsetFromRoot });
         }
 
         const isRoot = offsetFromRoot === 0;
@@ -2656,7 +2699,7 @@ export function renderOudNeckSVG(
 
         appendNoteJewel(
           svg,
-          cx,
+          nxNote,
           ny,
           qFromNut,
           absQ,
@@ -2717,6 +2760,8 @@ export function renderOudNeckSVG(
       nutCoord: nutY,
       neckLengthPx,
       coursePositions,
+      getCoursePerpAtQ: getVertCourseXAtQ,
+      isTapered,
       pegPositions,
       activeJewelsByAbsQ
     });
@@ -2785,17 +2830,31 @@ export function renderOudNeckSVG(
   renderShamsiyyaRosette(svg, rosetteCenterX - dir * 70, topY - 10, 15, palette, onRosetteClick);
   renderShamsiyyaRosette(svg, rosetteCenterX - dir * 70, bottomY + 10, 15, palette, onRosetteClick);
 
-  const nutTopY = topY - 14;
-  const nutBotY = bottomY + 14;
-  const bodyTopY = topY - 22;
-  const bodyBotY = bottomY + 22;
+  const getHorizScaleAtX = (/** @type {number} */ xVal) => {
+    if (!isTapered) return 1;
+    const t = (xVal - nutX) / (neckEndX - nutX);
+    const tClamped = Math.max(0, t);
+    return TAPER_NUT_SCALE + (TAPER_END_SCALE - TAPER_NUT_SCALE) * tClamped;
+  };
+  const scaleHorizY = (/** @type {number} */ baseY, /** @type {number} */ xVal) =>
+    centerY + (baseY - centerY) * getHorizScaleAtX(xVal);
+
+  const nutTopSpan = scaleHorizY(topY, nutX);
+  const nutBotSpan = scaleHorizY(bottomY, nutX);
+  const endTopSpan = scaleHorizY(topY, neckEndX);
+  const endBotSpan = scaleHorizY(bottomY, neckEndX);
+
+  const nutTopY = nutTopSpan - (isTapered ? 12 : 14);
+  const nutBotY = nutBotSpan + (isTapered ? 12 : 14);
+  const bodyTopY = endTopSpan - 22;
+  const bodyBotY = endBotSpan + 22;
   const openRailX = getPhysicalX(0, nutX, neckLengthPx, state.leftHanded);
 
   // Geometria do Banjak Horizontal (coroa Mihrab + câmara limpa + 6 pinos alternados)
   const shoulderX = nutX + awayDir * 128;
   const crownTipX = nutX + awayDir * 164;
-  const shoulderTopY = topY + 10;
-  const shoulderBotY = bottomY - 10;
+  const shoulderTopY = isTapered ? (nutTopY + 14) : (topY + 10);
+  const shoulderBotY = isTapered ? (nutBotY - 14) : (bottomY - 10);
 
   const topCol0 = openRailX + awayDir * 26;
   const topCol2 = shoulderX - awayDir * 10;
@@ -2914,7 +2973,8 @@ export function renderOudNeckSVG(
   svg.appendChild(openLbl);
 
   const neckPolygon = document.createElementNS(SVG_NS, "polygon");
-  neckPolygon.setAttribute("points", `${nutX},${nutTopY} ${neckEndX},${bodyTopY} ${neckEndX},${bodyBotY} ${nutX},${nutBotY}`);
+  neckPolygon.setAttribute("class", "oud-neck-polygon");
+  neckPolygon.setAttribute("points", `${nutX},${nutTopY.toFixed(1)} ${neckEndX},${bodyTopY.toFixed(1)} ${neckEndX},${bodyBotY.toFixed(1)} ${nutX},${nutBotY.toFixed(1)}`);
   neckPolygon.setAttribute("fill", "url(#ebonyGrad)");
   neckPolygon.setAttribute("stroke", palette.rosetteRing);
   neckPolygon.setAttribute("stroke-width", "2");
@@ -2991,11 +3051,13 @@ export function renderOudNeckSVG(
     if (!isMicro && !state.showSemiGuides) continue;
 
     const gx = getPhysicalX(q, nutX, neckLengthPx, state.leftHanded);
+    const gTop = isTapered ? (scaleHorizY(topY, gx) - 10) : (nutTopY + 6);
+    const gBot = isTapered ? (scaleHorizY(bottomY, gx) + 10) : (nutBotY - 6);
     const gLine = document.createElementNS(SVG_NS, "line");
     gLine.setAttribute("x1", String(gx));
-    gLine.setAttribute("y1", String(nutTopY + 6));
+    gLine.setAttribute("y1", String(gTop.toFixed(1)));
     gLine.setAttribute("x2", String(gx));
-    gLine.setAttribute("y2", String(nutBotY - 6));
+    gLine.setAttribute("y2", String(gBot.toFixed(1)));
     gLine.setAttribute("stroke", isMicro ? "rgba(196, 155, 224, 0.24)" : "rgba(212, 168, 79, 0.24)");
     gLine.setAttribute("stroke-width", isMicro ? "1" : "1.4");
     if (isMicro) gLine.setAttribute("stroke-dasharray", "3,4");
@@ -3039,9 +3101,19 @@ export function renderOudNeckSVG(
     svg.appendChild(pegStringLayer);
   }
 
+  const getHorizCourseYAtQ = (/** @type {number} */ courseNum, /** @type {number} */ qVal) => {
+    const baseY = coursePositions.get(courseNum);
+    if (baseY === undefined) return undefined;
+    if (!isTapered) return baseY;
+    const xAtQ = getPhysicalX(qVal, nutX, neckLengthPx, state.leftHanded);
+    return scaleHorizY(baseY, xAtQ);
+  };
+
   tuning.courses.forEach((cObj, cIdx) => {
-    const cy = topY + cIdx * courseSpacing;
-    coursePositions.set(cObj.course, cy);
+    const cyBase = topY + cIdx * courseSpacing;
+    const cy = scaleHorizY(cyBase, nutX);
+    const cyFar = scaleHorizY(cyBase, soundboardFarX);
+    coursePositions.set(cObj.course, cyBase);
 
     const pegSide = cIdx < 3 ? "TOP" : "BOTTOM";
     const pegTier = cIdx < 3 ? cIdx : (5 - cIdx);
@@ -3161,9 +3233,9 @@ export function renderOudNeckSVG(
       sLine.setAttribute("data-course", String(cObj.course));
       sLine.setAttribute("data-orient", "H");
       sLine.setAttribute("x1", String(nutX));
-      sLine.setAttribute("y1", String(cy + offsetY));
+      sLine.setAttribute("y1", String((cy + offsetY).toFixed(1)));
       sLine.setAttribute("x2", String(soundboardFarX));
-      sLine.setAttribute("y2", String(cy + offsetY));
+      sLine.setAttribute("y2", String((cyFar + offsetY).toFixed(1)));
       sLine.setAttribute("stroke", isWoundBass ? (palette.bassString || "#c98b3c") : (palette.trebleString || "#e2e8f0"));
       sLine.setAttribute("stroke-width", isWoundBass ? "1.65" : "1.15");
       sLine.setAttribute("opacity", isWoundBass ? "0.88" : "0.76");
@@ -3201,10 +3273,11 @@ export function renderOudNeckSVG(
       }
 
       const nx = getPhysicalX(qFromNut, nutX, neckLengthPx, state.leftHanded);
-      coordLookup.set(nodeKey, { x: nx, y: cy });
+      const nyNote = scaleHorizY(cyBase, nx);
+      coordLookup.set(nodeKey, { x: nx, y: nyNote });
       registerLiveJewel(absQ, {
         x: nx,
-        y: cy,
+        y: nyNote,
         course: cObj.course,
         qFromNut,
         inBox: isSelectedActiveNote,
@@ -3212,7 +3285,7 @@ export function renderOudNeckSVG(
       });
 
       if (isSelectedActiveNote) {
-        visibleActiveNodes.push({ x: nx, y: cy, absQ, modOffsetQ: offsetFromRoot });
+        visibleActiveNodes.push({ x: nx, y: nyNote, absQ, modOffsetQ: offsetFromRoot });
       }
 
       const isRoot = offsetFromRoot === 0;
@@ -3228,7 +3301,7 @@ export function renderOudNeckSVG(
       appendNoteJewel(
         svg,
         nx,
-        cy,
+        nyNote,
         qFromNut,
         absQ,
         pitchClassQ,
@@ -3288,6 +3361,8 @@ export function renderOudNeckSVG(
     nutCoord: nutX,
     neckLengthPx,
     coursePositions,
+    getCoursePerpAtQ: getHorizCourseYAtQ,
+    isTapered,
     pegPositions,
     activeJewelsByAbsQ
   });

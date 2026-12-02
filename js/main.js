@@ -3,7 +3,7 @@ import { createTunerController } from "./ui/tunerController.js";
 import { createOverlaysAndModals } from "./ui/overlaysAndModals.js";
 import { createStudyGuideView } from "./ui/studyGuideView.js";
 import { createDeckPanelsView } from "./ui/deckPanelsView.js";
-import { hydrateStaticIcons } from "./ui/icons.js";
+import { hydrateStaticIcons, setIconButtonContent } from "./ui/icons.js";
 import { initMobileSheetGestures } from "./ui/mobileSheetGestures.js";
 import { DB, PITCH_CLASSES_24 } from "./core/database.js";
 import {
@@ -141,6 +141,14 @@ try {
 try {
   const savedPegbox = localStorage.getItem("oud_show_pegbox_pref");
   if (savedPegbox === "0") /** @type {any} */ (state).showPegbox = false;
+} catch {
+  // Ignora se localStorage estiver bloqueado
+}
+
+/** @type {any} */ (state).taperedNeck = false;
+try {
+  const savedTaper = localStorage.getItem("oud_tapered_neck_pref");
+  if (savedTaper === "1") /** @type {any} */ (state).taperedNeck = true;
 } catch {
   // Ignora se localStorage estiver bloqueado
 }
@@ -2120,8 +2128,16 @@ function syncControlsWithState() {
   const btnPegbox = document.getElementById("btn-toggle-pegbox");
   if (btnPegbox) {
     const isPegboxOn = /** @type {any} */ (state).showPegbox !== false;
- btnPegbox.textContent = state.lang === "en" ? " Pegbox (Banjak)" : " Cabeçote (Banjak)";
+    setIconButtonContent(btnPegbox, "oud", state.lang === "en" ? " Pegbox (Banjak)" : " Cabeçote (Banjak)", 14);
     btnPegbox.classList.toggle("selected", isPegboxOn);
+  }
+
+  const btnTaper = document.getElementById("btn-tapered-neck");
+  if (btnTaper) {
+    const isTaperOn = Boolean(/** @type {any} */ (state).taperedNeck);
+    setIconButtonContent(btnTaper, "fingerboard", state.lang === "en" ? " Tapered Neck (Acoustic)" : " Braço Físico (Cônico)", 14);
+    btnTaper.classList.toggle("selected", isTaperOn);
+    btnTaper.setAttribute("aria-pressed", isTaperOn ? "true" : "false");
   }
 
   document.getElementById("btn-toggle-sayr")?.classList.toggle("selected", state.showSayr);
@@ -3047,6 +3063,24 @@ function initApp() {
     }
     syncControlsWithState();
     refreshAll();
+  });
+
+  document.getElementById("btn-tapered-neck")?.addEventListener("click", () => {
+    const nextVal = !Boolean(/** @type {any} */ (state).taperedNeck);
+    /** @type {any} */ (state).taperedNeck = nextVal;
+    try {
+      localStorage.setItem("oud_tapered_neck_pref", nextVal ? "1" : "0");
+    } catch {
+      // Ignora
+    }
+    syncControlsWithState();
+    refreshAll();
+    showToast(
+      state.lang === "en"
+        ? (nextVal ? "Tapered acoustic neck enabled" : "Classic straight neck restored")
+        : (nextVal ? "Braço físico (cônico) ativado" : "Braço reto clássico restaurado"),
+      { type: "info", icon: "fingerboard", durationMs: 1700 }
+    );
   });
 
   document.getElementById("btn-play-scale")?.addEventListener("click", handlePrimaryAudioAction);

@@ -361,6 +361,15 @@ export function createCommandPaletteController(deps) {
         run: () => deps.onOpenManual?.()
       },
       {
+        id: "act_tapered_neck",
+        category: catAct,
+        icon: "fingerboard",
+        title: en ? "Toggle Tapered Acoustic Neck (Physical Profile)" : "Alternar Braço Físico (Formato Cônico)",
+        subtitle: en ? "Narrow at the nut, wider toward the soundboard" : "Mais estreito na pestana, alargando até o tampo",
+        keywords: "braco fisico conico trapezoidal pestana tapered acoustic neck formato",
+        run: () => deps.onToggleTaperedNeck?.()
+      },
+      {
         id: "act_diagnostics",
         category: catAct,
         icon: "diagnostics",

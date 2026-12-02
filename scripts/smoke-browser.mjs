@@ -220,12 +220,44 @@ try {
       const c3 = getBoard();
       r.luthierie = { c1, c2, c3, allDistinct: Boolean(c1 && c2 && c3 && c1 !== c2 && c2 !== c3) };
 
-      // 6. Melógrafo
+      // 6. Melógrafo (deve abrir visível ACIMA do braço SVG)
+      document.getElementById("sa-btn-studio-hub")?.click();
+      await new Promise((t) => setTimeout(t, 80));
       document.getElementById("sa-btn-hub-melo")?.click();
-      await new Promise((t) => setTimeout(t, 150));
+      await new Promise((t) => setTimeout(t, 180));
       const meloBar = document.getElementById("sa-melograph-bar");
-      r.melographOpen = Boolean(meloBar && !meloBar.hidden && getComputedStyle(meloBar).display !== "none");
+      const stageBox = document.querySelector(".svg-stage-container");
+      const meloRect = meloBar ? meloBar.getBoundingClientRect() : null;
+      const stageRect = stageBox ? stageBox.getBoundingClientRect() : null;
+      r.melographOpen = Boolean(
+        meloBar &&
+        !meloBar.hidden &&
+        getComputedStyle(meloBar).display !== "none" &&
+        meloRect &&
+        stageRect &&
+        meloRect.height > 40 &&
+        meloRect.top < stageRect.top
+      );
       r.melographHasControls = Boolean(document.getElementById("sa-btn-melo-rec") && document.getElementById("sa-btn-melo-mic"));
+
+      // 6B. Braço Físico (Cônico) opcional — padrão straight -> liga tapered -> restaura straight
+      const neckSvg = document.getElementById("oud-neck");
+      const profileInit = neckSvg?.getAttribute("data-neck-profile");
+      document.getElementById("btn-tapered-neck")?.click();
+      await new Promise((t) => setTimeout(t, 120));
+      const profileTapered = neckSvg?.getAttribute("data-neck-profile");
+      const firstString = neckSvg?.querySelector(".oud-course-string");
+      const sY1 = parseFloat(firstString?.getAttribute("y1") || "0");
+      const sY2 = parseFloat(firstString?.getAttribute("y2") || "0");
+      document.getElementById("btn-tapered-neck")?.click();
+      await new Promise((t) => setTimeout(t, 100));
+      const profileRestored = neckSvg?.getAttribute("data-neck-profile");
+      r.taperedNeckWorks = Boolean(
+        profileInit === "straight" &&
+        profileTapered === "tapered" &&
+        Math.abs(sY2 - sY1) > 8 &&
+        profileRestored === "straight"
+      );
 
       // 7. Troca de idioma PT -> EN -> PT
       document.getElementById("btn-lang")?.click();
@@ -337,9 +369,15 @@ try {
   }
 
   if (data.melographOpen && data.melographHasControls) {
-    pass("Melógrafo abre com botão de gravação Raio-X e botão rápido de microfone");
+    pass("Melógrafo abre visível acima do braço SVG com botão Raio-X e microfone");
   } else {
     fail(`Melógrafo incompleto: open=${data.melographOpen}, controls=${data.melographHasControls}`);
+  }
+
+  if (data.taperedNeckWorks) {
+    pass("Braço Físico (Cônico) opcional: padrão reto, leque cônico das cordas e restauração verificados");
+  } else {
+    fail(`Braço Físico (Cônico) falhou: taperedNeckWorks=${data.taperedNeckWorks}`);
   }
 
   if (data.mixerRoomSlider && data.themePickerWorks && data.progressChartRendered) {

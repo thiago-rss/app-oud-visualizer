@@ -22,6 +22,7 @@ const BOOLEAN_STATE_KEYS = [
   "showStaff",
   "showPositionsMap",
   "octavePathOnly",
+  "taperedNeck",
 ];
 
 /**

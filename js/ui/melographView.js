@@ -62,9 +62,47 @@ export function createMelographController(deps) {
     lastRecordTs = 0;
   }
 
-  function openPanel() { panelVisible = true; renderMelographBar(); }
-  function closePanel() { panelVisible = false; if (recording) recording = false; renderMelographBar(); }
-  function togglePanel() { panelVisible = !panelVisible; if (!panelVisible && recording) recording = false; renderMelographBar(); }
+  function revealMelographBar() {
+    if (typeof document === "undefined") return;
+    const bar = document.getElementById("sa-melograph-bar");
+    if (!bar || bar.hidden) return;
+    bar.classList.remove("is-opening");
+    void bar.offsetWidth;
+    bar.classList.add("is-opening");
+    const rect = bar.getBoundingClientRect();
+    const outOfView = rect.top < 0 || rect.bottom > (window.innerHeight || 900);
+    if (outOfView && typeof bar.scrollIntoView === "function") {
+      bar.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  }
+
+  function openPanel() {
+    panelVisible = true;
+    renderMelographBar();
+    revealMelographBar();
+    deps.onPanelToggle?.(true);
+  }
+  function closePanel() {
+    panelVisible = false;
+    if (recording) recording = false;
+    renderMelographBar();
+    deps.onPanelToggle?.(false);
+  }
+  function togglePanel() {
+    panelVisible = !panelVisible;
+    if (!panelVisible && recording) recording = false;
+    renderMelographBar();
+    if (panelVisible) {
+      revealMelographBar();
+      showToast(
+        isEn()
+          ? "Pitch Graph opened above the fingerboard"
+          : "Gráfico de Afinação aberto acima do braço",
+        { type: "info", icon: "melograph", durationMs: 1800 }
+      );
+    }
+    deps.onPanelToggle?.(panelVisible);
+  }
 
   function toggleRecording() {
     if (!recording) panelVisible = true;
@@ -249,12 +287,19 @@ export function createMelographController(deps) {
       document.querySelector("main");
     if (!host) return;
 
+    const stageAnchor = host.querySelector(".svg-stage-container");
     let bar = document.getElementById("sa-melograph-bar");
     if (!bar) {
       bar = document.createElement("div");
       bar.id = "sa-melograph-bar";
       bar.className = "sa-melograph-bar";
-      host.appendChild(bar);
+    }
+    if (stageAnchor && stageAnchor.parentElement === host) {
+      if (bar.parentElement !== host || bar.nextElementSibling !== stageAnchor) {
+        host.insertBefore(bar, stageAnchor);
+      }
+    } else if (bar.parentElement !== host) {
+      host.prepend(bar);
     }
     if (!panelVisible && !recording) {
       bar.hidden = true;
@@ -318,6 +363,7 @@ export function createMelographController(deps) {
     openPanel,
     closePanel,
     togglePanel,
+    isPanelVisible: () => panelVisible,
     clearSession,
     exportCsv,
     exportJson

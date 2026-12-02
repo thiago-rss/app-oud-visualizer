@@ -500,9 +500,11 @@ export function initStringAtlasBridge(deps) {
               <span class="sa-tool-row-head">${uiIcon("ear", { size: 15 })} <strong>${en ? "Ear Trainer" : "Treino de Ouvido"}</strong></span>
               <small>${en ? "Neutral 3rds, quarter-tones & scale blocks" : "Terças neutras, quartos de tom e blocos"}</small>
             </button>
-            <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn">
+            <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn ${meloCtrl?.isPanelVisible?.() ? "is-active" : ""}">
               <span class="sa-tool-row-head">${uiIcon("melograph", { size: 15 })} <strong>${en ? "Pitch Graph (Melograph)" : "Gráfico de Afinação (Melógrafo)"}</strong></span>
-              <small>${en ? "Show/hide live pitch curve & cents heatmap" : "Exibir/ocultar curva de intonação ao vivo"}</small>
+              <small>${meloCtrl?.isPanelVisible?.()
+                ? (en ? "Visible above fingerboard — click to hide" : "Visível acima do braço — clique para ocultar")
+                : (en ? "Show/hide live pitch curve & cents heatmap" : "Exibir/ocultar curva de intonação ao vivo")}</small>
             </button>
             <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
               <span class="sa-tool-row-head">${uiIcon("export", { size: 15 })} <strong>${en ? "Export & Sessions" : "Exportar & Sessões"}</strong></span>
@@ -1583,7 +1585,11 @@ export function initStringAtlasBridge(deps) {
     getPitchClasses24: deps.getPitchClasses24,
     getA4Hz: () => currentA4,
     isPitchListening: () => Boolean(deps.isPitchListening?.()),
-    onOpenLivePitch: () => deps.onOpenLivePitch?.()
+    onOpenLivePitch: () => deps.onOpenLivePitch?.(),
+    onPanelToggle: (isOpen) => {
+      const btn = document.getElementById("sa-btn-hub-melo");
+      if (btn) btn.classList.toggle("is-active", Boolean(isOpen));
+    }
   });
 
   coachCtrl = createStudyCoachController({
@@ -1677,6 +1683,7 @@ export function initStringAtlasBridge(deps) {
 
   paletteCtrl = createCommandPaletteController({
     onOpenManual: () => manualCtrl?.openModal?.(),
+    onToggleTaperedNeck: () => document.getElementById("btn-tapered-neck")?.click(),
     getState: deps.getState,
     DB: deps.DB,
     getAllStudyLessons: deps.getAllStudyLessons,
