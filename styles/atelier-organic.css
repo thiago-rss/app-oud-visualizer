@@ -812,3 +812,290 @@ html body .neck-showcase > .svg-stage-container::after {
   mask-image: radial-gradient(ellipse 84% 76% at 55% 50%, #000 35%, transparent 82%);
   -webkit-mask-image: radial-gradient(ellipse 84% 76% at 55% 50%, #000 35%, transparent 82%);
 }
+
+/* ==========================================================================
+   12. SMOKE & MIRRORS — VIDRO TRANSPARENTE ESFUMAÇADO & GEOMETRIA CONCÊNTRICA
+   ========================================================================== */
+:root {
+  /* Escuro: vidro fumê transparente deixando o ambiente atravessar */
+  --sm-veil-top: rgba(16, 14, 20, 0.24);
+  --sm-veil-bot: rgba(7, 6, 10, 0.40);
+  --sm-popover-top: rgba(16, 14, 20, 0.62);
+  --sm-popover-bot: rgba(8, 7, 11, 0.74);
+  --sm-pill-hover: rgba(255, 255, 255, 0.06);
+  --sm-pill-active: rgba(255, 255, 255, 0.10);
+  --sm-hairline: rgba(255, 255, 255, 0.095);
+  --sm-hairline-strong: rgba(255, 255, 255, 0.16);
+  --sm-shadow:
+    0 18px 42px -18px rgba(0, 0, 0, 0.64),
+    0 2px 10px -2px rgba(0, 0, 0, 0.30),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --sm-field-bg: rgba(8, 7, 11, 0.34);
+  --sm-field-border: rgba(255, 255, 255, 0.12);
+  --sm-backdrop: blur(20px) brightness(0.86) saturate(120%);
+  --sm-backdrop-pop: blur(24px) brightness(0.82) saturate(118%);
+}
+
+html[data-theme="light"],
+body[data-theme="light"] {
+  /* Claro: vidro transparente esfumaçado leve (sem opacidade bege sólida) */
+  --sm-veil-top: rgba(255, 253, 249, 0.28);
+  --sm-veil-bot: rgba(196, 182, 162, 0.22);
+  --sm-popover-top: rgba(252, 248, 242, 0.72);
+  --sm-popover-bot: rgba(238, 229, 214, 0.78);
+  --sm-pill-hover: rgba(54, 38, 20, 0.055);
+  --sm-pill-active: rgba(54, 38, 20, 0.095);
+  --sm-hairline: rgba(62, 44, 24, 0.13);
+  --sm-hairline-strong: rgba(62, 44, 24, 0.22);
+  --sm-shadow:
+    0 16px 38px -18px rgba(54, 36, 16, 0.22),
+    0 2px 10px -3px rgba(54, 36, 16, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52);
+  --sm-field-bg: rgba(255, 252, 246, 0.42);
+  --sm-field-border: rgba(62, 44, 24, 0.16);
+  --sm-backdrop: blur(20px) saturate(130%) brightness(0.98);
+  --sm-backdrop-pop: blur(24px) saturate(125%);
+}
+
+/* Ilha principal de seletores e barra de ferramentas — vidro transparente esfumaçado */
+html body nav.unified-command-bar,
+html body[data-theme="light"] nav.unified-command-bar,
+html body .neck-showcase > .sa-stage-toolbar,
+html body[data-theme="light"] .neck-showcase > .sa-stage-toolbar {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sm-veil-top) 0%, var(--sm-veil-bot) 100%) !important;
+  backdrop-filter: var(--sm-backdrop);
+  -webkit-backdrop-filter: var(--sm-backdrop);
+  border: 1px solid var(--sm-hairline) !important;
+  box-shadow: var(--sm-shadow) !important;
+}
+
+/* Remove qualquer filete aceso no topo */
+html body nav.unified-command-bar::after,
+html body .neck-showcase > .sa-stage-toolbar::after,
+html body .cmd-popover::after,
+html body .header-dropdown-popover::after,
+html body .sa-studio-hub-popover::after,
+html body .sa-a4-popover::after {
+  content: none !important;
+  display: none !important;
+}
+
+html body .unified-command-bar button.cmd-trigger + button.cmd-trigger::before {
+  background: linear-gradient(to bottom, transparent, var(--sm-hairline), transparent) !important;
+}
+
+html body .unified-command-bar button.cmd-trigger:hover,
+html body[data-theme="light"] .unified-command-bar button.cmd-trigger:hover {
+  background: var(--sm-pill-hover) !important;
+  box-shadow: none !important;
+}
+
+html body .unified-command-bar button.cmd-trigger.active-trigger,
+html body[data-theme="light"] .unified-command-bar button.cmd-trigger.active-trigger {
+  background: var(--sm-pill-active) !important;
+  box-shadow: inset 0 0 0 1px var(--sm-hairline-strong) !important;
+}
+
+/* Popovers, Modais, Menu ⋯, Hub e Barras Acústicas */
+html body .cmd-popover,
+html body .header-dropdown-popover,
+html body .sa-studio-hub-popover,
+html body .sa-a4-popover,
+html body .sa-modal-card,
+html body .sa-palette-card,
+html body .sa-motif-dock,
+html body .staff-stage-box,
+html body .live-tuner-bar,
+html body .octave-path-bar,
+html body .sa-melograph-bar,
+html body .cadence-bar {
+  background: linear-gradient(180deg, var(--sm-popover-top) 0%, var(--sm-popover-bot) 100%) !important;
+  backdrop-filter: var(--sm-backdrop-pop);
+  -webkit-backdrop-filter: var(--sm-backdrop-pop);
+  border: 1px solid var(--sm-hairline-strong) !important;
+  box-shadow: var(--sm-shadow) !important;
+}
+
+/* Botões circulares do cabeçalho (Legenda, Tema e Opções) em vidro fumê idêntico */
+html body .header-menu-btn,
+html body[data-theme="light"] .header-menu-btn,
+html body .sa-header-legend-btn {
+  background: linear-gradient(180deg, var(--sm-veil-top) 0%, var(--sm-veil-bot) 100%) !important;
+  backdrop-filter: var(--sm-backdrop);
+  -webkit-backdrop-filter: var(--sm-backdrop);
+  border: 1px solid var(--sm-hairline) !important;
+  box-shadow: var(--sm-shadow) !important;
+}
+
+html body .sa-header-legend-btn.active-menu-btn {
+  border-color: var(--sm-hairline-strong) !important;
+  background: var(--sm-pill-active) !important;
+  color: var(--brass, #c99a49) !important;
+}
+
+/* ==========================================================================
+   13. DOCK INFERIOR (#studio-deck) — CÁPSULA ÚNICA SEM CAIXA RETANGULAR INTERNA
+   ========================================================================== */
+@media (min-width: 769px) {
+  /* Colapsado: vidro transparente esfumaçado leve sobre a base do Oud */
+  html body section.studio-deck#studio-deck.is-collapsed,
+  html body section.studio-deck#studio-deck.collapsed,
+  html body section.studio-deck#studio-deck.deck-collapsed,
+  html body section.studio-deck#studio-deck.atelier-deck-collapsed,
+  html body[data-theme="light"] section.studio-deck#studio-deck.is-collapsed,
+  html body[data-theme="light"] section.studio-deck#studio-deck.collapsed,
+  html body[data-theme="light"] section.studio-deck#studio-deck.deck-collapsed,
+  html body[data-theme="light"] section.studio-deck#studio-deck.atelier-deck-collapsed {
+    background: linear-gradient(180deg, var(--sm-veil-top) 0%, var(--sm-veil-bot) 100%) !important;
+    backdrop-filter: var(--sm-backdrop);
+    -webkit-backdrop-filter: var(--sm-backdrop);
+    border: 1px solid var(--sm-hairline) !important;
+    box-shadow: var(--sm-shadow) !important;
+  }
+
+  /* Expandido: vidro fumê mais denso para leitura confortável de teoria e estudos */
+  html body section.studio-deck#studio-deck:not(.is-collapsed):not(.collapsed):not(.deck-collapsed):not(.atelier-deck-collapsed),
+  html body[data-theme="light"] section.studio-deck#studio-deck:not(.is-collapsed):not(.collapsed):not(.deck-collapsed):not(.atelier-deck-collapsed) {
+    background: linear-gradient(180deg, var(--sm-popover-top) 0%, var(--sm-popover-bot) 100%) !important;
+    backdrop-filter: var(--sm-backdrop-pop);
+    -webkit-backdrop-filter: var(--sm-backdrop-pop);
+    border: 1px solid var(--sm-hairline-strong) !important;
+  }
+}
+
+/* Elimina a caixa retangular interna de .deck-tabs dentro da cápsula cilíndrica */
+html body section.studio-deck#studio-deck .deck-tabs,
+html body[data-theme="light"] section.studio-deck#studio-deck .deck-tabs {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+  gap: 4px !important;
+}
+
+html body section.studio-deck#studio-deck .deck-tab-btn {
+  border-radius: var(--atelier-radius-pill) !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 7px 14px !important;
+}
+
+html body section.studio-deck#studio-deck .deck-tab-btn:hover {
+  background: var(--sm-pill-hover) !important;
+}
+
+html body section.studio-deck#studio-deck .deck-tab-btn.active {
+  background: var(--sm-pill-active) !important;
+  border-color: var(--sm-hairline-strong) !important;
+}
+
+html body section.studio-deck#studio-deck .deck-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--sm-hairline);
+}
+
+html body section.studio-deck#studio-deck #btn-deck-collapse {
+  border-radius: var(--atelier-radius-pill) !important;
+  border: 1px solid var(--sm-hairline) !important;
+  background: var(--sm-pill-hover) !important;
+  box-shadow: none !important;
+  padding: 6px 13px !important;
+}
+
+html body section.studio-deck#studio-deck #btn-deck-collapse:hover {
+  background: var(--sm-pill-active) !important;
+  border-color: var(--sm-hairline-strong) !important;
+}
+
+/* Campos internos discretos em vidro fumê */
+html body .cmd-popover select,
+html body .cmd-popover .popover-ribbon,
+html body .cmd-popover .dome-tabs {
+  background: var(--sm-field-bg) !important;
+  border-color: var(--sm-field-border) !important;
+  box-shadow: none !important;
+}
+
+html body .cmd-popover select:focus-visible {
+  border-color: var(--brass, #d4a654) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brass, #d4a654) 24%, transparent) !important;
+}
+
+/* ==========================================================================
+   14. FAIXA DE LEGENDA & INSPETOR (#sa-stage-footer-bar) — PÍLULA ÚNICA OPCIONAL
+   ========================================================================== */
+html body #sa-stage-footer-bar.sa-stage-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem 1rem;
+  width: fit-content;
+  max-width: min(92vw, 880px);
+  margin: 0.15rem auto 0;
+  padding: 6px 16px;
+  border-radius: var(--atelier-radius-pill) !important;
+  border: 1px solid var(--sm-hairline) !important;
+  background: linear-gradient(180deg, var(--sm-veil-top) 0%, var(--sm-veil-bot) 100%) !important;
+  backdrop-filter: var(--sm-backdrop);
+  -webkit-backdrop-filter: var(--sm-backdrop);
+  box-shadow: var(--sm-shadow) !important;
+}
+
+/* Quando recolhida, desaparece completamente do palco (controlada pelo ícone no cabeçalho) */
+html body #sa-stage-footer-bar.sa-stage-footer-bar[data-collapsed="true"] {
+  display: none !important;
+}
+
+/* Micro-legenda integrada sem moldura/caixa aninhada dentro da faixa */
+html body #sa-stage-footer-bar #sa-tier-micro-legend.sa-tier-micro-legend {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem 0.85rem;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+html body #sa-stage-footer-bar #sa-inspector-strip {
+  padding-inline-end: 0.65rem;
+  border-inline-end: 1px solid var(--sm-hairline);
+}
+
+/* Acessibilidade & performance em dispositivos com transparência reduzida */
+@media (prefers-reduced-transparency: reduce) {
+  html body nav.unified-command-bar,
+  html body .neck-showcase > .sa-stage-toolbar,
+  html body #sa-stage-footer-bar.sa-stage-footer-bar,
+  html body .cmd-popover,
+  html body .header-dropdown-popover,
+  html body .sa-studio-hub-popover,
+  html body .sa-a4-popover,
+  html body .sa-modal-card,
+  html body .sa-palette-card,
+  html body .sa-motif-dock,
+  html body .staff-stage-box,
+  html body .live-tuner-bar,
+  html body .sa-melograph-bar,
+  html body .header-menu-btn,
+  html body section.studio-deck#studio-deck {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--bg-popover, #1c1511) !important;
+  }
+}

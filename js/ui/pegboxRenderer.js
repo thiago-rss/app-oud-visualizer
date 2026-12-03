@@ -69,6 +69,85 @@ export const PEGBOX_STYLES = {
     collar: "#e6dfd3",
     eye: "#f7f2ea",
     crownShape: "lozenge"
+  },
+  andalus: {
+    schoolKey: "andalus",
+    banjakProfile: "andalus_arch",
+    pegProfile: "andalus_leaf",
+    woodLight: "#653624",
+    woodMid: "#391b11",
+    woodDark: "#170905",
+    chamberTop: "#0a0403",
+    chamberBot: "#1d0e09",
+    purfling: "#c8eee1",
+    purflingOpacity: "0.84",
+    purflingDash: "5,2.4,1.6,2.4",
+    trim: "#e2b65e",
+    pegLight: "#582a1a",
+    pegDark: "#1a0a06",
+    collar: "#e6be6c",
+    eye: "#9ad6c4",
+    crownShape: "octagram"
+  },
+  obsidian: {
+    schoolKey: "digital",
+    surfaceStyle: "digital",
+    banjakProfile: "studio_faceted",
+    pegProfile: "studio_monolith",
+    woodLight: "#323846",
+    woodMid: "#1a1e27",
+    woodDark: "#0b0d12",
+    chamberTop: "#050609",
+    chamberBot: "#11141c",
+    purfling: "#d8e3f2",
+    purflingOpacity: "0.66",
+    purflingDash: "",
+    trim: "#d8b462",
+    pegLight: "#2d3340",
+    pegDark: "#0a0c11",
+    collar: "#dfc076",
+    eye: "#eef5ff",
+    crownShape: "lozenge"
+  },
+  alabaster: {
+    schoolKey: "digital",
+    surfaceStyle: "digital",
+    banjakProfile: "studio_faceted",
+    pegProfile: "studio_monolith",
+    woodLight: "#525766",
+    woodMid: "#303440",
+    woodDark: "#191c24",
+    chamberTop: "#11131a",
+    chamberBot: "#222631",
+    purfling: "#faf5eb",
+    purflingOpacity: "0.78",
+    purflingDash: "",
+    trim: "#c89b4b",
+    pegLight: "#454a59",
+    pegDark: "#1b1e26",
+    collar: "#e6d2aa",
+    eye: "#fffaf0",
+    crownShape: "lozenge"
+  },
+  blueprint: {
+    schoolKey: "digital",
+    surfaceStyle: "blueprint",
+    banjakProfile: "studio_faceted",
+    pegProfile: "studio_monolith",
+    woodLight: "#1d3d64",
+    woodMid: "#10243d",
+    woodDark: "#071221",
+    chamberTop: "#040b16",
+    chamberBot: "#0c1b30",
+    purfling: "#7dd5fa",
+    purflingOpacity: "0.80",
+    purflingDash: "4,2.5",
+    trim: "#64c6f2",
+    pegLight: "#193659",
+    pegDark: "#071324",
+    collar: "#8adbfb",
+    eye: "#e6f7ff",
+    crownShape: "lozenge"
   }
 };
 
@@ -100,15 +179,34 @@ const SCHOOL_GEOM_SPECS = {
     wallThick: 11.0,
     crownExtH: 22,
     crownExtV: 20
+  },
+  andalus: {
+    school: "andalus",
+    taperRatio: 0.56,      // -44% até o ombro: elegância cordobesa em arco ogival estreito
+    curveBow: 3.0,
+    wallThick: 10.4,
+    crownExtH: 21,
+    crownExtV: 19
+  },
+  digital: {
+    school: "digital",
+    taperRatio: 0.48,      // -52% até o ombro: geometria facetada contemporânea de estúdio
+    curveBow: -1.6,
+    wallThick: 8.8,
+    crownExtH: 15,
+    crownExtV: 14
   }
 };
 
 function resolveSchool(traditionKey, pegStyle) {
-  if (traditionKey === "cairo" || traditionKey === "istanbul" || traditionKey === "damascus") {
+  if (traditionKey === "cairo" || traditionKey === "istanbul" || traditionKey === "damascus" || traditionKey === "andalus") {
     return traditionKey;
   }
+  if (traditionKey === "obsidian" || traditionKey === "alabaster" || traditionKey === "blueprint" || traditionKey === "digital") {
+    return "digital";
+  }
   const s = pegStyle?.schoolKey;
-  if (s === "cairo" || s === "istanbul") return s;
+  if (s === "cairo" || s === "istanbul" || s === "andalus" || s === "digital") return s;
   return "damascus";
 }
 
@@ -218,8 +316,8 @@ export function renderVerticalPegboxBody(svg, cfg) {
   let crownBevelD = "";
   let chamberTopD = "";
 
-  if (school === "istanbul") {
-    // Istambul: cunha otomana afiada com bisel chanfrado reto em degrau minimalista
+  if (school === "istanbul" || school === "digital") {
+    // Istambul / Estúdio Digital: cunha arquitetônica afiada com bisel chanfrado reto
     const stepL = shL + 9;
     const stepR = shR - 9;
     const stepY = crownTipY + 4;
@@ -271,12 +369,14 @@ export function renderVerticalPegboxBody(svg, cfg) {
   bodyPath.setAttribute("stroke-width", school === "cairo" ? "1.95" : "1.7");
   pegboxG.appendChild(bodyPath);
 
-  const bodyGrain = document.createElementNS(SVG_NS, "path");
-  bodyGrain.setAttribute("d", bodyD);
-  bodyGrain.setAttribute("fill", "#2c2018");
-  bodyGrain.setAttribute("filter", "url(#woodGrainEbony)");
-  bodyGrain.setAttribute("pointer-events", "none");
-  pegboxG.appendChild(bodyGrain);
+  if (school !== "digital") {
+    const bodyGrain = document.createElementNS(SVG_NS, "path");
+    bodyGrain.setAttribute("d", bodyD);
+    bodyGrain.setAttribute("fill", "#2c2018");
+    bodyGrain.setAttribute("filter", "url(#woodGrainEbony)");
+    bodyGrain.setAttribute("pointer-events", "none");
+    pegboxG.appendChild(bodyGrain);
+  }
 
   const bodySheen = document.createElementNS(SVG_NS, "path");
   bodySheen.setAttribute("class", "oud-banjak-sheen");
@@ -350,13 +450,15 @@ export function renderVerticalPegboxBody(svg, cfg) {
   chamberPath.setAttribute("stroke-width", school === "cairo" ? "1.15" : "0.9");
   pegboxG.appendChild(chamberPath);
 
-  const chamberGrain = document.createElementNS(SVG_NS, "path");
-  chamberGrain.setAttribute("d", chamberD);
-  chamberGrain.setAttribute("fill", pegStyle.woodDark);
-  chamberGrain.setAttribute("opacity", "0.52");
-  chamberGrain.setAttribute("filter", "url(#woodGrainEbony)");
-  chamberGrain.setAttribute("pointer-events", "none");
-  pegboxG.appendChild(chamberGrain);
+  if (school !== "digital") {
+    const chamberGrain = document.createElementNS(SVG_NS, "path");
+    chamberGrain.setAttribute("d", chamberD);
+    chamberGrain.setAttribute("fill", pegStyle.woodDark);
+    chamberGrain.setAttribute("opacity", "0.52");
+    chamberGrain.setAttribute("filter", "url(#woodGrainEbony)");
+    chamberGrain.setAttribute("pointer-events", "none");
+    pegboxG.appendChild(chamberGrain);
+  }
 
   const chamberSpine = document.createElementNS(SVG_NS, "line");
   chamberSpine.setAttribute("x1", String(centerX.toFixed(1)));
@@ -395,7 +497,7 @@ export function renderVerticalPegboxBody(svg, cfg) {
     sun.setAttribute("stroke", pegStyle.trim);
     sun.setAttribute("stroke-width", "0.65");
     pegboxG.appendChild(sun);
-  } else if (school === "istanbul") {
+  } else if (school === "istanbul" || school === "digital") {
     const lozenge = document.createElementNS(SVG_NS, "polygon");
     lozenge.setAttribute(
       "points",
@@ -485,8 +587,8 @@ export function renderHorizontalPegboxBody(svg, cfg) {
   let crownBevelD = "";
   let chamberFarD = "";
 
-  if (school === "istanbul") {
-    // Istambul: cunha otomana esguia fechando em bisel reto chanfrado minimalista
+  if (school === "istanbul" || school === "digital") {
+    // Istambul / Estúdio Digital: cunha esguia fechando em bisel reto chanfrado minimalista
     const stepTopY = shTopY + 9;
     const stepBotY = shBotY - 9;
     const stepX = crownTipX - awayDir * 4;
@@ -538,12 +640,14 @@ export function renderHorizontalPegboxBody(svg, cfg) {
   bodyPath.setAttribute("stroke-width", school === "cairo" ? "2.0" : "1.75");
   pegboxG.appendChild(bodyPath);
 
-  const bodyGrain = document.createElementNS(SVG_NS, "path");
-  bodyGrain.setAttribute("d", bodyD);
-  bodyGrain.setAttribute("fill", "#2c2018");
-  bodyGrain.setAttribute("filter", "url(#woodGrainEbony)");
-  bodyGrain.setAttribute("pointer-events", "none");
-  pegboxG.appendChild(bodyGrain);
+  if (school !== "digital") {
+    const bodyGrain = document.createElementNS(SVG_NS, "path");
+    bodyGrain.setAttribute("d", bodyD);
+    bodyGrain.setAttribute("fill", "#2c2018");
+    bodyGrain.setAttribute("filter", "url(#woodGrainEbony)");
+    bodyGrain.setAttribute("pointer-events", "none");
+    pegboxG.appendChild(bodyGrain);
+  }
 
   const bodySheen = document.createElementNS(SVG_NS, "path");
   bodySheen.setAttribute("class", "oud-banjak-sheen");
@@ -617,13 +721,15 @@ export function renderHorizontalPegboxBody(svg, cfg) {
   chamberPath.setAttribute("stroke-width", school === "cairo" ? "1.2" : "0.95");
   pegboxG.appendChild(chamberPath);
 
-  const chamberGrain = document.createElementNS(SVG_NS, "path");
-  chamberGrain.setAttribute("d", chamberD);
-  chamberGrain.setAttribute("fill", pegStyle.woodDark);
-  chamberGrain.setAttribute("opacity", "0.52");
-  chamberGrain.setAttribute("filter", "url(#woodGrainEbony)");
-  chamberGrain.setAttribute("pointer-events", "none");
-  pegboxG.appendChild(chamberGrain);
+  if (school !== "digital") {
+    const chamberGrain = document.createElementNS(SVG_NS, "path");
+    chamberGrain.setAttribute("d", chamberD);
+    chamberGrain.setAttribute("fill", pegStyle.woodDark);
+    chamberGrain.setAttribute("opacity", "0.52");
+    chamberGrain.setAttribute("filter", "url(#woodGrainEbony)");
+    chamberGrain.setAttribute("pointer-events", "none");
+    pegboxG.appendChild(chamberGrain);
+  }
 
   const chamberSpine = document.createElementNS(SVG_NS, "line");
   chamberSpine.setAttribute("x1", String((nutX + awayDir * 4).toFixed(1)));
@@ -662,7 +768,7 @@ export function renderHorizontalPegboxBody(svg, cfg) {
     rosette.setAttribute("stroke", pegStyle.trim);
     rosette.setAttribute("stroke-width", "0.7");
     pegboxG.appendChild(rosette);
-  } else if (school === "istanbul") {
+  } else if (school === "istanbul" || school === "digital") {
     const lozenge = document.createElementNS(SVG_NS, "polygon");
     lozenge.setAttribute(
       "points",
@@ -786,6 +892,17 @@ export function appendSculptedPeg(parent, opts) {
     headD = "M -2.1,-16.8 C -6.0,-19.2 -8.8,-25.2 -8.6,-33.0 C -8.4,-40.6 -5.4,-46.8 0,-52.0 C 5.4,-46.8 8.4,-40.6 8.6,-33.0 C 8.8,-25.2 6.0,-19.2 2.1,-16.8 Z";
     bowlD = "M -1.3,-20.8 C -4.0,-22.4 -5.9,-26.8 -5.8,-32.6 C -5.6,-38.0 -3.6,-42.2 0,-45.4 C 3.6,-42.2 5.6,-38.0 5.8,-32.6 C 5.9,-26.8 4.0,-22.4 1.3,-20.8 Z";
     specArcD = "M -6.4,-27.0 C -7.4,-34.0 -6.4,-41.4 -2.2,-47.2";
+    finialEyeY = -47.2;
+  } else if (school === "andalus") {
+    headD = "M -2.4,-16.8 C -7.6,-18.8 -10.8,-24.6 -10.4,-31.8 C -10.0,-38.8 -7.8,-44.4 -3.6,-48.0 Q 0,-51.8 3.6,-48.0 C 7.8,-44.4 10.0,-38.8 10.4,-31.8 C 10.8,-24.6 7.6,-18.8 2.4,-16.8 Z";
+    bowlD = "M -1.5,-20.6 C -5.0,-22.0 -7.2,-26.0 -7.0,-31.6 C -6.8,-36.8 -5.0,-41.0 0,-44.8 C 5.0,-41.0 6.8,-36.8 7.0,-31.6 C 7.2,-26.0 5.0,-22.0 1.5,-20.6 Z";
+    specArcD = "M -7.8,-26.2 C -8.8,-33.0 -7.4,-40.4 -3.2,-46.0";
+    finialEyeY = -47.6;
+  } else if (school === "digital") {
+    // Cravelha monolítica facetada de estúdio digital
+    headD = "M -2.1,-16.8 L -8.6,-23.6 L -9.0,-36.4 L -5.2,-46.4 L 0,-51.4 L 5.2,-46.4 L 9.0,-36.4 L 8.6,-23.6 L 2.1,-16.8 Z";
+    bowlD = "M -1.4,-20.6 L -5.8,-25.6 L -6.0,-35.6 L -3.4,-42.2 L 0,-45.2 L 3.4,-42.2 L 6.0,-35.6 L 5.8,-25.6 L 1.4,-20.6 Z";
+    specArcD = "M -6.8,-25.8 L -7.0,-35.8 L -3.8,-44.4";
     finialEyeY = -47.2;
   }
 

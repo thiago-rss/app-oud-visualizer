@@ -2016,13 +2016,33 @@ export function renderOudNeckSVG(
   const isLight = state.theme === "light";
   const showPegbox = /** @type {any} */ (state).showPegbox !== false;
 
-  const traditionKey = /** @type {"damascus"|"cairo"|"istanbul"} */ (state.tradition);
+  const traditionKey = String(state.tradition || "damascus");
   const studioTheme = getActiveStudioTheme();
   const luth = studioTheme?.luthier;
-  const baseTradPalette = TRADITION_PALETTES[traditionKey] || TRADITION_PALETTES.damascus;
-  const baseTradPeg = PEGBOX_STYLES[traditionKey] || PEGBOX_STYLES.damascus;
-  const palette = luth?.palette ? { ...luth.palette, ...baseTradPalette } : baseTradPalette;
-  const pegStyle = luth?.pegbox ? { ...luth.pegbox, ...baseTradPeg } : baseTradPeg;
+  const isThemeSync = traditionKey === "theme_sync";
+  const themeDefaultSchool = studioTheme?.id === "bosphorus"
+    ? "istanbul"
+    : (studioTheme?.id === "oled" ? "digital" : (studioTheme?.id === "baghdad" ? "cairo" : (studioTheme?.id === "andalus" ? "andalus" : "damascus")));
+  const baseTradPalette = isThemeSync
+    ? (luth?.palette || TRADITION_PALETTES.damascus)
+    : (TRADITION_PALETTES[traditionKey] || TRADITION_PALETTES.damascus);
+  const baseTradPeg = isThemeSync
+    ? { ...(PEGBOX_STYLES[themeDefaultSchool] || PEGBOX_STYLES.damascus), ...(luth?.pegbox || {}), schoolKey: themeDefaultSchool }
+    : (PEGBOX_STYLES[traditionKey] || PEGBOX_STYLES.damascus);
+  const palette = isThemeSync
+    ? { ...TRADITION_PALETTES.damascus, ...baseTradPalette }
+    : (luth?.palette ? { ...luth.palette, ...baseTradPalette } : baseTradPalette);
+  const pegStyle = isThemeSync
+    ? baseTradPeg
+    : (luth?.pegbox ? { ...luth.pegbox, ...baseTradPeg } : baseTradPeg);
+  const surfaceStyle = isThemeSync
+    ? (studioTheme?.id === "oled" ? "digital" : "wood")
+    : (palette.surfaceStyle || "wood");
+  const isDigitalSurface = surfaceStyle === "digital" || surfaceStyle === "blueprint";
+  const isBlueprintSurface = surfaceStyle === "blueprint";
+  const pegTraditionKey = isThemeSync ? themeDefaultSchool : traditionKey;
+  svg.setAttribute("data-tradition", traditionKey);
+  svg.setAttribute("data-surface-style", surfaceStyle);
   const gemSet = luth?.gems || {
     root: ["#ef6b6b", "#b92b2b", "#6e1616"],
     ghammaz: ["#f3c969", "#c6831c", "#6d4309"],
@@ -2066,11 +2086,15 @@ export function renderOudNeckSVG(
       <stop offset="100%" stop-color="${palette.soundboardEdge}" />
     </linearGradient>
     <radialGradient id="soundboardDome" cx="38%" cy="28%" r="76%">
-      <stop offset="0%" stop-color="#fff4da" stop-opacity="0.34" />
-      <stop offset="38%" stop-color="#fff0cf" stop-opacity="0.06" />
-      <stop offset="72%" stop-color="#1a0b03" stop-opacity="0.18" />
-      <stop offset="100%" stop-color="#090301" stop-opacity="0.52" />
+      <stop offset="0%" stop-color="${isBlueprintSurface ? "#7cd4fa" : "#fff4da"}" stop-opacity="${traditionKey === "alabaster" ? "0.42" : (isDigitalSurface ? "0.22" : "0.34")}" />
+      <stop offset="38%" stop-color="${isBlueprintSurface ? "#3fa7dc" : "#fff0cf"}" stop-opacity="0.06" />
+      <stop offset="72%" stop-color="${traditionKey === "alabaster" ? "#5d4c36" : "#1a0b03"}" stop-opacity="${traditionKey === "alabaster" ? "0.08" : "0.18"}" />
+      <stop offset="100%" stop-color="${traditionKey === "alabaster" ? "#463726" : "#090301"}" stop-opacity="${traditionKey === "alabaster" ? "0.22" : (isDigitalSurface ? "0.42" : "0.52")}" />
     </radialGradient>
+    <pattern id="blueprintGrid" width="18" height="18" patternUnits="userSpaceOnUse">
+      <path d="M 18 0 L 0 0 0 18" fill="none" stroke="${palette.rosetteRing}" stroke-opacity="0.16" stroke-width="0.7" />
+      <circle cx="0" cy="0" r="0.8" fill="${palette.inlayStripe}" fill-opacity="0.22" />
+    </pattern>
     <filter id="woodGrainSpruce" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency="${isVert ? "0.24 0.014" : "0.014 0.24"}" numOctaves="3" seed="11" result="noise" />
       <feColorMatrix type="matrix" in="noise" values="
@@ -2371,7 +2395,7 @@ export function renderOudNeckSVG(
     const sbOuterRimV = document.createElementNS(SVG_NS, "path");
     sbOuterRimV.setAttribute("d", sbVertD);
     sbOuterRimV.setAttribute("fill", "none");
-    sbOuterRimV.setAttribute("stroke", "#160b05");
+    sbOuterRimV.setAttribute("stroke", palette.outerRim || "#160b05");
     sbOuterRimV.setAttribute("stroke-width", "5.2");
     sbOuterRimV.setAttribute("stroke-linejoin", "round");
     sbGroupV.appendChild(sbOuterRimV);
@@ -2380,16 +2404,24 @@ export function renderOudNeckSVG(
     sbPath.setAttribute("class", "oud-soundboard-body");
     sbPath.setAttribute("d", sbVertD);
     sbPath.setAttribute("fill", "url(#soundboardGrad)");
-    sbPath.setAttribute("stroke", "url(#goldBezelGrad)");
+    sbPath.setAttribute("stroke", isBlueprintSurface ? palette.rosetteRing : "url(#goldBezelGrad)");
     sbPath.setAttribute("stroke-width", "1.8");
     sbGroupV.appendChild(sbPath);
 
-    const sbGrainV = document.createElementNS(SVG_NS, "path");
-    sbGrainV.setAttribute("d", sbVertD);
-    sbGrainV.setAttribute("fill", "#8c5726");
-    sbGrainV.setAttribute("filter", "url(#woodGrainSpruce)");
-    sbGrainV.setAttribute("pointer-events", "none");
-    sbGroupV.appendChild(sbGrainV);
+    if (!isDigitalSurface) {
+      const sbGrainV = document.createElementNS(SVG_NS, "path");
+      sbGrainV.setAttribute("d", sbVertD);
+      sbGrainV.setAttribute("fill", "#8c5726");
+      sbGrainV.setAttribute("filter", "url(#woodGrainSpruce)");
+      sbGrainV.setAttribute("pointer-events", "none");
+      sbGroupV.appendChild(sbGrainV);
+    } else if (isBlueprintSurface) {
+      const sbGridV = document.createElementNS(SVG_NS, "path");
+      sbGridV.setAttribute("d", sbVertD);
+      sbGridV.setAttribute("fill", "url(#blueprintGrid)");
+      sbGridV.setAttribute("pointer-events", "none");
+      sbGroupV.appendChild(sbGridV);
+    }
 
     const sbDomeV = document.createElementNS(SVG_NS, "path");
     sbDomeV.setAttribute("d", sbVertD);
@@ -2459,7 +2491,7 @@ export function renderOudNeckSVG(
     renderShamsiyyaRosette(svg, centerX + satRosetteOffsetX, satRosetteY, 12.5, palette, onRosetteClick);
 
     const openRailY = getPhysicalX(0, nutY, neckLengthPx, false);
-    const pegSpecV = getPegboxSchoolProfile(traditionKey, pegStyle);
+    const pegSpecV = getPegboxSchoolProfile(pegTraditionKey, pegStyle);
     const nutHalfWV = (nutRightX - nutLeftX) * 0.5;
     const shoulderY = 35;
 
@@ -2476,7 +2508,7 @@ export function renderOudNeckSVG(
 
     if (showPegbox) {
       renderVerticalPegboxBody(svg, {
-        traditionKey,
+        traditionKey: pegTraditionKey,
         pegStyle,
         nutY,
         nutLeftX,
@@ -2517,12 +2549,21 @@ export function renderOudNeckSVG(
     neckPolygon.setAttribute("stroke-opacity", "0.82");
     svg.appendChild(neckPolygon);
 
-    const vNeckGrain = document.createElementNS(SVG_NS, "polygon");
-    vNeckGrain.setAttribute("points", vNeckPts);
-    vNeckGrain.setAttribute("fill", "#2c221b");
-    vNeckGrain.setAttribute("filter", "url(#woodGrainEbony)");
-    vNeckGrain.setAttribute("pointer-events", "none");
-    svg.appendChild(vNeckGrain);
+    if (!isDigitalSurface) {
+      const vNeckGrain = document.createElementNS(SVG_NS, "polygon");
+      vNeckGrain.setAttribute("points", vNeckPts);
+      vNeckGrain.setAttribute("fill", "#2c221b");
+      vNeckGrain.setAttribute("filter", "url(#woodGrainEbony)");
+      vNeckGrain.setAttribute("pointer-events", "none");
+      svg.appendChild(vNeckGrain);
+    } else if (isBlueprintSurface) {
+      const vNeckGrid = document.createElementNS(SVG_NS, "polygon");
+      vNeckGrid.setAttribute("points", vNeckPts);
+      vNeckGrid.setAttribute("fill", "url(#blueprintGrid)");
+      vNeckGrid.setAttribute("opacity", "0.55");
+      vNeckGrid.setAttribute("pointer-events", "none");
+      svg.appendChild(vNeckGrid);
+    }
 
     const vNeckSheen = document.createElementNS(SVG_NS, "polygon");
     vNeckSheen.setAttribute("points", vNeckPts);
@@ -2720,7 +2761,7 @@ export function renderOudNeckSVG(
           baseX: pegCheekX,
           baseY: pegY,
           side: pegSide,
-          traditionKey,
+          traditionKey: pegTraditionKey,
           pegStyle,
           courseObj: cObj,
           isEn,
@@ -3033,7 +3074,7 @@ export function renderOudNeckSVG(
   const sbOuterRim = document.createElementNS(SVG_NS, "path");
   sbOuterRim.setAttribute("d", sbD);
   sbOuterRim.setAttribute("fill", "none");
-  sbOuterRim.setAttribute("stroke", "#160b05");
+  sbOuterRim.setAttribute("stroke", palette.outerRim || "#160b05");
   sbOuterRim.setAttribute("stroke-width", "5.4");
   sbOuterRim.setAttribute("stroke-linejoin", "round");
   sbGroupH.appendChild(sbOuterRim);
@@ -3042,16 +3083,24 @@ export function renderOudNeckSVG(
   sbPath.setAttribute("class", "oud-soundboard-body");
   sbPath.setAttribute("d", sbD);
   sbPath.setAttribute("fill", "url(#soundboardGrad)");
-  sbPath.setAttribute("stroke", "url(#goldBezelGrad)");
+  sbPath.setAttribute("stroke", isBlueprintSurface ? palette.rosetteRing : "url(#goldBezelGrad)");
   sbPath.setAttribute("stroke-width", "1.9");
   sbGroupH.appendChild(sbPath);
 
-  const sbGrain = document.createElementNS(SVG_NS, "path");
-  sbGrain.setAttribute("d", sbD);
-  sbGrain.setAttribute("fill", "#8c5726");
-  sbGrain.setAttribute("filter", "url(#woodGrainSpruce)");
-  sbGrain.setAttribute("pointer-events", "none");
-  sbGroupH.appendChild(sbGrain);
+  if (!isDigitalSurface) {
+    const sbGrain = document.createElementNS(SVG_NS, "path");
+    sbGrain.setAttribute("d", sbD);
+    sbGrain.setAttribute("fill", "#8c5726");
+    sbGrain.setAttribute("filter", "url(#woodGrainSpruce)");
+    sbGrain.setAttribute("pointer-events", "none");
+    sbGroupH.appendChild(sbGrain);
+  } else if (isBlueprintSurface) {
+    const sbGrid = document.createElementNS(SVG_NS, "path");
+    sbGrid.setAttribute("d", sbD);
+    sbGrid.setAttribute("fill", "url(#blueprintGrid)");
+    sbGrid.setAttribute("pointer-events", "none");
+    sbGroupH.appendChild(sbGrid);
+  }
 
   const sbSheen = document.createElementNS(SVG_NS, "path");
   sbSheen.setAttribute("d", sbD);
@@ -3127,7 +3176,7 @@ export function renderOudNeckSVG(
   const openRailX = getPhysicalX(0, nutX, neckLengthPx, state.leftHanded);
 
   // Geometria anatômica afunilada do Banjak Horizontal (base larga na pestana -> ponta estreita abraçando bobinas)
-  const pegSpecH = getPegboxSchoolProfile(traditionKey, pegStyle);
+  const pegSpecH = getPegboxSchoolProfile(pegTraditionKey, pegStyle);
   const nutHalfWH = (nutBotY - nutTopY) * 0.5;
   const shoulderX = nutX + awayDir * 120;
 
@@ -3145,7 +3194,7 @@ export function renderOudNeckSVG(
 
   if (showPegbox) {
     renderHorizontalPegboxBody(svg, {
-      traditionKey,
+      traditionKey: pegTraditionKey,
       pegStyle,
       nutX,
       nutTopY,
@@ -3188,12 +3237,21 @@ export function renderOudNeckSVG(
   neckPolygon.setAttribute("stroke-opacity", "0.82");
   svg.appendChild(neckPolygon);
 
-  const neckGrain = document.createElementNS(SVG_NS, "polygon");
-  neckGrain.setAttribute("points", neckPts);
-  neckGrain.setAttribute("fill", "#2c221b");
-  neckGrain.setAttribute("filter", "url(#woodGrainEbony)");
-  neckGrain.setAttribute("pointer-events", "none");
-  svg.appendChild(neckGrain);
+  if (!isDigitalSurface) {
+    const neckGrain = document.createElementNS(SVG_NS, "polygon");
+    neckGrain.setAttribute("points", neckPts);
+    neckGrain.setAttribute("fill", "#2c221b");
+    neckGrain.setAttribute("filter", "url(#woodGrainEbony)");
+    neckGrain.setAttribute("pointer-events", "none");
+    svg.appendChild(neckGrain);
+  } else if (isBlueprintSurface) {
+    const neckGrid = document.createElementNS(SVG_NS, "polygon");
+    neckGrid.setAttribute("points", neckPts);
+    neckGrid.setAttribute("fill", "url(#blueprintGrid)");
+    neckGrid.setAttribute("opacity", "0.55");
+    neckGrid.setAttribute("pointer-events", "none");
+    svg.appendChild(neckGrid);
+  }
 
   const neckSheen = document.createElementNS(SVG_NS, "polygon");
   neckSheen.setAttribute("points", neckPts);
@@ -3398,7 +3456,7 @@ export function renderOudNeckSVG(
         baseX: pegX,
         baseY: pegCheekY,
         side: pegSide,
-        traditionKey,
+        traditionKey: pegTraditionKey,
         pegStyle,
         courseObj: cObj,
         isEn,

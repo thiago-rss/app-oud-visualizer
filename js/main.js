@@ -2110,7 +2110,13 @@ function syncControlsWithState() {
   });
 
   const selTrad = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-tradition"));
-  if (selTrad) selTrad.value = state.tradition;
+  if (selTrad) {
+    selTrad.value = state.tradition;
+    selTrad.querySelectorAll("optgroup[data-i18n-label]").forEach((og) => {
+      const k = og.getAttribute("data-i18n-label");
+      if (k) og.setAttribute("label", t(state.lang, k));
+    });
+  }
 
   const selShape = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-shape"));
   if (selShape) selShape.value = state.shapeMode;

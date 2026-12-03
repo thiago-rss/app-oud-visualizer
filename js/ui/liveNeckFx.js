@@ -129,13 +129,95 @@ export function createLiveNeckFxController(deps) {
       document.querySelector("main");
     if (!host) return;
 
+    const lang = deps.getState?.()?.lang || "pt";
+    const labelsMap = {
+      pt: { show: "Mostrar guia e inspetor do braço", hide: "Ocultar guia e inspetor do braço" },
+      en: { show: "Show fingerboard guide & inspector", hide: "Hide fingerboard guide & inspector" },
+      es: { show: "Mostrar guía e inspector del mástil", hide: "Ocultar guía e inspector del mástil" },
+      fr: { show: "Afficher le guide et l'inspecteur", hide: "Masquer le guide et l'inspecteur" },
+      ar: { show: "إظهار دليل الزند والمفتش", hide: "إخفاء دليل الزند والمفتش" },
+      tr: { show: "Sap göstergesini ve inceleyiciyi göster", hide: "Sap göstergesini ve inceleyiciyi gizle" }
+    };
+    const lbls = labelsMap[lang] || labelsMap.en;
+
     let footerBar = document.getElementById("sa-stage-footer-bar");
     if (!footerBar) {
       footerBar = document.createElement("div");
       footerBar.id = "sa-stage-footer-bar";
       footerBar.className = "sa-stage-footer-bar";
+      footerBar.dataset.userPinned = "";
+      footerBar.dataset.autoCollapsed = "0";
+      footerBar.dataset.collapsed = "false";
+
+      footerBar.addEventListener("mouseenter", () => {
+        if (footerBar.dataset.userPinned === "" && footerBar.dataset.autoTimerId) {
+          window.clearTimeout(Number(footerBar.dataset.autoTimerId));
+          footerBar.dataset.autoTimerId = "";
+        }
+      });
+      footerBar.addEventListener("mouseleave", () => {
+        if (footerBar.dataset.userPinned === "" && footerBar.dataset.autoCollapsed !== "1" && footerBar.dataset.collapsed !== "true" && !inspectedNote) {
+          const tid = window.setTimeout(() => {
+            footerBar.dataset.autoTimerId = "";
+            if (footerBar.dataset.userPinned === "" && !inspectedNote) {
+              footerBar.dataset.autoCollapsed = "1";
+              syncFooterVisibility(true);
+            }
+          }, 2200);
+          footerBar.dataset.autoTimerId = String(tid);
+        }
+      });
+
       host.appendChild(footerBar);
     }
+
+    // Botão circular único no cabeçalho superior, ao lado de Tema e Opções
+    let headerBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById("btn-header-legend"));
+    const headerActions = document.querySelector(".studio-header .header-actions");
+    if (!headerBtn && headerActions) {
+      headerBtn = document.createElement("button");
+      headerBtn.type = "button";
+      headerBtn.id = "btn-header-legend";
+      headerBtn.className = "header-menu-btn sa-header-legend-btn";
+      headerBtn.innerHTML = uiIcon("eye", { size: 16 });
+      const insertRef =
+        headerActions.querySelector(".theme-picker-shell") ||
+        headerActions.querySelector("#btn-theme-picker") ||
+        headerActions.querySelector(".header-menu-wrap") ||
+        headerActions.querySelector("#btn-header-menu");
+      if (insertRef && insertRef.parentElement === headerActions) {
+        headerActions.insertBefore(headerBtn, insertRef);
+      } else {
+        headerActions.appendChild(headerBtn);
+      }
+
+      headerBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const fb = document.getElementById("sa-stage-footer-bar");
+        if (!fb) return;
+        if (fb.dataset.autoTimerId) {
+          window.clearTimeout(Number(fb.dataset.autoTimerId));
+          fb.dataset.autoTimerId = "";
+        }
+        const willCollapse = fb.dataset.collapsed !== "true";
+        fb.dataset.userPinned = willCollapse ? "0" : "1";
+        fb.dataset.autoCollapsed = "1";
+        syncFooterVisibility(willCollapse);
+      });
+    }
+
+    const syncFooterVisibility = (collapsed) => {
+      footerBar.dataset.collapsed = collapsed ? "true" : "false";
+      const btn = document.getElementById("btn-header-legend");
+      if (btn) {
+        const isOpen = !collapsed;
+        btn.classList.toggle("active-menu-btn", isOpen);
+        btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        btn.setAttribute("aria-pressed", isOpen ? "true" : "false");
+        btn.setAttribute("aria-label", isOpen ? lbls.hide : lbls.show);
+        btn.setAttribute("title", isOpen ? lbls.hide : lbls.show);
+      }
+    };
 
     const microLeg = document.getElementById("sa-tier-micro-legend");
     if (microLeg && microLeg.parentElement !== footerBar) {
@@ -150,7 +232,33 @@ export function createLiveNeckFxController(deps) {
       footerBar.prepend(strip);
     }
 
-    const lang = deps.getState?.()?.lang || "pt";
+    const isFreeMode = document.body?.dataset?.saClarity === "FREE";
+    if (inspectedNote && footerBar.dataset.userPinned !== "0") {
+      if (footerBar.dataset.autoTimerId) {
+        window.clearTimeout(Number(footerBar.dataset.autoTimerId));
+        footerBar.dataset.autoTimerId = "";
+      }
+      syncFooterVisibility(false);
+    } else if (footerBar.dataset.userPinned === "1") {
+      syncFooterVisibility(false);
+    } else if (footerBar.dataset.userPinned === "0") {
+      syncFooterVisibility(true);
+    } else if (isFreeMode && footerBar.dataset.autoCollapsed !== "1") {
+      syncFooterVisibility(false);
+      if (!footerBar.dataset.autoTimerId) {
+        const tid = window.setTimeout(() => {
+          footerBar.dataset.autoTimerId = "";
+          if (footerBar.dataset.userPinned === "" && !inspectedNote) {
+            footerBar.dataset.autoCollapsed = "1";
+            syncFooterVisibility(true);
+          }
+        }, 5000);
+        footerBar.dataset.autoTimerId = String(tid);
+      }
+    } else {
+      syncFooterVisibility(footerBar.dataset.collapsed !== "false");
+    }
+
     if (!inspectedNote) {
       strip.innerHTML = `<span class="sa-inspector-hint">${t(lang, "liveFooterHint")}</span>`;
       return;

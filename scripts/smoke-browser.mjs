@@ -347,8 +347,46 @@ try {
           schoolPaths.add(bd);
         }
       }
+      // Validar acabamentos híbridos (Al-Andalus + Estúdio Digital / Blueprint / Theme Sync) + Liquid Glass
+      let hybridFinishesOk = true;
+      for (const [hk, expectedSurface] of [["andalus", "wood"], ["obsidian", "digital"], ["blueprint", "blueprint"], ["theme_sync", "wood"]]) {
+        await setSchool(hk);
+        const surf = document.getElementById("oud-neck")?.getAttribute("data-surface-style");
+        const tradAttr = document.getElementById("oud-neck")?.getAttribute("data-tradition");
+        if (tradAttr !== hk || (hk !== "theme_sync" && surf !== expectedSurface)) {
+          hybridFinishesOk = false;
+        }
+      }
+      const cmdBarStyle = getComputedStyle(document.querySelector("nav.unified-command-bar"));
+      const liquidGlassActive = Boolean(
+        (cmdBarStyle.backdropFilter && cmdBarStyle.backdropFilter.includes("blur")) ||
+        (cmdBarStyle.webkitBackdropFilter && cmdBarStyle.webkitBackdropFilter.includes("blur"))
+      );
       await setSchool(origSchool);
-      r.banjakSchoolsDistinct = schoolKeysSeen.length === 3 && schoolPaths.size === 3;
+      r.banjakSchoolsDistinct = schoolKeysSeen.length === 3 && schoolPaths.size === 3 && hybridFinishesOk && liquidGlassActive;
+      const footerBar = document.getElementById("sa-stage-footer-bar");
+      const headerLegBtn = document.getElementById("btn-header-legend");
+      const dupInnerBtn = document.querySelector("#sa-tier-micro-legend .sa-legend-toggle-btn");
+      const deckTabsEl = document.querySelector("#studio-deck .deck-tabs");
+      const deckTabsStyle = deckTabsEl ? getComputedStyle(deckTabsEl) : null;
+      let legendCollapseWorks = false;
+      if (footerBar && headerLegBtn && !dupInnerBtn) {
+        const inHeader = Boolean(headerLegBtn.closest(".studio-header .header-actions"));
+        const beforeState = footerBar.dataset.collapsed;
+        headerLegBtn.click();
+        await new Promise((t) => setTimeout(t, 60));
+        const afterClick1 = footerBar.dataset.collapsed;
+        const rect1 = footerBar.getBoundingClientRect();
+        headerLegBtn.click();
+        await new Promise((t) => setTimeout(t, 60));
+        const afterClick2 = footerBar.dataset.collapsed;
+        const rect2 = footerBar.getBoundingClientRect();
+        const hiddenH = afterClick1 === "true" ? rect1.height : rect2.height;
+        const openH = afterClick1 === "true" ? rect2.height : rect1.height;
+        const deckTabsClean = Boolean(deckTabsStyle && deckTabsStyle.borderTopWidth === "0px");
+        legendCollapseWorks = Boolean(inHeader && beforeState !== afterClick1 && afterClick2 === beforeState && hiddenH === 0 && openH > 20 && deckTabsClean);
+      }
+      r.banjakSchoolsDistinct = r.banjakSchoolsDistinct && legendCollapseWorks;
 
             // 7. Troca de idioma nos 6 idiomas (PT -> EN -> ES -> FR -> AR [RTL] -> TR -> PT)
             const brandKickerTxt = document.querySelector(".brand-kicker")?.textContent?.trim() || "";

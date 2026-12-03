@@ -30,6 +30,68 @@ export const TRADITION_PALETTES = {
     inlayStripe: "#e6e0d6",
     sadaf: "#c49be0",
     raqma: "#231d21"
+  },
+  andalus: {
+    surfaceStyle: "wood",
+    soundboard: "#cfa96b",
+    soundboardEdge: "#845b2b",
+    ebony: "#1a110c",
+    ebonyLight: "#2e1e15",
+    ebonyDark: "#0c0704",
+    rosetteRing: "#dcb059",
+    inlayStripe: "#f4e8d1",
+    sadaf: "#9ad6c4",
+    raqma: "#341616",
+    bassString: "#d69a45",
+    trebleString: "#eef2f6"
+  },
+  obsidian: {
+    surfaceStyle: "digital",
+    soundboard: "#21242c",
+    soundboardEdge: "#0d0f14",
+    ebony: "#0d0f14",
+    ebonyLight: "#212633",
+    ebonyDark: "#06070a",
+    rosetteRing: "#d8b462",
+    inlayStripe: "#cfd8e6",
+    sadaf: "#e2ecf8",
+    raqma: "#151923",
+    outerRim: "#050609",
+    bookmatch: "#343c4d",
+    bassString: "#dab46a",
+    trebleString: "#e6eef8"
+  },
+  alabaster: {
+    surfaceStyle: "digital",
+    soundboard: "#e7e0d3",
+    soundboardEdge: "#bfb098",
+    ebony: "#20232b",
+    ebonyLight: "#373c4a",
+    ebonyDark: "#12141a",
+    rosetteRing: "#a3752c",
+    inlayStripe: "#faf6ee",
+    sadaf: "#f6efe2",
+    raqma: "#2f2b27",
+    outerRim: "#806e56",
+    bookmatch: "#a6957e",
+    bassString: "#ba873a",
+    trebleString: "#e2e8f0"
+  },
+  blueprint: {
+    surfaceStyle: "blueprint",
+    soundboard: "#11253d",
+    soundboardEdge: "#071323",
+    ebony: "#0b182a",
+    ebonyLight: "#183354",
+    ebonyDark: "#050c17",
+    rosetteRing: "#64c6f2",
+    inlayStripe: "#a8e3fc",
+    sadaf: "#d8f3ff",
+    raqma: "#142e4e",
+    outerRim: "#040a14",
+    bookmatch: "#44aee2",
+    bassString: "#7cd4fa",
+    trebleString: "#e8f7ff"
   }
 };
 

@@ -312,9 +312,18 @@
  <span> <span data-i18n="lblTradition">Escola de Luthieria</span> <button data-ui-icon="luthierie" data-ui-icon-size="14" type="button" class="term-help-btn" data-term="sadaf_khatem">ⓘ</button></span>
           </label>
           <select id="select-tradition">
-            <option value="damascus" data-i18n="traditionDamascus">Damasco (Nogueira & Madrepérola)</option>
-            <option value="cairo" data-i18n="traditionCairo">Cairo / Bagdá (Cedro & Raqma)</option>
-            <option value="istanbul" data-i18n="traditionIstanbul">Istambul (Abeto & Ébano)</option>
+            <optgroup label="Luthieria Clássica" data-i18n-label="tradGroupClassic">
+              <option value="damascus" data-i18n="traditionDamascus">Damasco (Nogueira & Madrepérola)</option>
+              <option value="cairo" data-i18n="traditionCairo">Cairo / Bagdá (Cedro & Raqma)</option>
+              <option value="istanbul" data-i18n="traditionIstanbul">Istambul (Abeto & Ébano)</option>
+              <option value="andalus" data-i18n="traditionAndalus">Al-Andalus · Córdoba (Cipreste & Turquesa)</option>
+            </optgroup>
+            <optgroup label="Estúdio Digital & Tema" data-i18n-label="tradGroupDigital">
+              <option value="theme_sync" data-i18n="traditionThemeSync">Sincronizar com o Tema Ativo</option>
+              <option value="obsidian" data-i18n="traditionObsidian">Obsidian Glass (Grafite Fumê & Latão)</option>
+              <option value="alabaster" data-i18n="traditionAlabaster">Alabaster Studio (Marfim & Ardósia)</option>
+              <option value="blueprint" data-i18n="traditionBlueprint">Blueprint 24-TET (Vetorial Técnico)</option>
+            </optgroup>
           </select>
         </div>
 

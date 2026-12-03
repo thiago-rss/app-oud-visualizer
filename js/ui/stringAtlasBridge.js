@@ -1431,11 +1431,12 @@ export function initStringAtlasBridge(deps) {
   }
 
   /**
-   * Monta uma micro-legenda contextual das 3 camadas visuais no rodapé do espelho.
+   * Monta a micro-legenda contextual das camadas visuais (exibição gerenciada por liveNeckFx + botão no cabeçalho).
    */
   function mountTierMicroLegend() {
     if (typeof document === "undefined") return;
     const host =
+      document.getElementById("sa-stage-footer-bar") ||
       document.querySelector(".neck-showcase") ||
       document.querySelector(".fretboard-panel") ||
       document.querySelector("main");
@@ -1449,7 +1450,6 @@ export function initStringAtlasBridge(deps) {
       host.appendChild(leg);
     }
 
-    const en = isEn();
     if (currentClarity === NECK_CLARITY_MODES.FREE) {
       leg.innerHTML = `
         <span class="sa-legend-item"><i class="sa-dot sa-dot--free-semi"></i>${toolT(getLang(), "sbLegFreeSemi")}</span>

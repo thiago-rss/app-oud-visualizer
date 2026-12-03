@@ -36,7 +36,7 @@ import { DB } from "./database.js";
 
 const SESSION_STORAGE_KEY = "oud_session_state_v1";
 
-const VALID_TRADITIONS = new Set(["damascus", "cairo", "istanbul"]);
+const VALID_TRADITIONS = new Set(["damascus", "cairo", "istanbul", "andalus", "theme_sync", "obsidian", "alabaster", "blueprint"]);
 const VALID_ORIENTATIONS = new Set(["HORIZONTAL", "VERTICAL"]);
 const VALID_MODES = new Set(["MAQAM", "JINS", "SCALE", "CHORD", "CADENCE"]);
 const VALID_DIRS = new Set(["ASC", "DESC"]);
