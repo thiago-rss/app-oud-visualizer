@@ -143,13 +143,7 @@ try {
   // Ignora se localStorage estiver bloqueado
 }
 
-/** @type {any} */ (state).taperedNeck = false;
-try {
-  const savedTaper = localStorage.getItem("oud_tapered_neck_pref");
-  if (savedTaper === "1") /** @type {any} */ (state).taperedNeck = true;
-} catch {
-  // Ignora se localStorage estiver bloqueado
-}
+/** @type {any} */ (state).taperedNeck = true;
 
 /** @type {any} */ (state).slideTouchLock = false;
 try {
@@ -2146,14 +2140,6 @@ function syncControlsWithState() {
     btnPegbox.classList.toggle("selected", isPegboxOn);
   }
 
-  const btnTaper = document.getElementById("btn-tapered-neck");
-  if (btnTaper) {
-    const isTaperOn = Boolean(/** @type {any} */ (state).taperedNeck);
-    setIconButtonContent(btnTaper, "fingerboard", " " + t(state.lang, "btnTaperedNeck").trim(), 14);
-    btnTaper.classList.toggle("selected", isTaperOn);
-    btnTaper.setAttribute("aria-pressed", isTaperOn ? "true" : "false");
-  }
-
   const btnSlideTouch = document.getElementById("btn-slide-touch");
   if (btnSlideTouch) {
     const isSlideLock = Boolean(/** @type {any} */ (state).slideTouchLock);
@@ -3137,24 +3123,6 @@ function initApp() {
     }
     syncControlsWithState();
     refreshAll();
-  });
-
-  document.getElementById("btn-tapered-neck")?.addEventListener("click", () => {
-    const nextVal = !Boolean(/** @type {any} */ (state).taperedNeck);
-    /** @type {any} */ (state).taperedNeck = nextVal;
-    try {
-      localStorage.setItem("oud_tapered_neck_pref", nextVal ? "1" : "0");
-    } catch {
-      // Ignora
-    }
-    syncControlsWithState();
-    refreshAll();
-    showToast(
-      state.lang !== "pt"
-        ? (nextVal ? "Tapered acoustic neck enabled" : "Classic straight neck restored")
-        : (nextVal ? "Braço físico (cônico) ativado" : "Braço reto clássico restaurado"),
-      { type: "info", icon: "fingerboard", durationMs: 1700 }
-    );
   });
 
   document.getElementById("btn-slide-touch")?.addEventListener("click", () => {

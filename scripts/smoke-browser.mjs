@@ -250,24 +250,37 @@ try {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       await new Promise((t) => setTimeout(t, 80));
 
-            // 6B. Braço Físico (Cônico) opcional — padrão straight -> liga tapered -> restaura straight
+      // 6B. Braço Cônico como padrão único + rosetas parabólicas internas + máscara fade no tampo
       const neckSvg = document.getElementById("oud-neck");
       const profileInit = neckSvg?.getAttribute("data-neck-profile");
-      document.getElementById("btn-tapered-neck")?.click();
-      await new Promise((t) => setTimeout(t, 120));
-      const profileTapered = neckSvg?.getAttribute("data-neck-profile");
+      const taperBtnGone = !document.getElementById("btn-tapered-neck");
       const firstString = neckSvg?.querySelector(".oud-course-string");
       const isVertOrient = firstString?.getAttribute("data-orient") === "V";
       const sPerp1 = parseFloat(firstString?.getAttribute(isVertOrient ? "x1" : "y1") || "0");
       const sPerp2 = parseFloat(firstString?.getAttribute(isVertOrient ? "x2" : "y2") || "0");
-      document.getElementById("btn-tapered-neck")?.click();
-      await new Promise((t) => setTimeout(t, 100));
-      const profileRestored = neckSvg?.getAttribute("data-neck-profile");
+      const sbGroup = neckSvg?.querySelector(".oud-soundboard-group");
+      const mainRos = neckSvg?.querySelector('.oud-shamsiyya-rosette[data-rosette-role="main"]');
+      const satRosList = Array.from(neckSvg?.querySelectorAll('.oud-shamsiyya-rosette[data-rosette-role="satellite"]') || []);
+      const mainCx = parseFloat(mainRos?.getAttribute("data-cx") || "0");
+      const mainCy = parseFloat(mainRos?.getAttribute("data-cy") || "0");
+      const rosettesParabolicInside = Boolean(
+        satRosList.length === 2 &&
+        satRosList.every((el) => {
+          const sx = parseFloat(el.getAttribute("data-cx") || "0");
+          const sy = parseFloat(el.getAttribute("data-cy") || "0");
+          const sr = parseFloat(el.getAttribute("data-r") || "0");
+          if (isVertOrient) {
+            return sy < mainCy - 12 && sx - sr > 24 && sx + sr < 360;
+          }
+          return Math.abs(sx - mainCx) >= 18 && sy - sr > 52 && sy + sr < 388;
+        })
+      );
       r.taperedNeckWorks = Boolean(
-        profileInit === "straight" &&
-        profileTapered === "tapered" &&
+        profileInit === "tapered" &&
+        taperBtnGone &&
         Math.abs(sPerp2 - sPerp1) > 8 &&
-        profileRestored === "straight"
+        sbGroup?.getAttribute("mask")?.includes("sbFadeMask") &&
+        rosettesParabolicInside
       );
 
       // 6C. URL limpa + Glissando (Zahfa) + Vibrato (Hazza) perpendicular + Pauta/Melógrafo ao vivo
@@ -518,7 +531,7 @@ try {
   }
 
     if (data.taperedNeckWorks) {
-    pass("Braço Físico (Cônico) opcional: padrão reto, leque cônico das cordas e restauração verificados");
+    pass("Braço cônico único, fade suave do tampo e rosetas laterais parabólicas verificados");
   } else {
     fail(`Braço Físico (Cônico) falhou: taperedNeckWorks=${data.taperedNeckWorks}`);
   }

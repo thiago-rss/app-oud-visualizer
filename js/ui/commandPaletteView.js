@@ -366,15 +366,6 @@ export function createCommandPaletteController(deps) {
         run: () => deps.onOpenManual?.()
       },
       {
-        id: "act_tapered_neck",
-        category: catAct,
-        icon: "fingerboard",
-        title: toolT(lg, "cpActTaper"),
-        subtitle: toolT(lg, "cpActTaperSub"),
-        keywords: "braco fisico conico trapezoidal pestana tapered acoustic neck formato",
-        run: () => deps.onToggleTaperedNeck?.()
-      },
-      {
         id: "act_zahfa_snap",
         category: catAct,
         icon: "target",

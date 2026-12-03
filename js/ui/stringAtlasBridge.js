@@ -1706,7 +1706,6 @@ export function initStringAtlasBridge(deps) {
 
   paletteCtrl = createCommandPaletteController({
     onOpenManual: () => manualCtrl?.openModal?.(),
-    onToggleTaperedNeck: () => document.getElementById("btn-tapered-neck")?.click(),
     onToggleZahfaSnap: () => document.getElementById("btn-zahfa-snap")?.click(),
     getState: deps.getState,
     DB: deps.DB,

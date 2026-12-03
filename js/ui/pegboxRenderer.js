@@ -2,74 +2,143 @@ import { t } from "../core/i18n.js";
 // @ts-check
 /**
  * pegboxRenderer.js — Luthieria artesanal do cabeçote (Banjak) e cravelhas (Mafatih)
- * com diferenciação orgânica para as 3 escolas: Damasco, Cairo e Istambul.
+ * com afunilamento anatômico real (base larga na pestana -> ponta estreita abraçando
+ * as bobinas das cordas) e diversidade fiel às escolas de Damasco, Cairo e Istambul.
  */
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /**
  * Paletas e perfis artesanais do cabeçote (Banjak) e cravelhas (Mafatih)
- * alinhados às 3 escolas de luthieria do aplicativo.
+ * alinhados às escolas de luthieria do aplicativo.
  */
 export const PEGBOX_STYLES = {
   damascus: {
     schoolKey: "damascus",
-    banjakProfile: "levant_lyre",
-    pegProfile: "trilobe_tulip",
-    woodLight: "#4c311f",
-    woodMid: "#2c1b10",
-    woodDark: "#150c07",
-    chamberTop: "#090604",
-    chamberBot: "#17100b",
-    purfling: "#e8decb",
-    purflingOpacity: "0.80",
-    purflingDash: "6,3,1.8,3",
-    trim: "#d4a84f",
-    pegLight: "#362b25",
-    pegDark: "#100b09",
-    collar: "#dfb55e",
-    eye: "#f4ecdc",
+    banjakProfile: "levant_taper",
+    pegProfile: "levant_teardrop",
+    woodLight: "#573924",
+    woodMid: "#301d12",
+    woodDark: "#140b06",
+    chamberTop: "#080503",
+    chamberBot: "#18100a",
+    purfling: "#eee3cf",
+    purflingOpacity: "0.84",
+    purflingDash: "6,2.8,1.6,2.8",
+    trim: "#dab05a",
+    pegLight: "#43332b",
+    pegDark: "#110b08",
+    collar: "#e5be6a",
+    eye: "#f8f1e4",
     crownShape: "octagram"
   },
   cairo: {
     schoolKey: "cairo",
-    banjakProfile: "imperial_chalice",
+    banjakProfile: "cairo_arch_taper",
     pegProfile: "baroque_petal",
-    woodLight: "#6a3b1d",
-    woodMid: "#3f200e",
-    woodDark: "#1c0d06",
-    chamberTop: "#0d0603",
-    chamberBot: "#201209",
-    purfling: "#f0d49b",
-    purflingOpacity: "0.84",
-    purflingDash: "4,2.2",
-    trim: "#e4aa44",
-    pegLight: "#69371b",
+    woodLight: "#764322",
+    woodMid: "#43220f",
+    woodDark: "#1a0c05",
+    chamberTop: "#0b0502",
+    chamberBot: "#221208",
+    purfling: "#f4dba6",
+    purflingOpacity: "0.86",
+    purflingDash: "4.5,2.2",
+    trim: "#eab34c",
+    pegLight: "#733c1d",
     pegDark: "#241006",
-    collar: "#f0c25d",
-    eye: "#fff3dd",
+    collar: "#f2c868",
+    eye: "#fff6e5",
     crownShape: "rosette"
   },
   istanbul: {
     schoolKey: "istanbul",
-    banjakProfile: "ottoman_slender",
+    banjakProfile: "ottoman_wedge",
     pegProfile: "ottoman_finial",
-    woodLight: "#332d32",
-    woodMid: "#1d191d",
+    woodLight: "#3c353b",
+    woodMid: "#211c21",
     woodDark: "#0c0a0d",
-    chamberTop: "#050407",
-    chamberBot: "#131015",
-    purfling: "#e1dbd0",
-    purflingOpacity: "0.68",
+    chamberTop: "#050406",
+    chamberBot: "#141116",
+    purfling: "#e8e2d8",
+    purflingOpacity: "0.74",
     purflingDash: "",
-    trim: "#c9a86e",
-    pegLight: "#2c272c",
-    pegDark: "#0a080b",
-    collar: "#e0d9cc",
-    eye: "#f5efe4",
+    trim: "#d1b379",
+    pegLight: "#342e34",
+    pegDark: "#0a080c",
+    collar: "#e6dfd3",
+    eye: "#f7f2ea",
     crownShape: "lozenge"
   }
 };
+
+/**
+ * Parâmetros anatômicos reais de afunilamento por escola (Opção A).
+ * Todos afunilam da pestana (t=0) para o ombro/coroa (t=1), eliminando espaços mortos laterais.
+ */
+const SCHOOL_GEOM_SPECS = {
+  damascus: {
+    school: "damascus",
+    taperRatio: 0.54,      // -46% até o ombro: continuação clássica do braço cônico sírio
+    curveBow: 1.8,         // levíssima curvatura orgânica acompanhando o leque das cordas
+    wallThick: 10.2,
+    crownExtH: 20,
+    crownExtV: 18
+  },
+  istanbul: {
+    school: "istanbul",
+    taperRatio: 0.46,      // -54% até o ombro: cunha otomana esguia e precisa
+    curveBow: -3.0,        // levíssima cintura côncava arquitetônica
+    wallThick: 9.0,
+    crownExtH: 15,
+    crownExtV: 14
+  },
+  cairo: {
+    school: "cairo",
+    taperRatio: 0.60,      // -40% até o ombro: afunilamento encorpado e nobre do Cairo
+    curveBow: 4.2,         // curvatura macia abraçando as bobinas
+    wallThick: 11.0,
+    crownExtH: 22,
+    crownExtV: 20
+  }
+};
+
+function resolveSchool(traditionKey, pegStyle) {
+  if (traditionKey === "cairo" || traditionKey === "istanbul" || traditionKey === "damascus") {
+    return traditionKey;
+  }
+  const s = pegStyle?.schoolKey;
+  if (s === "cairo" || s === "istanbul") return s;
+  return "damascus";
+}
+
+/**
+ * Retorna o perfil geométrico de afunilamento para a escola ativa.
+ * @param {string} traditionKey
+ * @param {any} [pegStyle]
+ */
+export function getPegboxSchoolProfile(traditionKey, pegStyle) {
+  const school = resolveSchool(traditionKey, pegStyle);
+  return SCHOOL_GEOM_SPECS[school] || SCHOOL_GEOM_SPECS.damascus;
+}
+
+/**
+ * Avalia exatamente a meia-largura da bochecha do Banjak em t ∈ [0, 1]
+ * (corresponde exatamente à curva Bézier quadrática Q desenhada no SVG).
+ *
+ * @param {number} nutHalfW
+ * @param {number} t
+ * @param {{ taperRatio: number, curveBow: number }} spec
+ * @returns {number}
+ */
+export function evalTaperedCheekHalfW(nutHalfW, t, spec) {
+  const tc = Math.max(0, Math.min(1, t));
+  const h0 = nutHalfW;
+  const h1 = nutHalfW * spec.taperRatio;
+  const hc = (h0 + h1) * 0.5 + spec.curveBow;
+  const u = 1 - tc;
+  return u * u * h0 + 2 * u * tc * hc + tc * tc * h1;
+}
 
 /**
  * Gera os vértices de um octagrama regular (estrela de 8 pontas / Rub el Hizb).
@@ -102,267 +171,104 @@ function parseCourseLabel(label) {
 }
 
 /**
- * Desenha o corpo do cabeçote (Banjak) em modo VERTICAL, variando silhueta,
- * marchetaria e medalhões conforme a escola ativa (Damasco, Cairo ou Istambul).
+ * Desenha o corpo do cabeçote (Banjak) em modo VERTICAL com afunilamento anatômico real
+ * (mais estreito no topo que na pestana) e acabamento distinto para Damasco, Cairo e Istambul.
  *
  * @param {SVGElement} svg
  * @param {{
- *   traditionKey: "damascus"|"cairo"|"istanbul",
+ *   traditionKey: string,
  *   pegStyle: any,
  *   nutY: number,
  *   nutLeftX: number,
  *   nutRightX: number,
  *   shoulderY: number,
- *   shoulderLeftX: number,
- *   shoulderRightX: number,
- *   capPeakY: number,
- *   capDipY: number,
  *   centerX: number
  * }} cfg
  */
 export function renderVerticalPegboxBody(svg, cfg) {
-  const {
-    traditionKey,
-    pegStyle,
-    nutY,
-    nutLeftX,
-    nutRightX,
-    shoulderY,
-    shoulderLeftX,
-    shoulderRightX,
-    capPeakY,
-    capDipY,
-    centerX
-  } = cfg;
+  const { traditionKey, pegStyle, nutY, nutLeftX, nutRightX, shoulderY, centerX } = cfg;
 
-  const school = traditionKey === "cairo" || traditionKey === "istanbul" ? traditionKey : "damascus";
+  const spec = getPegboxSchoolProfile(traditionKey, pegStyle);
+  const school = spec.school;
   const pegboxG = document.createElementNS(SVG_NS, "g");
   pegboxG.setAttribute("class", "oud-pegbox-group");
   pegboxG.setAttribute("data-banjak-school", school);
 
-  const midY = (nutY + shoulderY) / 2;
-  let bodyD = "";
-  let chamberD = "";
+  const nutHalfW = (nutRightX - nutLeftX) * 0.5;
+  const shoulderHalfW = nutHalfW * spec.taperRatio;
+  const ctrlHalfW = (nutHalfW + shoulderHalfW) * 0.5 + spec.curveBow;
+  const midY = (nutY + shoulderY) * 0.5;
 
-  if (school === "cairo") {
-    // Cairo: cálice imperial mais opulento com volutas amplas e coroa dupla esculpida
-    const cPeakY = capPeakY - 3;
-    const cDipY = capDipY - 2;
-    bodyD = `M ${nutLeftX.toFixed(1)},${nutY} C ${(nutLeftX + 10).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX - 7).toFixed(1)},${(midY - 10).toFixed(1)} ${(shoulderLeftX - 2).toFixed(1)},${shoulderY} C ${(shoulderLeftX - 9).toFixed(1)},${cPeakY} ${(shoulderLeftX + 26).toFixed(1)},${(cPeakY - 3).toFixed(1)} ${(centerX - 14).toFixed(1)},${cDipY} Q ${centerX.toFixed(1)},${(cDipY - 6).toFixed(1)} ${(centerX + 14).toFixed(1)},${cDipY} C ${(shoulderRightX - 26).toFixed(1)},${(cPeakY - 3).toFixed(1)} ${(shoulderRightX + 9).toFixed(1)},${cPeakY} ${(shoulderRightX + 2).toFixed(1)},${shoulderY} C ${(shoulderRightX + 7).toFixed(1)},${(midY - 10).toFixed(1)} ${(nutRightX - 10).toFixed(1)},${(nutY - 34).toFixed(1)} ${nutRightX.toFixed(1)},${nutY} Z`;
-    chamberD = `M ${(nutLeftX + 11.5).toFixed(1)},${nutY - 2} C ${(nutLeftX + 19).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX + 7).toFixed(1)},${(midY - 8).toFixed(1)} ${(shoulderLeftX + 12).toFixed(1)},${shoulderY + 5} Q ${(centerX - 18).toFixed(1)},${shoulderY + 11} ${centerX.toFixed(1)},${shoulderY + 6} Q ${(centerX + 18).toFixed(1)},${shoulderY + 11} ${(shoulderRightX - 12).toFixed(1)},${shoulderY + 5} C ${(shoulderRightX - 7).toFixed(1)},${(midY - 8).toFixed(1)} ${(nutRightX - 19).toFixed(1)},${(nutY - 34).toFixed(1)} ${(nutRightX - 11.5).toFixed(1)},${nutY - 2} Z`;
-  } else if (school === "istanbul") {
-    // Istambul: lira otomana esguia com arremate refinado e ombros contidos
-    const iPeakY = capPeakY + 3;
-    const iDipY = capDipY + 1;
-    bodyD = `M ${nutLeftX.toFixed(1)},${nutY} C ${(nutLeftX + 7).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX - 1).toFixed(1)},${(midY - 14).toFixed(1)} ${(shoulderLeftX + 2).toFixed(1)},${shoulderY} C ${(shoulderLeftX + 1).toFixed(1)},${iPeakY} ${(shoulderLeftX + 22).toFixed(1)},${iPeakY} ${(centerX - 16).toFixed(1)},${iDipY} L ${centerX.toFixed(1)},${(iDipY + 2).toFixed(1)} L ${(centerX + 16).toFixed(1)},${iDipY} C ${(shoulderRightX - 22).toFixed(1)},${iPeakY} ${(shoulderRightX - 1).toFixed(1)},${iPeakY} ${(shoulderRightX - 2).toFixed(1)},${shoulderY} C ${(shoulderRightX + 1).toFixed(1)},${(midY - 14).toFixed(1)} ${(nutRightX - 7).toFixed(1)},${(nutY - 34).toFixed(1)} ${nutRightX.toFixed(1)},${nutY} Z`;
-    chamberD = `M ${(nutLeftX + 11.5).toFixed(1)},${nutY - 2} C ${(nutLeftX + 16.5).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX + 9.5).toFixed(1)},${(midY - 12).toFixed(1)} ${(shoulderLeftX + 13.5).toFixed(1)},${shoulderY + 6} Q ${centerX.toFixed(1)},${shoulderY + 9} ${(shoulderRightX - 13.5).toFixed(1)},${shoulderY + 6} C ${(shoulderRightX - 9.5).toFixed(1)},${(midY - 12).toFixed(1)} ${(nutRightX - 16.5).toFixed(1)},${(nutY - 34).toFixed(1)} ${(nutRightX - 11.5).toFixed(1)},${nutY - 2} Z`;
+  const shL = centerX - shoulderHalfW;
+  const shR = centerX + shoulderHalfW;
+  const ctrlL = centerX - ctrlHalfW;
+  const ctrlR = centerX + ctrlHalfW;
+  const crownTipY = shoulderY - spec.crownExtV;
+
+  // Câmara interna justa às bobinas (acompanhando exatamente o afunilamento)
+  const wIn = spec.wallThick;
+  const chNutL = nutLeftX + wIn;
+  const chNutR = nutRightX - wIn;
+  const chShY = shoulderY + 5;
+  const chShHalfW = Math.max(20, shoulderHalfW - wIn + 0.5);
+  const chCtrlHalfW = Math.max(26, ctrlHalfW - wIn);
+  const chMidY = (nutY - 1.5 + chShY) * 0.5;
+
+  let crownOuterD = "";
+  let crownBevelD = "";
+  let chamberTopD = "";
+
+  if (school === "istanbul") {
+    // Istambul: cunha otomana afiada com bisel chanfrado reto em degrau minimalista
+    const stepL = shL + 9;
+    const stepR = shR - 9;
+    const stepY = crownTipY + 4;
+    crownOuterD = `L ${stepL.toFixed(1)},${stepY.toFixed(1)} L ${(centerX - 18).toFixed(1)},${crownTipY.toFixed(1)} L ${(centerX + 18).toFixed(1)},${crownTipY.toFixed(1)} L ${stepR.toFixed(1)},${stepY.toFixed(1)} L ${shR.toFixed(1)},${shoulderY.toFixed(1)}`;
+    crownBevelD = `M ${(stepL + 2).toFixed(1)},${(stepY + 1.5).toFixed(1)} L ${(centerX - 16).toFixed(1)},${(crownTipY + 2.5).toFixed(1)} L ${(centerX + 16).toFixed(1)},${(crownTipY + 2.5).toFixed(1)} L ${(stepR - 2).toFixed(1)},${(stepY + 1.5).toFixed(1)}`;
+    chamberTopD = `L ${(centerX + chShHalfW).toFixed(1)},${chShY.toFixed(1)}`;
+  } else if (school === "cairo") {
+    // Cairo: coroa curta em arco imperial arredondado com suave destaque central
+    crownOuterD = `C ${(shL + 4).toFixed(1)},${(crownTipY + 3).toFixed(1)} ${(centerX - 24).toFixed(1)},${(crownTipY - 1).toFixed(1)} ${centerX.toFixed(1)},${(crownTipY - 2).toFixed(1)} C ${(centerX + 24).toFixed(1)},${(crownTipY - 1).toFixed(1)} ${(shR - 4).toFixed(1)},${(crownTipY + 3).toFixed(1)} ${shR.toFixed(1)},${shoulderY.toFixed(1)}`;
+    crownBevelD = `M ${(shL + 8).toFixed(1)},${(shoulderY - 1).toFixed(1)} Q ${centerX.toFixed(1)},${(crownTipY + 4).toFixed(1)} ${(shR - 8).toFixed(1)},${(shoulderY - 1).toFixed(1)}`;
+    chamberTopD = `Q ${centerX.toFixed(1)},${(chShY - 6).toFixed(1)} ${(centerX + chShHalfW).toFixed(1)},${chShY.toFixed(1)}`;
   } else {
-    // Damasco: perfil orgânico em lira/cálice levantino
-    bodyD = `M ${nutLeftX.toFixed(1)},${nutY} C ${(nutLeftX + 9).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX - 4).toFixed(1)},${(midY - 12).toFixed(1)} ${shoulderLeftX.toFixed(1)},${shoulderY} C ${(shoulderLeftX - 4).toFixed(1)},${capPeakY} ${(shoulderLeftX + 26).toFixed(1)},${capPeakY} ${(centerX - 18).toFixed(1)},${capDipY} Q ${centerX.toFixed(1)},${(capDipY + 4).toFixed(1)} ${(centerX + 18).toFixed(1)},${capDipY} C ${(shoulderRightX - 26).toFixed(1)},${capPeakY} ${(shoulderRightX + 4).toFixed(1)},${capPeakY} ${shoulderRightX.toFixed(1)},${shoulderY} C ${(shoulderRightX + 4).toFixed(1)},${(midY - 12).toFixed(1)} ${(nutRightX - 9).toFixed(1)},${(nutY - 34).toFixed(1)} ${nutRightX.toFixed(1)},${nutY} Z`;
-    chamberD = `M ${(nutLeftX + 11.5).toFixed(1)},${nutY - 2} C ${(nutLeftX + 18).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX + 8).toFixed(1)},${(midY - 10).toFixed(1)} ${(shoulderLeftX + 12.5).toFixed(1)},${shoulderY + 5} Q ${centerX.toFixed(1)},${shoulderY + 12} ${(shoulderRightX - 12.5).toFixed(1)},${shoulderY + 5} C ${(shoulderRightX - 8).toFixed(1)},${(midY - 10).toFixed(1)} ${(nutRightX - 18).toFixed(1)},${(nutY - 34).toFixed(1)} ${(nutRightX - 11.5).toFixed(1)},${nutY - 2} Z`;
+    // Damasco: arremate clássico levantino estreito em arco suave contínuo
+    crownOuterD = `C ${(shL + 5).toFixed(1)},${(crownTipY + 4).toFixed(1)} ${(centerX - 22).toFixed(1)},${(crownTipY + 1).toFixed(1)} ${centerX.toFixed(1)},${crownTipY.toFixed(1)} C ${(centerX + 22).toFixed(1)},${(crownTipY + 1).toFixed(1)} ${(shR - 5).toFixed(1)},${(crownTipY + 4).toFixed(1)} ${shR.toFixed(1)},${shoulderY.toFixed(1)}`;
+    crownBevelD = `M ${(shL + 7).toFixed(1)},${(shoulderY - 1).toFixed(1)} Q ${centerX.toFixed(1)},${(crownTipY + 5).toFixed(1)} ${(shR - 7).toFixed(1)},${(shoulderY - 1).toFixed(1)}`;
+    chamberTopD = `Q ${centerX.toFixed(1)},${(chShY - 4).toFixed(1)} ${(centerX + chShHalfW).toFixed(1)},${chShY.toFixed(1)}`;
   }
+
+  const bodyD = [
+    `M ${nutLeftX.toFixed(1)},${nutY.toFixed(1)}`,
+    `Q ${ctrlL.toFixed(1)},${midY.toFixed(1)} ${shL.toFixed(1)},${shoulderY.toFixed(1)}`,
+    crownOuterD,
+    `Q ${ctrlR.toFixed(1)},${midY.toFixed(1)} ${nutRightX.toFixed(1)},${nutY.toFixed(1)}`,
+    "Z"
+  ].join(" ");
+
+  const chamberD = [
+    `M ${chNutL.toFixed(1)},${(nutY - 1.5).toFixed(1)}`,
+    `Q ${(centerX - chCtrlHalfW).toFixed(1)},${chMidY.toFixed(1)} ${(centerX - chShHalfW).toFixed(1)},${chShY.toFixed(1)}`,
+    chamberTopD,
+    `Q ${(centerX + chCtrlHalfW).toFixed(1)},${chMidY.toFixed(1)} ${chNutR.toFixed(1)},${(nutY - 1.5).toFixed(1)}`,
+    "Z"
+  ].join(" ");
+
+  // Sombra projetada suave sob o cabeçote
+  const dropShadow = document.createElementNS(SVG_NS, "path");
+  dropShadow.setAttribute("d", bodyD);
+  dropShadow.setAttribute("transform", "translate(0, 3.0)");
+  dropShadow.setAttribute("fill", "#050302");
+  dropShadow.setAttribute("opacity", "0.34");
+  dropShadow.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(dropShadow);
 
   const bodyPath = document.createElementNS(SVG_NS, "path");
   bodyPath.setAttribute("class", "oud-banjak-body");
   bodyPath.setAttribute("d", bodyD);
   bodyPath.setAttribute("fill", "url(#pegboxWoodGrad)");
   bodyPath.setAttribute("stroke", pegStyle.trim);
-  bodyPath.setAttribute("stroke-width", school === "cairo" ? "2.1" : "1.85");
-  pegboxG.appendChild(bodyPath);
-
-  // Filetes curvos de marchetaria acompanhando as bochechas
-  const purflingPaths = [
-    `M ${(nutLeftX + 4.8).toFixed(1)},${nutY - 2} C ${(nutLeftX + 13).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX + 1).toFixed(1)},${(midY - 12).toFixed(1)} ${(shoulderLeftX + 5.2).toFixed(1)},${shoulderY}`,
-    `M ${(nutRightX - 4.8).toFixed(1)},${nutY - 2} C ${(nutRightX - 13).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderRightX - 1).toFixed(1)},${(midY - 12).toFixed(1)} ${(shoulderRightX - 5.2).toFixed(1)},${shoulderY}`
-  ];
-  purflingPaths.forEach(dStr => {
-    const pLine = document.createElementNS(SVG_NS, "path");
-    pLine.setAttribute("d", dStr);
-    pLine.setAttribute("fill", "none");
-    pLine.setAttribute("stroke", pegStyle.purfling);
-    pLine.setAttribute("stroke-width", school === "istanbul" ? "1.1" : "1.45");
-    if (pegStyle.purflingDash) pLine.setAttribute("stroke-dasharray", pegStyle.purflingDash);
-    pLine.setAttribute("opacity", pegStyle.purflingOpacity);
-    pegboxG.appendChild(pLine);
-  });
-
-  if (school === "cairo") {
-    // Duplo filete dourado interno típico da marchetaria egípcia
-    [
-      `M ${(nutLeftX + 8.0).toFixed(1)},${nutY - 2} C ${(nutLeftX + 15.5).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderLeftX + 4.2).toFixed(1)},${(midY - 11).toFixed(1)} ${(shoulderLeftX + 8.4).toFixed(1)},${shoulderY + 2}`,
-      `M ${(nutRightX - 8.0).toFixed(1)},${nutY - 2} C ${(nutRightX - 15.5).toFixed(1)},${(nutY - 34).toFixed(1)} ${(shoulderRightX - 4.2).toFixed(1)},${(midY - 11).toFixed(1)} ${(shoulderRightX - 8.4).toFixed(1)},${shoulderY + 2}`
-    ].forEach(dStr => {
-      const innerGold = document.createElementNS(SVG_NS, "path");
-      innerGold.setAttribute("d", dStr);
-      innerGold.setAttribute("fill", "none");
-      innerGold.setAttribute("stroke", pegStyle.trim);
-      innerGold.setAttribute("stroke-width", "0.85");
-      innerGold.setAttribute("opacity", "0.72");
-      pegboxG.appendChild(innerGold);
-    });
-  }
-
-  const chamberPath = document.createElementNS(SVG_NS, "path");
-  chamberPath.setAttribute("d", chamberD);
-  chamberPath.setAttribute("fill", "url(#pegChamberGrad)");
-  chamberPath.setAttribute("stroke", school === "istanbul" ? "rgba(224, 217, 204, 0.34)" : "rgba(212, 168, 79, 0.44)");
-  chamberPath.setAttribute("stroke-width", school === "cairo" ? "1.25" : "1.0");
-  pegboxG.appendChild(chamberPath);
-
-  const depthShade = document.createElementNS(SVG_NS, "rect");
-  depthShade.setAttribute("x", String((nutLeftX + 12).toFixed(1)));
-  depthShade.setAttribute("y", String(nutY - 14));
-  depthShade.setAttribute("width", String(((nutRightX - nutLeftX) - 24).toFixed(1)));
-  depthShade.setAttribute("height", "12");
-  depthShade.setAttribute("fill", "rgba(0, 0, 0, 0.42)");
-  pegboxG.appendChild(depthShade);
-
-  // Ornamento central e incrustações nas volutas por escola
-  const jewelY = capDipY + 6.5;
-  if (school === "cairo") {
-    const halo = document.createElementNS(SVG_NS, "circle");
-    halo.setAttribute("cx", String(centerX.toFixed(1)));
-    halo.setAttribute("cy", String((jewelY - 2).toFixed(1)));
-    halo.setAttribute("r", "6.6");
-    halo.setAttribute("fill", "rgba(228, 170, 68, 0.22)");
-    halo.setAttribute("stroke", pegStyle.trim);
-    halo.setAttribute("stroke-width", "0.95");
-    pegboxG.appendChild(halo);
-
-    const sun = document.createElementNS(SVG_NS, "polygon");
-    sun.setAttribute("points", createOctagramStarPath(centerX, jewelY - 2, 5.2, 2.4));
-    sun.setAttribute("fill", pegStyle.purfling);
-    sun.setAttribute("stroke", pegStyle.trim);
-    sun.setAttribute("stroke-width", "0.7");
-    pegboxG.appendChild(sun);
-
-    [shoulderLeftX + 11, shoulderRightX - 11].forEach(vx => {
-      const ring = document.createElementNS(SVG_NS, "circle");
-      ring.setAttribute("cx", String(vx.toFixed(1)));
-      ring.setAttribute("cy", String((capPeakY + 8).toFixed(1)));
-      ring.setAttribute("r", "3.0");
-      ring.setAttribute("fill", "none");
-      ring.setAttribute("stroke", pegStyle.trim);
-      ring.setAttribute("stroke-width", "0.85");
-      pegboxG.appendChild(ring);
-
-      const dot = document.createElementNS(SVG_NS, "circle");
-      dot.setAttribute("cx", String(vx.toFixed(1)));
-      dot.setAttribute("cy", String((capPeakY + 8).toFixed(1)));
-      dot.setAttribute("r", "1.45");
-      dot.setAttribute("fill", pegStyle.eye);
-      pegboxG.appendChild(dot);
-    });
-  } else if (school === "istanbul") {
-    const lozenge = document.createElementNS(SVG_NS, "polygon");
-    lozenge.setAttribute(
-      "points",
-      `${(centerX - 10).toFixed(1)},${jewelY.toFixed(1)} ${centerX.toFixed(1)},${(jewelY - 4.2).toFixed(1)} ${(centerX + 10).toFixed(1)},${jewelY.toFixed(1)} ${centerX.toFixed(1)},${(jewelY + 4.2).toFixed(1)}`
-    );
-    lozenge.setAttribute("fill", "rgba(225, 219, 208, 0.24)");
-    lozenge.setAttribute("stroke", pegStyle.collar);
-    lozenge.setAttribute("stroke-width", "0.95");
-    pegboxG.appendChild(lozenge);
-
-    const pin = document.createElementNS(SVG_NS, "circle");
-    pin.setAttribute("cx", String(centerX.toFixed(1)));
-    pin.setAttribute("cy", String(jewelY.toFixed(1)));
-    pin.setAttribute("r", "1.5");
-    pin.setAttribute("fill", pegStyle.eye);
-    pegboxG.appendChild(pin);
-  } else {
-    const star = document.createElementNS(SVG_NS, "polygon");
-    star.setAttribute("points", createOctagramStarPath(centerX, jewelY, 5.2, 2.7));
-    star.setAttribute("fill", "rgba(212, 168, 79, 0.34)");
-    star.setAttribute("stroke", pegStyle.trim);
-    star.setAttribute("stroke-width", "0.9");
-    pegboxG.appendChild(star);
-
-    [shoulderLeftX + 12, shoulderRightX - 12].forEach(vx => {
-      const dot = document.createElementNS(SVG_NS, "circle");
-      dot.setAttribute("cx", String(vx.toFixed(1)));
-      dot.setAttribute("cy", String((capPeakY + 9).toFixed(1)));
-      dot.setAttribute("r", "2.1");
-      dot.setAttribute("fill", pegStyle.eye);
-      dot.setAttribute("stroke", pegStyle.trim);
-      dot.setAttribute("stroke-width", "0.75");
-      pegboxG.appendChild(dot);
-    });
-  }
-
-  svg.appendChild(pegboxG);
-}
-
-/**
- * Desenha o corpo do cabeçote (Banjak) em modo HORIZONTAL (destro e canhoto),
- * variando silhueta, marchetaria e medalhões para Damasco, Cairo e Istambul.
- *
- * @param {SVGElement} svg
- * @param {{
- *   traditionKey: "damascus"|"cairo"|"istanbul",
- *   pegStyle: any,
- *   nutX: number,
- *   nutTopY: number,
- *   nutBotY: number,
- *   shoulderX: number,
- *   shoulderTopY: number,
- *   shoulderBotY: number,
- *   capPeakX: number,
- *   capDipX: number,
- *   centerY: number,
- *   awayDir: number
- * }} cfg
- */
-export function renderHorizontalPegboxBody(svg, cfg) {
-  const {
-    traditionKey,
-    pegStyle,
-    nutX,
-    nutTopY,
-    nutBotY,
-    shoulderX,
-    shoulderTopY,
-    shoulderBotY,
-    capPeakX,
-    capDipX,
-    centerY,
-    awayDir
-  } = cfg;
-
-  const school = traditionKey === "cairo" || traditionKey === "istanbul" ? traditionKey : "damascus";
-  const pegboxG = document.createElementNS(SVG_NS, "g");
-  pegboxG.setAttribute("class", "oud-pegbox-group");
-  pegboxG.setAttribute("data-banjak-school", school);
-
-  const midX = (nutX + shoulderX) / 2;
-  const chamberFarX = shoulderX - awayDir * 8;
-  let bodyD = "";
-  let chamberD = "";
-
-  if (school === "cairo") {
-    // Cairo: cálice imperial mais largo nas volutas com coroa trilobada dourada
-    const cPeakX = capPeakX + awayDir * 4;
-    const cDipX = capDipX + awayDir * 2;
-    bodyD = `M ${nutX},${nutTopY.toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 11).toFixed(1)} ${(midX + awayDir * 16).toFixed(1)},${(shoulderTopY - 7).toFixed(1)} ${shoulderX.toFixed(1)},${(shoulderTopY - 2).toFixed(1)} C ${cPeakX.toFixed(1)},${(shoulderTopY - 9).toFixed(1)} ${(cPeakX + awayDir * 3).toFixed(1)},${(shoulderTopY + 30).toFixed(1)} ${cDipX.toFixed(1)},${(centerY - 18).toFixed(1)} Q ${(cDipX + awayDir * 7).toFixed(1)},${centerY.toFixed(1)} ${cDipX.toFixed(1)},${(centerY + 18).toFixed(1)} C ${(cPeakX + awayDir * 3).toFixed(1)},${(shoulderBotY - 30).toFixed(1)} ${cPeakX.toFixed(1)},${(shoulderBotY + 9).toFixed(1)} ${shoulderX.toFixed(1)},${(shoulderBotY + 2).toFixed(1)} C ${(midX + awayDir * 16).toFixed(1)},${(shoulderBotY + 7).toFixed(1)} ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 11).toFixed(1)} ${nutX},${nutBotY.toFixed(1)} Z`;
-    chamberD = `M ${nutX + awayDir * 2},${(nutTopY + 12).toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 21).toFixed(1)} ${(midX + awayDir * 14).toFixed(1)},${(shoulderTopY + 7).toFixed(1)} ${chamberFarX.toFixed(1)},${(shoulderTopY + 12).toFixed(1)} Q ${(chamberFarX - awayDir * 10).toFixed(1)},${(centerY - 22).toFixed(1)} ${(chamberFarX - awayDir * 4).toFixed(1)},${centerY.toFixed(1)} Q ${(chamberFarX - awayDir * 10).toFixed(1)},${(centerY + 22).toFixed(1)} ${chamberFarX.toFixed(1)},${(shoulderBotY - 12).toFixed(1)} C ${(midX + awayDir * 14).toFixed(1)},${(shoulderBotY - 7).toFixed(1)} ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 21).toFixed(1)} ${nutX + awayDir * 2},${(nutBotY - 12).toFixed(1)} Z`;
-  } else if (school === "istanbul") {
-    // Istambul: lira otomana esguia com linhas limpas e vale facetado elegante
-    const iPeakX = capPeakX - awayDir * 4;
-    const iDipX = capDipX - awayDir * 1;
-    bodyD = `M ${nutX},${nutTopY.toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 7).toFixed(1)} ${(midX + awayDir * 20).toFixed(1)},${(shoulderTopY - 1).toFixed(1)} ${shoulderX.toFixed(1)},${(shoulderTopY + 2).toFixed(1)} C ${iPeakX.toFixed(1)},${(shoulderTopY + 1).toFixed(1)} ${iPeakX.toFixed(1)},${(shoulderTopY + 28).toFixed(1)} ${iDipX.toFixed(1)},${(centerY - 19).toFixed(1)} L ${(iDipX - awayDir * 3).toFixed(1)},${centerY.toFixed(1)} L ${iDipX.toFixed(1)},${(centerY + 19).toFixed(1)} C ${iPeakX.toFixed(1)},${(shoulderBotY - 28).toFixed(1)} ${iPeakX.toFixed(1)},${(shoulderBotY - 1).toFixed(1)} ${shoulderX.toFixed(1)},${(shoulderBotY - 2).toFixed(1)} C ${(midX + awayDir * 20).toFixed(1)},${(shoulderBotY + 1).toFixed(1)} ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 7).toFixed(1)} ${nutX},${nutBotY.toFixed(1)} Z`;
-    chamberD = `M ${nutX + awayDir * 2},${(nutTopY + 12).toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 17.5).toFixed(1)} ${(midX + awayDir * 18).toFixed(1)},${(shoulderTopY + 10.5).toFixed(1)} ${(chamberFarX - awayDir * 2).toFixed(1)},${(shoulderTopY + 14.5).toFixed(1)} Q ${(chamberFarX - awayDir * 7).toFixed(1)},${centerY.toFixed(1)} ${(chamberFarX - awayDir * 2).toFixed(1)},${(shoulderBotY - 14.5).toFixed(1)} C ${(midX + awayDir * 18).toFixed(1)},${(shoulderBotY - 10.5).toFixed(1)} ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 17.5).toFixed(1)} ${nutX + awayDir * 2},${(nutBotY - 12).toFixed(1)} Z`;
-  } else {
-    // Damasco: perfil clássico em lira com curvas S e vale côncavo
-    bodyD = `M ${nutX},${nutTopY.toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 10).toFixed(1)} ${(midX + awayDir * 18).toFixed(1)},${(shoulderTopY - 4).toFixed(1)} ${shoulderX.toFixed(1)},${shoulderTopY.toFixed(1)} C ${capPeakX.toFixed(1)},${(shoulderTopY - 5).toFixed(1)} ${capPeakX.toFixed(1)},${(shoulderTopY + 32).toFixed(1)} ${capDipX.toFixed(1)},${(centerY - 22).toFixed(1)} Q ${(capDipX - awayDir * 5).toFixed(1)},${centerY.toFixed(1)} ${capDipX.toFixed(1)},${(centerY + 22).toFixed(1)} C ${capPeakX.toFixed(1)},${(shoulderBotY - 32).toFixed(1)} ${capPeakX.toFixed(1)},${(shoulderBotY + 5).toFixed(1)} ${shoulderX.toFixed(1)},${shoulderBotY.toFixed(1)} C ${(midX + awayDir * 18).toFixed(1)},${(shoulderBotY + 4).toFixed(1)} ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 10).toFixed(1)} ${nutX},${nutBotY.toFixed(1)} Z`;
-    chamberD = `M ${nutX + awayDir * 2},${(nutTopY + 12).toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 20).toFixed(1)} ${(midX + awayDir * 16).toFixed(1)},${(shoulderTopY + 9).toFixed(1)} ${chamberFarX.toFixed(1)},${(shoulderTopY + 13).toFixed(1)} Q ${(chamberFarX - awayDir * 8).toFixed(1)},${centerY.toFixed(1)} ${chamberFarX.toFixed(1)},${(shoulderBotY - 13).toFixed(1)} C ${(midX + awayDir * 16).toFixed(1)},${(shoulderBotY - 9).toFixed(1)} ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 20).toFixed(1)} ${nutX + awayDir * 2},${(nutBotY - 12).toFixed(1)} Z`;
-  }
-
-  const bodyPath = document.createElementNS(SVG_NS, "path");
-  bodyPath.setAttribute("class", "oud-banjak-body");
-  bodyPath.setAttribute("d", bodyD);
-  bodyPath.setAttribute("fill", "url(#pegboxWoodGrad)");
-  bodyPath.setAttribute("stroke", pegStyle.trim);
-  bodyPath.setAttribute("stroke-width", school === "cairo" ? "2.2" : "1.95");
+  bodyPath.setAttribute("stroke-width", school === "cairo" ? "1.95" : "1.7");
   pegboxG.appendChild(bodyPath);
 
   const bodyGrain = document.createElementNS(SVG_NS, "path");
@@ -379,125 +285,150 @@ export function renderHorizontalPegboxBody(svg, cfg) {
   bodySheen.setAttribute("pointer-events", "none");
   pegboxG.appendChild(bodySheen);
 
-  // Filetes curvos de madrepérola / marchetaria nas bochechas
+  const crownBevel = document.createElementNS(SVG_NS, "path");
+  crownBevel.setAttribute("d", crownBevelD);
+  crownBevel.setAttribute("fill", "none");
+  crownBevel.setAttribute("stroke", "rgba(255, 245, 224, 0.24)");
+  crownBevel.setAttribute("stroke-width", "1.05");
+  crownBevel.setAttribute("stroke-linecap", "round");
+  crownBevel.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(crownBevel);
+
+  // Filetes de marchetaria seguindo fielmente o ângulo afunilado das bochechas
+  const pOff = school === "istanbul" ? 3.8 : 4.4;
   [
-    `M ${nutX + awayDir * 2},${(nutTopY + 5.2).toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 15).toFixed(1)} ${(midX + awayDir * 18).toFixed(1)},${(shoulderTopY + 1.5).toFixed(1)} ${(shoulderX - awayDir * 1).toFixed(1)},${(shoulderTopY + 5.5).toFixed(1)}`,
-    `M ${nutX + awayDir * 2},${(nutBotY - 5.2).toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 15).toFixed(1)} ${(midX + awayDir * 18).toFixed(1)},${(shoulderBotY - 1.5).toFixed(1)} ${(shoulderX - awayDir * 1).toFixed(1)},${(shoulderBotY - 5.5).toFixed(1)}`
-  ].forEach(dStr => {
+    `M ${(nutLeftX + pOff).toFixed(1)},${(nutY - 2).toFixed(1)} Q ${(ctrlL + pOff).toFixed(1)},${midY.toFixed(1)} ${(shL + pOff).toFixed(1)},${(shoulderY + 1).toFixed(1)}`,
+    `M ${(nutRightX - pOff).toFixed(1)},${(nutY - 2).toFixed(1)} Q ${(ctrlR - pOff).toFixed(1)},${midY.toFixed(1)} ${(shR - pOff).toFixed(1)},${(shoulderY + 1).toFixed(1)}`
+  ].forEach((dStr) => {
+    const pBed = document.createElementNS(SVG_NS, "path");
+    pBed.setAttribute("d", dStr);
+    pBed.setAttribute("fill", "none");
+    pBed.setAttribute("stroke", "#0a0604");
+    pBed.setAttribute("stroke-width", "2.1");
+    pBed.setAttribute("opacity", "0.52");
+    pegboxG.appendChild(pBed);
+
     const pLine = document.createElementNS(SVG_NS, "path");
     pLine.setAttribute("d", dStr);
     pLine.setAttribute("fill", "none");
     pLine.setAttribute("stroke", pegStyle.purfling);
-    pLine.setAttribute("stroke-width", school === "istanbul" ? "1.15" : "1.5");
+    pLine.setAttribute("stroke-width", school === "istanbul" ? "0.95" : "1.25");
     if (pegStyle.purflingDash) pLine.setAttribute("stroke-dasharray", pegStyle.purflingDash);
     pLine.setAttribute("opacity", pegStyle.purflingOpacity);
     pegboxG.appendChild(pLine);
   });
 
   if (school === "cairo") {
-    // Segundo filete dourado interno na escola do Cairo
+    const gOff = 7.4;
     [
-      `M ${nutX + awayDir * 2},${(nutTopY + 8.6).toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutTopY + 18).toFixed(1)} ${(midX + awayDir * 17).toFixed(1)},${(shoulderTopY + 4.8).toFixed(1)} ${(shoulderX - awayDir * 3).toFixed(1)},${(shoulderTopY + 8.6).toFixed(1)}`,
-      `M ${nutX + awayDir * 2},${(nutBotY - 8.6).toFixed(1)} C ${(nutX + awayDir * 36).toFixed(1)},${(nutBotY - 18).toFixed(1)} ${(midX + awayDir * 17).toFixed(1)},${(shoulderBotY - 4.8).toFixed(1)} ${(shoulderX - awayDir * 3).toFixed(1)},${(shoulderBotY - 8.6).toFixed(1)}`
-    ].forEach(dStr => {
+      `M ${(nutLeftX + gOff).toFixed(1)},${(nutY - 2).toFixed(1)} Q ${(ctrlL + gOff).toFixed(1)},${midY.toFixed(1)} ${(shL + gOff).toFixed(1)},${(shoulderY + 2).toFixed(1)}`,
+      `M ${(nutRightX - gOff).toFixed(1)},${(nutY - 2).toFixed(1)} Q ${(ctrlR - gOff).toFixed(1)},${midY.toFixed(1)} ${(shR - gOff).toFixed(1)},${(shoulderY + 2).toFixed(1)}`
+    ].forEach((dStr) => {
       const innerGold = document.createElementNS(SVG_NS, "path");
       innerGold.setAttribute("d", dStr);
       innerGold.setAttribute("fill", "none");
       innerGold.setAttribute("stroke", pegStyle.trim);
-      innerGold.setAttribute("stroke-width", "0.9");
-      innerGold.setAttribute("opacity", "0.75");
+      innerGold.setAttribute("stroke-width", "0.8");
+      innerGold.setAttribute("opacity", "0.74");
       pegboxG.appendChild(innerGold);
     });
   }
 
+  // Câmara interna rebaixada
+  const chamberRim = document.createElementNS(SVG_NS, "path");
+  chamberRim.setAttribute("d", chamberD);
+  chamberRim.setAttribute("fill", "none");
+  chamberRim.setAttribute("stroke", "#050302");
+  chamberRim.setAttribute("stroke-width", "2.8");
+  chamberRim.setAttribute("opacity", "0.62");
+  pegboxG.appendChild(chamberRim);
+
   const chamberPath = document.createElementNS(SVG_NS, "path");
   chamberPath.setAttribute("d", chamberD);
   chamberPath.setAttribute("fill", "url(#pegChamberGrad)");
-  chamberPath.setAttribute("stroke", school === "istanbul" ? "rgba(224, 217, 204, 0.34)" : "rgba(212, 168, 79, 0.44)");
-  chamberPath.setAttribute("stroke-width", school === "cairo" ? "1.3" : "1.05");
+  chamberPath.setAttribute("stroke", school === "istanbul" ? "rgba(232, 226, 216, 0.34)" : "rgba(218, 176, 90, 0.44)");
+  chamberPath.setAttribute("stroke-width", school === "cairo" ? "1.15" : "0.9");
   pegboxG.appendChild(chamberPath);
 
-  // Sombra sutil logo atrás da pestana sugerindo a dobra inclinada do Banjak
-  const depthShadeX = awayDir < 0 ? nutX - 16 : nutX + 2;
-  const depthShade = document.createElementNS(SVG_NS, "rect");
-  depthShade.setAttribute("x", String(depthShadeX));
-  depthShade.setAttribute("y", String((nutTopY + 12).toFixed(1)));
-  depthShade.setAttribute("width", "14");
-  depthShade.setAttribute("height", String(((nutBotY - nutTopY) - 24).toFixed(1)));
-  depthShade.setAttribute("fill", "rgba(0, 0, 0, 0.44)");
-  pegboxG.appendChild(depthShade);
+  const chamberGrain = document.createElementNS(SVG_NS, "path");
+  chamberGrain.setAttribute("d", chamberD);
+  chamberGrain.setAttribute("fill", pegStyle.woodDark);
+  chamberGrain.setAttribute("opacity", "0.52");
+  chamberGrain.setAttribute("filter", "url(#woodGrainEbony)");
+  chamberGrain.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(chamberGrain);
 
-  // Medalhão central + ornamentos das volutas conforme a escola
-  const medX = capDipX - awayDir * 8;
+  const chamberSpine = document.createElementNS(SVG_NS, "line");
+  chamberSpine.setAttribute("x1", String(centerX.toFixed(1)));
+  chamberSpine.setAttribute("y1", String((nutY - 4).toFixed(1)));
+  chamberSpine.setAttribute("x2", String(centerX.toFixed(1)));
+  chamberSpine.setAttribute("y2", String((chShY + 2).toFixed(1)));
+  chamberSpine.setAttribute("stroke", "rgba(255, 236, 204, 0.08)");
+  chamberSpine.setAttribute("stroke-width", "0.9");
+  chamberSpine.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(chamberSpine);
+
+  const bendShadow = document.createElementNS(SVG_NS, "path");
+  bendShadow.setAttribute(
+    "d",
+    `M ${(chNutL + 1).toFixed(1)},${(nutY - 2).toFixed(1)} L ${(chNutR - 1).toFixed(1)},${(nutY - 2).toFixed(1)} Q ${centerX.toFixed(1)},${(nutY - 20).toFixed(1)} ${(chNutL + 1).toFixed(1)},${(nutY - 2).toFixed(1)} Z`
+  );
+  bendShadow.setAttribute("fill", "rgba(0, 0, 0, 0.38)");
+  bendShadow.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(bendShadow);
+
+  // Ornamento da coroa estreita por escola
+  const jewelY = (crownTipY + shoulderY) * 0.5 + 1.5;
   if (school === "cairo") {
     const halo = document.createElementNS(SVG_NS, "circle");
-    halo.setAttribute("cx", String((medX + awayDir * 2).toFixed(1)));
-    halo.setAttribute("cy", String(centerY.toFixed(1)));
-    halo.setAttribute("r", "7.8");
-    halo.setAttribute("fill", "rgba(228, 170, 68, 0.22)");
+    halo.setAttribute("cx", String(centerX.toFixed(1)));
+    halo.setAttribute("cy", String(jewelY.toFixed(1)));
+    halo.setAttribute("r", "5.8");
+    halo.setAttribute("fill", "rgba(234, 179, 76, 0.24)");
     halo.setAttribute("stroke", pegStyle.trim);
-    halo.setAttribute("stroke-width", "1.05");
+    halo.setAttribute("stroke-width", "0.9");
     pegboxG.appendChild(halo);
 
-    const rosette = document.createElementNS(SVG_NS, "polygon");
-    rosette.setAttribute("points", createOctagramStarPath(medX + awayDir * 2, centerY, 6.2, 2.8));
-    rosette.setAttribute("fill", pegStyle.purfling);
-    rosette.setAttribute("stroke", pegStyle.trim);
-    rosette.setAttribute("stroke-width", "0.75");
-    pegboxG.appendChild(rosette);
-
-    [shoulderTopY + 13, shoulderBotY - 13].forEach(vy => {
-      const vx = capPeakX - awayDir * 9;
-      const ring = document.createElementNS(SVG_NS, "circle");
-      ring.setAttribute("cx", String(vx.toFixed(1)));
-      ring.setAttribute("cy", String(vy.toFixed(1)));
-      ring.setAttribute("r", "3.4");
-      ring.setAttribute("fill", "none");
-      ring.setAttribute("stroke", pegStyle.trim);
-      ring.setAttribute("stroke-width", "0.9");
-      pegboxG.appendChild(ring);
-
-      const vDot = document.createElementNS(SVG_NS, "circle");
-      vDot.setAttribute("cx", String(vx.toFixed(1)));
-      vDot.setAttribute("cy", String(vy.toFixed(1)));
-      vDot.setAttribute("r", "1.65");
-      vDot.setAttribute("fill", pegStyle.eye);
-      pegboxG.appendChild(vDot);
-    });
+    const sun = document.createElementNS(SVG_NS, "polygon");
+    sun.setAttribute("points", createOctagramStarPath(centerX, jewelY, 4.6, 2.1));
+    sun.setAttribute("fill", pegStyle.purfling);
+    sun.setAttribute("stroke", pegStyle.trim);
+    sun.setAttribute("stroke-width", "0.65");
+    pegboxG.appendChild(sun);
   } else if (school === "istanbul") {
     const lozenge = document.createElementNS(SVG_NS, "polygon");
     lozenge.setAttribute(
       "points",
-      `${medX.toFixed(1)},${(centerY - 11).toFixed(1)} ${(medX + 4.8).toFixed(1)},${centerY.toFixed(1)} ${medX.toFixed(1)},${(centerY + 11).toFixed(1)} ${(medX - 4.8).toFixed(1)},${centerY.toFixed(1)}`
+      `${(centerX - 9.5).toFixed(1)},${jewelY.toFixed(1)} ${centerX.toFixed(1)},${(jewelY - 3.2).toFixed(1)} ${(centerX + 9.5).toFixed(1)},${jewelY.toFixed(1)} ${centerX.toFixed(1)},${(jewelY + 3.2).toFixed(1)}`
     );
-    lozenge.setAttribute("fill", "rgba(225, 219, 208, 0.22)");
+    lozenge.setAttribute("fill", "rgba(232, 226, 216, 0.22)");
     lozenge.setAttribute("stroke", pegStyle.collar);
-    lozenge.setAttribute("stroke-width", "1.0");
+    lozenge.setAttribute("stroke-width", "0.85");
     pegboxG.appendChild(lozenge);
 
     const pin = document.createElementNS(SVG_NS, "circle");
-    pin.setAttribute("cx", String(medX.toFixed(1)));
-    pin.setAttribute("cy", String(centerY.toFixed(1)));
-    pin.setAttribute("r", "1.8");
+    pin.setAttribute("cx", String(centerX.toFixed(1)));
+    pin.setAttribute("cy", String(jewelY.toFixed(1)));
+    pin.setAttribute("r", "1.35");
     pin.setAttribute("fill", pegStyle.eye);
     pegboxG.appendChild(pin);
   } else {
     const star = document.createElementNS(SVG_NS, "polygon");
-    star.setAttribute("points", createOctagramStarPath(medX, centerY, 6.2, 3.2));
-    star.setAttribute("fill", "rgba(212, 168, 79, 0.34)");
+    star.setAttribute("points", createOctagramStarPath(centerX, jewelY, 4.8, 2.3));
+    star.setAttribute("fill", pegStyle.eye);
+    star.setAttribute("fill-opacity", "0.86");
     star.setAttribute("stroke", pegStyle.trim);
-    star.setAttribute("stroke-width", "0.95");
+    star.setAttribute("stroke-width", "0.8");
     pegboxG.appendChild(star);
 
-    [shoulderTopY + 14, shoulderBotY - 14].forEach(vy => {
-      const vDot = document.createElementNS(SVG_NS, "circle");
-      vDot.setAttribute("cx", String((capPeakX - awayDir * 11).toFixed(1)));
-      vDot.setAttribute("cy", String(vy.toFixed(1)));
-      vDot.setAttribute("r", "2.4");
-      vDot.setAttribute("fill", pegStyle.eye);
-      vDot.setAttribute("stroke", pegStyle.trim);
-      vDot.setAttribute("stroke-width", "0.85");
-      pegboxG.appendChild(vDot);
+    [centerX - 18, centerX + 18].forEach((vx) => {
+      const dot = document.createElementNS(SVG_NS, "circle");
+      dot.setAttribute("cx", String(vx.toFixed(1)));
+      dot.setAttribute("cy", String((jewelY + 1).toFixed(1)));
+      dot.setAttribute("r", "1.45");
+      dot.setAttribute("fill", pegStyle.eye);
+      dot.setAttribute("opacity", "0.82");
+      pegboxG.appendChild(dot);
     });
   }
 
@@ -505,19 +436,286 @@ export function renderHorizontalPegboxBody(svg, cfg) {
 }
 
 /**
- * Desenha uma cravelha (Miftah) torneada com estilo diferenciado por escola de luthieria
- * (Damasco: tulipa trilobada, Cairo: pétala barroca imperial, Istambul: pináculo otomano esguio)
- * e rótulo da corda solta sempre legível na horizontal.
+ * Desenha o corpo do cabeçote (Banjak) em modo HORIZONTAL (destro e canhoto)
+ * com afunilamento anatômico real da pestana até a ponta estreita e diversidade
+ * fiel às escolas de Damasco, Cairo e Istambul.
+ *
+ * @param {SVGElement} svg
+ * @param {{
+ *   traditionKey: string,
+ *   pegStyle: any,
+ *   nutX: number,
+ *   nutTopY: number,
+ *   nutBotY: number,
+ *   shoulderX: number,
+ *   centerY: number,
+ *   awayDir: number
+ * }} cfg
+ */
+export function renderHorizontalPegboxBody(svg, cfg) {
+  const { traditionKey, pegStyle, nutX, nutTopY, nutBotY, shoulderX, centerY, awayDir } = cfg;
+
+  const spec = getPegboxSchoolProfile(traditionKey, pegStyle);
+  const school = spec.school;
+  const pegboxG = document.createElementNS(SVG_NS, "g");
+  pegboxG.setAttribute("class", "oud-pegbox-group");
+  pegboxG.setAttribute("data-banjak-school", school);
+
+  const nutHalfW = (nutBotY - nutTopY) * 0.5;
+  const shoulderHalfW = nutHalfW * spec.taperRatio;
+  const ctrlHalfW = (nutHalfW + shoulderHalfW) * 0.5 + spec.curveBow;
+  const midX = (nutX + shoulderX) * 0.5;
+
+  const shTopY = centerY - shoulderHalfW;
+  const shBotY = centerY + shoulderHalfW;
+  const ctrlTopY = centerY - ctrlHalfW;
+  const ctrlBotY = centerY + ctrlHalfW;
+  const crownTipX = shoulderX + awayDir * spec.crownExtH;
+
+  // Câmara interna acompanhando exatamente a conicidade da madeira (zero vazio lateral)
+  const wIn = spec.wallThick;
+  const chNutTopY = nutTopY + wIn;
+  const chNutBotY = nutBotY - wIn;
+  const chShX = shoulderX - awayDir * 5.5;
+  const chShHalfW = Math.max(20, shoulderHalfW - wIn + 0.5);
+  const chCtrlHalfW = Math.max(26, ctrlHalfW - wIn);
+  const chMidX = (nutX + awayDir * 1.5 + chShX) * 0.5;
+
+  let crownOuterD = "";
+  let crownBevelD = "";
+  let chamberFarD = "";
+
+  if (school === "istanbul") {
+    // Istambul: cunha otomana esguia fechando em bisel reto chanfrado minimalista
+    const stepTopY = shTopY + 9;
+    const stepBotY = shBotY - 9;
+    const stepX = crownTipX - awayDir * 4;
+    crownOuterD = `L ${stepX.toFixed(1)},${stepTopY.toFixed(1)} L ${crownTipX.toFixed(1)},${(centerY - 19).toFixed(1)} L ${crownTipX.toFixed(1)},${(centerY + 19).toFixed(1)} L ${stepX.toFixed(1)},${stepBotY.toFixed(1)} L ${shoulderX.toFixed(1)},${shBotY.toFixed(1)}`;
+    crownBevelD = `M ${(stepX - awayDir * 1.5).toFixed(1)},${(stepTopY + 2).toFixed(1)} L ${(crownTipX - awayDir * 2.5).toFixed(1)},${(centerY - 17).toFixed(1)} L ${(crownTipX - awayDir * 2.5).toFixed(1)},${(centerY + 17).toFixed(1)} L ${(stepX - awayDir * 1.5).toFixed(1)},${(stepBotY - 2).toFixed(1)}`;
+    chamberFarD = `L ${chShX.toFixed(1)},${(centerY + chShHalfW).toFixed(1)}`;
+  } else if (school === "cairo") {
+    // Cairo: afunilamento encorpado fechando em arco arredondado imperial
+    crownOuterD = `C ${(crownTipX - awayDir * 3).toFixed(1)},${(shTopY + 4).toFixed(1)} ${(crownTipX + awayDir * 1).toFixed(1)},${(centerY - 25).toFixed(1)} ${(crownTipX + awayDir * 2.5).toFixed(1)},${centerY.toFixed(1)} C ${(crownTipX + awayDir * 1).toFixed(1)},${(centerY + 25).toFixed(1)} ${(crownTipX - awayDir * 3).toFixed(1)},${(shBotY - 4).toFixed(1)} ${shoulderX.toFixed(1)},${shBotY.toFixed(1)}`;
+    crownBevelD = `M ${(shoulderX + awayDir * 1).toFixed(1)},${(shTopY + 9).toFixed(1)} Q ${(crownTipX - awayDir * 4).toFixed(1)},${centerY.toFixed(1)} ${(shoulderX + awayDir * 1).toFixed(1)},${(shBotY - 9).toFixed(1)}`;
+    chamberFarD = `Q ${(chShX + awayDir * 6.5).toFixed(1)},${centerY.toFixed(1)} ${chShX.toFixed(1)},${(centerY + chShHalfW).toFixed(1)}`;
+  } else {
+    // Damasco: afunilamento clássico sírio encerrando em arco estreito suave
+    crownOuterD = `C ${(crownTipX - awayDir * 4).toFixed(1)},${(shTopY + 5).toFixed(1)} ${(crownTipX - awayDir * 1).toFixed(1)},${(centerY - 23).toFixed(1)} ${crownTipX.toFixed(1)},${centerY.toFixed(1)} C ${(crownTipX - awayDir * 1).toFixed(1)},${(centerY + 23).toFixed(1)} ${(crownTipX - awayDir * 4).toFixed(1)},${(shBotY - 5).toFixed(1)} ${shoulderX.toFixed(1)},${shBotY.toFixed(1)}`;
+    crownBevelD = `M ${(shoulderX + awayDir * 1).toFixed(1)},${(shTopY + 8).toFixed(1)} Q ${(crownTipX - awayDir * 5).toFixed(1)},${centerY.toFixed(1)} ${(shoulderX + awayDir * 1).toFixed(1)},${(shBotY - 8).toFixed(1)}`;
+    chamberFarD = `Q ${(chShX + awayDir * 4.5).toFixed(1)},${centerY.toFixed(1)} ${chShX.toFixed(1)},${(centerY + chShHalfW).toFixed(1)}`;
+  }
+
+  const bodyD = [
+    `M ${nutX.toFixed(1)},${nutTopY.toFixed(1)}`,
+    `Q ${midX.toFixed(1)},${ctrlTopY.toFixed(1)} ${shoulderX.toFixed(1)},${shTopY.toFixed(1)}`,
+    crownOuterD,
+    `Q ${midX.toFixed(1)},${ctrlBotY.toFixed(1)} ${nutX.toFixed(1)},${nutBotY.toFixed(1)}`,
+    "Z"
+  ].join(" ");
+
+  const chamberD = [
+    `M ${(nutX + awayDir * 1.5).toFixed(1)},${chNutTopY.toFixed(1)}`,
+    `Q ${chMidX.toFixed(1)},${(centerY - chCtrlHalfW).toFixed(1)} ${chShX.toFixed(1)},${(centerY - chShHalfW).toFixed(1)}`,
+    chamberFarD,
+    `Q ${chMidX.toFixed(1)},${(centerY + chCtrlHalfW).toFixed(1)} ${(nutX + awayDir * 1.5).toFixed(1)},${chNutBotY.toFixed(1)}`,
+    "Z"
+  ].join(" ");
+
+  // Sombra suave projetada para destacar o Banjak do fundo
+  const dropShadow = document.createElementNS(SVG_NS, "path");
+  dropShadow.setAttribute("d", bodyD);
+  dropShadow.setAttribute("transform", "translate(0, 3.8)");
+  dropShadow.setAttribute("fill", "#050302");
+  dropShadow.setAttribute("opacity", "0.35");
+  dropShadow.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(dropShadow);
+
+  const bodyPath = document.createElementNS(SVG_NS, "path");
+  bodyPath.setAttribute("class", "oud-banjak-body");
+  bodyPath.setAttribute("d", bodyD);
+  bodyPath.setAttribute("fill", "url(#pegboxWoodGrad)");
+  bodyPath.setAttribute("stroke", pegStyle.trim);
+  bodyPath.setAttribute("stroke-width", school === "cairo" ? "2.0" : "1.75");
+  pegboxG.appendChild(bodyPath);
+
+  const bodyGrain = document.createElementNS(SVG_NS, "path");
+  bodyGrain.setAttribute("d", bodyD);
+  bodyGrain.setAttribute("fill", "#2c2018");
+  bodyGrain.setAttribute("filter", "url(#woodGrainEbony)");
+  bodyGrain.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(bodyGrain);
+
+  const bodySheen = document.createElementNS(SVG_NS, "path");
+  bodySheen.setAttribute("class", "oud-banjak-sheen");
+  bodySheen.setAttribute("d", bodyD);
+  bodySheen.setAttribute("fill", "url(#ebonySheen)");
+  bodySheen.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(bodySheen);
+
+  const crownBevel = document.createElementNS(SVG_NS, "path");
+  crownBevel.setAttribute("d", crownBevelD);
+  crownBevel.setAttribute("fill", "none");
+  crownBevel.setAttribute("stroke", "rgba(255, 245, 224, 0.22)");
+  crownBevel.setAttribute("stroke-width", "1.1");
+  crownBevel.setAttribute("stroke-linecap", "round");
+  crownBevel.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(crownBevel);
+
+  // Filetes de madrepérola acompanhando fielmente a linha afunilada das bochechas
+  const pOff = school === "istanbul" ? 3.9 : 4.5;
+  [
+    `M ${(nutX + awayDir * 2).toFixed(1)},${(nutTopY + pOff).toFixed(1)} Q ${midX.toFixed(1)},${(ctrlTopY + pOff).toFixed(1)} ${(shoulderX - awayDir * 1).toFixed(1)},${(shTopY + pOff).toFixed(1)}`,
+    `M ${(nutX + awayDir * 2).toFixed(1)},${(nutBotY - pOff).toFixed(1)} Q ${midX.toFixed(1)},${(ctrlBotY - pOff).toFixed(1)} ${(shoulderX - awayDir * 1).toFixed(1)},${(shBotY - pOff).toFixed(1)}`
+  ].forEach((dStr) => {
+    const pBed = document.createElementNS(SVG_NS, "path");
+    pBed.setAttribute("d", dStr);
+    pBed.setAttribute("fill", "none");
+    pBed.setAttribute("stroke", "#0a0604");
+    pBed.setAttribute("stroke-width", "2.2");
+    pBed.setAttribute("opacity", "0.54");
+    pegboxG.appendChild(pBed);
+
+    const pLine = document.createElementNS(SVG_NS, "path");
+    pLine.setAttribute("d", dStr);
+    pLine.setAttribute("fill", "none");
+    pLine.setAttribute("stroke", pegStyle.purfling);
+    pLine.setAttribute("stroke-width", school === "istanbul" ? "1.0" : "1.3");
+    if (pegStyle.purflingDash) pLine.setAttribute("stroke-dasharray", pegStyle.purflingDash);
+    pLine.setAttribute("opacity", pegStyle.purflingOpacity);
+    pegboxG.appendChild(pLine);
+  });
+
+  if (school === "cairo") {
+    const gOff = 7.6;
+    [
+      `M ${(nutX + awayDir * 2).toFixed(1)},${(nutTopY + gOff).toFixed(1)} Q ${midX.toFixed(1)},${(ctrlTopY + gOff).toFixed(1)} ${(shoulderX - awayDir * 2.5).toFixed(1)},${(shTopY + gOff).toFixed(1)}`,
+      `M ${(nutX + awayDir * 2).toFixed(1)},${(nutBotY - gOff).toFixed(1)} Q ${midX.toFixed(1)},${(ctrlBotY - gOff).toFixed(1)} ${(shoulderX - awayDir * 2.5).toFixed(1)},${(shBotY - gOff).toFixed(1)}`
+    ].forEach((dStr) => {
+      const innerGold = document.createElementNS(SVG_NS, "path");
+      innerGold.setAttribute("d", dStr);
+      innerGold.setAttribute("fill", "none");
+      innerGold.setAttribute("stroke", pegStyle.trim);
+      innerGold.setAttribute("stroke-width", "0.85");
+      innerGold.setAttribute("opacity", "0.76");
+      pegboxG.appendChild(innerGold);
+    });
+  }
+
+  // Câmara interna rebaixada
+  const chamberRim = document.createElementNS(SVG_NS, "path");
+  chamberRim.setAttribute("d", chamberD);
+  chamberRim.setAttribute("fill", "none");
+  chamberRim.setAttribute("stroke", "#050302");
+  chamberRim.setAttribute("stroke-width", "3.0");
+  chamberRim.setAttribute("opacity", "0.64");
+  pegboxG.appendChild(chamberRim);
+
+  const chamberPath = document.createElementNS(SVG_NS, "path");
+  chamberPath.setAttribute("d", chamberD);
+  chamberPath.setAttribute("fill", "url(#pegChamberGrad)");
+  chamberPath.setAttribute("stroke", school === "istanbul" ? "rgba(232, 226, 216, 0.34)" : "rgba(218, 176, 90, 0.45)");
+  chamberPath.setAttribute("stroke-width", school === "cairo" ? "1.2" : "0.95");
+  pegboxG.appendChild(chamberPath);
+
+  const chamberGrain = document.createElementNS(SVG_NS, "path");
+  chamberGrain.setAttribute("d", chamberD);
+  chamberGrain.setAttribute("fill", pegStyle.woodDark);
+  chamberGrain.setAttribute("opacity", "0.52");
+  chamberGrain.setAttribute("filter", "url(#woodGrainEbony)");
+  chamberGrain.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(chamberGrain);
+
+  const chamberSpine = document.createElementNS(SVG_NS, "line");
+  chamberSpine.setAttribute("x1", String((nutX + awayDir * 4).toFixed(1)));
+  chamberSpine.setAttribute("y1", String(centerY.toFixed(1)));
+  chamberSpine.setAttribute("x2", String((chShX - awayDir * 2).toFixed(1)));
+  chamberSpine.setAttribute("y2", String(centerY.toFixed(1)));
+  chamberSpine.setAttribute("stroke", "rgba(255, 236, 204, 0.08)");
+  chamberSpine.setAttribute("stroke-width", "0.95");
+  chamberSpine.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(chamberSpine);
+
+  const bendShadow = document.createElementNS(SVG_NS, "path");
+  bendShadow.setAttribute(
+    "d",
+    `M ${(nutX + awayDir * 2).toFixed(1)},${(chNutTopY + 1).toFixed(1)} L ${(nutX + awayDir * 2).toFixed(1)},${(chNutBotY - 1).toFixed(1)} Q ${(nutX + awayDir * 22).toFixed(1)},${centerY.toFixed(1)} ${(nutX + awayDir * 2).toFixed(1)},${(chNutTopY + 1).toFixed(1)} Z`
+  );
+  bendShadow.setAttribute("fill", "rgba(0, 0, 0, 0.38)");
+  bendShadow.setAttribute("pointer-events", "none");
+  pegboxG.appendChild(bendShadow);
+
+  // Medalhão discreto e proporcional na coroa estreita
+  const medX = (shoulderX + crownTipX) * 0.5 - awayDir * 1.5;
+  if (school === "cairo") {
+    const halo = document.createElementNS(SVG_NS, "circle");
+    halo.setAttribute("cx", String(medX.toFixed(1)));
+    halo.setAttribute("cy", String(centerY.toFixed(1)));
+    halo.setAttribute("r", "6.6");
+    halo.setAttribute("fill", "rgba(234, 179, 76, 0.24)");
+    halo.setAttribute("stroke", pegStyle.trim);
+    halo.setAttribute("stroke-width", "0.95");
+    pegboxG.appendChild(halo);
+
+    const rosette = document.createElementNS(SVG_NS, "polygon");
+    rosette.setAttribute("points", createOctagramStarPath(medX, centerY, 5.2, 2.3));
+    rosette.setAttribute("fill", pegStyle.purfling);
+    rosette.setAttribute("stroke", pegStyle.trim);
+    rosette.setAttribute("stroke-width", "0.7");
+    pegboxG.appendChild(rosette);
+  } else if (school === "istanbul") {
+    const lozenge = document.createElementNS(SVG_NS, "polygon");
+    lozenge.setAttribute(
+      "points",
+      `${medX.toFixed(1)},${(centerY - 10.5).toFixed(1)} ${(medX + 3.6).toFixed(1)},${centerY.toFixed(1)} ${medX.toFixed(1)},${(centerY + 10.5).toFixed(1)} ${(medX - 3.6).toFixed(1)},${centerY.toFixed(1)}`
+    );
+    lozenge.setAttribute("fill", "rgba(232, 226, 216, 0.22)");
+    lozenge.setAttribute("stroke", pegStyle.collar);
+    lozenge.setAttribute("stroke-width", "0.9");
+    pegboxG.appendChild(lozenge);
+
+    const pin = document.createElementNS(SVG_NS, "circle");
+    pin.setAttribute("cx", String(medX.toFixed(1)));
+    pin.setAttribute("cy", String(centerY.toFixed(1)));
+    pin.setAttribute("r", "1.45");
+    pin.setAttribute("fill", pegStyle.eye);
+    pegboxG.appendChild(pin);
+  } else {
+    const star = document.createElementNS(SVG_NS, "polygon");
+    star.setAttribute("points", createOctagramStarPath(medX, centerY, 5.4, 2.6));
+    star.setAttribute("fill", pegStyle.eye);
+    star.setAttribute("fill-opacity", "0.88");
+    star.setAttribute("stroke", pegStyle.trim);
+    star.setAttribute("stroke-width", "0.85");
+    pegboxG.appendChild(star);
+
+    [centerY - 19, centerY + 19].forEach((vy) => {
+      const dot = document.createElementNS(SVG_NS, "circle");
+      dot.setAttribute("cx", String((medX - awayDir * 1.5).toFixed(1)));
+      dot.setAttribute("cy", String(vy.toFixed(1)));
+      dot.setAttribute("r", "1.6");
+      dot.setAttribute("fill", pegStyle.eye);
+      dot.setAttribute("opacity", "0.82");
+      pegboxG.appendChild(dot);
+    });
+  }
+
+  svg.appendChild(pegboxG);
+}
+
+/**
+ * Desenha uma cravelha (Miftah) torneada e esguia em madeira polida,
+ * escalonada organicamente sobre a bochecha afunilada do Banjak.
  *
  * @param {SVGElement} parent
  * @param {{
  *   baseX: number,
  *   baseY: number,
  *   side: "TOP"|"BOTTOM"|"LEFT"|"RIGHT",
- *   traditionKey?: "damascus"|"cairo"|"istanbul",
+ *   traditionKey?: string,
  *   pegStyle: any,
  *   courseObj: any,
  *   isEn: boolean,
+ *   lang?: string,
  *   onPegClick: () => void
  * }} opts
  * @returns {{ headX: number, headY: number }}
@@ -525,13 +723,11 @@ export function renderHorizontalPegboxBody(svg, cfg) {
 export function appendSculptedPeg(parent, opts) {
   const { baseX, baseY, side, traditionKey, pegStyle, courseObj, isEn, lang: optLang, onPegClick } = opts;
   const lang = optLang || (isEn ? "en" : "pt");
-  const school = traditionKey === "cairo" || traditionKey === "istanbul"
-    ? traditionKey
-    : (pegStyle?.schoolKey === "cairo" || pegStyle?.schoolKey === "istanbul" ? pegStyle.schoolKey : "damascus");
+  const school = resolveSchool(traditionKey, pegStyle);
 
   const isHorizontalPeg = side === "LEFT" || side === "RIGHT";
   const angleDeg = side === "TOP" ? 0 : (side === "BOTTOM" ? 180 : (side === "LEFT" ? -90 : 90));
-  const headDist = isHorizontalPeg ? 28.5 : 32.5;
+  const headDist = isHorizontalPeg ? 27.5 : 31.5;
 
   let headX = baseX;
   let headY = baseY;
@@ -554,197 +750,169 @@ export function appendSculptedPeg(parent, opts) {
   const geomG = document.createElementNS(SVG_NS, "g");
   geomG.setAttribute("transform", `translate(${baseX.toFixed(1)}, ${baseY.toFixed(1)}) rotate(${angleDeg})`);
 
-  if (isHorizontalPeg) {
-    const hitArea = document.createElementNS(SVG_NS, "rect");
-    hitArea.setAttribute("x", "-13");
-    hitArea.setAttribute("y", "-48");
-    hitArea.setAttribute("width", "26");
-    hitArea.setAttribute("height", "53");
-    hitArea.setAttribute("fill", "transparent");
-    geomG.appendChild(hitArea);
+  const sc = isHorizontalPeg ? 0.85 : 0.96;
+  const shapeG = document.createElementNS(SVG_NS, "g");
+  shapeG.setAttribute("transform", `scale(${sc.toFixed(2)})`);
 
-    // Bucha embutida na bochecha do Banjak
-    const bushing = document.createElementNS(SVG_NS, "path");
-    bushing.setAttribute("d", "M -4.6,3.4 L -4.2,-1.8 Q 0,-2.8 4.2,-1.8 L 4.6,3.4 Q 0,4.2 -4.6,3.4 Z");
-    bushing.setAttribute("fill", "url(#pegSculptRadial)");
-    bushing.setAttribute("stroke", "rgba(218, 178, 98, 0.45)");
-    bushing.setAttribute("stroke-width", "0.6");
-    geomG.appendChild(bushing);
+  const hitArea = document.createElementNS(SVG_NS, "rect");
+  hitArea.setAttribute("x", "-14");
+  hitArea.setAttribute("y", "-55");
+  hitArea.setAttribute("width", "28");
+  hitArea.setAttribute("height", "60");
+  hitArea.setAttribute("fill", "transparent");
+  shapeG.appendChild(hitArea);
 
-    let headD = "M -2.7,-12.8 C -7.6,-14.8 -11.0,-19.6 -10.6,-26.2 C -10.4,-30.8 -12.0,-35.4 -9.2,-39.8 C -6.8,-43.4 -3.0,-43.4 0,-45.8 C 3.0,-43.4 6.8,-43.4 9.2,-39.8 C 12.0,-35.4 10.4,-30.8 10.6,-26.2 C 11.0,-19.6 7.6,-14.8 2.7,-12.8 Z";
-    let bowlD = "M -1.6,-16.4 C -5.0,-17.8 -7.2,-21.4 -7.0,-26.2 C -6.8,-29.8 -8.0,-33.2 -6.0,-36.2 C -4.4,-38.4 -2.0,-38.6 0,-40.2 C 2.0,-38.6 4.4,-38.4 6.0,-36.2 C 8.0,-33.2 6.8,-29.8 7.0,-26.2 C 7.2,-21.4 5.0,-17.8 1.6,-16.4 Z";
+  // 1. Bucha torneada encaixada exatamente na parede externa do Banjak
+  const bushing = document.createElementNS(SVG_NS, "path");
+  bushing.setAttribute("d", "M -4.6,3.2 L -3.9,-2.0 Q 0,-3.0 3.9,-2.0 L 4.6,3.2 Q 0,4.2 -4.6,3.2 Z");
+  bushing.setAttribute("fill", "url(#pegSculptRadial)");
+  bushing.setAttribute("stroke", pegStyle.collar);
+  bushing.setAttribute("stroke-opacity", "0.55");
+  bushing.setAttribute("stroke-width", "0.65");
+  shapeG.appendChild(bushing);
 
-    if (school === "cairo") {
-      headD = "M -2.9,-12.8 C -9.0,-14.6 -12.2,-20.6 -11.6,-27.8 C -11.0,-34.8 -10.0,-40.2 -5.4,-43.2 C -2.6,-45.0 -1.6,-46.4 0,-47.2 C 1.6,-46.4 2.6,-45.0 5.4,-43.2 C 10.0,-40.2 11.0,-34.8 11.6,-27.8 C 12.2,-20.6 9.0,-14.6 2.9,-12.8 Z";
-      bowlD = "M -1.8,-16.4 C -5.8,-17.8 -8.0,-21.8 -7.6,-27.2 C -7.2,-32.2 -6.4,-36.0 -3.4,-38.0 C -1.6,-39.2 -0.9,-40.2 0,-40.8 C 0.9,-40.2 1.6,-39.2 3.4,-38.0 C 6.4,-36.0 7.2,-32.2 7.6,-27.2 C 8.0,-21.8 5.8,-17.8 1.8,-16.4 Z";
-    } else if (school === "istanbul") {
-      headD = "M -2.5,-12.8 C -6.8,-15.0 -9.4,-20.6 -9.2,-28.4 C -9.0,-35.8 -6.2,-41.4 0,-45.6 C 6.2,-41.4 9.0,-35.8 9.2,-28.4 C 9.4,-20.6 6.8,-15.0 2.5,-12.8 Z";
-      bowlD = "M -1.5,-16.6 C -4.5,-18.2 -6.2,-22.2 -6.0,-27.6 C -5.8,-32.8 -3.9,-36.8 0,-39.6 C 3.9,-36.8 5.8,-32.8 6.0,-27.6 C 6.2,-22.2 4.5,-18.2 1.5,-16.6 Z";
-    }
+  // 2. Silhuetas mais esguias e nobres por escola (inspiradas em cravelhas reais de Oud)
+  let headD = "M -2.3,-16.8 C -6.8,-18.6 -10.4,-23.8 -10.2,-30.8 C -10.0,-37.0 -10.4,-42.2 -6.8,-46.4 C -4.4,-49.0 -1.8,-49.6 0,-52.0 C 1.8,-49.6 4.4,-49.0 6.8,-46.4 C 10.4,-42.2 10.0,-37.0 10.2,-30.8 C 10.4,-23.8 6.8,-18.6 2.3,-16.8 Z";
+  let bowlD = "M -1.5,-20.6 C -4.6,-21.8 -7.0,-25.6 -6.9,-31.0 C -6.8,-35.6 -7.0,-39.4 -4.6,-42.2 C -2.8,-44.0 -1.2,-44.4 0,-45.8 C 1.2,-44.4 2.8,-44.0 4.6,-42.2 C 7.0,-39.4 6.8,-35.6 6.9,-31.0 C 7.0,-25.6 4.6,-21.8 1.5,-20.6 Z";
+  let specArcD = "M -7.6,-26.0 C -9.0,-32.2 -8.4,-39.8 -3.8,-45.6";
+  let finialEyeY = -47.4;
 
-    const castG = document.createElementNS(SVG_NS, "g");
-    castG.setAttribute("transform", "translate(1.4, 2.0)");
-    castG.setAttribute("opacity", "0.38");
-    const shNeck = document.createElementNS(SVG_NS, "path");
-    shNeck.setAttribute("d", "M -3.4,1.2 C -2.8,-4.2 -1.7,-8.2 -2.3,-13.0 L 2.3,-13.0 C 1.7,-8.2 2.8,-4.2 3.4,1.2 Z");
-    shNeck.setAttribute("fill", "#040201");
-    castG.appendChild(shNeck);
-    const shHead = document.createElementNS(SVG_NS, "path");
-    shHead.setAttribute("d", headD);
-    shHead.setAttribute("fill", "#040201");
-    castG.appendChild(shHead);
-    geomG.appendChild(castG);
-
-    const neck = document.createElementNS(SVG_NS, "path");
-    neck.setAttribute("d", "M -3.4,1.8 C -2.8,-4.0 -1.6,-8.2 -2.3,-13.0 L 2.3,-13.0 C 1.6,-8.2 2.8,-4.0 3.4,1.8 Z");
-    neck.setAttribute("fill", "url(#pegSculptRadial)");
-    neck.setAttribute("stroke", "#0a0604");
-    neck.setAttribute("stroke-width", "0.75");
-    geomG.appendChild(neck);
-
-    const head = document.createElementNS(SVG_NS, "path");
-    head.setAttribute("d", headD);
-    head.setAttribute("fill", "url(#pegSculptRadial)");
-    head.setAttribute("stroke", "#120a06");
-    head.setAttribute("stroke-width", "1.1");
-    geomG.appendChild(head);
-
-    const bowl = document.createElementNS(SVG_NS, "path");
-    bowl.setAttribute("d", bowlD);
-    bowl.setAttribute("fill", "url(#pegBowlRecess)");
-    bowl.setAttribute("stroke", "rgba(255, 242, 214, 0.14)");
-    bowl.setAttribute("stroke-width", "0.6");
-    geomG.appendChild(bowl);
-
-    const rimLight = document.createElementNS(SVG_NS, "path");
-    rimLight.setAttribute("d", headD);
-    rimLight.setAttribute("fill", "none");
-    rimLight.setAttribute("stroke", "rgba(255, 245, 224, 0.24)");
-    rimLight.setAttribute("stroke-width", "0.7");
-    geomG.appendChild(rimLight);
-  } else {
-    const hitArea = document.createElementNS(SVG_NS, "rect");
-    hitArea.setAttribute("x", "-15");
-    hitArea.setAttribute("y", "-55");
-    hitArea.setAttribute("width", "30");
-    hitArea.setAttribute("height", "60");
-    hitArea.setAttribute("fill", "transparent");
-    geomG.appendChild(hitArea);
-
-    // 1. Bucha / soquete de madeira embutido na parede do Banjak
-    const bushing = document.createElementNS(SVG_NS, "path");
-    bushing.setAttribute("d", "M -5.2,4.2 L -4.6,-2.0 Q 0,-3.2 4.6,-2.0 L 5.2,4.2 Q 0,5.2 -5.2,4.2 Z");
-    bushing.setAttribute("fill", "url(#pegSculptRadial)");
-    bushing.setAttribute("stroke", "rgba(218, 178, 98, 0.46)");
-    bushing.setAttribute("stroke-width", "0.65");
-    geomG.appendChild(bushing);
-
-    // 2. Silhuetas das 3 escolas: peça única em madeira torneada com concavidade esculpida (sem quadro 2D)
-    let headD = "M -3.1,-15.8 C -9.2,-17.8 -13.4,-23.0 -12.8,-30.2 C -12.4,-35.6 -14.6,-40.4 -10.8,-45.2 C -7.6,-49.0 -3.5,-48.2 0,-51.2 C 3.5,-48.2 7.6,-49.0 10.8,-45.2 C 14.6,-40.4 12.4,-35.6 12.8,-30.2 C 13.4,-23.0 9.2,-17.8 3.1,-15.8 Z";
-    let bowlD = "M -2.0,-19.8 C -6.2,-21.2 -9.0,-25.0 -8.6,-30.4 C -8.2,-34.4 -9.8,-37.8 -7.2,-40.8 C -5.0,-43.2 -2.2,-43.0 0,-44.8 C 2.2,-43.0 5.0,-43.2 7.2,-40.8 C 9.8,-37.8 8.2,-34.4 8.6,-30.4 C 9.0,-25.0 6.2,-21.2 2.0,-19.8 Z";
-
-    if (school === "cairo") {
-      headD = "M -3.3,-15.8 C -10.8,-17.6 -14.6,-24.2 -14.0,-32.2 C -13.4,-40.0 -11.8,-45.6 -6.4,-48.6 C -3.2,-50.4 -1.8,-52.0 0,-53.0 C 1.8,-52.0 3.2,-50.4 6.4,-48.6 C 11.8,-45.6 13.4,-40.0 14.0,-32.2 C 14.6,-24.2 10.8,-17.6 3.3,-15.8 Z";
-      bowlD = "M -2.1,-19.8 C -7.2,-21.0 -9.8,-25.6 -9.4,-31.8 C -8.8,-37.4 -7.8,-41.4 -4.2,-43.6 C -2.0,-44.8 -1.0,-45.8 0,-46.5 C 1.0,-45.8 2.0,-44.8 4.2,-43.6 C 7.8,-41.4 8.8,-37.4 9.4,-31.8 C 9.8,-25.6 7.2,-21.0 2.1,-19.8 Z";
-    } else if (school === "istanbul") {
-      headD = "M -2.8,-15.8 C -8.2,-18.4 -11.4,-24.4 -11.2,-32.8 C -11.0,-41.0 -7.4,-47.2 0,-51.4 C 7.4,-47.2 11.0,-41.0 11.2,-32.8 C 11.4,-24.4 8.2,-18.4 2.8,-15.8 Z";
-      bowlD = "M -1.8,-20.0 C -5.4,-21.8 -7.5,-26.2 -7.3,-32.4 C -7.1,-38.2 -4.8,-42.6 0,-45.4 C 4.8,-42.6 7.1,-38.2 7.3,-32.4 C 7.5,-26.2 5.4,-21.8 1.8,-20.0 Z";
-    }
-
-    // Sombra suave sob a peça (integração ao fundo)
-    const castG = document.createElementNS(SVG_NS, "g");
-    castG.setAttribute("transform", "translate(1.5, 2.2)");
-    castG.setAttribute("opacity", "0.34");
-    const shNeck = document.createElementNS(SVG_NS, "path");
-    shNeck.setAttribute("d", "M -3.8,1.8 C -3.0,-4.6 -1.8,-9.8 -2.5,-16.0 L 2.5,-16.0 C 1.8,-9.8 3.0,-4.6 3.8,1.8 Z");
-    shNeck.setAttribute("fill", "#040201");
-    castG.appendChild(shNeck);
-    const shHead = document.createElementNS(SVG_NS, "path");
-    shHead.setAttribute("d", headD);
-    shHead.setAttribute("fill", "#040201");
-    castG.appendChild(shHead);
-    geomG.appendChild(castG);
-
-    // Colo cilíndrico torneado com anéis discretos de latão
-    const neck = document.createElementNS(SVG_NS, "path");
-    neck.setAttribute("d", "M -3.8,2.2 C -3.0,-4.4 -1.8,-9.6 -2.5,-16.0 L 2.5,-16.0 C 1.8,-9.6 3.0,-4.4 3.8,2.2 Z");
-    neck.setAttribute("fill", "url(#pegSculptRadial)");
-    neck.setAttribute("stroke", "#0a0604");
-    neck.setAttribute("stroke-width", "0.75");
-    geomG.appendChild(neck);
-
-    const collarRing = document.createElementNS(SVG_NS, "ellipse");
-    collarRing.setAttribute("cx", "0");
-    collarRing.setAttribute("cy", "-1.6");
-    collarRing.setAttribute("rx", "4.7");
-    collarRing.setAttribute("ry", "1.35");
-    collarRing.setAttribute("fill", "url(#goldBezelGrad)");
-    collarRing.setAttribute("opacity", "0.85");
-    geomG.appendChild(collarRing);
-
-    const waistCollar = document.createElementNS(SVG_NS, "ellipse");
-    waistCollar.setAttribute("cx", "0");
-    waistCollar.setAttribute("cy", "-15.4");
-    waistCollar.setAttribute("rx", school === "cairo" ? "4.6" : "4.0");
-    waistCollar.setAttribute("ry", "1.35");
-    waistCollar.setAttribute("fill", "url(#goldBezelGrad)");
-    waistCollar.setAttribute("opacity", "0.85");
-    geomG.appendChild(waistCollar);
-
-    // Corpo esculpido da paleta em madeira com volume 3D
-    const head = document.createElementNS(SVG_NS, "path");
-    head.setAttribute("d", headD);
-    head.setAttribute("fill", "url(#pegSculptRadial)");
-    head.setAttribute("stroke", "#120a06");
-    head.setAttribute("stroke-width", "1.15");
-    geomG.appendChild(head);
-
-    // Concavidade suave esculpida no centro da paleta (sem borda dura de "escudo")
-    const bowl = document.createElementNS(SVG_NS, "path");
-    bowl.setAttribute("d", bowlD);
-    bowl.setAttribute("fill", "url(#pegBowlRecess)");
-    bowl.setAttribute("pointer-events", "none");
-    geomG.appendChild(bowl);
-
-    // Chanfro de luz natural na borda da madeira
-    const rimLight = document.createElementNS(SVG_NS, "path");
-    rimLight.setAttribute("d", headD);
-    rimLight.setAttribute("fill", "none");
-    rimLight.setAttribute("stroke", "rgba(255, 245, 224, 0.25)");
-    rimLight.setAttribute("stroke-width", "0.75");
-    geomG.appendChild(rimLight);
+  if (school === "cairo") {
+    headD = "M -2.5,-16.8 C -8.2,-18.4 -11.4,-24.2 -11.2,-31.6 C -11.0,-38.8 -9.4,-44.8 -4.8,-48.0 C -2.4,-49.6 -1.2,-51.0 0,-52.6 C 1.2,-51.0 2.4,-49.6 4.8,-48.0 C 9.4,-44.8 11.0,-38.8 11.2,-31.6 C 11.4,-24.2 8.2,-18.4 2.5,-16.8 Z";
+    bowlD = "M -1.6,-20.6 C -5.4,-21.8 -7.6,-26.0 -7.5,-31.6 C -7.4,-36.8 -6.2,-40.8 -3.0,-43.2 C -1.5,-44.2 -0.8,-45.0 0,-46.0 C 0.8,-45.0 1.5,-44.2 3.0,-43.2 C 6.2,-40.8 7.4,-36.8 7.5,-31.6 C 7.6,-26.0 5.4,-21.8 1.6,-20.6 Z";
+    specArcD = "M -8.6,-26.5 C -9.8,-33.2 -8.8,-41.0 -4.2,-46.4";
+    finialEyeY = -48.0;
+  } else if (school === "istanbul") {
+    headD = "M -2.1,-16.8 C -6.0,-19.2 -8.8,-25.2 -8.6,-33.0 C -8.4,-40.6 -5.4,-46.8 0,-52.0 C 5.4,-46.8 8.4,-40.6 8.6,-33.0 C 8.8,-25.2 6.0,-19.2 2.1,-16.8 Z";
+    bowlD = "M -1.3,-20.8 C -4.0,-22.4 -5.9,-26.8 -5.8,-32.6 C -5.6,-38.0 -3.6,-42.2 0,-45.4 C 3.6,-42.2 5.6,-38.0 5.8,-32.6 C 5.9,-26.8 4.0,-22.4 1.3,-20.8 Z";
+    specArcD = "M -6.4,-27.0 C -7.4,-34.0 -6.4,-41.4 -2.2,-47.2";
+    finialEyeY = -47.2;
   }
 
+  const neckD = "M -3.1,1.6 C -2.4,-4.4 -1.3,-10.0 -1.9,-17.0 L 1.9,-17.0 C 1.3,-10.0 2.4,-4.4 3.1,1.6 Z";
+
+  const castG = document.createElementNS(SVG_NS, "g");
+  castG.setAttribute("transform", "translate(1.3, 2.0)");
+  castG.setAttribute("opacity", "0.34");
+  const shNeck = document.createElementNS(SVG_NS, "path");
+  shNeck.setAttribute("d", neckD);
+  shNeck.setAttribute("fill", "#040201");
+  castG.appendChild(shNeck);
+  const shHead = document.createElementNS(SVG_NS, "path");
+  shHead.setAttribute("d", headD);
+  shHead.setAttribute("fill", "#040201");
+  castG.appendChild(shHead);
+  shapeG.appendChild(castG);
+
+  const neck = document.createElementNS(SVG_NS, "path");
+  neck.setAttribute("d", neckD);
+  neck.setAttribute("fill", "url(#pegWoodTurned)");
+  neck.setAttribute("stroke", "#0a0604");
+  neck.setAttribute("stroke-width", "0.7");
+  shapeG.appendChild(neck);
+
+  const collarRing = document.createElementNS(SVG_NS, "ellipse");
+  collarRing.setAttribute("cx", "0");
+  collarRing.setAttribute("cy", "-1.8");
+  collarRing.setAttribute("rx", "4.0");
+  collarRing.setAttribute("ry", "1.15");
+  collarRing.setAttribute("fill", pegStyle.collar);
+  collarRing.setAttribute("opacity", "0.88");
+  shapeG.appendChild(collarRing);
+
+  const midBead = document.createElementNS(SVG_NS, "ellipse");
+  midBead.setAttribute("cx", "0");
+  midBead.setAttribute("cy", "-9.0");
+  midBead.setAttribute("rx", "2.5");
+  midBead.setAttribute("ry", "1.0");
+  midBead.setAttribute("fill", "url(#pegSculptRadial)");
+  midBead.setAttribute("stroke", "rgba(255, 244, 222, 0.24)");
+  midBead.setAttribute("stroke-width", "0.48");
+  shapeG.appendChild(midBead);
+
+  const waistCollar = document.createElementNS(SVG_NS, "ellipse");
+  waistCollar.setAttribute("cx", "0");
+  waistCollar.setAttribute("cy", "-16.3");
+  waistCollar.setAttribute("rx", school === "cairo" ? "3.8" : "3.2");
+  waistCollar.setAttribute("ry", "1.15");
+  waistCollar.setAttribute("fill", pegStyle.collar);
+  waistCollar.setAttribute("opacity", "0.90");
+  shapeG.appendChild(waistCollar);
+
+  const head = document.createElementNS(SVG_NS, "path");
+  head.setAttribute("d", headD);
+  head.setAttribute("fill", "url(#pegSculptRadial)");
+  head.setAttribute("stroke", "#120a06");
+  head.setAttribute("stroke-width", "1.0");
+  shapeG.appendChild(head);
+
+  const bowl = document.createElementNS(SVG_NS, "path");
+  bowl.setAttribute("d", bowlD);
+  bowl.setAttribute("fill", "url(#pegBowlRecess)");
+  bowl.setAttribute("stroke", "rgba(255, 244, 220, 0.14)");
+  bowl.setAttribute("stroke-width", "0.52");
+  bowl.setAttribute("pointer-events", "none");
+  shapeG.appendChild(bowl);
+
+  const specArc = document.createElementNS(SVG_NS, "path");
+  specArc.setAttribute("d", specArcD);
+  specArc.setAttribute("fill", "none");
+  specArc.setAttribute("stroke", "rgba(255, 248, 232, 0.34)");
+  specArc.setAttribute("stroke-width", "0.95");
+  specArc.setAttribute("stroke-linecap", "round");
+  specArc.setAttribute("pointer-events", "none");
+  shapeG.appendChild(specArc);
+
+  const rimLight = document.createElementNS(SVG_NS, "path");
+  rimLight.setAttribute("d", headD);
+  rimLight.setAttribute("fill", "none");
+  rimLight.setAttribute("stroke", "rgba(255, 245, 224, 0.22)");
+  rimLight.setAttribute("stroke-width", "0.62");
+  rimLight.setAttribute("pointer-events", "none");
+  shapeG.appendChild(rimLight);
+
+  const eyeRing = document.createElementNS(SVG_NS, "circle");
+  eyeRing.setAttribute("cx", "0");
+  eyeRing.setAttribute("cy", String(finialEyeY.toFixed(1)));
+  eyeRing.setAttribute("r", "1.45");
+  eyeRing.setAttribute("fill", pegStyle.eye);
+  eyeRing.setAttribute("stroke", pegStyle.collar);
+  eyeRing.setAttribute("stroke-width", "0.42");
+  eyeRing.setAttribute("opacity", "0.92");
+  eyeRing.setAttribute("pointer-events", "none");
+  shapeG.appendChild(eyeRing);
+
+  geomG.appendChild(shapeG);
   rootG.appendChild(geomG);
 
-  // Gravação tipográfica integrada à própria madeira da cravelha
+  // Gravação tipográfica integrada à concavidade da madeira (sempre horizontal e nítida)
   const { ord: rawOrd, note } = parseCourseLabel(courseObj.label);
   const ord = courseObj?.course ? t(lang, `courseOrd${courseObj.course}`) : rawOrd;
   const labelG = document.createElementNS(SVG_NS, "g");
   labelG.setAttribute("pointer-events", "none");
 
   if (isHorizontalPeg) {
-    const tx = headX + (side === "LEFT" ? 2.2 : -2.2);
-    const ty = headY + 3.0;
+    const tx = headX + (side === "LEFT" ? 2.0 : -2.0);
+    const ty = headY + 2.9;
 
     const textEl = document.createElementNS(SVG_NS, "text");
-    textEl.setAttribute("x", String(tx));
-    textEl.setAttribute("y", String(ty));
+    textEl.setAttribute("x", String(tx.toFixed(1)));
+    textEl.setAttribute("y", String(ty.toFixed(1)));
     textEl.setAttribute("text-anchor", "middle");
     textEl.setAttribute("font-weight", "700");
 
     if (ord) {
       const tOrd = document.createElementNS(SVG_NS, "tspan");
       tOrd.setAttribute("fill", pegStyle.collar);
-      tOrd.setAttribute("font-size", "6.8");
-      tOrd.setAttribute("opacity", "0.86");
+      tOrd.setAttribute("font-size", "6.4");
+      tOrd.setAttribute("opacity", "0.90");
       tOrd.textContent = `${ord} `;
       textEl.appendChild(tOrd);
     }
 
     const tNote = document.createElementNS(SVG_NS, "tspan");
-    tNote.setAttribute("fill", "#f6ede0");
-    tNote.setAttribute("font-size", "9.6");
+    tNote.setAttribute("fill", "#f8f0e4");
+    tNote.setAttribute("font-size", "9.2");
     tNote.textContent = note;
     textEl.appendChild(tNote);
 
@@ -754,23 +922,23 @@ export function appendSculptedPeg(parent, opts) {
 
     if (ord) {
       const ordText = document.createElementNS(SVG_NS, "text");
-      ordText.setAttribute("x", String(headX));
-      ordText.setAttribute("y", String(headY - 3.6 + yShift));
+      ordText.setAttribute("x", String(headX.toFixed(1)));
+      ordText.setAttribute("y", String((headY - 3.5 + yShift).toFixed(1)));
       ordText.setAttribute("text-anchor", "middle");
       ordText.setAttribute("fill", pegStyle.collar);
-      ordText.setAttribute("font-size", "7.0");
+      ordText.setAttribute("font-size", "6.7");
       ordText.setAttribute("font-weight", "700");
-      ordText.setAttribute("opacity", "0.86");
+      ordText.setAttribute("opacity", "0.90");
       ordText.textContent = ord;
       labelG.appendChild(ordText);
     }
 
     const noteText = document.createElementNS(SVG_NS, "text");
-    noteText.setAttribute("x", String(headX));
-    noteText.setAttribute("y", String(headY + 6.8 + yShift));
+    noteText.setAttribute("x", String(headX.toFixed(1)));
+    noteText.setAttribute("y", String((headY + 6.4 + yShift).toFixed(1)));
     noteText.setAttribute("text-anchor", "middle");
-    noteText.setAttribute("fill", "#f6ede0");
-    noteText.setAttribute("font-size", "10.6");
+    noteText.setAttribute("fill", "#f8f0e4");
+    noteText.setAttribute("font-size", "10.0");
     noteText.setAttribute("font-weight", "700");
     noteText.textContent = note;
     labelG.appendChild(noteText);
@@ -793,7 +961,7 @@ export function appendSculptedPeg(parent, opts) {
  * @param {number} cx
  * @param {number} cy
  * @param {string} label
- * @param {{ width: number, height: number, fontSize: number, isLight: boolean, courseObj: any, isEn: boolean, onClick: () => void }} opts
+ * @param {{ width: number, height: number, fontSize: number, isLight: boolean, courseObj: any, isEn: boolean, lang?: string, onClick: () => void }} opts
  */
 export function appendCourseCartouche(parent, cx, cy, label, opts) {
   const { width, height, fontSize, isLight, courseObj, isEn, lang: optLang, onClick } = opts;
@@ -845,7 +1013,147 @@ export function appendCourseCartouche(parent, cx, cy, label, opts) {
 }
 
 /**
- * Desenha o enrolamento helicoidal metálico da corda ao redor do pino dentro da câmara do Banjak.
+ * Desenha o fuso cônico de madeira torneada atravessando a câmara afunilada do Banjak,
+ * integrado coaxialmente à cravelha de um lado e ancorado na bochecha oposta com ponteira de Sadaf.
+ *
+ * @param {SVGElement} parent
+ * @param {{
+ *   isVert: boolean,
+ *   axisCoord: number,
+ *   cheekStart: number,
+ *   cheekEnd: number,
+ *   wallInset?: number,
+ *   pegSide: "TOP"|"BOTTOM"|"LEFT"|"RIGHT",
+ *   pegStyle: any,
+ *   courseNum?: number
+ * }} opts
+ */
+export function appendIntegratedPegShaft(parent, opts) {
+  const { isVert, axisCoord, cheekStart, cheekEnd, wallInset = 9.8, pegSide, pegStyle, courseNum } = opts;
+
+  const pegIsAtStart = pegSide === "LEFT" || pegSide === "TOP";
+  const innerStart = cheekStart + wallInset;
+  const innerEnd = cheekEnd - wallInset;
+
+  const p0 = pegIsAtStart ? innerStart : innerEnd;
+  const p1 = pegIsAtStart ? innerEnd : innerStart;
+  const dirStep = p1 > p0 ? 1 : -1;
+
+  const rThick = isVert ? 2.75 : 3.1;
+  const rThin = isVert ? 1.7 : 1.9;
+
+  const g = document.createElementNS(SVG_NS, "g");
+  g.setAttribute("class", "peg-spindle");
+  if (courseNum) g.setAttribute("data-course", String(courseNum));
+  g.setAttribute("pointer-events", "none");
+
+  const buildTaperPath = (a0, a1, r0, r1, dx = 0, dy = 0) => {
+    if (isVert) {
+      return `M ${(a0 + dx).toFixed(1)},${(axisCoord - r0 + dy).toFixed(1)} L ${(a1 + dx).toFixed(1)},${(axisCoord - r1 + dy).toFixed(1)} L ${(a1 + dx).toFixed(1)},${(axisCoord + r1 + dy).toFixed(1)} L ${(a0 + dx).toFixed(1)},${(axisCoord + r0 + dy).toFixed(1)} Z`;
+    }
+    return `M ${(axisCoord - r0 + dx).toFixed(1)},${(a0 + dy).toFixed(1)} L ${(axisCoord - r1 + dx).toFixed(1)},${(a1 + dy).toFixed(1)} L ${(axisCoord + r1 + dx).toFixed(1)},${(a1 + dy).toFixed(1)} L ${(axisCoord + r0 + dx).toFixed(1)},${(a0 + dy).toFixed(1)} Z`;
+  };
+
+  // 1. Sombra macia projetada no fundo rebaixado da câmara
+  const castShadow = document.createElementNS(SVG_NS, "path");
+  castShadow.setAttribute("d", buildTaperPath(p0, p1, rThick + 0.6, rThin + 0.5, isVert ? 0 : 2.3, isVert ? 2.4 : 0));
+  castShadow.setAttribute("fill", "#040201");
+  castShadow.setAttribute("opacity", "0.52");
+  g.appendChild(castShadow);
+
+  // 2. Orifícios internos na parede de madeira do Banjak
+  [
+    { pos: p0 - dirStep * 0.4, r: rThick + 1.0 },
+    { pos: p1 + dirStep * 0.4, r: rThin + 0.9 }
+  ].forEach(({ pos, r }) => {
+    const bore = document.createElementNS(SVG_NS, "ellipse");
+    if (isVert) {
+      bore.setAttribute("cx", String(pos.toFixed(1)));
+      bore.setAttribute("cy", String(axisCoord.toFixed(1)));
+      bore.setAttribute("rx", "1.5");
+      bore.setAttribute("ry", String(r.toFixed(1)));
+    } else {
+      bore.setAttribute("cx", String(axisCoord.toFixed(1)));
+      bore.setAttribute("cy", String(pos.toFixed(1)));
+      bore.setAttribute("rx", String(r.toFixed(1)));
+      bore.setAttribute("ry", "1.5");
+    }
+    bore.setAttribute("fill", "#050302");
+    bore.setAttribute("opacity", "0.86");
+    g.appendChild(bore);
+  });
+
+  // 3. Corpo cônico do fuso torneado em madeira 3D
+  const shaftBody = document.createElementNS(SVG_NS, "path");
+  shaftBody.setAttribute("d", buildTaperPath(p0 - dirStep * 0.5, p1 + dirStep * 0.5, rThick, rThin));
+  shaftBody.setAttribute("fill", "url(#pegShaftWoodGrad)");
+  shaftBody.setAttribute("stroke", "#0a0604");
+  shaftBody.setAttribute("stroke-width", "0.62");
+  g.appendChild(shaftBody);
+
+  // 4. Reflexo especular acompanhando a conicidade
+  const sheen = document.createElementNS(SVG_NS, "line");
+  if (isVert) {
+    sheen.setAttribute("x1", String((p0 + dirStep * 1.5).toFixed(1)));
+    sheen.setAttribute("y1", String((axisCoord - rThick * 0.42).toFixed(1)));
+    sheen.setAttribute("x2", String((p1 - dirStep * 1.5).toFixed(1)));
+    sheen.setAttribute("y2", String((axisCoord - rThin * 0.42).toFixed(1)));
+  } else {
+    sheen.setAttribute("x1", String((axisCoord - rThick * 0.42).toFixed(1)));
+    sheen.setAttribute("y1", String((p0 + dirStep * 1.5).toFixed(1)));
+    sheen.setAttribute("x2", String((axisCoord - rThin * 0.42).toFixed(1)));
+    sheen.setAttribute("y2", String((p1 - dirStep * 1.5).toFixed(1)));
+  }
+  sheen.setAttribute("stroke", "rgba(255, 245, 224, 0.34)");
+  sheen.setAttribute("stroke-width", "0.82");
+  sheen.setAttribute("stroke-linecap", "round");
+  g.appendChild(sheen);
+
+  // 5. Virola interna na entrada do fuso (continuidade visual com a cravelha)
+  const innerFerrulePos = p0 + dirStep * 2.0;
+  const ferrule = document.createElementNS(SVG_NS, "ellipse");
+  if (isVert) {
+    ferrule.setAttribute("cx", String(innerFerrulePos.toFixed(1)));
+    ferrule.setAttribute("cy", String(axisCoord.toFixed(1)));
+    ferrule.setAttribute("rx", "1.1");
+    ferrule.setAttribute("ry", String((rThick + 0.42).toFixed(1)));
+  } else {
+    ferrule.setAttribute("cx", String(axisCoord.toFixed(1)));
+    ferrule.setAttribute("cy", String(innerFerrulePos.toFixed(1)));
+    ferrule.setAttribute("rx", String((rThick + 0.42).toFixed(1)));
+    ferrule.setAttribute("ry", "1.1");
+  }
+  ferrule.setAttribute("fill", pegStyle.collar);
+  ferrule.setAttribute("opacity", "0.74");
+  g.appendChild(ferrule);
+
+  // 6. Ponteira torneada aflorando na bochecha externa oposta
+  const oppInset = Math.min(4.8, wallInset * 0.45);
+  const oppOuterCoord = pegIsAtStart ? (cheekEnd - oppInset) : (cheekStart + oppInset);
+  const oppSocket = document.createElementNS(SVG_NS, "circle");
+  oppSocket.setAttribute("cx", String((isVert ? oppOuterCoord : axisCoord).toFixed(1)));
+  oppSocket.setAttribute("cy", String((isVert ? axisCoord : oppOuterCoord).toFixed(1)));
+  oppSocket.setAttribute("r", isVert ? "2.45" : "2.65");
+  oppSocket.setAttribute("fill", "url(#pegSculptRadial)");
+  oppSocket.setAttribute("stroke", pegStyle.collar);
+  oppSocket.setAttribute("stroke-opacity", "0.68");
+  oppSocket.setAttribute("stroke-width", "0.62");
+  g.appendChild(oppSocket);
+
+  const oppEye = document.createElementNS(SVG_NS, "circle");
+  oppEye.setAttribute("cx", String((isVert ? oppOuterCoord : axisCoord).toFixed(1)));
+  oppEye.setAttribute("cy", String((isVert ? axisCoord : oppOuterCoord).toFixed(1)));
+  oppEye.setAttribute("r", isVert ? "0.98" : "1.08");
+  oppEye.setAttribute("fill", pegStyle.eye);
+  oppEye.setAttribute("opacity", "0.90");
+  g.appendChild(oppEye);
+
+  parent.appendChild(g);
+}
+
+/**
+ * Desenha o enrolamento helicoidal orgânico da corda abraçando o fuso cônico
+ * dentro da câmara do Banjak.
  * @param {SVGElement} parent
  * @param {number} cx
  * @param {number} cy
@@ -853,47 +1161,65 @@ export function appendCourseCartouche(parent, cx, cy, label, opts) {
  * @param {boolean} isWoundBass
  */
 export function appendPegStringCoil(parent, cx, cy, isVert, isWoundBass) {
-  const coilColor = isWoundBass ? "#d69842" : "#dbe4f0";
-  const coilShadow = isWoundBass ? "#5c340b" : "#475569";
+  const coilHi = isWoundBass ? "#f2c374" : "#f4f8fc";
+  const coilMain = isWoundBass ? "#cd8d38" : "#c5d3e3";
+  const coilDark = isWoundBass ? "#4c2808" : "#3a495c";
 
   const g = document.createElementNS(SVG_NS, "g");
+  g.setAttribute("class", "peg-string-coil");
   g.setAttribute("pointer-events", "none");
 
-  const sleeve = document.createElementNS(SVG_NS, "rect");
-  if (isVert) {
-    sleeve.setAttribute("x", String(cx - 5.2));
-    sleeve.setAttribute("y", String(cy - 2.6));
-    sleeve.setAttribute("width", "10.4");
-    sleeve.setAttribute("height", "5.2");
-  } else {
-    sleeve.setAttribute("x", String(cx - 2.6));
-    sleeve.setAttribute("y", String(cy - 5.2));
-    sleeve.setAttribute("width", "5.2");
-    sleeve.setAttribute("height", "10.4");
-  }
-  sleeve.setAttribute("rx", "1.5");
-  sleeve.setAttribute("fill", coilShadow);
-  sleeve.setAttribute("stroke", coilColor);
-  sleeve.setAttribute("stroke-width", "0.85");
-  g.appendChild(sleeve);
+  const bed = document.createElementNS(SVG_NS, "ellipse");
+  bed.setAttribute("cx", String((cx + (isVert ? 0.4 : 0.7)).toFixed(1)));
+  bed.setAttribute("cy", String((cy + (isVert ? 0.7 : 0.4)).toFixed(1)));
+  bed.setAttribute("rx", isVert ? "6.0" : "3.4");
+  bed.setAttribute("ry", isVert ? "3.4" : "6.0");
+  bed.setAttribute("fill", "#050302");
+  bed.setAttribute("opacity", "0.52");
+  g.appendChild(bed);
 
-  [-2.6, 0, 2.6].forEach((offset) => {
-    const ridge = document.createElementNS(SVG_NS, "line");
+  const offsets = [-4.0, -2.0, 0, 2.0, 4.0];
+  const rCross = isVert ? 2.8 : 3.2;
+  offsets.forEach((off, idx) => {
+    const halfSpan = rCross + (idx === 2 ? 0.22 : 0);
+    const groove = document.createElementNS(SVG_NS, "path");
+    const wire = document.createElementNS(SVG_NS, "path");
+    const glint = document.createElementNS(SVG_NS, "circle");
+
     if (isVert) {
-      ridge.setAttribute("x1", String(cx + offset));
-      ridge.setAttribute("y1", String(cy - 2.4));
-      ridge.setAttribute("x2", String(cx + offset));
-      ridge.setAttribute("y2", String(cy + 2.4));
+      const x0 = cx + off - 0.6;
+      const x1 = cx + off + 0.6;
+      const d = `M ${x0.toFixed(1)},${(cy - halfSpan).toFixed(1)} Q ${(cx + off + 1.1).toFixed(1)},${cy.toFixed(1)} ${x1.toFixed(1)},${(cy + halfSpan).toFixed(1)}`;
+      groove.setAttribute("d", d);
+      wire.setAttribute("d", d);
+      glint.setAttribute("cx", String((cx + off + 0.2).toFixed(1)));
+      glint.setAttribute("cy", String((cy - halfSpan * 0.42).toFixed(1)));
     } else {
-      ridge.setAttribute("x1", String(cx - 2.4));
-      ridge.setAttribute("y1", String(cy + offset));
-      ridge.setAttribute("x2", String(cx + 2.4));
-      ridge.setAttribute("y2", String(cy + offset));
+      const y0 = cy + off - 0.6;
+      const y1 = cy + off + 0.6;
+      const d = `M ${(cx - halfSpan).toFixed(1)},${y0.toFixed(1)} Q ${cx.toFixed(1)},${(cy + off + 1.1).toFixed(1)} ${(cx + halfSpan).toFixed(1)},${y1.toFixed(1)}`;
+      groove.setAttribute("d", d);
+      wire.setAttribute("d", d);
+      glint.setAttribute("cx", String((cx - halfSpan * 0.42).toFixed(1)));
+      glint.setAttribute("cy", String((cy + off + 0.2).toFixed(1)));
     }
-    ridge.setAttribute("stroke", coilColor);
-    ridge.setAttribute("stroke-width", "1.1");
-    ridge.setAttribute("stroke-linecap", "round");
-    g.appendChild(ridge);
+
+    groove.setAttribute("fill", "none");
+    groove.setAttribute("stroke", coilDark);
+    groove.setAttribute("stroke-width", isWoundBass ? "2.4" : "2.0");
+    groove.setAttribute("stroke-linecap", "round");
+    g.appendChild(groove);
+
+    wire.setAttribute("fill", "none");
+    wire.setAttribute("stroke", coilMain);
+    wire.setAttribute("stroke-width", isWoundBass ? "1.4" : "1.1");
+    wire.setAttribute("stroke-linecap", "round");
+    g.appendChild(wire);
+
+    glint.setAttribute("r", isWoundBass ? "0.6" : "0.5");
+    glint.setAttribute("fill", coilHi);
+    glint.setAttribute("opacity", "0.88");
+    g.appendChild(glint);
   });
 
   parent.appendChild(g);
