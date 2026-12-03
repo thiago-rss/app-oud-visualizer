@@ -1,3 +1,4 @@
+import { studyT } from "./i18nStudyLocales.js";
 // @ts-check
 import { PITCH_CLASSES_24 } from "./database.js";
 import { getActiveStructure, computePositionRegionSequence } from "./modalEngine.js";
@@ -158,7 +159,7 @@ export function getAvailableEtudeKinds(lesson) {
  * @returns {TechnicalEtudeSpec}
  */
 export function generateTechnicalEtude(state, lesson, kind) {
-  const isEn = state?.lang !== "pt";
+  const lang = state?.lang || "pt";
   const activeStruct = getActiveStructure(state);
   const pool = buildPoolNotes(state, activeStruct);
   const effRootQ = ((activeStruct.effectiveRootQ % 24) + 24) % 24;
@@ -167,7 +168,7 @@ export function generateTechnicalEtude(state, lesson, kind) {
   if (!pool.length) {
     return {
       kind,
-      title: isEn ? "Technical Etude" : "Estudo Técnico",
+      title: studyT(lang, "etDefaultTitle"),
       subtitle: "",
       focusTip: "",
       steps: []
@@ -195,13 +196,9 @@ export function generateTechnicalEtude(state, lesson, kind) {
 
     return {
       kind,
-      title: isEn ? "Broken Thirds (Interval Zigzag)" : "Terças Quebradas (Ziguezague)",
-      subtitle: isEn
-        ? "Alternates leaps and steps inside the active mode to build left-hand independence and clean string crossings."
-        : "Alterna saltos e graus conjuntos dentro do modo ativo para desenvolver independência dos dedos e troca limpa entre cordas.",
-      focusTip: isEn
-        ? "Keep ↓ on the lower/anchor pitch and ↑ on the answering note without lifting unused fingers early."
-        : "Mantenha ↓ no apoio/grave e ↑ na resposta sem levantar os dedos anteriores antes da hora.",
+      title: studyT(lang, "etBrokenTitle"),
+      subtitle: studyT(lang, "etBrokenSub"),
+      focusTip: studyT(lang, "etBrokenTip"),
       steps
     };
   }
@@ -221,13 +218,9 @@ export function generateTechnicalEtude(state, lesson, kind) {
 
     return {
       kind,
-      title: isEn ? "3-Note Grouping Cells" : "Grupos de 3 Notas",
-      subtitle: isEn
-        ? "Shifts 3-note cells step-by-step so phrases do not collapse into monotonous scale runs."
-        : "Desloca células de 3 notas grau a grau para quebrar o automatismo de subir e descer escalas por inteiro.",
-      focusTip: isEn
-        ? "Accent the first note of each 3-note cell slightly with ↓ Risha while keeping the 2nd and 3rd notes even."
-        : "Acentue de leve a 1ª nota de cada grupo de 3 com Risha ↓ e mantenha as duas seguintes equilibradas.",
+      title: studyT(lang, "etGroupsTitle"),
+      subtitle: studyT(lang, "etGroupsSub"),
+      focusTip: studyT(lang, "etGroupsTip"),
       steps
     };
   }
@@ -253,13 +246,9 @@ export function generateTechnicalEtude(state, lesson, kind) {
 
     return {
       kind,
-      title: isEn ? "Pedal & Risha Alternation (↓ / ↑)" : "Pedal de Tônica & Risha Alternada (↓ / ↑)",
-      subtitle: isEn
-        ? "Pairs moving pitches with the tonic pedal using strict ↓ (down) and ↑ (up) Risha strokes."
-        : "Intercala notas móveis com o pedal da tônica usando palhetada rigorosamente alternada ↓ (descendente) e ↑ (ascendente).",
-      focusTip: isEn
-        ? "Keep the tonic pedal softer than the moving melody notes so two distinct layers stay audible."
-        : "Mantenha o pedal em volume mais contido que a melodia para que as duas camadas soem nítidas.",
+      title: studyT(lang, "etPedalTitle"),
+      subtitle: studyT(lang, "etPedalSub"),
+      focusTip: studyT(lang, "etPedalTip"),
       steps
     };
   }
@@ -282,13 +271,9 @@ export function generateTechnicalEtude(state, lesson, kind) {
 
   return {
     kind: "MICRO_FOCUS",
-    title: isEn ? "Microtonal & Quarter-Tone Drill" : "Foco Microtonal & Quartos de Tom",
-    subtitle: isEn
-      ? "Isolates neutral and inflection degrees against the tonic so your ear locks pitch center before adding speed."
-      : "Isola graus neutros e inflexões contra a tônica para treinar o centro de afinação antes de ganhar velocidade.",
-    focusTip: isEn
-      ? "Listen closely to the second pluck of each target pitch: settle still without sliding past the center."
-      : "Ouça com atenção o segundo toque em cada nota-alvo: estabilize sem ultrapassar o centro microtonal.",
+    title: studyT(lang, "etMicroTitle"),
+    subtitle: studyT(lang, "etMicroSub"),
+    focusTip: studyT(lang, "etMicroTip"),
     steps
   };
 }

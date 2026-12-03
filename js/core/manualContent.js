@@ -1,3 +1,4 @@
+import { getLocalizedManualChapter, manualT } from "./i18nManualLocales.js";
 // @ts-check
 /**
  * manualContent.js — Manual Completo Bilíngue (PT/EN) do App Oud Visualizer (v5.0.0)
@@ -337,70 +338,42 @@ function normSearch(s) {
  */
 export function searchManualChapters(lang, query) {
   const q = normSearch(query);
-  if (!q) return MANUAL_CHAPTERS.slice();
-  const en = lang !== "pt";
+  if (!q) return MANUAL_CHAPTERS;
   return MANUAL_CHAPTERS.filter((ch) => {
-    const bag = [
+    const loc = getLocalizedManualChapter(lang, ch);
+    const hayParts = [
+      ch.keywords,
       ch.titlePt,
       ch.titleEn,
-      ch.summaryPt,
-      ch.summaryEn,
-      ch.keywords,
-      ...ch.sections.flatMap((s) => [
-        en ? s.headingEn : s.headingPt,
-        ...(en ? s.paragraphsEn : s.paragraphsPt),
-        ...(en ? (s.bulletsEn || []) : (s.bulletsPt || []))
-      ])
-    ].join(" ");
-    return normSearch(bag).includes(q);
+      loc.title,
+      loc.summary,
+      ...(loc.sections || []).flatMap((s) => [s.heading, ...(s.paragraphs || []), ...(s.bullets || [])])
+    ];
+    return normSearch(hayParts.join(" ")).includes(q);
   });
 }
 
-/**
- * Gera a versão completa em Markdown (docs/MANUAL_PT.md ou docs/MANUAL_EN.md)
- * diretamente da mesma estrutura usada pelo leitor integrado do app.
- * @param {"pt"|"en"} lang
- * @returns {string}
- */
 export function renderManualMarkdown(lang = "pt") {
-  const en = lang !== "pt";
-  const lines = [
-    en
-      ? "# App Oud Visualizer — Complete User Manual (v5.0.0)"
-      : "# App Oud Visualizer — Manual Completo do Usuário (v5.0.0)",
-    "",
-    en
-      ? "> Interactive 24-TET Studio for the Arabic & Turkish Oud: microtonal fingerboard, 24-TET staff, physical synthesis, humanized Iqa'at, live YIN tuner/DI, 63 bilingual lessons, and 100% offline PWA."
-      : "> Estúdio Interativo 24-TET para Oud (Alaúde Árabe e Turco): espelho microtonal, partitura 24-TET, síntese física, Iqa'at humanizados, afinador YIN/Linha DI, 63 lições bilíngues e PWA 100% offline.",
-    "",
-    en ? "## Table of Contents" : "## Índice",
-    ""
-  ];
-
+  const title = manualT(lang, "shFullTitle");
+  const lines = [`# ${title}`, ""];
   for (const ch of MANUAL_CHAPTERS) {
-    const title = en ? ch.titleEn : ch.titlePt;
-    lines.push(`${ch.number}. [${title}](#cap-${ch.number})`);
-  }
-  lines.push("");
-
-  for (const ch of MANUAL_CHAPTERS) {
-    const title = en ? ch.titleEn : ch.titlePt;
-    const summary = en ? ch.summaryEn : ch.summaryPt;
-    lines.push(`---`, "", `<a id="cap-${ch.number}"></a>`, `## ${ch.number}. ${title}`, "", `*${summary}*`, "");
-    for (const sec of ch.sections) {
-      lines.push(`### ${en ? sec.headingEn : sec.headingPt}`, "");
-      for (const p of (en ? sec.paragraphsEn : sec.paragraphsPt)) {
-        lines.push(p, "");
-      }
-      const bullets = en ? sec.bulletsEn : sec.bulletsPt;
-      if (bullets && bullets.length) {
-        for (const b of bullets) {
-          lines.push(`- ${b}`);
-        }
+    const loc = getLocalizedManualChapter(lang, ch);
+    lines.push(`## ${ch.number}. ${loc.title}`);
+    lines.push("");
+    lines.push(`_${loc.summary}_`);
+    lines.push("");
+    for (const sec of loc.sections || []) {
+      lines.push(`### ${sec.heading}`);
+      lines.push("");
+      for (const p of sec.paragraphs || []) {
+        lines.push(p);
         lines.push("");
       }
+      for (const b of sec.bullets || []) {
+        lines.push(`- ${b}`);
+      }
+      if ((sec.bullets || []).length) lines.push("");
     }
   }
-
-  return lines.join("\n").trim() + "\n";
+  return lines.join("\n");
 }

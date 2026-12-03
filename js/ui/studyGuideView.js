@@ -1,3 +1,4 @@
+import { studyT } from "../core/i18nStudyLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 import {
@@ -139,12 +140,12 @@ function buildStudyDossierHtml(lessonId, isEn) {
           <div class="study-rep-piece">${ref.piece}</div>
           <div class="study-rep-artist">${ref.artist}</div>
         </div>
-        <a class="ghost-btn compact-btn study-rep-link" href="${ref.searchUrl}" target="_blank" rel="noopener noreferrer" title="${isEn ? "Search reference recording on YouTube" : "Buscar gravação de referência no YouTube"}">
-          ▶ ${isEn ? "Listen Ref" : "Buscar Áudio"}
+        <a class="ghost-btn compact-btn study-rep-link" href="${ref.searchUrl}" target="_blank" rel="noopener noreferrer" title="${studyT(state.lang, "sgListenRefTitle")}">
+          ▶ ${studyT(state.lang, "sgListenRefBtn")}
         </a>
       </div>
       <div class="study-rep-note">
-        <strong>${isEn ? "What to listen for:" : "O que observar na gravação:"}</strong> ${ref.listenFor}
+        <strong>${studyT(state.lang, "sgListenForLbl")}</strong> ${ref.listenFor}
       </div>
     </div>
   `).join("");
@@ -154,12 +155,12 @@ function buildStudyDossierHtml(lessonId, isEn) {
       <button type="button" class="study-dossier-toggle" aria-expanded="${isStudyDossierOpen ? "true" : "false"}">
         <span class="study-dossier-toggle-left">
           <span>${uiIcon("books", { size: 14 })}</span>
-          <span>${isEn ? "Theoretical Dossier, Intonation & Repertoire" : "Dossiê Teórico, Intonação & Repertório"}</span>
+          <span>${studyT(state.lang, "sgDossierHeading")}</span>
         </span>
         <span class="study-dossier-toggle-right">
           ${isStudyDossierOpen
-            ? (isEn ? "▾ Hide Dossier" : "▾ Recolher Dossiê")
-            : (isEn ? "▸ Deep Dive" : "▸ Aprofundar")}
+            ? studyT(state.lang, "sgHideDossier")
+            : studyT(state.lang, "sgDeepDiveBtn")}
         </span>
       </button>
 
@@ -169,21 +170,21 @@ function buildStudyDossierHtml(lessonId, isEn) {
 
           <div class="study-dossier-grid">
             <div class="study-dossier-card">
-              <div class="study-dossier-card-title">${uiIcon("regions", { size: 14 })} ${isEn ? "Architecture & Modal Gravity" : "Arquitetura & Gravidade Modal"}</div>
+              <div class="study-dossier-card-title">${uiIcon("regions", { size: 14 })} ${studyT(state.lang, "sgCardArch")}</div>
               <p>${dossier.structure}</p>
             </div>
             <div class="study-dossier-card">
-              <div class="study-dossier-card-title">${uiIcon("sliders", { size: 14 })} ${isEn ? "Intonation, Schools & Acoustics" : "Intonação, Escolas & Acústica"}</div>
+              <div class="study-dossier-card-title">${uiIcon("sliders", { size: 14 })} ${studyT(state.lang, "sgCardInton")}</div>
               <p>${dossier.temperament}</p>
             </div>
             <div class="study-dossier-card is-pitfall">
-              <div class="study-dossier-card-title">${uiIcon("warning", { size: 14 })} ${isEn ? "Common Pitfall & Fix" : "Armadilha Comum & Correção"}</div>
+              <div class="study-dossier-card-title">${uiIcon("warning", { size: 14 })} ${studyT(state.lang, "sgCardPitfall")}</div>
               <p>${dossier.pitfall}</p>
             </div>
           </div>
 
           <div class="study-rep-section">
-            <div class="study-rep-section-title">${uiIcon("headphones", { size: 14 })} ${isEn ? "Guided Listening — Classic Repertoire & Masters" : "Escuta Guiada — Repertório & Mestres"}</div>
+            <div class="study-rep-section-title">${uiIcon("headphones", { size: 14 })} ${studyT(state.lang, "sgRepTitle")}</div>
             <div class="study-rep-list">
               ${repertoireHtml}
             </div>
@@ -217,10 +218,10 @@ function stopTechnicalEtudePlayback(shouldRefresh = false) {
 }
 
 function getEtudeKindLabel(kind, isEn) {
-  if (kind === "BROKEN_THIRDS") return isEn ? "Broken 3rds" : "Terças (1-3-2)";
-  if (kind === "GROUPS_OF_3") return isEn ? "3-Note Groups" : "Grupos de 3";
-  if (kind === "BARIOLAGE_PEDAL") return isEn ? "Pedal & Risha" : "Pedal & Risha";
-  return isEn ? "Microtonal Focus" : "Foco Microtonal";
+  if (kind === "BROKEN_THIRDS") return studyT(state.lang, "etBrokenShort");
+  if (kind === "GROUPS_OF_3") return studyT(state.lang, "etGroupsShort");
+  if (kind === "BARIOLAGE_PEDAL") return studyT(state.lang, "etPedalShort");
+  return studyT(state.lang, "etMicroShort");
 }
 
 function syncEtudeCountInBadge(beatNum) {
@@ -228,13 +229,11 @@ function syncEtudeCountInBadge(beatNum) {
   document.querySelectorAll(".study-etude-live-status").forEach((el) => {
     const isEn = state.lang !== "pt";
     if (beatNum > 0) {
-      setIconButtonContent(el, "bell", isEn ? ` Count-in: ${beatNum} / 4` : ` Contagem: ${beatNum} / 4`, 14);
+      setIconButtonContent(el, "bell", studyT(state.lang, "sgCountInLive", { beat: beatNum }), 14);
       el.classList.add("is-counting");
       el.classList.remove("is-ramping");
     } else if (isEtudeLoopPlaying && etudeAutoRampEnabled) {
-      el.textContent = isEn
-        ? `${uiIcon("bolt", { size: 14 })} Auto-speed active: ${etudeEffectiveSpeed.toFixed(2)}×`
-        : `${uiIcon("bolt", { size: 14 })} Aceleração ativa: ${etudeEffectiveSpeed.toFixed(2)}×`;
+      el.innerHTML = `${uiIcon("bolt", { size: 14 })} ${studyT(state.lang, "sgAutoSpeedLive", { spd: etudeEffectiveSpeed.toFixed(2) })}`;
       el.classList.remove("is-counting");
       el.classList.add("is-ramping");
     } else {
@@ -373,24 +372,24 @@ function buildTechnicalEtudesHtml(lesson, isEn) {
     <div class="study-etude-box">
       <div class="study-etude-top">
         <div>
-          <div class="study-etude-kicker">${uiIcon("risha", { size: 14 })} ${isEn ? "Risha Exercise" : "Exercício de Risha"} · ${spec.title}</div>
+          <div class="study-etude-kicker">${uiIcon("risha", { size: 14 })} ${studyT(state.lang, "sgRishaExercise")} · ${spec.title}</div>
           <div class="study-etude-sub">${spec.subtitle}</div>
         </div>
         <div class="segmented-pills">
-          <div class="segmented-pills" role="group" aria-label="${isEn ? "Tempo speed" : "Velocidade"}">
+          <div class="segmented-pills" role="group" aria-label="${studyT(state.lang, "sgTempoSpeedAria")}">
             ${speedBtnsHtml}
           </div>
           <button type="button" class="plum-btn compact-btn btn-etude-play">
-            ${isEn ? "▶ Play Etude" : "▶ Tocar Estudo"}
+            ${studyT(state.lang, "sgPlayEtude")}
           </button>
           <button type="button" class="ghost-btn compact-btn btn-etude-loop ${isEtudeLoopPlaying ? "active-toggle" : ""}">
-            ${isEtudeLoopPlaying ? (isEn ? " Stop Loop" : " Parar Loop") : " Loop"}
+            ${isEtudeLoopPlaying ? studyT(state.lang, "sgStopLoop") : " Loop"}
           </button>
-          <button type="button" class="ghost-btn compact-btn btn-etude-countin ${etudeCountInEnabled ? "active-toggle" : ""}" title="${isEn ? "Audible 4-beat count-in before starting" : "Contagem prévia audível de 4 tempos antes de começar"}">
-            ${uiIcon("bell", { size: 14 })} ${isEn ? "Count-in" : "Contagem"}
+          <button type="button" class="ghost-btn compact-btn btn-etude-countin ${etudeCountInEnabled ? "active-toggle" : ""}" title="${studyT(state.lang, "sgCountInTitle")}">
+            ${uiIcon("bell", { size: 14 })} ${studyT(state.lang, "sgCountInBtn")}
           </button>
-          <button type="button" class="ghost-btn compact-btn btn-etude-ramp ${etudeAutoRampEnabled ? "active-toggle" : ""}" title="${isEn ? "Gradually increase speed (+5% every 2 loops)" : "Aumentar velocidade gradualmente (+5% a cada 2 loops)"}">
-            ${uiIcon("bolt", { size: 14 })} ${isEn ? "Auto-Speed" : "Acelerar"}
+          <button type="button" class="ghost-btn compact-btn btn-etude-ramp ${etudeAutoRampEnabled ? "active-toggle" : ""}" title="${studyT(state.lang, "sgRampTitle")}">
+            ${uiIcon("bolt", { size: 14 })} ${studyT(state.lang, "sgRampBtn")}
           </button>
         </div>
       </div>
@@ -406,7 +405,7 @@ function buildTechnicalEtudesHtml(lesson, isEn) {
 
       ${spec.focusTip ? `
         <div class="study-etude-tip">
-          <strong>Risha &amp; ${isEn ? "Mechanics:" : "Mecânica:"}</strong> ${spec.focusTip}
+          <strong>Risha &amp; ${studyT(state.lang, "sgMechanicsLbl")}</strong> ${spec.focusTip}
         </div>
       ` : ""}
     </div>
@@ -460,16 +459,16 @@ function renderStudyGuidePane() {
     : STUDY_MODULES.filter(m => m.level === activeStudyLevelFilter);
 
   const levelFilters = [
-    { id: "ALL", pt: `Todos os níveis (${STUDY_MODULES.length} caps.)`, en: `All levels (${STUDY_MODULES.length} ch.)` },
-    { id: "foundation", pt: " Base (Cap. 1–2)", en: " Foundation (Ch. 1–2)" },
-    { id: "intermediate", pt: " Intermediário (Cap. 3–4)", en: " Intermediate (Ch. 3–4)" },
-    { id: "advanced", pt: " Avançado (Cap. 5–7)", en: " Advanced (Ch. 5–7)" },
-    { id: "mastery", pt: " Mestre (Cap. 8–10 · 18–19)", en: " Mastery (Ch. 8–10 · 18–19)" },
-    { id: "world", pt: " Mundo & Estúdio (Cap. 11–17 · 20–21)", en: " World & Studio (Ch. 11–17 · 20–21)" }
+    { id: "ALL", label: studyT(state.lang, "sgLvlAll", { n: STUDY_MODULES.length }) },
+    { id: "foundation", label: studyT(state.lang, "sgLvlFound") },
+    { id: "intermediate", label: studyT(state.lang, "sgLvlInter") },
+    { id: "advanced", label: studyT(state.lang, "sgLvlAdv") },
+    { id: "mastery", label: studyT(state.lang, "sgLvlMast") },
+    { id: "world", label: studyT(state.lang, "sgLvlWorld") }
   ];
 
   const levelOptionsHtml = levelFilters.map(lf => `
-    <option value="${lf.id}" ${activeStudyLevelFilter === lf.id ? "selected" : ""}>${isEn ? lf.en : lf.pt}</option>
+    <option value="${lf.id}" ${activeStudyLevelFilter === lf.id ? "selected" : ""}>${lf.label}</option>
   `).join("");
 
   const curModIdx = Math.max(0, visibleModules.findIndex(m => m.id === currentMod.id));
@@ -495,7 +494,7 @@ function renderStudyGuidePane() {
           <strong>${les.title}</strong>
           <small>${les.duration}</small>
         </span>
-        ${isApplied ? `<span class="study-pill-live-dot" title="${isEn ? "Active on Oud" : "Ativa no Oud"}"></span>` : ""}
+        ${isApplied ? `<span class="study-pill-live-dot" title="${studyT(state.lang, "sgActiveOnOud")}"></span>` : ""}
       </button>
     `;
   }).join("");
@@ -513,34 +512,34 @@ function renderStudyGuidePane() {
   isStudyDossierOpen = prevDossierOpen;
 
   const mainTabsMeta = [
-    { id: "lesson", icon: "book", pt: "Guia da Lição", en: "Lesson Guide" },
-    { id: "practice", icon: "target", pt: "Praticar", en: "Practice" },
-    { id: "notes", icon: "pencil", pt: "Meu Progresso", en: "My Progress" }
+    { id: "lesson", icon: "book", label: studyT(state.lang, "sgTabLesson") },
+    { id: "practice", icon: "target", label: studyT(state.lang, "sgTabPractice") },
+    { id: "notes", icon: "pencil", label: studyT(state.lang, "sgTabProgress") }
   ];
   const mainTabsHtml = mainTabsMeta.map(tb => `
     <button type="button" class="study-subtab-btn ${activeStudySubTab === tb.id ? "is-active" : ""}" data-study-subtab="${tb.id}" role="tab" aria-selected="${activeStudySubTab === tb.id ? "true" : "false"}">
       <span class="ui-ico-slot" aria-hidden="true">${uiIcon(tb.icon, { size: 14 })}</span>
-      <span>${isEn ? tb.en : tb.pt}</span>
+      <span>${tb.label}</span>
     </button>
   `).join("");
 
   const lessonBodyHtml = locLesson && currentLesson ? `
     <div class="study-read-toolbar">
-      <div class="study-read-switch" role="tablist" aria-label="${isEn ? "Lesson reading view" : "Modo de leitura da lição"}">
+      <div class="study-read-switch" role="tablist" aria-label="${studyT(state.lang, "sgReadViewAria")}">
         <button type="button" class="study-read-pill ${lessonReadMode === "mission" ? "is-active" : ""}" data-lesson-read="mission" role="tab" aria-selected="${lessonReadMode === "mission" ? "true" : "false"}">
-          <span>${uiIcon("oud", { size: 14 })}</span> <span>${isEn ? "Practical Mission" : "Missão Prática"}</span>
+          <span>${uiIcon("oud", { size: 14 })}</span> <span>${studyT(state.lang, "sgPracticalMission")}</span>
         </button>
         <button type="button" class="study-read-pill ${lessonReadMode === "dossier" ? "is-active" : ""}" data-lesson-read="dossier" role="tab" aria-selected="${lessonReadMode === "dossier" ? "true" : "false"}">
-          <span>${uiIcon("books", { size: 14 })}</span> <span>${isEn ? "Deep Dive" : "Aprofundamento"}</span>
+          <span>${uiIcon("books", { size: 14 })}</span> <span>${studyT(state.lang, "sgDeepDive")}</span>
         </button>
       </div>
       <div class="study-read-links">
         <button type="button" class="ghost-btn compact-btn btn-study-glossary" data-term="${currentLesson.glossaryTerm}">
-          ${uiIcon("book", { size: 14 })} ${isEn ? "Glossary" : "Ver no Glossário"}
+          ${uiIcon("book", { size: 14 })} ${studyT(state.lang, "sgGlossaryBtn")}
         </button>
         ${currentLesson.openRadarHint ? `
           <button type="button" class="ghost-btn compact-btn btn-study-open-radar">
-            ${uiIcon("compass", { size: 14 })} ${isEn ? "Related Scales" : "Escalas Vizinhas"}
+            ${uiIcon("compass", { size: 14 })} ${studyT(state.lang, "sgRelatedScalesBtn")}
           </button>
         ` : ""}
       </div>
@@ -549,11 +548,11 @@ function renderStudyGuidePane() {
     ${lessonReadMode === "mission" ? `
       <div class="study-mission-grid">
         <article class="study-mission-card is-task">
-          <div class="study-mission-label">${uiIcon("oud", { size: 14 })} ${isEn ? "What to practice on the Oud" : "O que praticar no braço"}</div>
+          <div class="study-mission-label">${uiIcon("oud", { size: 14 })} ${studyT(state.lang, "sgMissionPracticeLbl")}</div>
           <p>${locLesson.task}</p>
         </article>
         <article class="study-mission-card is-ear">
-          <div class="study-mission-label">${uiIcon("ear", { size: 14 })} ${isEn ? "Ear & technique tip" : "Dica de ouvido e técnica"}</div>
+          <div class="study-mission-label">${uiIcon("ear", { size: 14 })} ${studyT(state.lang, "sgMissionEarLbl")}</div>
           <p>${locLesson.earTip}</p>
         </article>
       </div>
@@ -564,16 +563,16 @@ function renderStudyGuidePane() {
 
   const teacherAssignment = typeof deps?.getTeacherAssignment === "function" ? deps.getTeacherAssignment() : null;
   const teacherAssignmentHtml = teacherAssignment ? `
-    <aside class="study-teacher-assignment-banner" role="region" aria-label="${isEn ? "Teacher Assignment" : "Tarefa do Professor"}">
+    <aside class="study-teacher-assignment-banner" role="region" aria-label="${studyT(state.lang, "sgTeacherBannerAria")}">
       <div class="study-assignment-head">
         <div class="study-assignment-title">
-          <strong>${uiIcon("study", { size: 14 })} ${isEn ? "Weekly Assignment" : "Tarefa da Semana"}</strong>
-          ${teacherAssignment.teacherName ? `<span class="study-assignment-by">${isEn ? "From" : "Prof."} ${escapeHtml(teacherAssignment.teacherName)}</span>` : ""}
+          <strong>${uiIcon("study", { size: 14 })} ${studyT(state.lang, "sgWeeklyAssignment")}</strong>
+          ${teacherAssignment.teacherName ? `<span class="study-assignment-by">${studyT(state.lang, "sgFromTeacher")} ${escapeHtml(teacherAssignment.teacherName)}</span>` : ""}
           ${teacherAssignment.targetBpm ? `<span class="study-assignment-bpm">${uiIcon("target", { size: 14 })} ${teacherAssignment.targetBpm} BPM</span>` : ""}
         </div>
         <div class="study-assignment-actions">
           ${teacherAssignment.targetBpm ? `<button type="button" class="ghost-btn compact-btn btn-assignment-apply-bpm" data-bpm="${teacherAssignment.targetBpm}">${uiIcon("timer", { size: 14 })} ${isEn ? "Use BPM" : "Usar BPM"}</button>` : ""}
-          <button type="button" class="ghost-btn compact-btn btn-assignment-dismiss" aria-label="${isEn ? "Dismiss assignment" : "Dispensar aviso"}">✕</button>
+          <button type="button" class="ghost-btn compact-btn btn-assignment-dismiss" aria-label="${studyT(state.lang, "sgDismissAssign")}">✕</button>
         </div>
       </div>
       ${teacherAssignment.note ? `<p class="study-assignment-note">${escapeHtml(teacherAssignment.note)}</p>` : ""}
@@ -587,7 +586,7 @@ function renderStudyGuidePane() {
         <div class="study-workspace-title-block">
           <div class="study-workspace-kicker">
             <span class="ui-inline-label">${uiIcon(locMod.icon || "book", { size: 14 })} <span>${locMod.title}</span></span> · ${isEn ? `Lesson ${locLesson.number}/${totalCount}` : `Lição ${locLesson.number}/${totalCount}`}
-            ${isCurrentApplied ? ` · <span class="study-live-tag">${isEn ? "Active" : "Ativa"}</span>` : ""}
+            ${isCurrentApplied ? ` · <span class="study-live-tag">${studyT(state.lang, "sgActiveBadge")}</span>` : ""}
           </div>
           <h3>${locLesson.title}</h3>
           <p class="study-workspace-summary">${locLesson.summary}</p>
@@ -595,30 +594,30 @@ function renderStudyGuidePane() {
 
         <div class="study-workspace-actions">
           <button type="button" class="primary compact-btn btn-study-apply" data-lesson-id="${currentLesson.id}">
-            ${isCurrentApplied ? (isEn ? " Reapply" : " Reaplicar") : (isEn ? "▶ Apply to Oud" : "▶ Aplicar no Oud")}
+            ${isCurrentApplied ? studyT(state.lang, "sgReapplyBtn") : studyT(state.lang, "sgApplyOudBtn")}
           </button>
           <button type="button" class="plum-btn compact-btn btn-study-audio" data-lesson-id="${currentLesson.id}">
-            ${uiIcon("volume", { size: 14 })} ${isEn ? "Example" : "Exemplo"}
+            ${uiIcon("volume", { size: 14 })} ${studyT(state.lang, "sgExampleBtn")}
           </button>
           <button type="button" class="ghost-btn compact-btn btn-study-toggle-done ${isCurrentDone ? "selected" : ""}" data-lesson-id="${currentLesson.id}">
-            ${isCurrentDone ? (isEn ? "✓ Done" : "✓ Concluída") : (isEn ? "○ Complete" : "○ Concluir")}
+            ${isCurrentDone ? studyT(state.lang, "sgDoneBtn") : studyT(state.lang, "sgCompleteBtn")}
           </button>
           <span class="study-actions-sep" aria-hidden="true"></span>
           <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-lock-tuning ${isTuningLocked ? "selected active-toggle" : ""}" aria-pressed="${isTuningLocked ? "true" : "false"}" title="${isTuningLocked ? (isEn ? "Physical tuning locked" : "Afinação física travada") : (isEn ? "Lock physical Oud tuning" : "Manter afinação física")}">
             ${isTuningLocked ? "" : ""}
           </button>
-          <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-copy-link" data-lesson-id="${currentLesson.id}" title="${isEn ? "Copy lesson link" : "Copiar link da lição"}">
+          <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-copy-link" data-lesson-id="${currentLesson.id}" title="${studyT(state.lang, "sgCopyLinkTitle")}">
             ${uiIcon("link", { size: 14 })}
           </button>
           ${nextLesson ? `
-            <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-next" data-next-id="${nextLesson.id}" title="${isEn ? "Next lesson" : "Próxima lição"}">
+            <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-next" data-next-id="${nextLesson.id}" title="${studyT(state.lang, "sgNextLessonTitle")}">
               →
             </button>
           ` : ""}
         </div>
       </header>
 
-      <div class="study-subtabs" role="tablist" aria-label="${isEn ? "Lesson workspace tabs" : "Abas da lição"}">
+      <div class="study-subtabs" role="tablist" aria-label="${studyT(state.lang, "sgWorkspaceTabsAria")}">
         ${mainTabsHtml}
       </div>
 
@@ -640,26 +639,26 @@ function renderStudyGuidePane() {
     <div class="study-course-drawer">
       <div class="study-nav-bar" style="margin-bottom:8px;">
         <div class="study-nav-selectors">
-          <select id="study-level-select" class="study-level-select" aria-label="${isEn ? "Filter by level" : "Filtrar por nível"}">
+          <select id="study-level-select" class="study-level-select" aria-label="${studyT(state.lang, "sgFilterLevelAria")}">
             ${levelOptionsHtml}
           </select>
           <div class="study-chapter-nav">
-            <button type="button" class="ghost-btn compact-btn" id="btn-study-prev-mod" ${prevMod ? `data-target-mod="${prevMod.id}"` : "disabled"} title="${isEn ? "Previous chapter" : "Capítulo anterior"}">◀</button>
-            <select id="study-chapter-select" class="study-chapter-select" aria-label="${isEn ? "Select chapter" : "Selecionar capítulo"}">
+            <button type="button" class="ghost-btn compact-btn" id="btn-study-prev-mod" ${prevMod ? `data-target-mod="${prevMod.id}"` : "disabled"} title="${studyT(state.lang, "sgPrevChapterTitle")}">◀</button>
+            <select id="study-chapter-select" class="study-chapter-select" aria-label="${studyT(state.lang, "sgSelectChapterAria")}">
               ${chapterOptionsHtml}
             </select>
-            <button type="button" class="ghost-btn compact-btn" id="btn-study-next-mod" ${nextMod ? `data-target-mod="${nextMod.id}"` : "disabled"} title="${isEn ? "Next chapter" : "Próximo capítulo"}">▶</button>
+            <button type="button" class="ghost-btn compact-btn" id="btn-study-next-mod" ${nextMod ? `data-target-mod="${nextMod.id}"` : "disabled"} title="${studyT(state.lang, "sgNextChapterTitle")}">▶</button>
           </div>
         </div>
         <div class="study-nav-progress">
           ${dueReviews.length > 0 ? `
             <button type="button" class="plum-btn compact-btn btn-study-jump-review" data-review-lesson-id="${dueReviews[0].lesson.id}">
-              ${uiIcon("refresh", { size: 14 })} ${isEn ? `Review (${dueReviews.length})` : `Revisar (${dueReviews.length})`}
+              ${uiIcon("refresh", { size: 14 })} ${studyT(state.lang, "sgReviewCount", { n: dueReviews.length })}
             </button>
           ` : ""}
           ${doneCount > 0 ? `
-            <button type="button" class="ghost-btn compact-btn btn-study-reset" title="${isEn ? "Reset progress" : "Reiniciar progresso"}">
-              ${uiIcon("undo", { size: 14 })} ${isEn ? "Reset" : "Zerar"}
+            <button type="button" class="ghost-btn compact-btn btn-study-reset" title="${studyT(state.lang, "sgResetTitle")}">
+              ${uiIcon("undo", { size: 14 })} ${studyT(state.lang, "sgResetBtn")}
             </button>
           ` : ""}
         </div>
@@ -673,13 +672,13 @@ function renderStudyGuidePane() {
   pane.innerHTML = `
     <div class="study-topbar-slim">
       <button type="button" id="btn-toggle-course-drawer" class="ghost-btn compact-btn ${courseDrawerOpen ? "is-active" : ""}" aria-expanded="${courseDrawerOpen ? "true" : "false"}">
-        ${uiIcon("books", { size: 14 })} ${isEn ? "Chapters & Index" : "Capítulos & Índice"} ${courseDrawerOpen ? "▴" : "▾"}
+        ${uiIcon("books", { size: 14 })} ${studyT(state.lang, "sgChaptersIndex")} ${courseDrawerOpen ? "▴" : "▾"}
       </button>
 
       <div class="study-quick-stepper">
-        <button type="button" class="ghost-btn compact-btn study-icon-btn" id="btn-study-prev-mod" ${prevMod ? `data-target-mod="${prevMod.id}"` : "disabled"} title="${isEn ? "Previous chapter" : "Capítulo anterior"}">◀</button>
+        <button type="button" class="ghost-btn compact-btn study-icon-btn" id="btn-study-prev-mod" ${prevMod ? `data-target-mod="${prevMod.id}"` : "disabled"} title="${studyT(state.lang, "sgPrevChapterTitle")}">◀</button>
         <div class="study-quick-pills">${lessonStepperHtml}</div>
-        <button type="button" class="ghost-btn compact-btn study-icon-btn" id="btn-study-next-mod" ${nextMod ? `data-target-mod="${nextMod.id}"` : "disabled"} title="${isEn ? "Next chapter" : "Próximo capítulo"}">▶</button>
+        <button type="button" class="ghost-btn compact-btn study-icon-btn" id="btn-study-next-mod" ${nextMod ? `data-target-mod="${nextMod.id}"` : "disabled"} title="${studyT(state.lang, "sgNextChapterTitle")}">▶</button>
       </div>
 
       <div class="study-progress-meter" title="${doneCount}/${totalCount} (${pct}%)">
@@ -1062,9 +1061,7 @@ function renderStudyGuidePane() {
   });
 
   pane.querySelector(".btn-study-reset")?.addEventListener("click", () => {
-    const msg = isEn
-      ? "Reset all completed lessons in the Study Guide?"
-      : "Deseja zerar o progresso de todas as lições do Guia de Estudos?";
+    const msg = studyT(state.lang, "sgResetConfirm");
     if (!window.confirm(msg)) return;
     completedStudyLessons.clear();
     activeStudyLevelFilter = "ALL"

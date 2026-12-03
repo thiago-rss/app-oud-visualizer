@@ -893,6 +893,37 @@ async function runZeroEmojiUiAudit() {
       }
     }
     ok(`Auditoria multilíngue aprovada (${htmlI18nKeys.length} chaves HTML / ${ptAllKeys.length} chaves UI em ${SUPPORTED_LANGS.length} idiomas: ${SUPPORTED_LANGS.join(", ").toUpperCase()})`);
+
+  // Auditoria estendida dos 5 módulos multilíngues (Ondas A.2, B, C, D.1, D.2)
+  const { CATALOG_LOCALES, GLOSSARY_LOCALES } = await import(`file://${path.join(ROOT, "js/core/i18nCatalogLocales.js")}`);
+  const { TOOLS_UI_LOCALES } = await import(`file://${path.join(ROOT, "js/core/i18nToolsLocales.js")}`);
+  const { MANUAL_CHAPTER_LOCALES, MANUAL_UI_LOCALES } = await import(`file://${path.join(ROOT, "js/core/i18nManualLocales.js")}`);
+  const { STUDY_UI_LOCALES } = await import(`file://${path.join(ROOT, "js/core/i18nStudyLocales.js")}`);
+  const { STUDY_LEVEL_LABELS, STUDY_CONTENT_LOCALES } = await import(`file://${path.join(ROOT, "js/core/i18nStudyContentLocales.js")}`);
+
+  const extraLangs = ["es", "fr", "ar", "tr"];
+  const toolsRefCount = Object.keys(TOOLS_UI_LOCALES.pt).length;
+  const manualUiRefCount = Object.keys(MANUAL_UI_LOCALES.pt).length;
+  const studyUiRefCount = Object.keys(STUDY_UI_LOCALES.pt).length;
+  let extI18nFails = 0;
+
+  for (const lg of SUPPORTED_LANGS) {
+    if (Object.keys(TOOLS_UI_LOCALES[lg] || {}).length !== toolsRefCount) { fail(`i18nToolsLocales divergente em [${lg}]`); extI18nFails++; }
+    if (Object.keys(MANUAL_UI_LOCALES[lg] || {}).length !== manualUiRefCount) { fail(`i18nManualLocales UI divergente em [${lg}]`); extI18nFails++; }
+    if (Object.keys(STUDY_UI_LOCALES[lg] || {}).length !== studyUiRefCount) { fail(`i18nStudyLocales divergente em [${lg}]`); extI18nFails++; }
+    if (Object.keys(STUDY_LEVEL_LABELS[lg] || {}).length !== 5) { fail(`STUDY_LEVEL_LABELS incompleto em [${lg}]`); extI18nFails++; }
+  }
+  for (const lg of extraLangs) {
+    if (Object.keys(CATALOG_LOCALES[lg] || {}).length < 120) { fail(`CATALOG_LOCALES incompleto em [${lg}]`); extI18nFails++; }
+    if (Object.keys(GLOSSARY_LOCALES[lg] || {}).length !== 24) { fail(`GLOSSARY_LOCALES incompleto em [${lg}]`); extI18nFails++; }
+    if (Object.keys(MANUAL_CHAPTER_LOCALES[lg] || {}).length !== 8) { fail(`MANUAL_CHAPTER_LOCALES incompleto em [${lg}]`); extI18nFails++; }
+    if (Object.keys(STUDY_CONTENT_LOCALES[lg]?.modules || {}).length !== 21) { fail(`STUDY_CONTENT_LOCALES.modules incompleto em [${lg}]`); extI18nFails++; }
+    if (Object.keys(STUDY_CONTENT_LOCALES[lg]?.lessons || {}).length !== 63) { fail(`STUDY_CONTENT_LOCALES.lessons incompleto em [${lg}]`); extI18nFails++; }
+    if (Object.keys(STUDY_CONTENT_LOCALES[lg]?.dossiers || {}).length !== 63) { fail(`STUDY_CONTENT_LOCALES.dossiers incompleto em [${lg}]`); extI18nFails++; }
+  }
+  if (extI18nFails === 0) {
+    ok(`Cobertura 6-idiomas 100%: Tools (${toolsRefCount}), Manual (8 cap. + ${manualUiRefCount}), Estudo (${studyUiRefCount} UI + 21 cap. + 63 lições + 63 dossiês), Catálogo e Glossário`);
+  }
     const iconsSrc = fs.readFileSync(path.join(ROOT, "js/ui/icons.js"), "utf8");
     const definedIcons = new Set([...iconsSrc.matchAll(/^\s{2}([a-zA-Z0-9_]+)\s*:/gm)].map((m) => m[1]));
     const usedIcons = new Set([...htmlStr.matchAll(/data-ui-icon="([^"]+)"/g)].map((m) => m[1]));

@@ -1,3 +1,4 @@
+import { STUDY_CONTENT_LOCALES } from "./i18nStudyContentLocales.js";
 // @ts-check
 
 /**
@@ -1229,20 +1230,33 @@ repertoire: [
 * @param {string} lessonId
 */
 export function getLocalizedStudyDossier(lang, lessonId) {
-const raw = STUDY_DOSSIERS[lessonId];
-if (!raw) return null;
-const isEn = lang !== "pt";
-
-return {
-tags: isEn ? raw.tagsEn : raw.tagsPt,
-structure: isEn ? raw.structureEn : raw.structurePt,
-temperament: isEn ? raw.temperamentEn : raw.temperamentPt,
-pitfall: isEn ? raw.pitfallEn : raw.pitfallPt,
-repertoire: raw.repertoire.map(item => ({
-  piece: item.piece,
-  artist: item.artist,
-  searchUrl: `https://www.youtube.com/results?search_query=${encodeURIComponent(item.query)}`,
-  listenFor: isEn ? item.listenForEn : item.listenForPt
-}))
-};
+  const raw = STUDY_DOSSIERS[lessonId];
+  if (!raw) return null;
+  if (lang === "pt") {
+    return {
+      tags: raw.tagsPt,
+      structure: raw.structurePt,
+      temperament: raw.temperamentPt,
+      pitfall: raw.pitfallPt,
+      repertoire: (raw.repertoire || []).map((item) => ({
+        title: item.title,
+        artist: item.artist,
+        searchUrl: item.searchUrl,
+        listenFor: item.listenForPt
+      }))
+    };
+  }
+  const ext = (lang && lang !== "en" && STUDY_CONTENT_LOCALES[lang]?.dossiers?.[lessonId]) || null;
+  return {
+    tags: ext?.tags?.length ? ext.tags : raw.tagsEn,
+    structure: ext?.structure || raw.structureEn,
+    temperament: ext?.temperament || raw.temperamentEn,
+    pitfall: ext?.pitfall || raw.pitfallEn,
+    repertoire: (raw.repertoire || []).map((item, idx) => ({
+      title: item.title,
+      artist: item.artist,
+      searchUrl: item.searchUrl,
+      listenFor: ext?.repertoireListenFor?.[idx] || item.listenForEn
+    }))
+  };
 }

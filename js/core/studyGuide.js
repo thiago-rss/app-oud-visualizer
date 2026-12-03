@@ -1,3 +1,4 @@
+import { STUDY_LEVEL_LABELS, STUDY_CONTENT_LOCALES } from "./i18nStudyContentLocales.js";
 // @ts-check
 
 /**
@@ -2663,32 +2664,43 @@ byLevel
 * @param {StudyModule} mod
 */
 export function localizeStudyModule(lang, mod) {
-const isEn = lang !== "pt";
-/** @type {Record<StudyLevel, string>} */
-const levelMap = isEn
-? { foundation: "Base", intermediate: "Interm.", advanced: "Adv.", mastery: "Master", world: "World" }
-: { foundation: "Base", intermediate: "Interm.", advanced: "Avanç.", mastery: "Mestre", world: "Mundo" };
-
-return {
-...mod,
-title: isEn ? mod.titleEn : mod.titlePt,
-subtitle: isEn ? mod.subtitleEn : mod.subtitlePt,
-levelLabel: levelMap[mod.level]
-};
+  if (!mod) return mod;
+  const code = (lang && STUDY_LEVEL_LABELS[lang]) ? lang : (lang === "pt" ? "pt" : "en");
+  const levelMap = STUDY_LEVEL_LABELS[code] || STUDY_LEVEL_LABELS.en;
+  if (code === "pt") {
+    return {
+      ...mod,
+      title: mod.titlePt,
+      subtitle: mod.subtitlePt,
+      levelLabel: levelMap[mod.level] || mod.level
+    };
+  }
+  const ext = (code !== "en" && STUDY_CONTENT_LOCALES[code]?.modules?.[mod.id]) || null;
+  return {
+    ...mod,
+    title: ext?.title || mod.titleEn,
+    subtitle: ext?.subtitle || mod.subtitleEn,
+    levelLabel: levelMap[mod.level] || mod.level
+  };
 }
 
-/**
-* Localiza os textos de uma lição para o idioma ativo ("pt" | "en").
-* @param {string} lang
-* @param {StudyLesson} lesson
-*/
 export function localizeStudyLesson(lang, lesson) {
-const isEn = lang !== "pt";
-return {
-...lesson,
-title: isEn ? lesson.titleEn : lesson.titlePt,
-summary: isEn ? lesson.summaryEn : lesson.summaryPt,
-task: isEn ? lesson.taskEn : lesson.taskPt,
-earTip: isEn ? lesson.earTipEn : lesson.earTipPt
-};
+  if (!lesson) return lesson;
+  if (lang === "pt") {
+    return {
+      ...lesson,
+      title: lesson.titlePt,
+      summary: lesson.summaryPt,
+      task: lesson.taskPt,
+      earTip: lesson.earTipPt
+    };
+  }
+  const ext = (lang && lang !== "en" && STUDY_CONTENT_LOCALES[lang]?.lessons?.[lesson.id]) || null;
+  return {
+    ...lesson,
+    title: ext?.title || lesson.titleEn,
+    summary: ext?.summary || lesson.summaryEn,
+    task: ext?.task || lesson.taskEn,
+    earTip: ext?.earTip || lesson.earTipEn
+  };
 }

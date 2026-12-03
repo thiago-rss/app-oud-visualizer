@@ -1,5 +1,6 @@
 import { toolT } from "../core/i18nToolsLocales.js";
-import { t } from "../core/i18n.js";
+import { t, localizeGlossaryEntry } from "../core/i18n.js";
+import { localizeStudyLesson } from "../core/studyGuide.js";
 import { STUDIO_THEMES } from "../core/themes.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
@@ -479,7 +480,8 @@ export function createCommandPaletteController(deps) {
 
     const lessons = typeof deps.getAllStudyLessons === "function" ? deps.getAllStudyLessons() : [];
     lessons.forEach((les, idx) => {
-      const title = en ? (les.title_en || les.title || les.id) : (les.title || les.id);
+      const locLes = localizeStudyLesson(lg, les);
+      const title = locLes?.title || (en ? (les.title_en || les.titleEn || les.title || les.id) : (les.titlePt || les.title || les.id));
       const sub = en
         ? `Lesson ${idx + 1}${les.level ? ` · ${les.level}` : ""}`
         : `Lição ${idx + 1}${les.level ? ` · ${les.level}` : ""}`;
@@ -496,7 +498,8 @@ export function createCommandPaletteController(deps) {
 
     const glossary = typeof deps.getGlossaryEntries === "function" ? deps.getGlossaryEntries() : [];
     glossary.forEach((g) => {
-      const term = en ? (g.term_en || g.term || "") : (g.term || "");
+      const locG = localizeGlossaryEntry(lg, g);
+      const term = locG?.term || (en ? (g.term_en || g.term || "") : (g.term || ""));
       list.push({
         id: `gloss_${g.id || term}`,
         category: toolT(lg, "cpCatGlossary"),

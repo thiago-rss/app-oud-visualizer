@@ -1,3 +1,4 @@
+import { studyT } from "../core/i18nStudyLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 import { safeJsonParse } from "../core/uiRuntime.js";
@@ -143,7 +144,9 @@ export function createStudyCoachController(deps) {
     progressIntervalId: null
   };
 
-  const isEn = () => deps.getState?.()?.lang !== "pt";
+  const getLang = () => deps.getState?.()?.lang || "pt";
+  const isEn = () => getLang() !== "pt";
+  const stageLabel = (lg, stg) => stg === MASTERY_STAGES.MASTERED ? studyT(lg, "scStageMastered") : (stg === MASTERY_STAGES.PRACTICING ? studyT(lg, "scStagePracticing") : studyT(lg, "scStageStarted"));
 
   /**
    * @param {string} lessonId
@@ -170,9 +173,7 @@ export function createStudyCoachController(deps) {
     }
     renderCoachStrip();
     showToast(
-      isEn()
-        ? `Mastery updated: ${stage}`
-        : `Domínio atualizado: ${stage === "MASTERED" ? "Dominado" : stage === "PRACTICING" ? "Em Prática" : "Iniciado"}`,
+      studyT(getLang(), "scMasteryToast", { stage: stageLabel(getLang(), stage) }),
       { type: "success", icon: "sparkle", durationMs: 1600 }
     );
   }
@@ -249,9 +250,7 @@ export function createStudyCoachController(deps) {
       deps.playFreq?.(rootHz * Math.pow(2, qDelta / 24), 0.85);
     }, 340);
     showToast(
-      isEn()
-        ? (kind === "A" ? "Playing A: Minor / Reference (300¢)" : "Playing B: Neutral Quarter-Tone (350¢)")
-        : (kind === "A" ? "Tocando A: Terça Menor (referência padrão)" : "Tocando B: Terça Neutra (com quarto de tom)"),
+      studyT(getLang(), kind === "A" ? "scContrastAToast" : "scContrastBToast"),
       { type: "info", icon: kind === "A" ? "A" : "B", durationMs: 1600 }
     );
   }
@@ -386,9 +385,7 @@ export function createStudyCoachController(deps) {
     callResp.lastSummary = null;
     runCallResponseCycle();
     showToast(
-      isEn()
-        ? `Call & Response started (${callResp.speed}×) — listen, then reply on your Oud`
-        : `Ouça e Repita iniciado (${callResp.speed}×) — escute e toque no Oud`,
+      studyT(getLang(), "scCallRespStart", { speed: callResp.speed }),
       { type: "info", icon: "loop", durationMs: 2000 }
     );
   }
@@ -401,7 +398,7 @@ export function createStudyCoachController(deps) {
     callResp.activeCallIdx = -1;
     if (!silent) {
       showToast(
-        isEn() ? "Listen & Repeat paused" : "Ouça e Repita pausado",
+        studyT(getLang(), "scCallRespStop"),
         { type: "info", icon: "stop", durationMs: 1400 }
       );
     }
@@ -421,9 +418,7 @@ export function createStudyCoachController(deps) {
     checkpointStep = 0;
     checkpointErrors = [];
     showToast(
-      isEn()
-        ? "Live pitch check ready — play on your Oud!"
-        : "Teste de afinação pronto — toque no seu Oud!",
+      studyT(getLang(), "scCpReady"),
       { type: "success", icon: "target", durationMs: 2000 }
     );
   }
@@ -473,9 +468,7 @@ export function createStudyCoachController(deps) {
           saveJsonMap(MASTERY_STORAGE_KEY, masteryMap);
         }
         showToast(
-          isEn()
-            ? `Checkpoints done! Avg precision ±${avg.toFixed(1)}¢`
-            : `Teste concluído! Precisão média ±${avg.toFixed(1)}¢`,
+          studyT(getLang(), "scCpDone", { avg: avg.toFixed(1) }),
           { type: "success", icon: "✓", durationMs: 2600 }
         );
       }
@@ -511,14 +504,14 @@ export function createStudyCoachController(deps) {
         warmup.timerId = null;
         if (lesson?.id) recordPracticeSession(lesson.id, null);
         showToast(
-          isEn() ? "10-min practice routine complete!" : "Rotina de aquecimento de 10 min concluída!",
+          studyT(getLang(), "scWarmupDone"),
           { type: "success", icon: "timer" }
         );
       }
     }, 1000);
 
     showToast(
-      isEn() ? "10-min warm-up timer started" : "Rotina de aquecimento (10 min) iniciada",
+      studyT(getLang(), "scWarmupStart"),
       { type: "info", icon: "timer", durationMs: 1800 }
     );
   }
@@ -549,23 +542,22 @@ export function createStudyCoachController(deps) {
       host.appendChild(strip);
     }
 
-    const en = isEn();
+    const lg = getLang();
+    const en = lg !== "pt";
     const lesson = resolveCurrentLesson();
     const lesId = lesson.id;
-    const lesTitle = en ? (lesson.titleEn || lesson.title || lesId) : (lesson.titlePt || lesson.title || lesId);
+    const locLesObj = localizeStudyLesson(lg, lesson);
+    const lesTitle = locLesObj?.title || lesson.titleEn || lesson.titlePt || lesId;
     const stage = getMastery(lesId);
     const noteText = getLessonNote(lesId);
     const cpArmed = checkpointLessonId === lesId;
     const listeningNow = Boolean(deps.isPitchListening?.());
     const savedStat = statsMap[lesId] || null;
 
-    const phasesPt = ["1/3 Afinação & Escala (3m)", "2/3 Posição & Risha (4m)", "3/3 Fraseado & Improviso (3m)"];
-    const phasesEn = ["1/3 Tuning & Scale (3m)", "2/3 Position & Technique (4m)", "3/3 Sayr & Improvisation (3m)"];
-    const phaseLbl = en ? phasesEn[warmup.phaseIdx] : phasesPt[warmup.phaseIdx];
+    const phasesLoc = [studyT(lg, "scPhase1"), studyT(lg, "scPhase2"), studyT(lg, "scPhase3")];
+    const phaseLbl = phasesLoc[warmup.phaseIdx] || phasesLoc[0];
 
-    const cpLabelsPt = ["Nota Base", "Microtom / 3ª", "Frase Final"];
-    const cpLabelsEn = ["Root Note", "Microtone / 3rd", "Closing Phrase"];
-    const cpLabels = en ? cpLabelsEn : cpLabelsPt;
+    const cpLabels = [studyT(lg, "scCp1"), studyT(lg, "scCp2"), studyT(lg, "scCp3")];
 
     const cpAvg = checkpointErrors.length
       ? checkpointErrors.reduce((a, b) => a + b, 0) / checkpointErrors.length
@@ -580,9 +572,9 @@ export function createStudyCoachController(deps) {
       .join("");
 
     const cpMetaHtml = cpAvg !== null
-      ? `<span class="sa-cp-metric">±${cpAvg.toFixed(1)}¢ ${en ? "avg" : "méd."}</span>`
+      ? `<span class="sa-cp-metric">±${cpAvg.toFixed(1)}¢ ${studyT(lg, "scAvgShort")}</span>`
       : (!listeningNow
-        ? `<button type="button" id="sa-btn-open-mic-from-cp" class="sa-mini-chip">${uiIcon("mic", { size: 14 })} ${en ? "Enable Mic" : "Ligar Escuta"}</button>`
+        ? `<button type="button" id="sa-btn-open-mic-from-cp" class="sa-mini-chip">${uiIcon("mic", { size: 14 })} ${studyT(lg, "scEnableMic")}</button>`
         : "");
 
     const speedButtonsHtml = CALL_RESP_SPEEDS.map((sp) => `
@@ -595,8 +587,8 @@ export function createStudyCoachController(deps) {
     if (callResp.active) {
       const isCall = callResp.phase === "CALL";
       const phaseBadge = isCall
-        ? (en ? " Listen to motif" : " Ouça o motivo")
-        : (en ? " Your turn on the Oud" : " Sua vez no Oud");
+        ? studyT(lg, "scListenMotif")
+        : studyT(lg, "scYourTurn");
       const motifHtml = callResp.motif.map((n, idx) => {
         const isPlayingNow = isCall && callResp.activeCallIdx === idx;
         const isMatched = !isCall && callResp.matchedIndices.has(idx);
@@ -604,9 +596,9 @@ export function createStudyCoachController(deps) {
       }).join("");
 
       const summaryHtml = callResp.lastSummary
-        ? `<span class="sa-cp-metric">${en ? "Last" : "Último"}: ${callResp.lastSummary.hits}/${callResp.lastSummary.total}${callResp.lastSummary.avgCents !== null ? ` · ±${callResp.lastSummary.avgCents.toFixed(1)}¢` : ""}</span>`
+        ? `<span class="sa-cp-metric">${studyT(lg, "scLastShort")}: ${callResp.lastSummary.hits}/${callResp.lastSummary.total}${callResp.lastSummary.avgCents !== null ? ` · ±${callResp.lastSummary.avgCents.toFixed(1)}¢` : ""}</span>`
         : (!listeningNow
-          ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">${uiIcon("mic", { size: 14 })} ${en ? "Score Live" : "Avaliar ao Vivo"}</button>`
+          ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">${uiIcon("mic", { size: 14 })} ${studyT(lg, "scScoreLive")}</button>`
           : "");
 
       callRespBarHtml = `
@@ -614,7 +606,7 @@ export function createStudyCoachController(deps) {
           <div class="sa-cr-head">
             <span class="sa-cr-phase-badge">${phaseBadge}</span>
             <div class="sa-cr-motif">${motifHtml}</div>
-            <div class="sa-cr-speeds" role="group" aria-label="${en ? "Call and Response speed" : "Velocidade Call & Response"}">
+            <div class="sa-cr-speeds" role="group" aria-label="${studyT(lg, "scCrSpeedAria")}">
               ${speedButtonsHtml}
               <span id="sa-cr-timer" class="sa-cr-timer">0.0s</span>
               ${summaryHtml}
@@ -628,33 +620,31 @@ export function createStudyCoachController(deps) {
     }
 
     const statBadgeHtml = savedStat && savedStat.bestAvgCents !== null
-      ? `<span class="sa-coach-stat-pill" title="${en ? "Best live pitch precision on this lesson" : "Melhor precisão de afinação nesta lição"}">${uiIcon("target", { size: 14 })} ±${savedStat.bestAvgCents}¢</span>`
+      ? `<span class="sa-coach-stat-pill" title="${studyT(lg, "scBestPrecisionTitle")}">${uiIcon("target", { size: 14 })} ±${savedStat.bestAvgCents}¢</span>`
       : "";
 
     const isCoachOpen = coachExpanded || cpArmed || Boolean(callResp?.active) || Boolean(warmup?.active);
-    const stageBadge = stage === MASTERY_STAGES.MASTERED
-      ? (en ? "Mastered" : "Dominado")
-      : (stage === MASTERY_STAGES.PRACTICING ? (en ? "Practicing" : "Em Prática") : (en ? "Started" : "Iniciado"));
+    const stageBadge = stageLabel(lg, stage);
     const inPracticeTab = Boolean(host.closest(".study-subpane-practice")) || host.getAttribute("data-coach-tab") === "practice";
     const curDrill = (callResp?.active)
       ? "callresp"
       : (cpArmed ? "yin" : (warmup?.active ? "warmup" : activeDrillTab));
 
     const drillTabs = [
-      { id: "etude", icon: "risha", pt: "Treino de Risha", en: "Risha Practice", subPt: "Padrões ↓/↑ e ritmo", subEn: "Down/up Risha patterns" },
-      { id: "callresp", icon: "loop", pt: "Ouça e Repita", en: "Listen & Repeat", subPt: "Imite frases no Oud", subEn: "Echo short phrases" },
-      { id: "yin", icon: "mic", pt: "Testar Afinação", en: "Live Pitch Check", subPt: "Checagem ao vivo", subEn: "Real-time intonation" },
-      { id: "warmup", icon: "headphones", pt: "Ouvido & Aquecimento", en: "Ear & Warm-up", subPt: "Contraste A/B e 10m", subEn: "A/B ear & 10m routine" }
+      { id: "etude", icon: "risha", label: studyT(lg, "scDrillEtude"), sub: studyT(lg, "scDrillEtudeSub") },
+      { id: "callresp", icon: "loop", label: studyT(lg, "scDrillCr"), sub: studyT(lg, "scDrillCrSub") },
+      { id: "yin", icon: "mic", label: studyT(lg, "scDrillYin"), sub: studyT(lg, "scDrillYinSub") },
+      { id: "warmup", icon: "headphones", label: studyT(lg, "scDrillWarm"), sub: studyT(lg, "scDrillWarmSub") }
     ];
 
     const drillSwitcherHtml = `
-      <div class="sa-drill-switcher" role="tablist" aria-label="${en ? "Guided practice exercise" : "Exercício de prática guiada"}">
+      <div class="sa-drill-switcher" role="tablist" aria-label="${studyT(lg, "scDrillAria")}">
         ${drillTabs.map((dt) => `
           <button type="button" class="sa-drill-card-btn ${curDrill === dt.id ? "is-active" : ""}" data-sa-drill="${dt.id}" role="tab" aria-selected="${curDrill === dt.id ? "true" : "false"}">
             <span class="sa-drill-card-icon" aria-hidden="true">${uiIcon(dt.icon, { size: 16 })}</span>
             <span class="sa-drill-card-meta">
-              <strong>${en ? dt.en : dt.pt}</strong>
-              <small>${en ? dt.subEn : dt.subPt}</small>
+              <strong>${dt.label}</strong>
+              <small>${dt.sub}</small>
             </span>
           </button>
         `).join("")}
@@ -667,17 +657,17 @@ export function createStudyCoachController(deps) {
       <div class="sa-drill-panel" ${curDrill === "callresp" ? "" : "hidden"}>
         <div class="sa-drill-panel-head">
           <div class="sa-drill-panel-title">
-            <strong>${uiIcon("loop", { size: 14 })} ${en ? "Listen & Repeat" : "Ouça e Repita"}</strong>
-            <small>${en ? "Listen to a short phrase from this lesson and play it back on your Oud." : "Ouça uma frase curta desta lição e responda no seu Oud no tempo indicado."}</small>
+            <strong>${uiIcon("loop", { size: 14 })} ${studyT(lg, "scDrillCr")}</strong>
+            <small>${studyT(lg, "scCrDesc")}</small>
           </div>
           <div class="sa-cr-controls-row">
             <button type="button" id="sa-btn-call-resp" class="sa-drill-primary-btn ${callResp.active ? "is-active" : ""}">
-              ${callResp.active ? (en ? " Stop" : " Parar") : (en ? "▶ Start Exercise" : "▶ Iniciar Exercício")}
+              ${callResp.active ? studyT(lg, "scStop") : studyT(lg, "scStartExercise")}
             </button>
-            <div class="sa-cr-speeds" role="group" aria-label="${en ? "Playback speed" : "Velocidade"}">
+            <div class="sa-cr-speeds" role="group" aria-label="${studyT(lg, "scSpeedAria")}">
               ${speedButtonsHtml}
             </div>
-            ${!listeningNow ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">${uiIcon("mic", { size: 14 })} ${en ? "Score Live" : "Avaliar ao Vivo"}</button>` : ""}
+            ${!listeningNow ? `<button type="button" id="sa-btn-open-mic-from-cr" class="sa-mini-chip">${uiIcon("mic", { size: 14 })} ${studyT(lg, "scScoreLive")}</button>` : ""}
           </div>
         </div>
         ${callRespBarHtml || ""}
@@ -688,12 +678,12 @@ export function createStudyCoachController(deps) {
       <div class="sa-drill-panel" ${curDrill === "yin" ? "" : "hidden"}>
         <div class="sa-drill-panel-head">
           <div class="sa-drill-panel-title">
-            <strong>${uiIcon("mic", { size: 14 })} ${en ? "Live Pitch Check" : "Testar Afinação ao Vivo"}</strong>
-            <small>${en ? "Play the 3 key checkpoints of this lesson and check your average accuracy." : "Toque os 3 pontos-chave desta lição para acompanhar sua precisão em tempo real."}</small>
+            <strong>${uiIcon("mic", { size: 14 })} ${studyT(lg, "scYinTitle")}</strong>
+            <small>${studyT(lg, "scYinDesc")}</small>
           </div>
           <div class="sa-cr-controls-row">
             <button type="button" id="sa-btn-cp-live" class="sa-drill-primary-btn ${cpArmed ? "is-active" : ""}">
-              ${cpArmed ? (en ? " Stop Check" : " Parar Teste") : (en ? " Start Check" : " Iniciar Teste")}
+              ${cpArmed ? studyT(lg, "scStopCheck") : studyT(lg, "scStartCheck")}
             </button>
             ${cpMetaHtml}
             ${statBadgeHtml}
@@ -707,14 +697,14 @@ export function createStudyCoachController(deps) {
       <div class="sa-drill-panel" ${curDrill === "warmup" ? "" : "hidden"}>
         <div class="sa-drill-panel-head">
           <div class="sa-drill-panel-title">
-            <strong>${uiIcon("headphones", { size: 14 })} ${en ? "Ear Comparison & 10-Minute Warm-up" : "Comparação de Ouvido & Aquecimento (10 min)"}</strong>
-            <small>${en ? "Compare a minor 3rd (A) against a neutral quarter-tone 3rd (B), or run the guided 10-minute session." : "Compare a terça menor (A) com a terça neutra microtonal (B) ou siga o aquecimento guiado em 3 blocos."}</small>
+            <strong>${uiIcon("headphones", { size: 14 })} ${studyT(lg, "scWarmTitle")}</strong>
+            <small>${studyT(lg, "scWarmDesc")}</small>
           </div>
           <div class="sa-cr-controls-row">
             <button type="button" class="sa-mini-chip" data-sa-ab="A">${uiIcon("volume", { size: 14 })} A · b3</button>
             <button type="button" class="sa-mini-chip" data-sa-ab="B">${uiIcon("volume", { size: 14 })} B · 3-</button>
             <button type="button" id="sa-btn-warmup-10" class="sa-drill-primary-btn ${warmup.active ? "is-active" : ""}">
-              ${uiIcon("timer", { size: 14 })} ${warmup.active ? `${formatMmSs(warmup.remainingSec)} · ${phaseLbl}` : (en ? "Start 10m Warm-up" : "Iniciar Aquecimento 10m")}
+              ${uiIcon("timer", { size: 14 })} ${warmup.active ? `${formatMmSs(warmup.remainingSec)} · ${phaseLbl}` : studyT(lg, "scStartWarmup")}
             </button>
           </div>
         </div>
@@ -747,11 +737,11 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
     return `
       <div class="sa-progress-chart-card">
         <div class="sa-progress-chart-head">
-          <strong>${uiIcon("melograph", { size: 14 })} ${en ? "Pitch Precision Trajectory" : "Evolução de Afinação (Cents)"}</strong>
-          <small>${en ? "Days: " + (journal?.days?.length || 0) + " · " + (journal?.minutes || 0) + " min" : "Dias: " + (journal?.days?.length || 0) + " · " + (journal?.minutes || 0) + " min"}</small>
+          <strong>${uiIcon("melograph", { size: 14 })} ${studyT(lg, "scChartTitle")}</strong>
+          <small>${studyT(lg, "scChartMeta", { days: journal?.days?.length || 0, mins: journal?.minutes || 0 })}</small>
         </div>
         <p class="sa-progress-stat-muted">
-          ${en ? "Complete pitch checks in Practice to plot your cent-deviation curve across lessons." : "Conclua testes de afinação na aba Praticar para visualizar sua curva de desvio em cents nas lições."}
+          ${studyT(lg, "scChartEmpty")}
         </p>
       </div>
     `;
@@ -784,10 +774,10 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
   return `
     <div class="sa-progress-chart-card">
       <div class="sa-progress-chart-head">
-        <strong>${uiIcon("melograph", { size: 14 })} ${en ? "Pitch Precision Trajectory" : "Evolução de Afinação (Cents)"}</strong>
+        <strong>${uiIcon("melograph", { size: 14 })} ${studyT(lg, "scChartTitle")}</strong>
         <span class="sa-chart-badge">${latestLabel}</span>
       </div>
-      <svg class="sa-progress-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${en ? "Pitch accuracy chart" : "Gráfico de precisão de afinação"}">
+      <svg class="sa-progress-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="${studyT(lg, "scChartAria")}">
         <line x1="${padX}" y1="${zeroY}" x2="${width - padX}" y2="${zeroY}" class="sa-chart-zero-line" />
         ${points.length > 1 ? `<polyline points="${polylinePts}" fill="none" class="sa-chart-line" />` : ""}
         ${circlesHtml}
@@ -800,30 +790,30 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
       <div class="sa-progress-layout">
         <div class="sa-progress-col sa-progress-col-status">
           <div class="sa-progress-heading">
-            <strong>${en ? "Mastery Stage" : "Meu Nível nesta Lição"}</strong>
-            <small>${en ? "Track how comfortable you feel playing this lesson." : "Marque em que etapa você está para acompanhar sua evolução."}</small>
+            <strong>${studyT(lg, "scMasteryTitle")}</strong>
+            <small>${studyT(lg, "scMasteryDesc")}</small>
           </div>
-          <div class="sa-mastery-segmented" role="group" aria-label="${en ? "Mastery stage" : "Estágio de domínio"}">
+          <div class="sa-mastery-segmented" role="group" aria-label="${studyT(lg, "scMasteryAria")}">
             <button type="button" class="sa-mastery-seg-btn ${stage === MASTERY_STAGES.STARTED ? "is-active" : ""}" data-sa-mastery="STARTED">
-              <span>${uiIcon("seedling", { size: 14 })}</span><span>${en ? "Started" : "Iniciado"}</span>
+              <span>${uiIcon("seedling", { size: 14 })}</span><span>${studyT(lg, "scStageStarted")}</span>
             </button>
             <button type="button" class="sa-mastery-seg-btn ${stage === MASTERY_STAGES.PRACTICING ? "is-active" : ""}" data-sa-mastery="PRACTICING">
-              <span>${uiIcon("oud", { size: 14 })}</span><span>${en ? "Practicing" : "Em Prática"}</span>
+              <span>${uiIcon("oud", { size: 14 })}</span><span>${studyT(lg, "scStagePracticing")}</span>
             </button>
             <button type="button" class="sa-mastery-seg-btn ${stage === MASTERY_STAGES.MASTERED ? "is-active" : ""}" data-sa-mastery="MASTERED">
-              <span>${uiIcon("sparkle", { size: 14 })}</span><span>${en ? "Mastered" : "Dominado"}</span>
+              <span>${uiIcon("sparkle", { size: 14 })}</span><span>${studyT(lg, "scStageMastered")}</span>
             </button>
           </div>
           <div class="sa-progress-stat-row">
-            ${statBadgeHtml || `<span class="sa-progress-stat-muted">${en ? "Complete a live pitch check in Practice to log your accuracy here." : "Faça um teste de afinação na aba Praticar para registrar sua precisão aqui."}</span>`}
+            ${statBadgeHtml || `<span class="sa-progress-stat-muted">${studyT(lg, "scMasteryNoStat")}</span>`}
           </div>
         </div>
 
         <div class="sa-progress-col sa-progress-col-notes">
           <div class="sa-progress-heading sa-progress-heading-inline">
             <div>
-              <label for="sa-lesson-note-input"><strong>${uiIcon("pencil", { size: 14 })} ${en ? "Personal Lesson Notes" : "Minhas Anotações da Lição"}</strong></label>
-              <small>${en ? "Saved automatically on this device." : "Salvo automaticamente neste dispositivo."}</small>
+              <label for="sa-lesson-note-input"><strong>${uiIcon("pencil", { size: 14 })} ${studyT(lg, "scNotesTitle")}</strong></label>
+              <small>${studyT(lg, "scNotesSub")}</small>
             </div>
           </div>
           <textarea
@@ -831,7 +821,7 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
             class="sa-coach-note-textarea"
             rows="4"
             maxlength="600"
-            placeholder="${en ? "Write your tempo, Risha observations, fingerings, or reminders for next practice..." : "Anote seu BPM ideal, observações de Risha, dedilhado ou lembretes para o próximo estudo..."}"
+            placeholder="${studyT(lg, "scNotesPh")}"
           >${safeNoteHtml}</textarea>
         </div>
       </div>
@@ -841,20 +831,20 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
         <div class="sa-journal-metrics">
           <span class="sa-journal-pill">${uiIcon("calendar", { size: 14 })} <strong>${journal.days.length}</strong> ${en ? (journal.days.length === 1 ? "study day" : "study days") : (journal.days.length === 1 ? "dia estudado" : "dias estudados")}</span>
           <span class="sa-journal-pill">${uiIcon("timer", { size: 14 })} <strong>${journal.minutes}</strong> min</span>
-          <span class="sa-journal-pill">${uiIcon("pencil", { size: 14 })} <strong>${notesCount}</strong> ${en ? (notesCount === 1 ? "note" : "notes") : (notesCount === 1 ? "anotação" : "anotações")}</span>
-          <button type="button" id="sa-btn-log-practice-10" class="sa-mini-chip" title="${en ? "Log 10 minutes of practice to your journal" : "Registrar 10 minutos de prática no seu diário"}">
+          <span class="sa-journal-pill">${uiIcon("pencil", { size: 14 })} <strong>${notesCount}</strong> ${studyT(lg, notesCount === 1 ? "scNoteSing" : "scNotePlur")}</span>
+          <button type="button" id="sa-btn-log-practice-10" class="sa-mini-chip" title="${studyT(lg, "scLog10Title")}">
             +10 min
           </button>
         </div>
         <div class="sa-backup-actions">
-          <button type="button" id="sa-btn-study-report" class="sa-mini-chip" title="${en ? "Open printable study report / Save as PDF" : "Abrir relatório de estudo imprimível / Salvar em PDF"}">
-            ${uiIcon("printer", { size: 14 })} ${en ? "Report (PDF)" : "Relatório (PDF)"}
+          <button type="button" id="sa-btn-study-report" class="sa-mini-chip" title="${studyT(lg, "scReportTitle")}">
+            ${uiIcon("printer", { size: 14 })} ${studyT(lg, "scReportBtn")}
           </button>
-          <button type="button" id="sa-btn-export-student-backup" class="sa-mini-chip" title="${en ? "Download all progress, notes, and tunings (.json)" : "Baixar todo seu progresso, anotações e afinações (.json)"}">
-            ${uiIcon("download", { size: 14 })} ${en ? "Save Backup" : "Salvar Backup"}
+          <button type="button" id="sa-btn-export-student-backup" class="sa-mini-chip" title="${studyT(lg, "scBackupTitle")}">
+            ${uiIcon("download", { size: 14 })} ${studyT(lg, "scBackupBtn")}
           </button>
-          <label class="sa-mini-chip sa-backup-upload-lbl" title="${en ? "Restore progress from a .json backup file" : "Restaurar progresso a partir de um arquivo .json"}">
-            ${uiIcon("upload", { size: 14 })} ${en ? "Restore" : "Restaurar"}
+          <label class="sa-mini-chip sa-backup-upload-lbl" title="${studyT(lg, "scRestoreTitle")}">
+            ${uiIcon("upload", { size: 14 })} ${studyT(lg, "scRestoreBtn")}
             <input type="file" id="sa-input-import-student-backup" accept="application/json,.json" hidden />
           </label>
         </div>
@@ -934,7 +924,7 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
     if (noteInp) {
       noteInp.addEventListener("change", () => {
         setLessonNote(lesId, noteInp.value);
-        showToast(isEn() ? "Lesson note saved" : "Anotação salva", { type: "info", icon: "pencil", durationMs: 1400 });
+        showToast(studyT(getLang(), "scNoteSaved"), { type: "info", icon: "pencil", durationMs: 1400 });
       });
     }
 
@@ -942,7 +932,7 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
       recordPracticeJournalActivity(10, true);
       renderCoachStrip();
       showToast(
-        isEn() ? "+10 min added to your practice journal" : "+10 min registrados no seu diário de prática!",
+        studyT(getLang(), "scLog10Toast"),
         { type: "success", icon: "timer", durationMs: 1800 }
       );
     });
@@ -964,11 +954,11 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
         a.remove();
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
         showToast(
-          isEn() ? "Progress backup downloaded (.json)" : "Backup do progresso baixado (.json)!",
+          studyT(getLang(), "scBackupDown"),
           { type: "success", icon: "", durationMs: 2200 }
         );
       } catch {
-        showToast(isEn() ? "Could not export backup" : "Não foi possível gerar o backup", { type: "error", durationMs: 2000 });
+        showToast(studyT(getLang(), "scBackupErr"), { type: "error", durationMs: 2000 });
       }
     });
 
@@ -986,13 +976,11 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
             statsMap = loadJsonMap(PRACTICE_STATS_STORAGE_KEY);
             renderCoachStrip();
             showToast(
-              isEn()
-                ? `Backup restored (${res.studyKeysRestored || 0} study records, ${res.snapshotsImported} snapshots)`
-                : `Backup restaurado (${res.studyKeysRestored || 0} registros de estudo, ${res.snapshotsImported} snapshots)!`,
+              studyT(getLang(), "scBackupRestored", { study: res.studyKeysRestored || 0, snaps: res.snapshotsImported }),
               { type: "success", icon: "✓", durationMs: 2600 }
             );
           } catch {
-            showToast(isEn() ? "Invalid backup JSON file" : "Arquivo de backup inválido (.json)", { type: "error", durationMs: 2200 });
+            showToast(studyT(getLang(), "scBackupInvalid"), { type: "error", durationMs: 2200 });
           }
         };
         reader.readAsText(file);
@@ -1003,7 +991,9 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
 
 
   function openPrintableStudyReport() {
-    const en = isEn();
+    const lg = getLang();
+    const isRtl = lg === "ar";
+    const en = lg !== "pt";
     const st = deps.getState?.() || {};
     const allLessons = getAllStudyLessons();
     /** @type {Set<string>} */
@@ -1019,12 +1009,13 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
     const journal = loadPracticeJournal();
     const masteredCount = Object.values(masteryMap).filter((v) => v === MASTERY_STAGES.MASTERED).length;
     const esc = (s) => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const dateStr = new Date().toLocaleDateString(en ? "en-US" : "pt-BR", { year: "numeric", month: "long", day: "numeric" });
+    const localeCode = lg === "pt" ? "pt-BR" : (lg === "en" ? "en-US" : lg);
+    const dateStr = new Date().toLocaleDateString(localeCode, { year: "numeric", month: "long", day: "numeric" });
 
     const stageLabel = (s) => {
-      if (s === MASTERY_STAGES.MASTERED) return en ? "Mastered" : "Dominado";
-      if (s === MASTERY_STAGES.PRACTICING) return en ? "Practicing" : "Em Prática";
-      if (s === MASTERY_STAGES.STARTED) return en ? "Started" : "Iniciado";
+      if (s === MASTERY_STAGES.MASTERED) return studyT(lg, "scStageMastered");
+      if (s === MASTERY_STAGES.PRACTICING) return studyT(lg, "scStagePracticing");
+      if (s === MASTERY_STAGES.STARTED) return studyT(lg, "scStageStarted");
       return "—";
     };
 
@@ -1041,7 +1032,7 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
       return `
         <tr>
           <td><strong>#${loc.number}</strong> ${esc(loc.title)}</td>
-          <td>${done ? (en ? "Completed" : "Concluída") : (en ? "In progress" : "Em andamento")}</td>
+          <td>${done ? studyT(lg, "scRepCompleted") : studyT(lg, "scRepInProgress")}</td>
           <td>${esc(stageLabel(m))}</td>
           <td>${accTxt}</td>
           <td>${note ? esc(note) : "—"}</td>
@@ -1050,11 +1041,11 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
     }).filter(Boolean).join("");
 
     const reportHtml = `<!doctype html>
-<html lang="${en ? "en" : "pt-BR"}">
+<html lang="${lg === "pt" ? "pt-BR" : lg}" dir="${isRtl ? "rtl" : "ltr"}">
 <head>
   <meta charset="utf-8" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:;" />
-  <title>${en ? "Oud Visualizer — Study Report" : "Oud Visualizer — Relatório de Estudo"}</title>
+  <title>${studyT(lg, "scRepDocTitle")}</title>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1b2430; max-width: 860px; margin: 28px auto; padding: 0 20px 40px; line-height: 1.5; }
     header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #c99a49; padding-bottom: 14px; margin-bottom: 20px; gap: 16px; }
@@ -1076,36 +1067,36 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
 <body>
   <header>
     <div>
-      <h1>${uiIcon("oud", { size: 14 })} ${en ? "Oud Visualizer — Study Report" : "Oud Visualizer — Relatório de Estudo"}</h1>
-      <p class="sub">${esc(dateStr)} · ${en ? "Tuning" : "Afinação"}: ${esc(st.tuningId || "—")} · BPM: ${esc(st.bpm || 96)}</p>
+      <h1>${uiIcon("oud", { size: 14 })} ${studyT(lg, "scRepDocTitle")}</h1>
+      <p class="sub">${esc(dateStr)} · ${studyT(lg, "scRepTuning")}: ${esc(st.tuningId || "—")} · BPM: ${esc(st.bpm || 96)}</p>
     </div>
     <div class="print-bar no-print">
-      <button type="button" id="btn-report-print" class="btn">${uiIcon("printer", { size: 14 })} ${en ? "Print / Save PDF" : "Imprimir / Salvar PDF"}</button>
+      <button type="button" id="btn-report-print" class="btn">${uiIcon("printer", { size: 14 })} ${studyT(lg, "scRepPrintBtn")}</button>
     </div>
   </header>
 
   <section class="kpis">
-    <div class="kpi"><strong>${completedSet.size} / ${allLessons.length}</strong><span>${en ? "Lessons completed" : "Lições concluídas"}</span></div>
-    <div class="kpi"><strong>${masteredCount}</strong><span>${en ? "Mastered lessons" : "Lições dominadas"}</span></div>
-    <div class="kpi"><strong>${journal.days.length}</strong><span>${en ? "Study days" : "Dias estudados"}</span></div>
-    <div class="kpi"><strong>${journal.minutes} min</strong><span>${en ? "Logged practice" : "Prática registrada"}</span></div>
+    <div class="kpi"><strong>${completedSet.size} / ${allLessons.length}</strong><span>${studyT(lg, "scRepKpiDone")}</span></div>
+    <div class="kpi"><strong>${masteredCount}</strong><span>${studyT(lg, "scRepKpiMastered")}</span></div>
+    <div class="kpi"><strong>${journal.days.length}</strong><span>${studyT(lg, "scRepKpiDays")}</span></div>
+    <div class="kpi"><strong>${journal.minutes} min</strong><span>${studyT(lg, "scRepKpiMins")}</span></div>
   </section>
 
-  <h2>${en ? "Lesson Progress & Notes" : "Evolução por Lição & Anotações"}</h2>
+  <h2>${studyT(lg, "scRepTableH2")}</h2>
   ${rowsHtml ? `
     <table>
       <thead>
         <tr>
-          <th>${en ? "Lesson" : "Lição"}</th>
-          <th>${en ? "Status" : "Situação"}</th>
-          <th>${en ? "Mastery" : "Nível"}</th>
-          <th>${en ? "Pitch Acc." : "Precisão"}</th>
-          <th>${en ? "Student Notes" : "Anotações"}</th>
+          <th>${studyT(lg, "scRepColLesson")}</th>
+          <th>${studyT(lg, "scRepColStatus")}</th>
+          <th>${studyT(lg, "scRepColMastery")}</th>
+          <th>${studyT(lg, "scRepColAcc")}</th>
+          <th>${studyT(lg, "scRepColNotes")}</th>
         </tr>
       </thead>
       <tbody>${rowsHtml}</tbody>
     </table>
-  ` : `<div class="empty">${en ? "No lessons marked or notes recorded yet." : "Nenhuma lição marcada ou anotação registrada ainda."}</div>`}
+  ` : `<div class="empty">${studyT(lg, "scRepEmpty")}</div>`}
 </body>
 </html>`;
 
@@ -1118,7 +1109,7 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
       win.document.getElementById("btn-report-print")?.addEventListener("click", () => {
         try { win.print(); } catch {}
       });
-      showToast(en ? "Study report opened — use Print to save as PDF" : "Relatório aberto — use Imprimir para salvar em PDF!", { type: "success", icon: "printer", durationMs: 2400 });
+      showToast(studyT(lg, "scRepOpened"), { type: "success", icon: "printer", durationMs: 2400 });
       return;
     }
 
@@ -1132,7 +1123,7 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
     a.click();
     a.remove();
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(en ? "Report downloaded (.html)" : "Relatório baixado (.html)!", { type: "success", icon: "printer", durationMs: 2200 });
+    showToast(studyT(lg, "scRepDownloaded"), { type: "success", icon: "printer", durationMs: 2200 });
   }
 
   return {
