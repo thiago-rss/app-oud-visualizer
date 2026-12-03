@@ -1877,6 +1877,73 @@ export function initStringAtlasBridge(deps) {
   bindAutoExitFreeMode();
   window.setTimeout(syncFreeModeSummary, 40);
 
+  // --- Redesign "Ateliê Acústico": Barra Flutuante na Base + Pulso na Roseta ---
+  function initAtelierBottomDeck() {
+    if (typeof document === "undefined" || typeof window === "undefined") return;
+    const deck = document.getElementById("studio-deck");
+    const collapseBtn = document.getElementById("btn-deck-collapse");
+    const deckBody = document.getElementById("deck-body");
+    if (!deck) return;
+
+    const isDeckCollapsed = () => (
+      deck.classList.contains("is-collapsed") ||
+      deck.classList.contains("collapsed") ||
+      deck.classList.contains("deck-collapsed") ||
+      deck.classList.contains("atelier-deck-collapsed") ||
+      collapseBtn?.getAttribute("aria-expanded") === "false" ||
+      Boolean(deckBody?.hidden)
+    );
+
+    const syncAtelierDeckClass = () => {
+      const col =
+        collapseBtn?.getAttribute("aria-expanded") === "false" ||
+        deck.classList.contains("collapsed") ||
+        deck.classList.contains("is-collapsed") ||
+        deck.classList.contains("deck-collapsed") ||
+        Boolean(deckBody?.hidden);
+      deck.classList.toggle("atelier-deck-collapsed", col);
+    };
+
+    if (collapseBtn) {
+      const mo = new MutationObserver(syncAtelierDeckClass);
+      mo.observe(collapseBtn, { attributes: true, attributeFilter: ["aria-expanded"] });
+      collapseBtn.addEventListener("click", () => window.setTimeout(syncAtelierDeckClass, 0));
+    }
+
+    // Inicia recolhido como cápsula flutuante no desktop após todos os listeners montarem
+    window.setTimeout(() => {
+      const hasDeepStudyHash = /lesson=|assign=/.test(window.location.hash || "");
+      if (window.innerWidth > 768 && !hasDeepStudyHash && !isDeckCollapsed()) {
+        if (collapseBtn) collapseBtn.click();
+        else deck.classList.add("atelier-deck-collapsed");
+      }
+      syncAtelierDeckClass();
+    }, 0);
+
+    // Clicar em qualquer aba quando recolhido expande suavemente a folha editorial
+    deck.querySelectorAll(".deck-tab-btn").forEach((tabBtn) => {
+      tabBtn.addEventListener("click", () => {
+        if (isDeckCollapsed()) {
+          if (collapseBtn) collapseBtn.click();
+          else deck.classList.remove("atelier-deck-collapsed", "is-collapsed", "collapsed", "deck-collapsed");
+          window.setTimeout(syncAtelierDeckClass, 0);
+        }
+      });
+    });
+
+    // Pulso orgânico na roseta quando Drone, Ritmo ou Microfone estiverem ativos
+    const syncRosettePulse = () => {
+      const live = Boolean(
+        deps.getIsDronePlaying?.() ||
+        deps.getIsIqaPlaying?.() ||
+        deps.isPitchListening?.()
+      );
+      document.body.classList.toggle("atelier-audio-live", live);
+    };
+    window.setInterval(syncRosettePulse, 600);
+  }
+  initAtelierBottomDeck();
+
   return {
     getA4Hz: () => currentA4,
     getClarityMode: () => currentClarity,
