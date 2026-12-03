@@ -650,3 +650,165 @@ html body .cmd-popover .popover-header h3 {
     border: 1px solid var(--atelier-border-hairline) !important;
   }
 }
+
+/* ==========================================================================
+   8. LUTHIERIA DIGITAL DO OUD SVG (Micro-interações orgânicas)
+   ========================================================================== */
+#oud-neck .oud-shamsiyya-rosette {
+  transition: filter 0.35s var(--atelier-ease);
+}
+
+#oud-neck .oud-shamsiyya-rosette:hover {
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--brass, #d4a84f) 55%, transparent));
+}
+
+#oud-neck .region-pill-btn {
+  cursor: pointer;
+  transition: opacity 0.25s ease, filter 0.25s ease;
+}
+
+#oud-neck .region-pill-btn:hover {
+  filter: brightness(1.08);
+}
+
+/* ==========================================================================
+   9. FASE R3 — CADERNO EDITORIAL NO DECK INFERIOR (Teoria, Radar & Estudos)
+   ========================================================================== */
+html body .studio-deck .deck-theory-grid {
+  gap: 24px 32px !important;
+  align-items: start;
+}
+
+html body .studio-deck #info-title {
+  font-family: var(--atelier-font-display) !important;
+  font-size: clamp(1.5rem, 2.2vw, 1.95rem) !important;
+  font-weight: 600 !important;
+  line-height: 1.15;
+  margin-bottom: 10px !important;
+}
+
+html body .studio-deck .info-description,
+html body .studio-deck .tuning-description,
+html body .studio-deck .study-lesson-summary {
+  max-width: 66ch;
+  line-height: 1.66 !important;
+  font-size: 0.94rem;
+  opacity: 0.9;
+}
+
+html body .studio-deck .sayr-highlight-box,
+html body .studio-deck .bridge-box,
+html body .studio-deck .study-lesson-card,
+html body .studio-deck .study-mission-card,
+html body .studio-deck .study-dossier-block,
+html body .studio-deck .sa-drill-stage,
+html body .studio-deck .sa-coach-progress-box,
+html body .studio-deck .sa-progress-chart-card,
+html body .studio-deck .mod-route-card {
+  border-radius: 18px !important;
+  background: color-mix(in srgb, var(--bg-elevated, rgba(255, 255, 255, 0.04)) 62%, transparent) !important;
+  border: 1px solid var(--atelier-border-hairline) !important;
+  box-shadow: none !important;
+  transition: background 0.25s var(--atelier-ease), border-color 0.25s var(--atelier-ease), transform 0.25s var(--atelier-ease);
+}
+
+html body[data-theme="light"] .studio-deck .sayr-highlight-box,
+html body[data-theme="light"] .studio-deck .bridge-box,
+html body[data-theme="light"] .studio-deck .study-lesson-card,
+html body[data-theme="light"] .studio-deck .study-mission-card,
+html body[data-theme="light"] .studio-deck .study-dossier-block,
+html body[data-theme="light"] .studio-deck .sa-drill-stage,
+html body[data-theme="light"] .studio-deck .sa-coach-progress-box,
+html body[data-theme="light"] .studio-deck .sa-progress-chart-card,
+html body[data-theme="light"] .studio-deck .mod-route-card {
+  background: rgba(255, 252, 246, 0.68) !important;
+}
+
+html body .studio-deck .mod-route-card:hover {
+  border-color: var(--atelier-border-soft) !important;
+  background: var(--atelier-glass-hover) !important;
+  transform: translateY(-1px);
+}
+
+html body .studio-deck .info-meta .pill,
+html body .studio-deck .study-tag,
+html body .studio-deck .study-level-pill,
+html body .studio-deck .study-subtab-btn {
+  border-radius: var(--atelier-radius-pill) !important;
+  border-color: var(--atelier-border-hairline) !important;
+}
+
+html body .studio-deck .study-subtab-btn.is-active,
+html body .studio-deck .study-level-pill.is-active {
+  background: color-mix(in srgb, var(--brass, #c99a49) 18%, transparent) !important;
+  border-color: var(--atelier-border-soft) !important;
+}
+
+html body .studio-deck .study-lesson-header h3,
+html body .studio-deck .study-module-title {
+  font-family: var(--atelier-font-display) !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+}
+
+/* ==========================================================================
+   10. OUD DOS FILÓSOFOS — ASTROLÁBIO VIVO & BRILHO DE ALTA LUTHIERIA
+   ========================================================================== */
+@keyframes oudAstrolabeDrift {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes oudCoreBreath {
+  0%, 100% { opacity: 0.42; }
+  50% { opacity: 0.92; }
+}
+
+#oud-neck .oud-rosette-core {
+  opacity: 0.50;
+  transition: opacity 0.4s ease;
+}
+
+#oud-neck .oud-shamsiyya-rosette:hover .oud-rosette-core {
+  opacity: 0.95;
+}
+
+body.atelier-audio-live #oud-neck .oud-rosette-core {
+  animation: oudCoreBreath 2.8s ease-in-out infinite;
+}
+
+body.atelier-audio-live #oud-neck .oud-rosette-astrolabe {
+  animation: oudAstrolabeDrift 64s linear infinite;
+}
+
+#oud-neck .note-jewel {
+  transition: filter 0.22s var(--atelier-ease);
+}
+
+#oud-neck .note-jewel:hover {
+  filter: drop-shadow(0 0 8px rgba(242, 206, 126, 0.55));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.atelier-audio-live #oud-neck .oud-rosette-core,
+  body.atelier-audio-live #oud-neck .oud-rosette-astrolabe {
+    animation: none !important;
+  }
+}
+
+/* ==========================================================================
+   11. OBSERVATÓRIO DOS FILÓSOFOS — HALO GEOMÉTRICO SUTIL SOB O OUD
+   ========================================================================== */
+html body .neck-showcase > .svg-stage-container::after {
+  content: "";
+  position: absolute;
+  inset: -12% 2%;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle at 86% 50%, transparent 0, transparent 98px, color-mix(in srgb, var(--brass, #d4a84f) 18%, transparent) 99px, transparent 101px),
+    radial-gradient(circle at 86% 50%, transparent 0, transparent 156px, color-mix(in srgb, var(--brass, #d4a84f) 12%, transparent) 157px, transparent 159px),
+    radial-gradient(circle at 86% 50%, transparent 0, transparent 228px, color-mix(in srgb, var(--brass, #d4a84f) 8%, transparent) 229px, transparent 231px);
+  mask-image: radial-gradient(ellipse 84% 76% at 55% 50%, #000 35%, transparent 82%);
+  -webkit-mask-image: radial-gradient(ellipse 84% 76% at 55% 50%, #000 35%, transparent 82%);
+}
