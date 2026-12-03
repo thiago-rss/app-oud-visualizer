@@ -29,6 +29,88 @@ import { TEMPERAMENT_PROFILES, SAMPLE_SCALA_TEXT, getActiveTemperamentId, setAct
  *   onCopyCustomMaqamLink?: (maqamObj: any) => void
  * }} deps
  */
+
+const LAB_TAB_INTRO = {
+  diff: {
+    pt: {
+      kicker: "Comparação Microtonal A / B",
+      desc: "Sobreponha dois Maqamat na mesma tônica para enxergar notas compartilhadas, graus exclusivos e desvios exatos em cents — depois projete a comparação direto no espelho do Oud."
+    },
+    en: {
+      kicker: "Microtonal A / B Comparison",
+      desc: "Overlay two Maqamat on the same tonic to see shared pitches, exclusive degrees, and exact cent shifts — then project the comparison straight onto the Oud fingerboard."
+    },
+    es: {
+      kicker: "Comparación Microtonal A / B",
+      desc: "Superponga dos Maqamat sobre la misma tónica para ver notas compartidas, grados exclusivos y desvíos exactos en cents — y proyecte el mapa en el Oud."
+    },
+    fr: {
+      kicker: "Comparaison Microtonale A / B",
+      desc: "Superposez deux Maqamat sur la même tonique pour visualiser les notes communes, degrés exclusifs et écarts en cents — puis projetez la comparaison sur l'Oud."
+    },
+    ar: {
+      kicker: "مقارنة المقامات الدقيقة (أ / ب)",
+      desc: "قارن بين مقامين على نفس درجة الركوز لمعرفة النغمات المشتركة والدرجات الفارقة والفروق بالسنت، ثم اعرضها مباشرة على زند العود."
+    },
+    tr: {
+      kicker: "Mikrotonal A / B Karşılaştırma",
+      desc: "Aynı karar sesi üzerinde iki makamı üst üste koyarak ortak perdeleri, ayırt edici dereceleri ve sent farklarını görün — ardından ud klavyesine yansıtın."
+    }
+  },
+  builder: {
+    pt: {
+      kicker: "Composição por Ajnas (Tetracordes / Pentacordes)",
+      desc: "Combine um Jins inferior (raiz), o grau pivô (Ghammaz) e um Jins superior para criar escalas híbridas 24-TET, ouvir a prévia e salvar no seu catálogo."
+    },
+    en: {
+      kicker: "Jins Composition (Tetrachords / Pentachords)",
+      desc: "Combine a lower Jins (root), the pivot degree (Ghammaz), and an upper Jins to craft custom 24-TET scales, audition them, and save them to your catalog."
+    },
+    es: {
+      kicker: "Composición por Ajnas (Tetracordios)",
+      desc: "Combine un Jins inferior, el grado pivote (Ghammaz) y un Jins superior para crear escalas híbridas 24-TET, escucharlas y guardarlas en su catálogo."
+    },
+    fr: {
+      kicker: "Composition par Ajnas (Tétracordes)",
+      desc: "Associez un Jins inférieur, le degré pivot (Ghammaz) et un Jins supérieur pour créer des gammes hybrides 24-TET, les écouter et les enregistrer."
+    },
+    ar: {
+      kicker: "تركيب المقامات بالأجناس",
+      desc: "ادمج جنس الجذع مع درجة الغمّاز وجنس الفرع لإنشاء مقامات مخصصة بدقة 24-TET والاستماع إليها وحفظها في مكتبتك."
+    },
+    tr: {
+      kicker: "Cins Birleştirme (Dörtlü / Beşli)",
+      desc: "Alt cinsi, güçlü perdesini (Gammaz) ve üst cinsi birleştirerek özel 24-TET makamlar oluşturun, dinleyin ve kataloğunuza kaydedin."
+    }
+  },
+  tuning: {
+    pt: {
+      kicker: "Afinação Histórica & Tabelas Scala (.scl)",
+      desc: "Alterne entre 24-TET árabe, 53 komas turcas (Holdrian) e perfis regionais — ou importe um arquivo Scala (.scl) para recalibrar cada intervalo em cents."
+    },
+    en: {
+      kicker: "Historical Temperaments & Scala (.scl)",
+      desc: "Switch between Arabic 24-TET, Turkish 53-comma (Holdrian), and regional profiles — or import a Scala (.scl) file to recalibrate every interval in cents."
+    },
+    es: {
+      kicker: "Temperamentos Históricos y Scala (.scl)",
+      desc: "Alterne entre 24-TET árabe, 53 komas turcas (Holdrian) y perfiles regionales — o importe un archivo Scala (.scl) para recalibrar cada intervalo en cents."
+    },
+    fr: {
+      kicker: "Tempéraments Historiques & Scala (.scl)",
+      desc: "Basculez entre 24-TET arabe, 53 komas turcs (Holdrian) et profils régionaux — ou importez un fichier Scala (.scl) pour recalibrer chaque intervalle en cents."
+    },
+    ar: {
+      kicker: "الدوزان التاريخي وملفات Scala (.scl)",
+      desc: "بدّل بين نظام 24-TET العربي و53 كوما التركي والأنظمة الإقليمية، أو استورد ملف Scala (.scl) لمعايرة كل بُعد بالسنت."
+    },
+    tr: {
+      kicker: "Tarihsel Akortlar ve Scala (.scl)",
+      desc: "Arap 24-TET, Türk 53-koma (Holdrian) ve bölgesel profiller arasında geçiş yapın veya her aralığı sent cinsinden ayarlamak için Scala (.scl) yükleyin."
+    }
+  }
+};
+
 export function createModalLabController(deps) {
   /** @type {{ active: boolean, maqamAId: string, maqamBId: string } | null} */
   let activeDiffOverlay = null;
@@ -371,8 +453,8 @@ export function createModalLabController(deps) {
 
           <div class="sa-diag-actions">
             <button type="button" class="sa-pill-btn" id="sa-bld-play">▶ ${toolT(lg, "mlPreviewScale")}</button>
-            <button type="button" class="sa-pill-btn" id="sa-bld-copy-link"> ${toolT(lg, "mlCopyLink")}</button>
-            <button type="button" class="sa-pill-btn is-active" id="sa-bld-save-apply"> ${toolT(lg, "mlSaveApply")}</button>
+            <button type="button" class="sa-pill-btn" id="sa-bld-copy-link">${uiIcon("link", { size: 14 })} ${toolT(lg, "mlCopyLink")}</button>
+            <button type="button" class="sa-pill-btn is-active" id="sa-bld-save-apply">${uiIcon("save", { size: 14 })} ${toolT(lg, "mlSaveApply")}</button>
           </div>
 
           <div class="sa-lab-saved-block">
@@ -382,22 +464,27 @@ export function createModalLabController(deps) {
         `;
       }
 
+      const tabMeta = (LAB_TAB_INTRO[tab] && (LAB_TAB_INTRO[tab][lg] || LAB_TAB_INTRO[tab].en)) || { kicker: "", desc: "" };
       modal.innerHTML = `
         <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "mlTitle")}">
           <div class="sa-modal-header">
-            <h3> ${toolT(lg, "mlTitle")}</h3>
+            <h3>${uiIcon("lab", { size: 17 })} ${toolT(lg, "mlTitle")}</h3>
             <button type="button" class="sa-modal-close" id="sa-lab-close" aria-label="${toolT(lg, "mlClose")}">✕</button>
           </div>
           <div class="sa-lab-tabs" role="tablist">
             <button type="button" role="tab" aria-selected="${tab === "diff" ? "true" : "false"}" class="sa-pill-btn ${tab === "diff" ? "is-active" : ""}" data-sa-lab-tab="diff">
-               ${toolT(lg, "mlTabDiff")}
+              ${uiIcon("scaleBalance", { size: 14 })} ${toolT(lg, "mlTabDiff")}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "builder" ? "true" : "false"}" class="sa-pill-btn ${tab === "builder" ? "is-active" : ""}" data-sa-lab-tab="builder">
-               ${toolT(lg, "mlTabBuild")}
+              ${uiIcon("sparkle", { size: 14 })} ${toolT(lg, "mlTabBuild")}
             </button>
             <button type="button" role="tab" aria-selected="${tab === "tuning" ? "true" : "false"}" class="sa-pill-btn ${tab === "tuning" ? "is-active" : ""}" data-sa-lab-tab="tuning">
-               ${toolT(lg, "mlTabTuning")}
+              ${uiIcon("sliders", { size: 14 })} ${toolT(lg, "mlTabTuning")}
             </button>
+          </div>
+          <div class="sa-lab-intro">
+            <span class="sa-lab-intro-kicker">${tabMeta.kicker}</span>
+            <p class="sa-lab-intro-desc">${tabMeta.desc}</p>
           </div>
           <div class="sa-modal-body">${bodyHtml}</div>
         </div>

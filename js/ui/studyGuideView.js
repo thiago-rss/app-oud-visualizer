@@ -604,7 +604,7 @@ function renderStudyGuidePane() {
           </button>
           <span class="study-actions-sep" aria-hidden="true"></span>
           <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-lock-tuning ${isTuningLocked ? "selected active-toggle" : ""}" aria-pressed="${isTuningLocked ? "true" : "false"}" title="${isTuningLocked ? (isEn ? "Physical tuning locked" : "Afinação física travada") : (isEn ? "Lock physical Oud tuning" : "Manter afinação física")}">
-            ${isTuningLocked ? "" : ""}
+            ${uiIcon("tuning", { size: 14 })}
           </button>
           <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-copy-link" data-lesson-id="${currentLesson.id}" title="${studyT(state.lang, "sgCopyLinkTitle")}">
             ${uiIcon("link", { size: 14 })}

@@ -585,6 +585,50 @@ try {
   } else {
     fail("Onda 4 (v5.0.0): Manual Integrado falhou na verificação de abertura/busca/pranchas");
   }
+
+  // Trava permanente de regressão Mobile (390x844 e 360x800 — zero cortes laterais e SVG Vertical íntegro)
+  let mobileNoHorizontalClip = true;
+  const mobileDetails = [];
+  for (const [mw, mh] of [[390, 844], [360, 800]]) {
+    await send("Emulation.setDeviceMetricsOverride", { width: mw, height: mh, deviceScaleFactor: 2, mobile: true });
+    await send("Page.navigate", { url: `http://127.0.0.1:${port}/index.html` });
+    await new Promise((r) => setTimeout(r, 850));
+    const mEval = await send("Runtime.evaluate", {
+      returnByValue: true,
+      expression: `(() => {
+        const vw = window.innerWidth;
+        let bad = 0;
+        document.querySelectorAll("body *").forEach((el) => {
+          const st = getComputedStyle(el);
+          if (st.display === "none" || st.visibility === "hidden" || st.opacity === "0") return;
+          if (el.closest("#oud-neck") || el.closest("#glossary-drawer:not(.open)")) return;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+          if (r.right > vw + 1.5 || r.left < -1.5) bad += 1;
+        });
+        const svg = document.getElementById("oud-neck");
+        const b = svg?.getBBox();
+        const leg = document.querySelector(".inlay-dock-bottom .legend");
+        return {
+          vw,
+          orient: document.body.getAttribute("data-orientation"),
+          docSw: document.documentElement.scrollWidth,
+          bad,
+          svgOk: Boolean(b && b.x >= 0 && (b.x + b.width) <= 460),
+          legOk: Boolean(!leg || leg.scrollWidth <= leg.clientWidth + 2)
+        };
+      })()`
+    });
+    const mv = mEval?.result?.value ?? mEval?.result?.result?.value;
+    const ok = Boolean(mv && mv.orient === "VERTICAL" && mv.docSw <= mw && mv.bad === 0 && mv.svgOk && mv.legOk);
+    mobileDetails.push(`${mw}x${mh}:${ok ? "OK" : JSON.stringify(mv)}`);
+    if (!ok) mobileNoHorizontalClip = false;
+  }
+  if (mobileNoHorizontalClip) {
+    pass(`Etapa 3 Mobile (390×844 & 360×800): 0 cortes laterais, legenda responsiva e SVG Vertical íntegro (${mobileDetails.join(", ")})`);
+  } else {
+    fail(`Etapa 3 Mobile falhou: ${mobileDetails.join(" | ")}`);
+  }
 } finally {
   try { ws?.close(); } catch {}
   try { chrome.kill(); } catch {}

@@ -863,7 +863,7 @@ html body[data-theme="light"] nav.unified-command-bar,
 html body .neck-showcase > .sa-stage-toolbar,
 html body[data-theme="light"] .neck-showcase > .sa-stage-toolbar {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   background: linear-gradient(180deg, var(--sm-veil-top) 0%, var(--sm-veil-bot) 100%) !important;
   backdrop-filter: var(--sm-backdrop);
   -webkit-backdrop-filter: var(--sm-backdrop);
@@ -1097,5 +1097,2234 @@ html body #sa-stage-footer-bar #sa-inspector-strip {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     background: var(--bg-popover, #1c1511) !important;
+  }
+}
+
+/* ==========================================================================
+   15. READEQUAÇÃO MOBILE (ZERO CORTES LATERAIS · 360px / 390px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  html,
+  html body {
+    max-width: 100% !important;
+    overflow-x: clip !important;
+  }
+
+  /* Cabeçalho em 1 linha limpa mesmo em 360px com Legenda + Tema + Opções */
+  html body header.studio-header {
+    padding: 10px 10px 6px !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+  }
+
+  html body header.studio-header .brand {
+    min-width: 0 !important;
+    flex: 1 1 auto !important;
+    gap: 8px !important;
+  }
+
+  html body header.studio-header .brand-titles {
+    min-width: 0 !important;
+  }
+
+  html body header.studio-header .brand-kicker {
+    font-size: 0.56rem !important;
+    letter-spacing: 0.13em !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html body header.studio-header .brand-titles h1 {
+    font-size: clamp(1.06rem, 4.6vw, 1.32rem) !important;
+    line-height: 1.1 !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  html body header.studio-header .header-actions {
+    flex: 0 0 auto !important;
+    gap: 6px !important;
+  }
+
+  html body .header-menu-btn,
+  html body[data-theme="light"] .header-menu-btn,
+  html body .sa-header-legend-btn {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  /* Ilha de comando contida sem truncamento quebrado */
+  html body section.command-bar-shell,
+  html body[data-theme="light"] section.command-bar-shell {
+    padding: 0 8px !important;
+    margin-top: 4px !important;
+  }
+
+  html body nav.unified-command-bar,
+  html body[data-theme="light"] nav.unified-command-bar {
+    width: 100% !important;
+    box-sizing: border-box;
+    padding: 5px !important;
+    gap: 4px !important;
+  }
+
+  html body .unified-command-bar button.cmd-trigger {
+    min-width: 0 !important;
+    overflow: hidden;
+    padding: 7px 10px !important;
+    min-height: 44px;
+  }
+
+  html body .unified-command-bar .cmd-trigger-text,
+  html body .unified-command-bar .cmd-kicker,
+  html body .unified-command-bar .cmd-val {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  html body .unified-command-bar .cmd-val {
+    font-size: 0.88rem !important;
+  }
+
+  /* Palco central e SVG Vertical com máxima largura útil e zero cortes */
+  html body main.studio-stage {
+    padding: 4px 6px 16px !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
+
+  html body section.neck-showcase {
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 8px !important;
+  }
+
+  html body .neck-showcase > .svg-stage-container,
+  html body[data-theme="light"] .neck-showcase > .svg-stage-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 4px 0 !important;
+    overflow: hidden !important;
+  }
+
+  html body #oud-neck {
+    display: block;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    margin: 0 auto;
+  }
+
+  /* Faixa de legenda/inspetor compacta quando visível no mobile */
+  html body #sa-stage-footer-bar.sa-stage-footer-bar {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    border-radius: 18px !important;
+    padding: 8px 12px !important;
+    gap: 0.35rem 0.65rem;
+    text-align: center;
+  }
+
+  html body #sa-stage-footer-bar #sa-inspector-strip {
+    width: 100%;
+    justify-content: center;
+    padding-inline-end: 0 !important;
+    border-inline-end: none !important;
+  }
+
+  /* Barra de Clareza & Ferramentas sem estouro */
+  html body .neck-showcase > .sa-stage-toolbar,
+  html body[data-theme="light"] .neck-showcase > .sa-stage-toolbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    border-radius: 18px !important;
+    padding: 6px 8px !important;
+  }
+
+  /* Correção definitiva da legenda inferior (.inlay-dock-bottom): quebra em múltiplas linhas sem corte lateral */
+  html body .neck-showcase > .inlay-dock-bottom,
+  html body[data-theme="light"] .neck-showcase > .inlay-dock-bottom {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    padding: 6px 6px 0 !important;
+    overflow: visible !important;
+  }
+
+  html body .neck-showcase > .inlay-dock-bottom .legend {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px 12px !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    overflow: visible !important;
+  }
+
+  html body .neck-showcase > .inlay-dock-bottom .legend-item {
+    white-space: nowrap;
+    font-size: 0.72rem;
+  }
+
+  /* Deck inferior e Thumb Dock em vidro fumê coerente e sem caixa interna */
+  html body section.studio-deck#studio-deck,
+  html body[data-theme="light"] section.studio-deck#studio-deck {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    border-radius: 22px !important;
+    background: linear-gradient(180deg, var(--sm-popover-top) 0%, var(--sm-popover-bot) 100%) !important;
+    backdrop-filter: var(--sm-backdrop-pop);
+    -webkit-backdrop-filter: var(--sm-backdrop-pop);
+    border: 1px solid var(--sm-hairline-strong) !important;
+    box-shadow: var(--sm-shadow) !important;
+  }
+
+  html body section.studio-deck#studio-deck .deck-header {
+    padding: 10px 12px !important;
+    gap: 8px;
+    background: transparent !important;
+  }
+
+  html body section.studio-deck#studio-deck .deck-tabs {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  html body section.studio-deck#studio-deck .deck-tab-btn {
+    padding: 6px 11px !important;
+    font-size: 0.76rem !important;
+  }
+
+  html body section.studio-deck#studio-deck .deck-header-right {
+    width: 100%;
+    justify-content: space-between;
+    padding-inline-start: 0 !important;
+    border-inline-start: none !important;
+  }
+
+  html body .mobile-thumb-dock,
+  html body[data-theme="light"] .mobile-thumb-dock {
+    width: 100% !important;
+    max-width: 100vw !important;
+    box-sizing: border-box;
+    background: linear-gradient(180deg, var(--sm-popover-top) 0%, var(--sm-popover-bot) 100%) !important;
+    backdrop-filter: var(--sm-backdrop-pop);
+    -webkit-backdrop-filter: var(--sm-backdrop-pop);
+    border-top: 1px solid var(--sm-hairline-strong) !important;
+  }
+}
+
+@media (max-width: 380px) {
+  html body header.studio-header {
+    padding: 8px 8px 4px !important;
+    gap: 6px !important;
+  }
+
+  html body header.studio-header .brand-titles h1 {
+    font-size: 1.02rem !important;
+  }
+
+  html body .header-menu-btn,
+  html body[data-theme="light"] .header-menu-btn,
+  html body .sa-header-legend-btn {
+    width: 34px !important;
+    height: 34px !important;
+  }
+}
+
+/* ==========================================================================
+   16. UNIFORMIZAÇÃO DO DECK INFERIOR, GUIA DE ESTUDOS & PORTAL DE FERRAMENTAS
+   ========================================================================== */
+
+/* --- 16A. Portal do Popover de Ferramentas (Desktop abre p/ cima | Mobile Bottom Sheet) --- */
+html body #sa-studio-hub-popover.sa-studio-hub-popover.is-desktop-portal {
+  position: fixed !important;
+  width: min(324px, calc(100vw - 24px)) !important;
+  min-width: 0 !important;
+  z-index: 145 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  margin: 0 !important;
+}
+
+@media (max-width: 768px) {
+  html body #sa-studio-hub-popover.sa-studio-hub-popover:not([hidden]) {
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+    max-height: 78dvh !important;
+    margin: 0 !important;
+    padding: 8px 14px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    border-radius: 22px 22px 0 0 !important;
+    border-bottom: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    z-index: 145 !important;
+  }
+}
+
+/* --- 16B. Barra Inferior (#studio-deck): Alinhamento Uniforme & Hierarquia Clara --- */
+html body section.studio-deck#studio-deck .deck-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  flex-wrap: nowrap !important;
+}
+
+html body section.studio-deck#studio-deck .deck-tabs {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 4px !important;
+  min-width: 0;
+}
+
+html body section.studio-deck#studio-deck .deck-tab-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 0 14px !important;
+  margin: 0 !important;
+  font-size: 0.81rem !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  color: var(--text-muted) !important;
+  border-radius: var(--atelier-radius-pill) !important;
+  border: 1px solid transparent !important;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+html body section.studio-deck#studio-deck .deck-tab-btn .ui-svg-icon,
+html body section.studio-deck#studio-deck .deck-tab-btn [data-ui-icon] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+
+html body section.studio-deck#studio-deck .deck-tab-btn:hover {
+  color: var(--text-main) !important;
+  background: var(--sm-pill-hover) !important;
+}
+
+html body section.studio-deck#studio-deck .deck-tab-btn.active {
+  color: var(--text-main) !important;
+  font-weight: 700 !important;
+  background: var(--sm-pill-active) !important;
+  border-color: color-mix(in srgb, var(--brass, #c99a49) 46%, var(--sm-hairline-strong)) !important;
+  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--brass, #c99a49) 45%, transparent) !important;
+}
+
+html body section.studio-deck#studio-deck .deck-tab-count {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px !important;
+  border-radius: 999px !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums;
+  line-height: 1 !important;
+  background: var(--sm-pill-hover) !important;
+  border: 1px solid var(--sm-hairline) !important;
+  color: var(--text-secondary) !important;
+  flex: 0 0 auto;
+}
+
+html body section.studio-deck#studio-deck .deck-tab-btn.active .deck-tab-count {
+  background: color-mix(in srgb, var(--brass, #c99a49) 20%, transparent) !important;
+  border-color: color-mix(in srgb, var(--brass, #c99a49) 42%, transparent) !important;
+  color: var(--text-main) !important;
+}
+
+html body section.studio-deck#studio-deck .deck-header-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  flex: 0 0 auto;
+  min-width: 0;
+  padding-inline-start: 14px !important;
+  border-inline-start: 1px solid var(--sm-hairline) !important;
+}
+
+html body section.studio-deck#studio-deck .deck-mini-status {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.86rem !important;
+  line-height: 1.2;
+}
+
+html body section.studio-deck#studio-deck #btn-deck-collapse {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 34px !important;
+  padding: 0 13px !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 768px) {
+  html body section.studio-deck#studio-deck .deck-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 10px 10px 8px !important;
+  }
+
+  html body section.studio-deck#studio-deck .deck-tabs {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 5px !important;
+    width: 100% !important;
+  }
+
+  html body section.studio-deck#studio-deck .deck-tab-btn {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 46px !important;
+    padding: 6px 5px !important;
+    flex-direction: column !important;
+    gap: 3px !important;
+    white-space: normal !important;
+    text-align: center !important;
+    font-size: 0.71rem !important;
+    line-height: 1.18 !important;
+    border-radius: 14px !important;
+  }
+
+  html body section.studio-deck#studio-deck .deck-tab-count {
+    height: 16px;
+    font-size: 0.64rem !important;
+    padding: 0 5px !important;
+  }
+
+  html body section.studio-deck#studio-deck .deck-header-right {
+    width: 100% !important;
+    justify-content: space-between !important;
+    padding-inline-start: 0 !important;
+    padding-top: 8px !important;
+    border-inline-start: none !important;
+    border-top: 1px solid var(--sm-hairline) !important;
+  }
+
+  html body section.studio-deck#studio-deck .deck-mini-status {
+    max-width: 58%;
+    font-size: 0.82rem !important;
+  }
+}
+
+/* --- 16C. Guia de Estudos (#deck-pane-study): Hierarquia Limpa & Zero Vazamento --- */
+html body #deck-pane-study {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+html body #deck-pane-study button,
+html body #deck-pane-study select {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+html body #deck-pane-study button {
+  height: auto;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+
+html body #deck-pane-study button .ui-svg-icon,
+html body #deck-pane-study button .ui-ico-slot {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Nível 1: Topbar organizada em 2 andares (Índice + Progresso em cima | Stepper das 3 lições embaixo) */
+html body #deck-pane-study .study-topbar-slim {
+  display: grid !important;
+  grid-template-columns: auto minmax(140px, 240px) !important;
+  grid-template-areas:
+    "index progress"
+    "stepper stepper";
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px 14px !important;
+  margin-bottom: 0 !important;
+  padding: 10px 12px !important;
+  border-radius: 16px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+}
+
+html body #deck-pane-study #btn-toggle-course-drawer {
+  grid-area: index;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  padding: 6px 13px !important;
+  border-radius: var(--atelier-radius-pill) !important;
+  justify-self: start;
+}
+
+html body #deck-pane-study .study-progress-meter {
+  grid-area: progress;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  min-width: 0;
+  justify-self: end;
+}
+
+html body #deck-pane-study .study-progress-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+html body #deck-pane-study .study-progress-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--sm-pill-hover);
+  overflow: hidden;
+}
+
+html body #deck-pane-study .study-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--brass, #c99a49);
+}
+
+html body #deck-pane-study .study-quick-stepper {
+  grid-area: stepper;
+  display: grid !important;
+  grid-template-columns: 34px minmax(0, 1fr) 34px !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+html body #deck-pane-study .study-quick-stepper > .study-icon-btn {
+  width: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 12px !important;
+  align-self: center;
+}
+
+html body #deck-pane-study .study-quick-pills,
+html body #deck-pane-study .study-lesson-stepper {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+html body #deck-pane-study .study-lesson-pill {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 50px !important;
+  padding: 8px 10px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--sm-hairline) !important;
+  background: var(--sm-pill-hover) !important;
+  text-align: start !important;
+  overflow: hidden !important;
+}
+
+html body #deck-pane-study .study-lesson-pill.is-selected {
+  background: var(--sm-pill-active) !important;
+  border-color: color-mix(in srgb, var(--brass, #c99a49) 55%, var(--sm-hairline-strong)) !important;
+}
+
+html body #deck-pane-study .study-pill-text {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+}
+
+html body #deck-pane-study .study-pill-text strong {
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+  font-size: 0.78rem !important;
+  line-height: 1.25 !important;
+}
+
+html body #deck-pane-study .study-pill-text small {
+  font-size: 0.68rem !important;
+  opacity: 0.78;
+}
+
+/* Nível 2: Cartão da Lição Ativa — Cabeçalho em 2 zonas + hierarquia clara de ações */
+html body #deck-pane-study .study-workspace-card {
+  border-radius: 18px !important;
+  border: 1px solid var(--sm-hairline-strong) !important;
+  background: var(--sm-field-bg) !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+}
+
+html body #deck-pane-study .study-workspace-head {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: start !important;
+  gap: 14px 20px !important;
+  padding: 16px 18px !important;
+  border-bottom: 1px solid var(--sm-hairline) !important;
+  background: transparent !important;
+}
+
+html body #deck-pane-study .study-workspace-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+html body #deck-pane-study .study-workspace-kicker {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.06em !important;
+}
+
+html body #deck-pane-study .study-workspace-title-block h3 {
+  margin: 0 !important;
+  font-size: clamp(1.06rem, 1.8vw, 1.24rem) !important;
+  line-height: 1.22 !important;
+}
+
+html body #deck-pane-study .study-workspace-summary {
+  margin: 0 !important;
+  font-size: 0.84rem !important;
+  line-height: 1.5 !important;
+  max-width: 68ch;
+}
+
+html body #deck-pane-study .study-workspace-actions {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex-wrap: wrap !important;
+  gap: 7px !important;
+  max-width: 440px;
+}
+
+html body #deck-pane-study .study-workspace-actions > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  padding: 7px 13px !important;
+  font-size: 0.79rem !important;
+  font-weight: 600 !important;
+  border-radius: var(--atelier-radius-pill) !important;
+}
+
+html body #deck-pane-study .study-workspace-actions > .study-icon-btn {
+  width: 36px !important;
+  min-width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+}
+
+/* Nível 3: Sub-abas (Guia da Lição · Praticar · Meu Progresso) sem vazamento em nenhum idioma */
+html body #deck-pane-study .study-subtabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  padding: 8px 14px !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--sm-hairline) !important;
+  overflow: visible !important;
+}
+
+html body #deck-pane-study .study-subtab-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  min-height: 38px !important;
+  padding: 7px 10px !important;
+  border-radius: var(--atelier-radius-pill) !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  font-size: 0.81rem !important;
+  font-weight: 600 !important;
+  text-align: center !important;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+
+html body #deck-pane-study .study-subtab-btn.is-active {
+  background: var(--sm-pill-active) !important;
+  border-color: color-mix(in srgb, var(--brass, #c99a49) 48%, var(--sm-hairline-strong)) !important;
+  color: var(--text-main) !important;
+  box-shadow: none !important;
+}
+
+html body #deck-pane-study .study-subpane {
+  padding: 16px 18px 18px !important;
+}
+
+html body #deck-pane-study .study-read-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin-bottom: 14px !important;
+}
+
+html body #deck-pane-study .study-read-switch {
+  display: inline-grid !important;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  gap: 4px !important;
+  padding: 4px !important;
+  margin-bottom: 0 !important;
+  border-radius: var(--atelier-radius-pill) !important;
+  background: var(--sm-pill-hover) !important;
+  border: 1px solid var(--sm-hairline) !important;
+}
+
+html body #deck-pane-study .study-read-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 32px !important;
+  padding: 5px 12px !important;
+  border-radius: var(--atelier-radius-pill) !important;
+  font-size: 0.78rem !important;
+}
+
+html body #deck-pane-study .study-read-links {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 7px !important;
+}
+
+html body #deck-pane-study .study-read-links > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 34px !important;
+  padding: 6px 12px !important;
+  border-radius: var(--atelier-radius-pill) !important;
+}
+
+html body #deck-pane-study .sa-drill-card-meta strong,
+html body #deck-pane-study .sa-drill-card-meta small {
+  white-space: normal !important;
+  overflow-wrap: break-word !important;
+  line-height: 1.25 !important;
+}
+
+@media (max-width: 900px) {
+  html body #deck-pane-study .study-workspace-head {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+
+  html body #deck-pane-study .study-workspace-actions {
+    justify-content: flex-start !important;
+    max-width: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  html body #deck-pane-study .study-topbar-slim {
+    grid-template-columns: 1fr !important;
+    grid-template-areas:
+      "index"
+      "progress"
+      "stepper";
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+
+  html body #deck-pane-study #btn-toggle-course-drawer {
+    width: 100% !important;
+    justify-self: stretch;
+  }
+
+  html body #deck-pane-study .study-quick-pills,
+  html body #deck-pane-study .study-lesson-stepper {
+    grid-template-columns: 1fr !important;
+  }
+
+  html body #deck-pane-study .study-workspace-head {
+    padding: 12px 12px 10px !important;
+  }
+
+  html body #deck-pane-study .study-subtabs {
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
+
+  html body #deck-pane-study .study-subtab-btn {
+    flex-direction: column !important;
+    gap: 4px !important;
+    padding: 7px 4px !important;
+    min-height: 48px !important;
+    font-size: 0.72rem !important;
+    border-radius: 12px !important;
+  }
+
+  html body #deck-pane-study .study-subpane {
+    padding: 12px !important;
+  }
+
+  html body #deck-pane-study .study-read-switch {
+    width: 100% !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body #deck-pane-study .study-read-links {
+    width: 100% !important;
+  }
+
+  html body #deck-pane-study .study-read-links > button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}
+
+/* ==========================================================================
+   17. REFINAMENTO ESTÉTICO, HIERARQUIA & MOBILE: REPERTÓRIO, LAB, OUVIDO E MELÓGRAFO
+   ========================================================================== */
+
+/* --- 17A. Base Editorial & Contenção para Modais de Estúdio --- */
+html body #sa-dulab-modal .sa-modal-card,
+html body #sa-modal-lab .sa-modal-card,
+html body #sa-ear-trainer-modal .sa-modal-card {
+  width: min(720px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  padding: 20px 22px 22px !important;
+  border-radius: 22px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box !important;
+}
+
+html body #sa-ear-trainer-modal .sa-modal-card {
+  width: min(620px, calc(100vw - 24px)) !important;
+}
+
+html body #sa-dulab-modal .sa-modal-header,
+html body #sa-modal-lab .sa-modal-header,
+html body #sa-ear-trainer-modal .sa-modal-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid var(--sm-hairline) !important;
+  margin-bottom: 0 !important;
+}
+
+html body #sa-dulab-modal .sa-modal-header h3,
+html body #sa-modal-lab .sa-modal-header h3,
+html body #sa-ear-trainer-modal .sa-modal-header h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  font-family: var(--atelier-font-display, Georgia, serif) !important;
+  font-size: clamp(1.12rem, 2.2vw, 1.32rem) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  line-height: 1.2 !important;
+  color: var(--text-main) !important;
+}
+
+html body #sa-dulab-modal .sa-modal-header button,
+html body #sa-modal-lab .sa-modal-header button,
+html body #sa-ear-trainer-modal .sa-modal-header button {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto;
+}
+
+/* Abas segmentadas uniformes (Repertório & Lab Modal) */
+html body #sa-dulab-modal .sa-lab-tabs,
+html body #sa-modal-lab .sa-lab-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)) !important;
+  gap: 5px !important;
+  padding: 4px !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-dulab-modal .sa-lab-tabs button,
+html body #sa-modal-lab .sa-lab-tabs button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  height: auto !important;
+  padding: 7px 10px !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  text-align: center;
+  white-space: normal !important;
+  line-height: 1.2;
+}
+
+html body #sa-dulab-modal .sa-lab-tabs button.is-active,
+html body #sa-modal-lab .sa-lab-tabs button.is-active {
+  background: var(--sm-pill-active) !important;
+  border-color: color-mix(in srgb, var(--brass, #c99a49) 48%, var(--sm-hairline-strong)) !important;
+  color: var(--text-main) !important;
+  font-weight: 700 !important;
+}
+
+/* Blindagem global de botões/inputs nos 4 módulos */
+html body #sa-dulab-modal button,
+html body #sa-dulab-modal select,
+html body #sa-motif-dock button,
+html body #sa-modal-lab button,
+html body #sa-modal-lab select,
+html body #sa-ear-trainer-modal button,
+html body #sa-melograph-bar button {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  height: auto;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+  line-height: 1.25;
+}
+
+/* --- 17B. Repertório, Dulab & Gravador de Frases (#sa-dulab-modal & #sa-motif-dock) --- */
+html body #sa-dulab-modal .sa-dulab-pills {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)) !important;
+  gap: 7px !important;
+  width: 100% !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+html body #sa-dulab-modal .sa-dulab-pills .sa-mini-chip {
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 7px 11px !important;
+  border-radius: 12px !important;
+  justify-content: flex-start !important;
+  text-align: start !important;
+  font-size: 0.78rem !important;
+  font-weight: 600 !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-dulab-modal .sa-dulab-pills .sa-mini-chip.is-active {
+  background: var(--sm-pill-active) !important;
+  border-color: color-mix(in srgb, var(--brass, #c99a49) 55%, var(--sm-hairline-strong)) !important;
+  color: var(--text-main) !important;
+}
+
+html body #sa-dulab-modal .sa-onb-text {
+  margin: 0 !important;
+  font-size: 0.85rem !important;
+  line-height: 1.55 !important;
+  color: var(--text-secondary) !important;
+}
+
+html body #sa-dulab-modal .sa-lab-preview-box,
+html body #sa-modal-lab .sa-lab-preview-box {
+  padding: 13px 15px !important;
+  border-radius: 16px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html body #sa-dulab-modal .sa-lab-subhead,
+html body #sa-modal-lab .sa-lab-subhead {
+  display: flex !important;
+  align-items: baseline !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 6px 12px !important;
+  margin: 0 !important;
+}
+
+html body #sa-dulab-modal .sa-lab-subhead strong,
+html body #sa-modal-lab .sa-lab-subhead strong {
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  color: var(--text-main) !important;
+}
+
+html body #sa-dulab-modal .sa-lab-subhead > span,
+html body #sa-modal-lab .sa-lab-subhead > span {
+  font-size: 0.75rem !important;
+  color: var(--text-muted) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html body #sa-dulab-modal .sa-risha-strip,
+html body #sa-motif-dock .sa-risha-strip,
+html body #sa-modal-lab .sa-risha-strip {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  gap: 6px !important;
+  padding: 2px 2px 6px !important;
+  max-width: 100%;
+}
+
+html body #sa-dulab-modal .sa-risha-step,
+html body #sa-motif-dock .sa-risha-step,
+html body #sa-modal-lab .sa-risha-step {
+  flex: 0 0 auto;
+  min-width: 46px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--sm-hairline);
+  background: var(--sm-pill-hover);
+}
+
+/* Separação hierárquica entre parâmetros de prática e ações de reprodução/exportação */
+html body #sa-dulab-modal .sa-diag-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  margin-top: 2px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-dulab-modal .sa-diag-actions > .sa-cr-speeds {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  width: 100% !important;
+}
+
+html body #sa-dulab-modal .sa-diag-actions > .sa-cr-speeds:last-child {
+  justify-content: flex-end !important;
+  padding-top: 8px;
+  border-top: 1px dashed var(--sm-hairline);
+}
+
+html body #sa-dulab-modal .sa-diag-actions .sa-pill-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  padding: 7px 13px !important;
+  border-radius: var(--atelier-radius-pill) !important;
+  font-size: 0.79rem !important;
+  font-weight: 600 !important;
+}
+
+html body #sa-dulab-modal .sa-saved-tuning-row,
+html body #sa-modal-lab .sa-saved-tuning-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 8px 12px !important;
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+}
+
+/* Dock Flutuante do Gravador de Frases (#sa-motif-dock) */
+html body #sa-motif-dock.sa-motif-dock {
+  width: 100% !important;
+  max-width: min(100%, 1040px) !important;
+  box-sizing: border-box !important;
+  margin: 0 auto 8px !important;
+  padding: 11px 14px !important;
+  border-radius: 18px !important;
+  gap: 10px !important;
+}
+
+html body #sa-motif-dock .sa-motif-dock-head {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+
+html body #sa-motif-dock .sa-motif-dock-title {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sm-hairline);
+}
+
+html body #sa-motif-dock .sa-motif-dock-title > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--atelier-font-display, Georgia, serif);
+  font-size: 0.96rem;
+  margin-inline-end: 6px;
+  color: var(--text-main);
+}
+
+html body #sa-motif-dock .sa-motif-dock-controls {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 5px !important;
+}
+
+html body #sa-motif-dock .sa-mini-chip {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--atelier-radius-pill);
+  font-size: 0.75rem;
+}
+
+html body #sa-motif-dock #sa-mot-close {
+  margin-inline-start: auto;
+  width: 30px;
+  min-width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+/* --- 17C. Lab Modal (#sa-modal-lab): Hierarquia Textual & Precisão Visual --- */
+html body #sa-modal-lab .sa-lab-selectors {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 38px minmax(0, 1fr) !important;
+  align-items: end !important;
+  gap: 10px !important;
+}
+
+html body #sa-modal-lab .sa-lab-field {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+}
+
+html body #sa-modal-lab .sa-lab-field > span {
+  font-size: 0.71rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.06em !important;
+  color: var(--text-muted) !important;
+}
+
+html body #sa-modal-lab .sa-lab-select {
+  width: 100% !important;
+  min-height: 38px !important;
+  border-radius: 12px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-field-border) !important;
+}
+
+html body #sa-modal-lab #sa-diff-modal-swap {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html body #sa-modal-lab .sa-lab-legend {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+html body #sa-modal-lab .sa-diff-24-strip {
+  display: grid !important;
+  grid-template-columns: repeat(24, minmax(0, 1fr)) !important;
+  gap: 3px !important;
+  padding: 8px !important;
+  border-radius: 14px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-modal-lab .sa-diff-cell {
+  min-width: 0;
+  padding: 5px 1px;
+  border-radius: 6px;
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html body #sa-modal-lab .sa-lab-shifts {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sm-field-bg);
+  border: 1px solid var(--sm-hairline);
+}
+
+html body #sa-modal-lab .sa-lab-shifts > strong {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+html body #sa-modal-lab .sa-lab-shifts-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+html body #sa-modal-lab .sa-lab-builder-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+
+html body #sa-modal-lab .sa-workflow-list {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)) !important;
+  gap: 8px !important;
+}
+
+html body #sa-modal-lab .sa-workflow-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 4px !important;
+  padding: 11px 13px !important;
+  border-radius: 14px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+  text-align: start !important;
+}
+
+html body #sa-modal-lab .sa-workflow-item strong {
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+html body #sa-modal-lab .sa-workflow-item small {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+html body #sa-modal-lab .sa-diag-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  padding-top: 10px !important;
+  border-top: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-modal-lab .sa-diag-actions .sa-pill-btn {
+  min-height: 36px;
+  padding: 7px 14px;
+  border-radius: var(--atelier-radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* --- 17D. Treino de Ouvido (#sa-ear-trainer-modal): Hierarquia Editorial & Placar --- */
+html body #sa-ear-trainer-modal .sa-ear-stats-bar {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin: 0 !important;
+}
+
+html body #sa-ear-trainer-modal .sa-ear-stats-bar > span {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px;
+  padding: 9px 8px;
+  border-radius: 13px;
+  background: var(--sm-field-bg);
+  border: 1px solid var(--sm-hairline);
+  font-size: 0.72rem !important;
+  text-align: center;
+  color: var(--text-muted) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html body #sa-ear-trainer-modal .sa-ear-stats-bar > span strong {
+  font-size: 0.96rem !important;
+  font-weight: 800 !important;
+  color: var(--brass, #c99a49) !important;
+}
+
+html body #sa-ear-trainer-modal .sa-ear-drill-pills {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) !important;
+  gap: 5px !important;
+  padding: 4px !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-ear-trainer-modal .sa-ear-drill-pills .sa-mini-chip {
+  min-height: 34px !important;
+  padding: 6px 8px !important;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  justify-content: center !important;
+  text-align: center !important;
+  font-size: 0.76rem !important;
+  font-weight: 600 !important;
+}
+
+html body #sa-ear-trainer-modal .sa-ear-drill-pills .sa-mini-chip.is-active {
+  background: var(--sm-pill-active) !important;
+  border-color: color-mix(in srgb, var(--brass, #c99a49) 50%, var(--sm-hairline-strong)) !important;
+  color: var(--text-main) !important;
+  font-weight: 700 !important;
+}
+
+html body #sa-ear-trainer-modal .sa-modal-section {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding: 15px 16px !important;
+  border-radius: 16px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+  margin: 0 !important;
+}
+
+html body #sa-ear-trainer-modal .sa-ear-drill-title {
+  font-family: var(--atelier-font-display, Georgia, serif) !important;
+  font-size: 1.06rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  color: var(--text-main) !important;
+}
+
+html body #sa-ear-trainer-modal .sa-modal-section > .sa-empty-hint {
+  margin: -6px 0 0 !important;
+  font-size: 0.82rem !important;
+  line-height: 1.5 !important;
+  color: var(--text-secondary) !important;
+}
+
+html body #sa-ear-trainer-modal .sa-export-btn-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+html body #sa-ear-trainer-modal .sa-export-btn-row .sa-pill-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 38px !important;
+  padding: 7px 14px !important;
+  border-radius: var(--atelier-radius-pill) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  flex: 1 1 140px;
+}
+
+html body #sa-ear-trainer-modal .sa-ear-options-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 2px !important;
+}
+
+html body #sa-ear-trainer-modal .sa-ear-opt-btn {
+  min-height: 44px !important;
+  padding: 10px 14px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--sm-hairline-strong) !important;
+  background: var(--sm-pill-hover) !important;
+  color: var(--text-main) !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  text-align: start !important;
+}
+
+html body #sa-ear-trainer-modal .sa-ear-opt-btn:hover {
+  background: var(--sm-pill-active) !important;
+  border-color: color-mix(in srgb, var(--brass, #c99a49) 60%, var(--sm-hairline-strong)) !important;
+}
+
+html body #sa-ear-trainer-modal .sa-ear-feedback {
+  padding: 10px 13px !important;
+  border-radius: 12px !important;
+  font-size: 0.82rem !important;
+  line-height: 1.45 !important;
+}
+
+/* --- 17E. Melógrafo Guiado (#sa-melograph-bar): Zero Vazamento de Botões no Mobile --- */
+html body #sa-melograph-bar.sa-melograph-bar {
+  width: 100% !important;
+  max-width: min(100%, 1040px) !important;
+  box-sizing: border-box !important;
+  margin: 0 auto 8px !important;
+  padding: 12px 14px !important;
+  border-radius: 18px !important;
+  gap: 10px !important;
+  overflow: hidden !important;
+}
+
+html body #sa-melograph-bar .sa-melo-header {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px 12px !important;
+  width: 100% !important;
+}
+
+html body #sa-melograph-bar .sa-melo-title-group {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: baseline !important;
+  gap: 4px 10px !important;
+  min-width: 0 !important;
+  flex: 1 1 220px;
+}
+
+html body #sa-melograph-bar .sa-melo-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 5px !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+html body #sa-melograph-bar .sa-melo-actions .sa-mini-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-height: 32px !important;
+  padding: 4px 10px !important;
+  border-radius: var(--atelier-radius-pill) !important;
+  font-size: 0.74rem !important;
+  font-weight: 600 !important;
+}
+
+html body #sa-melograph-bar .sa-melo-body {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+  width: 100% !important;
+}
+
+html body #sa-melograph-bar .sa-melo-svg,
+html body #sa-melograph-bar .sa-melo-empty,
+html body #sa-melograph-bar .sa-melo-diagnosis {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  flex: none !important;
+}
+
+/* --- 17F. Adaptações Específicas Mobile (<= 768px) para os 4 Módulos --- */
+@media (max-width: 768px) {
+  html body #sa-dulab-modal .sa-modal-card,
+  html body #sa-modal-lab .sa-modal-card,
+  html body #sa-ear-trainer-modal .sa-modal-card {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    padding: 15px 14px 18px !important;
+    border-radius: 20px !important;
+    gap: 12px !important;
+  }
+
+  html body #sa-dulab-modal .sa-dulab-pills {
+    grid-template-columns: 1fr !important;
+  }
+
+  html body #sa-dulab-modal .sa-diag-actions > .sa-cr-speeds:last-child {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body #sa-dulab-modal .sa-diag-actions #sa-dulab-play-btn {
+    grid-column: 1 / -1;
+  }
+
+  html body #sa-motif-dock.sa-motif-dock {
+    padding: 10px !important;
+    border-radius: 16px !important;
+  }
+
+  html body #sa-motif-dock .sa-motif-dock-title > strong {
+    width: 100%;
+    margin-bottom: 2px;
+  }
+
+  html body #sa-motif-dock .sa-motif-dock-title .sa-mini-chip,
+  html body #sa-motif-dock .sa-motif-dock-controls .sa-mini-chip {
+    min-height: 34px;
+    font-size: 0.73rem;
+  }
+
+  html body #sa-modal-lab .sa-lab-selectors {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+  }
+
+  html body #sa-modal-lab #sa-diff-modal-swap {
+    justify-self: center;
+  }
+
+  html body #sa-modal-lab .sa-diff-24-strip {
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 3px !important;
+  }
+
+  html body #sa-modal-lab .sa-lab-builder-grid,
+  html body #sa-modal-lab .sa-workflow-list {
+    grid-template-columns: 1fr !important;
+  }
+
+  html body #sa-modal-lab .sa-diag-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body #sa-modal-lab .sa-diag-actions #sa-diff-apply-stage,
+  html body #sa-modal-lab .sa-diag-actions #sa-scl-apply-btn {
+    grid-column: 1 / -1;
+  }
+
+  html body #sa-ear-trainer-modal .sa-ear-options-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  html body #sa-ear-trainer-modal .sa-export-btn-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  html body #sa-ear-trainer-modal #sa-ear-play-btn {
+    grid-column: 1 / -1;
+  }
+
+  html body #sa-melograph-bar.sa-melograph-bar {
+    padding: 10px 10px 12px !important;
+    border-radius: 16px !important;
+  }
+
+  html body #sa-melograph-bar .sa-melo-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  html body #sa-melograph-bar .sa-melo-actions {
+    justify-content: flex-start !important;
+    width: 100% !important;
+    gap: 5px !important;
+  }
+
+  html body #sa-melograph-bar .sa-melo-actions .sa-mini-chip {
+    min-height: 34px !important;
+    padding: 5px 9px !important;
+    font-size: 0.72rem !important;
+  }
+
+  html body #sa-melograph-bar #sa-btn-melo-hide {
+    margin-inline-start: auto;
+    width: 34px;
+    min-width: 34px;
+    padding: 0 !important;
+    border-radius: 50% !important;
+  }
+}
+
+/* ==========================================================================
+   18. DULAB SEM SLIDE MOBILE, CONSTRUTOR DE ACORDES, BOTÕES 7-TEMAS & LAB HIERÁRQUICO
+   ========================================================================== */
+
+/* --- 18A. Harmonização Global de Botões nos 7 Temas (Zero Botões Brancos/Chapados) --- */
+html body .sa-pill-btn,
+html body .sa-mini-chip,
+html body button.ghost-btn,
+html body .sa-modal-close,
+html body .sa-tool-row-btn,
+html body .sa-a4-preset-btn,
+html body .sa-workflow-item,
+html body .lang-pill-btn {
+  background: var(--sm-pill-hover) !important;
+  border: 1px solid var(--sm-hairline) !important;
+  color: var(--text-main) !important;
+  box-shadow: none !important;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+html body .sa-pill-btn:hover,
+html body .sa-mini-chip:hover,
+html body button.ghost-btn:hover,
+html body .sa-modal-close:hover,
+html body .sa-tool-row-btn:hover,
+html body .sa-a4-preset-btn:hover,
+html body .sa-workflow-item:hover,
+html body .lang-pill-btn:hover {
+  background: var(--sm-pill-active) !important;
+  border-color: color-mix(in srgb, var(--accent, #c99a49) 46%, var(--sm-hairline-strong)) !important;
+  color: var(--text-main) !important;
+}
+
+/* Estado ativo translúcido com acento do tema (sem bloco sólido estourado) */
+html body .sa-pill-btn.is-active,
+html body .sa-mini-chip.is-active,
+html body .sa-tool-row-btn.is-active,
+html body .sa-workflow-item.is-active-temp,
+html body button.ghost-btn.is-active,
+html body button.selected,
+html body button.active-toggle,
+html body .lang-pill-btn.selected {
+  background: color-mix(in srgb, var(--accent, #c99a49) 22%, var(--sm-pill-active)) !important;
+  border-color: color-mix(in srgb, var(--accent, #c99a49) 62%, var(--sm-hairline-strong)) !important;
+  color: var(--text-main) !important;
+  font-weight: 700 !important;
+}
+
+html[data-theme="light"] body .sa-pill-btn.is-active,
+html[data-theme="light"] body .sa-mini-chip.is-active,
+html[data-theme="light"] body .sa-tool-row-btn.is-active,
+html[data-theme="light"] body .sa-workflow-item.is-active-temp,
+html[data-theme="light"] body button.ghost-btn.is-active,
+html[data-theme="light"] body button.selected,
+html[data-theme="light"] body button.active-toggle,
+html[data-theme="light"] body .lang-pill-btn.selected {
+  background: color-mix(in srgb, var(--accent, #9a6515) 18%, var(--sm-pill-active)) !important;
+  border-color: color-mix(in srgb, var(--accent, #9a6515) 56%, var(--sm-hairline-strong)) !important;
+  color: var(--text-main) !important;
+}
+
+/* Ações primárias explícitas de modal (Projetar no Oud / Tocar Dulab / Comparar no Braço / Salvar e Aplicar) */
+html body #sa-cb-project.sa-pill-btn.is-active,
+html body #sa-dulab-play-btn.sa-pill-btn.is-active,
+html body #sa-launch-recorder-dock.sa-pill-btn.is-active,
+html body #sa-diff-apply-stage.sa-pill-btn.is-active,
+html body #sa-bld-save-apply.sa-pill-btn.is-active,
+html body #sa-scl-apply-btn.sa-pill-btn.is-active,
+html body #sa-ear-play-btn.sa-pill-btn.is-active {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--accent, #c99a49) 88%, #ffffff 12%),
+    color-mix(in srgb, var(--accent-strong, #8a5c18) 92%, #000000 8%)
+  ) !important;
+  border-color: color-mix(in srgb, var(--accent, #c99a49) 70%, transparent) !important;
+  color: var(--accent-text, #1a120a) !important;
+  font-weight: 700 !important;
+}
+
+html body button.plum-btn {
+  background: color-mix(in srgb, var(--plum, #a876d4) 16%, var(--sm-pill-hover)) !important;
+  border: 1px solid color-mix(in srgb, var(--plum, #a876d4) 44%, var(--sm-hairline)) !important;
+  color: var(--text-main) !important;
+}
+
+html body button.plum-btn:hover {
+  background: color-mix(in srgb, var(--plum, #a876d4) 26%, var(--sm-pill-active)) !important;
+  border-color: color-mix(in srgb, var(--plum, #a876d4) 68%, transparent) !important;
+}
+
+html body .sa-mini-chip.is-recording {
+  background: rgba(214, 66, 66, 0.24) !important;
+  border-color: rgba(235, 92, 92, 0.72) !important;
+  color: var(--text-main) !important;
+}
+
+/* Segmented controls mantêm botões inativos limpos dentro da cápsula */
+html body .sa-segmented .sa-pill-btn:not(.is-active),
+html body .sa-lab-tabs .sa-pill-btn:not(.is-active),
+html body .sa-ear-drill-pills .sa-mini-chip:not(.is-active) {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--text-secondary) !important;
+}
+
+html body .sa-segmented .sa-pill-btn:not(.is-active):hover,
+html body .sa-lab-tabs .sa-pill-btn:not(.is-active):hover,
+html body .sa-ear-drill-pills .sa-mini-chip:not(.is-active):hover {
+  background: var(--sm-pill-hover) !important;
+  color: var(--text-main) !important;
+}
+
+/* --- 18B. Dulab / Repertório sem Slide Lateral no Mobile (Grade Completa de Passos Risha) --- */
+html body #sa-dulab-modal .sa-risha-strip {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)) !important;
+  gap: 6px !important;
+  overflow-x: visible !important;
+  padding: 2px 0 0 !important;
+}
+
+html body #sa-dulab-modal .sa-risha-step {
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px;
+  padding: 7px 4px !important;
+  border-radius: 10px !important;
+  background: var(--sm-pill-hover) !important;
+  border: 1px solid var(--sm-hairline) !important;
+  text-align: center;
+}
+
+html body #sa-dulab-modal .sa-risha-step strong {
+  font-size: 0.79rem;
+  color: var(--text-main);
+}
+
+html body #sa-dulab-modal .sa-risha-step small {
+  font-size: 0.67rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+html body #sa-dulab-modal .sa-risha-step.is-accent {
+  border-color: color-mix(in srgb, var(--accent, #c99a49) 46%, var(--sm-hairline)) !important;
+  background: color-mix(in srgb, var(--accent, #c99a49) 12%, var(--sm-pill-hover)) !important;
+}
+
+html body #sa-dulab-modal .sa-risha-step.is-playing {
+  border-color: var(--accent, #c99a49) !important;
+  background: color-mix(in srgb, var(--accent, #c99a49) 28%, var(--sm-pill-active)) !important;
+}
+
+@media (max-width: 768px) {
+  html body #sa-dulab-modal .sa-risha-strip,
+  html body #sa-motif-dock .sa-risha-strip {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)) !important;
+    gap: 5px !important;
+    overflow-x: visible !important;
+    padding: 2px 0 0 !important;
+  }
+
+  html body #sa-motif-dock .sa-risha-step {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+}
+
+/* --- 18C. Construtor de Acordes (#sa-chord-builder-modal): Acabamento Editorial & Hierarquia --- */
+html body #sa-chord-builder-modal .sa-modal-card {
+  width: min(680px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 24px) !important;
+  max-height: calc(100dvh - 32px) !important;
+  padding: 20px 22px 22px !important;
+  border-radius: 22px !important;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  box-sizing: border-box !important;
+}
+
+html body #sa-chord-builder-modal .sa-modal-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  padding-bottom: 12px !important;
+  border-bottom: 1px solid var(--sm-hairline) !important;
+  margin-bottom: 0 !important;
+}
+
+html body #sa-chord-builder-modal .sa-modal-header h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  font-family: var(--atelier-font-display, Georgia, serif) !important;
+  font-size: clamp(1.12rem, 2.2vw, 1.32rem) !important;
+  font-weight: 700 !important;
+  color: var(--text-main) !important;
+}
+
+html body #sa-chord-builder-modal .sa-modal-close {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html body #sa-chord-builder-modal .sa-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+html body #sa-chord-builder-modal .sa-cb-preview {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px 18px !important;
+  padding: 15px 18px !important;
+  margin: 0 !important;
+  border-radius: 16px !important;
+  background: color-mix(in srgb, var(--accent, #c99a49) 10%, var(--sm-field-bg)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent, #c99a49) 34%, var(--sm-hairline)) !important;
+}
+
+html body #sa-chord-builder-modal .sa-cb-symbol {
+  font-family: var(--atelier-font-display, Georgia, serif) !important;
+  font-size: clamp(1.5rem, 3vw, 1.85rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em;
+  color: var(--accent, #c99a49) !important;
+}
+
+html[data-theme="light"] body #sa-chord-builder-modal .sa-cb-symbol {
+  color: var(--accent-strong, #8a5c18) !important;
+}
+
+html body #sa-chord-builder-modal .sa-cb-name {
+  margin-top: 3px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: var(--text-secondary) !important;
+}
+
+html body #sa-chord-builder-modal .sa-cb-notes {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  font-size: 0.81rem !important;
+  color: var(--text-main) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+html body #sa-chord-builder-modal .sa-cb-notes strong {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-inline-end: 4px;
+}
+
+html body #sa-chord-builder-modal .sa-cb-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 11px !important;
+  padding: 14px 16px !important;
+  border-radius: 16px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-chord-builder-modal .sa-cb-row {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+
+html body #sa-chord-builder-modal .sa-cb-row label {
+  font-size: 0.69rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: var(--text-muted) !important;
+}
+
+html body #sa-chord-builder-modal #sa-cb-root {
+  width: 100% !important;
+  min-height: 38px !important;
+  border-radius: 12px !important;
+  background: var(--sm-pill-hover) !important;
+  border: 1px solid var(--sm-field-border) !important;
+  color: var(--text-main) !important;
+}
+
+html body #sa-chord-builder-modal .sa-cr-speeds {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+html body #sa-chord-builder-modal .sa-mini-chip {
+  min-height: 34px !important;
+  padding: 5px 11px !important;
+  border-radius: var(--atelier-radius-pill) !important;
+  font-size: 0.77rem !important;
+}
+
+html body #sa-chord-builder-modal .sa-cb-compat {
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  border-radius: 14px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-chord-builder-modal .sa-cb-compat .sa-toolbar-label,
+html body #sa-chord-builder-modal .sa-lab-saved-block .sa-toolbar-label {
+  display: block;
+  font-size: 0.69rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: var(--text-muted) !important;
+  margin-bottom: 8px !important;
+}
+
+html body #sa-chord-builder-modal .sa-heat-chip {
+  background: var(--sm-pill-hover) !important;
+  border: 1px solid var(--sm-hairline) !important;
+  color: var(--text-secondary) !important;
+  padding: 4px 10px !important;
+  font-size: 0.74rem !important;
+}
+
+html body #sa-chord-builder-modal .sa-dulab-controls {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-chord-builder-modal .sa-dulab-controls .sa-pill-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  min-height: 38px !important;
+  padding: 7px 14px !important;
+  border-radius: var(--atelier-radius-pill) !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+}
+
+html body #sa-chord-builder-modal .sa-lab-saved-block {
+  margin: 0 !important;
+  padding-top: 10px !important;
+  border-top: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-chord-builder-modal .sa-saved-tuning-row {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  padding: 9px 12px !important;
+  border-radius: 12px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-hairline) !important;
+}
+
+html body #sa-chord-builder-modal button,
+html body #sa-chord-builder-modal select {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  white-space: normal !important;
+  overflow-wrap: break-word;
+}
+
+/* --- 18D. Hierarquia Tipográfica & Cromática no Laboratório de Escalas (#sa-modal-lab) --- */
+html body #sa-modal-lab .sa-modal-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 16px !important;
+}
+
+html body #sa-modal-lab .sa-lab-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--accent, #c99a49) 8%, var(--sm-field-bg));
+  border: 1px solid var(--sm-hairline);
+  border-inline-start: 3px solid var(--accent, #c99a49);
+}
+
+html body #sa-modal-lab .sa-lab-intro-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent, #c99a49);
+}
+
+html[data-theme="light"] body #sa-modal-lab .sa-lab-intro-kicker {
+  color: var(--accent-strong, #8a5c18);
+}
+
+html body #sa-modal-lab .sa-lab-intro-desc {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.52;
+  color: var(--text-secondary);
+}
+
+/* Nível 3: Rótulos de seção e campos bem separados e em contraste distinto */
+html body #sa-modal-lab .sa-lab-field > span {
+  font-size: 0.69rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: var(--accent, #c99a49) !important;
+}
+
+html[data-theme="light"] body #sa-modal-lab .sa-lab-field > span {
+  color: var(--accent-strong, #8a5c18) !important;
+}
+
+html body #sa-modal-lab .sa-lab-subhead {
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--sm-hairline);
+}
+
+html body #sa-modal-lab .sa-lab-subhead > span:first-child,
+html body #sa-modal-lab .sa-lab-subhead > strong {
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.01em;
+  color: var(--text-main) !important;
+}
+
+/* Nível 4: Diferenciação cromática clara entre Comum / Só A / Só B e Deslocamentos */
+html body #sa-modal-lab .sa-diff-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+html body #sa-modal-lab .sa-diff-pill.is-shared,
+html body #sa-modal-lab .sa-diff-cell.is-shared {
+  background: color-mix(in srgb, #2fa872 20%, var(--sm-field-bg)) !important;
+  border: 1px solid color-mix(in srgb, #2fa872 52%, transparent) !important;
+  color: var(--text-main) !important;
+}
+
+html body #sa-modal-lab .sa-diff-pill.is-a,
+html body #sa-modal-lab .sa-diff-cell.is-a {
+  background: color-mix(in srgb, var(--accent, #c99a49) 24%, var(--sm-field-bg)) !important;
+  border: 1px solid color-mix(in srgb, var(--accent, #c99a49) 62%, transparent) !important;
+  color: var(--text-main) !important;
+}
+
+html body #sa-modal-lab .sa-diff-pill.is-b,
+html body #sa-modal-lab .sa-diff-cell.is-b {
+  background: color-mix(in srgb, var(--plum, #a876d4) 24%, var(--sm-field-bg)) !important;
+  border: 1px solid color-mix(in srgb, var(--plum, #a876d4) 62%, transparent) !important;
+  color: var(--text-main) !important;
+}
+
+html body #sa-modal-lab .sa-diff-cell.is-empty {
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--text-muted) !important;
+  opacity: 0.45;
+}
+
+html body #sa-modal-lab .sa-lab-shifts {
+  gap: 9px !important;
+  padding: 13px 15px !important;
+}
+
+html body #sa-modal-lab .sa-lab-shifts > strong {
+  color: var(--plum, #a876d4) !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.08em !important;
+}
+
+html body #sa-modal-lab .sa-diff-shift-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--sm-pill-hover);
+  border: 1px solid var(--sm-hairline-strong);
+  font-size: 0.77rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+html body #sa-modal-lab .sa-diff-shift-chip strong {
+  color: var(--accent, #c99a49);
+  font-weight: 800;
+}
+
+html[data-theme="light"] body #sa-modal-lab .sa-diff-shift-chip strong {
+  color: var(--accent-strong, #8a5c18);
+}
+
+html body #sa-modal-lab .sa-lab-builder-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+}
+
+html body #sa-modal-lab .sa-coach-note-input,
+html body #sa-modal-lab .sa-scl-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px !important;
+  background: var(--sm-field-bg) !important;
+  border: 1px solid var(--sm-field-border) !important;
+  color: var(--text-main) !important;
+  padding: 9px 12px !important;
+}
+
+html body #sa-modal-lab .sa-lab-saved-block h4 {
+  font-size: 0.7rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: var(--text-muted) !important;
+  margin: 4px 0 8px !important;
+}
+
+@media (max-width: 768px) {
+  html body #sa-chord-builder-modal .sa-modal-card {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    padding: 15px 14px 18px !important;
+    border-radius: 20px !important;
+    gap: 12px !important;
+  }
+
+  html body #sa-chord-builder-modal .sa-dulab-controls {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  html body #sa-chord-builder-modal .sa-dulab-controls > .sa-cr-speeds {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: 100% !important;
+  }
+
+  html body #sa-modal-lab .sa-lab-builder-grid {
+    grid-template-columns: 1fr !important;
   }
 }

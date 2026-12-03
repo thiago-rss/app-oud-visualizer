@@ -487,44 +487,56 @@ export function initStringAtlasBridge(deps) {
         <button type="button" id="sa-btn-studio-hub" class="sa-pill-btn ${studioHubOpen ? "is-active" : ""}" aria-haspopup="true" aria-expanded="${studioHubOpen ? "true" : "false"}" title="${en ? "Practice & creation tools" : "Ferramentas de prática, repertório e exportação"}">
           ${uiIcon("studio", { size: 14 })} ${t(lang, "stageToolsBtn")} ▾
         </button>
-        <div id="sa-studio-hub-popover" class="sa-studio-hub-popover sa-tools-compact-popover" ${studioHubOpen ? "" : "hidden"}>
-          <div class="mobile-sheet-grabber" aria-hidden="true"></div>
-          <div class="mobile-sheet-header">
-            <strong class="mobile-sheet-title">${uiIcon("studio", { size: 16 })} ${t(lang, "stageStudioToolsTitle")}</strong>
-            <button type="button" class="mobile-sheet-close" aria-label="${toolT(getLang(), "msClose")}">✕</button>
-          </div>
-          <div class="sa-a4-popover-title sa-hub-desktop-title">${t(lang, "stageStudioToolsTitle")}</div>
-          <div class="sa-studio-hub-list">
-            <button type="button" id="sa-btn-dulab-studio" class="sa-tool-row-btn">
-              <span class="sa-tool-row-head">${uiIcon("dulab", { size: 15 })} <strong>${t(lang, "toolDulabTitle")}</strong></span>
-              <small>${t(lang, "toolDulabSub")}</small>
-            </button>
-            <button type="button" id="sa-btn-chord-builder" class="sa-tool-row-btn">
-              <span class="sa-tool-row-head">${uiIcon("chords", { size: 15 })} <strong>${t(lang, "toolChordBuilderTitle")}</strong></span>
-              <small>${t(lang, "toolChordBuilderSub")}</small>
-            </button>
-            <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn">
-              <span class="sa-tool-row-head">${uiIcon("lab", { size: 15 })} <strong>${t(lang, "toolModalLabTitle")}</strong></span>
-              <small>${t(lang, "toolModalLabSub")}</small>
-            </button>
-            <button type="button" id="sa-btn-hub-ear" class="sa-tool-row-btn">
-              <span class="sa-tool-row-head">${uiIcon("ear", { size: 15 })} <strong>${t(lang, "toolEarTrainerTitle")}</strong></span>
-              <small>${t(lang, "toolEarTrainerSub")}</small>
-            </button>
-            <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn ${meloCtrl?.isPanelVisible?.() ? "is-active" : ""}">
-              <span class="sa-tool-row-head">${uiIcon("melograph", { size: 15 })} <strong>${t(lang, "toolMelographTitle")}</strong></span>
-              <small>${meloCtrl?.isPanelVisible?.()
-                ? t(lang, "toolMelographOnSub")
-                : t(lang, "toolMelographOffSub")}</small>
-            </button>
-            <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
-              <span class="sa-tool-row-head">${uiIcon("export", { size: 15 })} <strong>${t(lang, "toolExportTitle")}</strong></span>
-              <small>${t(lang, "toolExportSub")}</small>
-            </button>
-          </div>
-        </div>
 
         <button type="button" id="sa-btn-palette" class="sa-mini-chip" title="${toolT(getLang(), "sbPaletteTitle")}">${uiIcon("command", { size: 14 })}K</button>
+      </div>
+    `;
+
+    // Portal do popover de Ferramentas diretamente em document.body (evita containing block do backdrop-filter)
+    let hubPop = document.getElementById("sa-studio-hub-popover");
+    if (!hubPop) {
+      hubPop = document.createElement("div");
+      hubPop.id = "sa-studio-hub-popover";
+      document.body.appendChild(hubPop);
+    } else if (hubPop.parentElement !== document.body) {
+      document.body.appendChild(hubPop);
+    }
+    hubPop.className = "sa-studio-hub-popover sa-tools-compact-popover";
+    hubPop.hidden = !studioHubOpen;
+    hubPop.innerHTML = `
+      <div class="mobile-sheet-grabber" aria-hidden="true"></div>
+      <div class="mobile-sheet-header">
+        <strong class="mobile-sheet-title">${uiIcon("studio", { size: 16 })} ${t(lang, "stageStudioToolsTitle")}</strong>
+        <button type="button" class="mobile-sheet-close" aria-label="${toolT(getLang(), "msClose")}">✕</button>
+      </div>
+      <div class="sa-a4-popover-title sa-hub-desktop-title">${t(lang, "stageStudioToolsTitle")}</div>
+      <div class="sa-studio-hub-list">
+        <button type="button" id="sa-btn-dulab-studio" class="sa-tool-row-btn">
+          <span class="sa-tool-row-head">${uiIcon("dulab", { size: 15 })} <strong>${t(lang, "toolDulabTitle")}</strong></span>
+          <small>${t(lang, "toolDulabSub")}</small>
+        </button>
+        <button type="button" id="sa-btn-chord-builder" class="sa-tool-row-btn">
+          <span class="sa-tool-row-head">${uiIcon("chords", { size: 15 })} <strong>${t(lang, "toolChordBuilderTitle")}</strong></span>
+          <small>${t(lang, "toolChordBuilderSub")}</small>
+        </button>
+        <button type="button" id="sa-btn-modal-lab" class="sa-tool-row-btn">
+          <span class="sa-tool-row-head">${uiIcon("lab", { size: 15 })} <strong>${t(lang, "toolModalLabTitle")}</strong></span>
+          <small>${t(lang, "toolModalLabSub")}</small>
+        </button>
+        <button type="button" id="sa-btn-hub-ear" class="sa-tool-row-btn">
+          <span class="sa-tool-row-head">${uiIcon("ear", { size: 15 })} <strong>${t(lang, "toolEarTrainerTitle")}</strong></span>
+          <small>${t(lang, "toolEarTrainerSub")}</small>
+        </button>
+        <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn ${meloCtrl?.isPanelVisible?.() ? "is-active" : ""}">
+          <span class="sa-tool-row-head">${uiIcon("melograph", { size: 15 })} <strong>${t(lang, "toolMelographTitle")}</strong></span>
+          <small>${meloCtrl?.isPanelVisible?.()
+            ? t(lang, "toolMelographOnSub")
+            : t(lang, "toolMelographOffSub")}</small>
+        </button>
+        <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
+          <span class="sa-tool-row-head">${uiIcon("export", { size: 15 })} <strong>${t(lang, "toolExportTitle")}</strong></span>
+          <small>${t(lang, "toolExportSub")}</small>
+        </button>
       </div>
     `;
 
@@ -560,6 +572,47 @@ export function initStringAtlasBridge(deps) {
       `;
     }
 
+    const positionStudioHubPopover = () => {
+      const hPop = document.getElementById("sa-studio-hub-popover");
+      if (!hPop || hPop.hidden) return;
+      const isMob = typeof window !== "undefined" && window.innerWidth <= 768;
+      if (isMob) {
+        hPop.classList.remove("is-desktop-portal");
+        hPop.style.position = "";
+        hPop.style.top = "";
+        hPop.style.bottom = "";
+        hPop.style.left = "";
+        hPop.style.right = "";
+        hPop.style.maxHeight = "";
+        return;
+      }
+      hPop.classList.add("is-desktop-portal");
+      const anchor = document.getElementById("sa-btn-studio-hub");
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const popW = Math.min(324, vw - 24);
+      if (anchor) {
+        const r = anchor.getBoundingClientRect();
+        let left = r.right - popW;
+        if (left < 12) left = 12;
+        if (left + popW > vw - 12) left = vw - popW - 12;
+        const spaceAbove = r.top - 16;
+        const spaceBelow = vh - r.bottom - 16;
+        hPop.style.position = "fixed";
+        hPop.style.right = "auto";
+        hPop.style.left = `${Math.round(left)}px`;
+        if (spaceAbove >= 220 || spaceAbove >= spaceBelow) {
+          hPop.style.top = "auto";
+          hPop.style.bottom = `${Math.max(12, Math.round(vh - r.top + 10))}px`;
+          hPop.style.maxHeight = `${Math.min(480, Math.max(180, Math.round(spaceAbove)))}px`;
+        } else {
+          hPop.style.bottom = "auto";
+          hPop.style.top = `${Math.max(12, Math.round(r.bottom + 10))}px`;
+          hPop.style.maxHeight = `${Math.min(480, Math.max(180, Math.round(spaceBelow)))}px`;
+        }
+      }
+    };
+
     const setStudioHubState = (open) => {
       studioHubOpen = Boolean(open);
       if (studioHubOpen && typeof window !== "undefined") {
@@ -568,7 +621,10 @@ export function initStringAtlasBridge(deps) {
       const hPop = document.getElementById("sa-studio-hub-popover");
       const hBtn = document.getElementById("sa-btn-studio-hub");
       const mobToolsBtn = document.getElementById("btn-mob-tools");
-      if (hPop) hPop.hidden = !studioHubOpen;
+      if (hPop) {
+        hPop.hidden = !studioHubOpen;
+        if (studioHubOpen) positionStudioHubPopover();
+      }
       if (hBtn) {
         hBtn.classList.toggle("is-active", studioHubOpen);
         hBtn.setAttribute("aria-expanded", studioHubOpen ? "true" : "false");
@@ -609,36 +665,49 @@ export function initStringAtlasBridge(deps) {
       });
     }
 
-    bar.querySelector("#sa-btn-chord-builder")?.addEventListener("click", () => {
+    hubPop.querySelector("#sa-btn-chord-builder")?.addEventListener("click", () => {
       closeStudioHub();
       chordBuilderCtrl?.openModal?.();
     });
-    bar.querySelector("#sa-btn-hub-ear")?.addEventListener("click", () => {
+    hubPop.querySelector("#sa-btn-hub-ear")?.addEventListener("click", () => {
       closeStudioHub();
       earCtrl?.openModal?.();
     });
-    bar.querySelector("#sa-btn-hub-melo")?.addEventListener("click", () => {
+    hubPop.querySelector("#sa-btn-hub-melo")?.addEventListener("click", () => {
       closeStudioHub();
       meloCtrl?.togglePanel ? meloCtrl.togglePanel() : meloCtrl?.toggleRecording?.();
     });
-    bar.querySelector("#sa-btn-hub-export")?.addEventListener("click", () => {
+    hubPop.querySelector("#sa-btn-hub-export")?.addEventListener("click", () => {
       closeStudioHub();
       openExportAndSnapshotsModal();
     });
-    bar.querySelector("#sa-btn-hub-scordatura")?.addEventListener("click", () => {
+    hubPop.querySelector("#sa-btn-hub-scordatura")?.addEventListener("click", () => {
       closeStudioHub();
       openCustomTuningsDrawer();
     });
-    bar.querySelector("#sa-btn-hub-mixer")?.addEventListener("click", () => {
+    hubPop.querySelector("#sa-btn-hub-mixer")?.addEventListener("click", () => {
       closeStudioHub();
       const trig3 = /** @type {HTMLElement | null} */ (document.querySelector('.cmd-trigger[data-panel="3"]'));
       trig3?.click();
     });
-    bar.querySelectorAll("#sa-studio-hub-popover button").forEach((b) => {
+    hubPop.querySelector(".mobile-sheet-close")?.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      closeStudioHub();
+    });
+    hubPop.querySelectorAll(".sa-studio-hub-list button").forEach((b) => {
       b.addEventListener("click", () => {
         window.setTimeout(closeStudioHub, 0);
       });
     });
+    if (typeof window !== "undefined" && document.body && document.body.dataset.saHubPosBound !== "1") {
+      document.body.dataset.saHubPosBound = "1";
+      window.addEventListener("resize", () => {
+        if (studioHubOpen) positionStudioHubPopover();
+      }, { passive: true });
+      window.addEventListener("scroll", () => {
+        if (studioHubOpen && window.innerWidth > 768) positionStudioHubPopover();
+      }, { passive: true });
+    }
     document.getElementById("sa-btn-popover-tap")?.addEventListener("click", () => {
       deps.onTapTempo?.();
     });
@@ -1771,7 +1840,7 @@ export function initStringAtlasBridge(deps) {
 
     document.addEventListener("click", (ev) => {
       const target = /** @type {HTMLElement | null} */ (ev.target);
-      if (studioHubOpen && !target?.closest?.(".sa-studio-hub-wrap, #btn-mob-tools")) {
+      if (studioHubOpen && !target?.closest?.(".sa-studio-hub-wrap, #sa-studio-hub-popover, #btn-mob-tools")) {
         studioHubOpen = false;
         const hPop = document.getElementById("sa-studio-hub-popover");
         const hBtn = document.getElementById("sa-btn-studio-hub");
