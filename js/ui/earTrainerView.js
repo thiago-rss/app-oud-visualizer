@@ -73,28 +73,25 @@ export function createEarTrainerController(deps) {
   let liveHoldCount = 0;
 
   const getLang = () => deps.getState?.()?.lang || "pt";
-  const isEn = () => getLang() !== "pt";
   const DRILL_KEYS = {
-    thirds_micro: { t: "earDrill3rdTitle", d: "earDrill3rdDesc" },
-    neutral_3rds: { t: "earDrill3rdTitle", d: "earDrill3rdDesc" },
-    quarter_tones: { t: "earDrillQtTitle", d: "earDrillQtDesc" },
-    seconds_micro: { t: "earDrillQtTitle", d: "earDrillQtDesc" },
+    thirds_quality: { t: "earDrill3rdTitle", d: "earDrill3rdDesc" },
+    quarter_tone_colors: { t: "earDrillQtTitle", d: "earDrillQtDesc" },
     ajnas_signature: { t: "earDrillJinsTitle", d: "earDrillJinsDesc" }
   };
   const OPT_KEYS = {
-    min3: "earOptMin3", m3: "earOptMin3",
-    neut3: "earOptNeut3", neutral3: "earOptNeut3", rast3: "earOptNeut3",
-    maj3: "earOptMaj3", M3: "earOptMaj3",
-    b2: "earOptFlat2", min2: "earOptFlat2",
-    neut2: "earOptNeut2", bayati2: "earOptNeut2",
-    maj2: "earOptMaj2", M2: "earOptMaj2",
-    jins_rast: "earOptJRast",
+    m3: "earOptMin3",
+    n3: "earOptNeut3",
+    M3: "earOptMaj3",
+    n2: "earOptNeut2",
+    p4: "earOptPerf4",
+    n6: "earOptNeut6",
     jins_bayati: "earOptJBayati",
-    jins_hijaz: "earOptJHijaz"
+    jins_hijaz: "earOptJHijaz",
+    jins_rast: "earOptJRast"
   };
-  const locDrillTitle = (d) => DRILL_KEYS[d.id] ? toolT(getLang(), DRILL_KEYS[d.id].t) : (isEn() ? d.titleEn : d.titlePt);
-  const locDrillDesc = (d) => DRILL_KEYS[d.id] ? toolT(getLang(), DRILL_KEYS[d.id].d) : (isEn() ? d.descEn : d.descPt);
-  const locOptLabel = (o) => o ? (OPT_KEYS[o.id] ? toolT(getLang(), OPT_KEYS[o.id]) : (isEn() ? o.labelEn : o.labelPt)) : "";
+  const locDrillTitle = (d) => DRILL_KEYS[d.id] ? toolT(getLang(), DRILL_KEYS[d.id].t) : d.titleEn;
+  const locDrillDesc = (d) => DRILL_KEYS[d.id] ? toolT(getLang(), DRILL_KEYS[d.id].d) : d.descEn;
+  const locOptLabel = (o) => o ? (OPT_KEYS[o.id] ? toolT(getLang(), OPT_KEYS[o.id]) : o.labelEn) : "";
 
   function getRootFreqHz() {
     const st = deps.getState?.() || {};

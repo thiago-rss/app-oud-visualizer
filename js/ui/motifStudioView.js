@@ -1,4 +1,4 @@
-import { toolT, locRepertoireText } from "../core/i18nToolsLocales.js";
+import { toolT, locRepertoireText, locRepertoireSummary } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
@@ -43,7 +43,6 @@ export function createMotifStudioController(deps) {
   let neckCaptureBound = false;
 
   const getLang = () => deps.getState?.()?.lang || "pt";
-  const isEn = () => getLang() !== "pt";
 
   function clearNeckMotifHighlight() {
     if (typeof document === "undefined") return;
@@ -114,7 +113,6 @@ export function createMotifStudioController(deps) {
     const dulabBtn = document.getElementById("sa-dulab-play-btn");
     if (dulabBtn) {
       const lg = getLang();
-    const en = lg !== "pt";
       dulabBtn.textContent = playingKind === "DULAB"
         ? toolT(lg, "msStopDulab")
         : toolT(lg, "msPlayDulab");
@@ -324,11 +322,10 @@ export function createMotifStudioController(deps) {
     }
 
     const lg = getLang();
-    const en = lg !== "pt";
     const isIqaOn = Boolean(deps.getIsIqaPlaying?.());
     const stepsHtml = recordedSteps.length
       ? recordedSteps.map((s, idx) => `
-          <button type="button" class="sa-risha-step ${playingKind === "MOTIF" && activeStepIdx === idx ? "is-playing" : ""}" data-sa-motif-step="${idx}" title="${en ? "Click to toggle Risha ↓/↑" : "Clique para alternar Risha ↓/↑"}">
+          <button type="button" class="sa-risha-step ${playingKind === "MOTIF" && activeStepIdx === idx ? "is-playing" : ""}" data-sa-motif-step="${idx}" title="${toolT(lg, "msStepToggleTitle")}">
             <span class="sa-risha-arrow">${s.risha}</span>
             <strong>${s.label}</strong>
             <small>${s.beats === 0.5 ? "½" : s.beats}</small>
@@ -352,7 +349,7 @@ export function createMotifStudioController(deps) {
           <button type="button" id="sa-mot-play-btn" class="sa-mini-chip ${playingKind === "MOTIF" ? "is-active" : ""}">
             ${playingKind === "MOTIF" ? toolT(lg, "msStop") : toolT(lg, "msPlay")}
           </button>
-          <button type="button" id="sa-mot-loop-btn" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}" aria-pressed="${loopEnabled ? "true" : "false"}">${uiIcon("loop", { size: 14 })} Loop</button>
+          <button type="button" id="sa-mot-loop-btn" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}" aria-pressed="${loopEnabled ? "true" : "false"}">${uiIcon("loop", { size: 14 })} ${toolT(lg, "msLoopBtn")}</button>
           <button type="button" id="sa-mot-iqa-btn" class="sa-mini-chip ${isIqaOn ? "is-active" : ""}">${uiIcon("rhythm", { size: 14 })} ${toolT(lg, "msRhythm")}</button>
           <button type="button" id="sa-mot-tap-btn" class="sa-mini-chip" title="${toolT(lg, "msTapTitle")}">${uiIcon("timer", { size: 14 })} Tap (${st.bpm || 92})</button>
         </div>
@@ -487,7 +484,6 @@ export function createMotifStudioController(deps) {
 
     const render = () => {
       const lg = getLang();
-    const en = lg !== "pt";
       const dulabs = getDulabList();
       const curDulab = getDulabById(selectedDulabId);
       const maqamObj = (deps.DB?.maqamat || []).find((m) => m.id === curDulab.maqamId);
@@ -523,11 +519,11 @@ export function createMotifStudioController(deps) {
 
         bodyHtml = `
           <div class="sa-dulab-pills">${listBtns}</div>
-          <p class="sa-onb-text" style="margin-top:10px;">${en ? curDulab.summaryEn : curDulab.summaryPt}</p>
+          <p class="sa-onb-text" style="margin-top:10px;">${locRepertoireSummary(lg, curDulab)}</p>
           <div class="sa-lab-preview-box">
             <div class="sa-lab-subhead" style="margin-top:0;">
               <strong>${locRepertoireText(lg, curDulab.titlePt, curDulab.titleEn)}</strong>
-              <span>Risha: ↓ Sadda · ↑ Radda · ${timeline.bpm} BPM (${playbackSpeed}×)</span>
+              <span>${toolT(lg, "msRishaLegend")} · ${timeline.bpm} BPM (${playbackSpeed}×)</span>
             </div>
             <div class="sa-risha-strip" style="margin-top:8px;">${stepsHtml}</div>
           </div>
@@ -535,7 +531,7 @@ export function createMotifStudioController(deps) {
             <div class="sa-cr-speeds">
               <span class="sa-toolbar-label">${toolT(lg, "msSpeedLbl")}:</span>
               ${speedBtns}
-              <button type="button" id="sa-dulab-loop-toggle" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}">${uiIcon("loop", { size: 14 })} Loop</button>
+              <button type="button" id="sa-dulab-loop-toggle" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}">${uiIcon("loop", { size: 14 })} ${toolT(lg, "msLoopBtn")}</button>
               <button type="button" id="sa-dulab-iqa-toggle" class="sa-mini-chip ${deps.getIsIqaPlaying?.() ? "is-active" : ""}">${uiIcon("rhythm", { size: 14 })} ${toolT(lg, "msRhythm")}</button>
               <button type="button" id="sa-dulab-tap-btn" class="sa-mini-chip">${uiIcon("timer", { size: 14 })} Tap</button>
               <button type="button" id="sa-dulab-countin-btn" class="sa-mini-chip ${countInBeats > 0 ? "is-active" : ""}" title="${toolT(lg, "msCountInTitle")}">${uiIcon("bell", { size: 14 })} ${countInBeats ? `${countInBeats}t` : "Count"}</button>
@@ -571,9 +567,7 @@ export function createMotifStudioController(deps) {
 
         bodyHtml = `
           <p class="sa-onb-text">
-            ${en
-              ? "Launch the floating Motif Recorder above the neck to record notes by clicking jewels, edit Risha (↓/↑), loop over your active Iqa', and share via #mot=... URL."
-              : "Abra o Gravador Flutuante acima do braço para registrar frases clicando nas joias do Oud, editar palhetada Risha (↓/↑), tocar em loop sobre o Iqa' e compartilhar via link #mot=..."}
+            ${toolT(lg, "msRecorderIntro")}
           </p>
           <div class="sa-diag-actions" style="justify-content:flex-start;">
             <button type="button" id="sa-launch-recorder-dock" class="sa-pill-btn is-active">
@@ -631,18 +625,18 @@ export function createMotifStudioController(deps) {
         bodyHtml = `
           <div class="sa-dulab-pills">${pieceBtns}</div>
           <div class="sa-dulab-pills" style="margin-top:8px;">${secBtns}</div>
-          <p class="sa-onb-text" style="margin-top:10px;">${en ? curPiece.summaryEn : curPiece.summaryPt}</p>
+          <p class="sa-onb-text" style="margin-top:10px;">${locRepertoireSummary(lg, curPiece)}</p>
           <div class="sa-lab-preview-box">
             <div class="sa-lab-subhead" style="margin-top:0;">
               <strong>${locRepertoireText(lg, curPieceSecDulab.titlePt, curPieceSecDulab.titleEn)}</strong>
-              <span>Risha: ↓ Sadda · ↑ Radda · ${pieceTimeline.bpm} BPM (${playbackSpeed}×)</span>
+              <span>${toolT(lg, "msRishaLegend")} · ${pieceTimeline.bpm} BPM (${playbackSpeed}×)</span>
             </div>
             <div class="sa-risha-strip" style="margin-top:8px;">${pStepsHtml}</div>
           </div>
           <div class="sa-dulab-controls">
             <div class="sa-cr-speeds">
               ${pSpeedsHtml}
-              <button type="button" id="sa-piece-loop-toggle" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}">${uiIcon("loop", { size: 14 })} Loop</button>
+              <button type="button" id="sa-piece-loop-toggle" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}">${uiIcon("loop", { size: 14 })} ${toolT(lg, "msLoopBtn")}</button>
               <button type="button" id="sa-piece-iqa-toggle" class="sa-mini-chip ${deps.getIsIqaPlaying?.() ? "is-active" : ""}">${uiIcon("rhythm", { size: 14 })} ${toolT(lg, "msRhythm")}</button>
               <button type="button" id="sa-piece-tap-btn" class="sa-mini-chip">${uiIcon("timer", { size: 14 })} Tap</button>
               <button type="button" id="sa-piece-countin-btn" class="sa-mini-chip ${countInBeats > 0 ? "is-active" : ""}">${uiIcon("bell", { size: 14 })} ${countInBeats ? `${countInBeats}t` : "Count"}</button>
