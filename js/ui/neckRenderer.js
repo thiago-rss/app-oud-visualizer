@@ -60,27 +60,53 @@ let lastFreeExploreMeta = { selectedPitch: null, onNeckJewelSelect: null, labelM
 /**
  * Desenha uma cápsula opaca com borda e texto centralizado para leitura nítida em qualquer fundo.
  */
-function appendPillLabel(parent, cx, cy, text, strokeColor, textColor, bgColor, fontSize = 10, padX = 8, height = 19) {
-  const approxWidth = Math.max(36, text.length * (fontSize * 0.62) + padX * 2);
+function appendPillLabel(parent, cx, cy, text, strokeColor, textColor, bgColor, fontSize = 10, padX = 11, height = 21) {
+  const approxWidth = Math.max(44, text.length * (fontSize * 0.61) + padX * 2);
+  const x = cx - approxWidth / 2;
+  const y = cy - height / 2;
+
+  const shadow = document.createElementNS(SVG_NS, "rect");
+  shadow.setAttribute("x", String(x.toFixed(1)));
+  shadow.setAttribute("y", String((y + 1.5).toFixed(1)));
+  shadow.setAttribute("width", String(approxWidth.toFixed(1)));
+  shadow.setAttribute("height", String(height));
+  shadow.setAttribute("rx", String(height / 2));
+  shadow.setAttribute("fill", "rgba(0, 0, 0, 0.22)");
+  parent.appendChild(shadow);
 
   const rect = document.createElementNS(SVG_NS, "rect");
-  rect.setAttribute("x", String(cx - approxWidth / 2));
-  rect.setAttribute("y", String(cy - height / 2));
-  rect.setAttribute("width", String(approxWidth));
+  rect.setAttribute("x", String(x.toFixed(1)));
+  rect.setAttribute("y", String(y.toFixed(1)));
+  rect.setAttribute("width", String(approxWidth.toFixed(1)));
   rect.setAttribute("height", String(height));
   rect.setAttribute("rx", String(height / 2));
   rect.setAttribute("fill", bgColor);
+  rect.setAttribute("fill-opacity", "0.92");
   rect.setAttribute("stroke", strokeColor);
-  rect.setAttribute("stroke-width", "1.4");
+  rect.setAttribute("stroke-opacity", "0.62");
+  rect.setAttribute("stroke-width", "1.05");
   parent.appendChild(rect);
+
+  const innerLine = document.createElementNS(SVG_NS, "rect");
+  innerLine.setAttribute("x", String((x + 2.2).toFixed(1)));
+  innerLine.setAttribute("y", String((y + 2.2).toFixed(1)));
+  innerLine.setAttribute("width", String((approxWidth - 4.4).toFixed(1)));
+  innerLine.setAttribute("height", String((height - 4.4).toFixed(1)));
+  innerLine.setAttribute("rx", String((height - 4.4) / 2));
+  innerLine.setAttribute("fill", "none");
+  innerLine.setAttribute("stroke", strokeColor);
+  innerLine.setAttribute("stroke-opacity", "0.22");
+  innerLine.setAttribute("stroke-width", "0.6");
+  parent.appendChild(innerLine);
 
   const lbl = document.createElementNS(SVG_NS, "text");
   lbl.setAttribute("x", String(cx));
-  lbl.setAttribute("y", String(cy + fontSize * 0.35));
+  lbl.setAttribute("y", String((cy + fontSize * 0.34).toFixed(1)));
   lbl.setAttribute("text-anchor", "middle");
   lbl.setAttribute("fill", textColor);
   lbl.setAttribute("font-size", String(fontSize));
-  lbl.setAttribute("font-weight", "800");
+  lbl.setAttribute("font-weight", "600");
+  lbl.setAttribute("letter-spacing", "0.04em");
   lbl.textContent = text;
   parent.appendChild(lbl);
 
@@ -379,59 +405,265 @@ export function updateLivePitchOverlayOnNeck(detection) {
 
 function renderShamsiyyaRosette(svg, cx, cy, radius, palette, onRosetteClick) {
   const g = document.createElementNS(SVG_NS, "g");
+  g.setAttribute("class", "oud-shamsiyya-rosette");
   g.style.cursor = "pointer";
   g.addEventListener("click", onRosetteClick);
+
+  const isSatellite = radius < 20;
+
+  // Helper: polígono estelar islâmico de N pontas
+  const makeStarPoly = (rOut, rIn, pointsCount, rotDeg = -90) => {
+    const pts = [];
+    const total = pointsCount * 2;
+    for (let i = 0; i < total; i++) {
+      const r = i % 2 === 0 ? rOut : rIn;
+      const a = (i * Math.PI) / pointsCount + (rotDeg * Math.PI) / 180;
+      pts.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
+    }
+    return pts.join(" ");
+  };
+
+  // Helper: pétalas em arco ogival (filigrana Girih/Muqarnas real)
+  const makePetalPath = (rBase, rTip, count, rotDeg = 0) => {
+    let d = "";
+    const step = (Math.PI * 2) / count;
+    const rot = (rotDeg * Math.PI) / 180;
+    for (let i = 0; i < count; i++) {
+      const a0 = rot + i * step;
+      const aMid = a0 + step * 0.5;
+      const a1 = a0 + step;
+      const x0 = cx + rBase * Math.cos(a0);
+      const y0 = cy + rBase * Math.sin(a0);
+      const xt = cx + rTip * Math.cos(aMid);
+      const yt = cy + rTip * Math.sin(aMid);
+      const x1 = cx + rBase * Math.cos(a1);
+      const y1 = cy + rBase * Math.sin(a1);
+      const c1x = cx + (rBase + (rTip - rBase) * 0.65) * Math.cos(a0 + step * 0.16);
+      const c1y = cy + (rBase + (rTip - rBase) * 0.65) * Math.sin(a0 + step * 0.16);
+      const c2x = cx + (rBase + (rTip - rBase) * 0.65) * Math.cos(a1 - step * 0.16);
+      const c2y = cy + (rBase + (rTip - rBase) * 0.65) * Math.sin(a1 - step * 0.16);
+      d += `M ${x0.toFixed(1)},${y0.toFixed(1)} Q ${c1x.toFixed(1)},${c1y.toFixed(1)} ${xt.toFixed(1)},${yt.toFixed(1)} Q ${c2x.toFixed(1)},${c2y.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)} `;
+    }
+    return d;
+  };
+
+  // 1. Arcos sutis de Astrolábio gravados no tampo ao redor da roseta principal
+  if (!isSatellite) {
+    const outerCelestial = document.createElementNS(SVG_NS, "circle");
+    outerCelestial.setAttribute("cx", String(cx));
+    outerCelestial.setAttribute("cy", String(cy));
+    outerCelestial.setAttribute("r", String((radius + 17.5).toFixed(1)));
+    outerCelestial.setAttribute("fill", "none");
+    outerCelestial.setAttribute("stroke", "#f6e5be");
+    outerCelestial.setAttribute("stroke-width", "0.65");
+    outerCelestial.setAttribute("stroke-opacity", "0.34");
+    outerCelestial.setAttribute("stroke-dasharray", "3,5");
+    g.appendChild(outerCelestial);
+
+    const compassRing = document.createElementNS(SVG_NS, "circle");
+    compassRing.setAttribute("cx", String(cx));
+    compassRing.setAttribute("cy", String(cy));
+    compassRing.setAttribute("r", String((radius + 12.2).toFixed(1)));
+    compassRing.setAttribute("fill", "none");
+    compassRing.setAttribute("stroke", "url(#goldBezelGrad)");
+    compassRing.setAttribute("stroke-width", "0.95");
+    compassRing.setAttribute("stroke-opacity", "0.74");
+    g.appendChild(compassRing);
+
+    const ticksGroup = document.createElementNS(SVG_NS, "g");
+    ticksGroup.setAttribute("class", "oud-rosette-astrolabe");
+    ticksGroup.setAttribute("style", `transform-origin: ${cx}px ${cy}px;`);
+    for (let i = 0; i < 24; i++) {
+      const ang = (i * Math.PI * 2) / 24 - Math.PI / 2;
+      const isCardinal = i % 6 === 0;
+      const isMajor = i % 2 === 0;
+      const rIn = radius + (isCardinal ? 7.8 : (isMajor ? 8.6 : 9.6));
+      const rOut = radius + (isCardinal ? 14.8 : (isMajor ? 12.2 : 11.4));
+      const tick = document.createElementNS(SVG_NS, "line");
+      tick.setAttribute("x1", String((cx + rIn * Math.cos(ang)).toFixed(1)));
+      tick.setAttribute("y1", String((cy + rIn * Math.sin(ang)).toFixed(1)));
+      tick.setAttribute("x2", String((cx + rOut * Math.cos(ang)).toFixed(1)));
+      tick.setAttribute("y2", String((cy + rOut * Math.sin(ang)).toFixed(1)));
+      tick.setAttribute("stroke", isCardinal ? "#fff2d2" : (isMajor ? "#f2d89b" : palette.rosetteRing));
+      tick.setAttribute("stroke-width", isCardinal ? "1.35" : (isMajor ? "0.95" : "0.6"));
+      tick.setAttribute("stroke-opacity", isCardinal ? "0.95" : (isMajor ? "0.78" : "0.52"));
+      ticksGroup.appendChild(tick);
+
+      if (isCardinal) {
+        const dx = cx + (radius + 16.5) * Math.cos(ang);
+        const dy = cy + (radius + 16.5) * Math.sin(ang);
+        const gem = document.createElementNS(SVG_NS, "polygon");
+        gem.setAttribute("points", `${dx.toFixed(1)},${(dy - 2.3).toFixed(1)} ${(dx + 2.3).toFixed(1)},${dy.toFixed(1)} ${dx.toFixed(1)},${(dy + 2.3).toFixed(1)} ${(dx - 2.3).toFixed(1)},${dy.toFixed(1)}`);
+        gem.setAttribute("fill", "#fff0cb");
+        gem.setAttribute("stroke", "#8c5c1a");
+        gem.setAttribute("stroke-width", "0.5");
+        ticksGroup.appendChild(gem);
+      }
+    }
+    g.appendChild(ticksGroup);
+  }
+
+  // 2. Sombra de encaixe + Colar de marchetaria (Ébano + Mosaico de Madrepérola + Latão)
+  const recessShadow = document.createElementNS(SVG_NS, "circle");
+  recessShadow.setAttribute("cx", String(cx));
+  recessShadow.setAttribute("cy", String(cy + (isSatellite ? 1.0 : 2.2)));
+  recessShadow.setAttribute("r", String((radius + (isSatellite ? 4.8 : 9.0)).toFixed(1)));
+  recessShadow.setAttribute("fill", "rgba(8, 4, 1, 0.42)");
+  g.appendChild(recessShadow);
 
   const outerRing = document.createElementNS(SVG_NS, "circle");
   outerRing.setAttribute("cx", String(cx));
   outerRing.setAttribute("cy", String(cy));
-  outerRing.setAttribute("r", String(radius + 6));
-  outerRing.setAttribute("fill", palette.ebony);
-  outerRing.setAttribute("stroke", palette.rosetteRing);
-  outerRing.setAttribute("stroke-width", "2");
+  outerRing.setAttribute("r", String((radius + (isSatellite ? 4.0 : 8.0)).toFixed(1)));
+  outerRing.setAttribute("fill", "#150e0a");
+  outerRing.setAttribute("stroke", "url(#goldBezelGrad)");
+  outerRing.setAttribute("stroke-width", isSatellite ? "1.15" : "1.8");
   g.appendChild(outerRing);
 
-  const pearlRing = document.createElementNS(SVG_NS, "circle");
-  pearlRing.setAttribute("cx", String(cx));
-  pearlRing.setAttribute("cy", String(cy));
-  pearlRing.setAttribute("r", String(radius + 3));
-  pearlRing.setAttribute("fill", "none");
-  pearlRing.setAttribute("stroke", "#e2d9c8");
-  pearlRing.setAttribute("stroke-width", "1.2");
-  pearlRing.setAttribute("stroke-dasharray", "3,2");
-  g.appendChild(pearlRing);
+  // Contas reais de madrepérola embutidas no colar de ébano
+  const beadCount = isSatellite ? 12 : 36;
+  const beadR = radius + (isSatellite ? 2.1 : 4.4);
+  for (let b = 0; b < beadCount; b++) {
+    const a = (b * Math.PI * 2) / beadCount;
+    const bx = cx + beadR * Math.cos(a);
+    const by = cy + beadR * Math.sin(a);
+    const dot = document.createElementNS(SVG_NS, "circle");
+    dot.setAttribute("cx", String(bx.toFixed(1)));
+    dot.setAttribute("cy", String(by.toFixed(1)));
+    dot.setAttribute("r", isSatellite ? "0.65" : (b % 3 === 0 ? "1.25" : "0.82"));
+    dot.setAttribute("fill", b % 3 === 0 ? "#fff6e2" : "#dfcfaf");
+    dot.setAttribute("opacity", b % 3 === 0 ? "0.92" : "0.68");
+    g.appendChild(dot);
+  }
 
+  const innerGoldLip = document.createElementNS(SVG_NS, "circle");
+  innerGoldLip.setAttribute("cx", String(cx));
+  innerGoldLip.setAttribute("cy", String(cy));
+  innerGoldLip.setAttribute("r", String((radius + 1.2).toFixed(1)));
+  innerGoldLip.setAttribute("fill", "none");
+  innerGoldLip.setAttribute("stroke", "url(#goldBezelGrad)");
+  innerGoldLip.setAttribute("stroke-width", isSatellite ? "0.7" : "1.15");
+  g.appendChild(innerGoldLip);
+
+  // 3. Câmara acústica profunda + Barras harmônicas internas de cedro (jusur)
   const hole = document.createElementNS(SVG_NS, "circle");
   hole.setAttribute("cx", String(cx));
   hole.setAttribute("cy", String(cy));
   hole.setAttribute("r", String(radius));
-  hole.setAttribute("fill", "#0b0806");
-  hole.setAttribute("stroke", palette.rosetteRing);
-  hole.setAttribute("stroke-width", "1.4");
+  hole.setAttribute("fill", "url(#rosetteCavity)");
   g.appendChild(hole);
 
-  for (let a = 0; a < 180; a += 15) {
-    const rect = document.createElementNS(SVG_NS, "rect");
-    const side = radius * 1.32;
-    rect.setAttribute("x", String(cx - side / 2));
-    rect.setAttribute("y", String(cy - side / 2));
-    rect.setAttribute("width", String(side));
-    rect.setAttribute("height", String(side));
-    rect.setAttribute("rx", "3");
-    rect.setAttribute("fill", "none");
-    rect.setAttribute("stroke", palette.rosetteRing);
-    rect.setAttribute("stroke-width", "0.8");
-    rect.setAttribute("opacity", "0.75");
-    rect.setAttribute("transform", `rotate(${a} ${cx} ${cy})`);
-    g.appendChild(rect);
+  if (!isSatellite) {
+    // Barras acústicas internas de cedro suavemente iluminadas no fundo do bojo
+    [-radius * 0.42, radius * 0.42].forEach((offsetY) => {
+      const halfChord = Math.sqrt(Math.max(0, (radius - 1) * (radius - 1) - offsetY * offsetY));
+      const brace = document.createElementNS(SVG_NS, "line");
+      brace.setAttribute("x1", String((cx - halfChord).toFixed(1)));
+      brace.setAttribute("y1", String((cy + offsetY).toFixed(1)));
+      brace.setAttribute("x2", String((cx + halfChord).toFixed(1)));
+      brace.setAttribute("y2", String((cy + offsetY).toFixed(1)));
+      brace.setAttribute("stroke", "#3c2414");
+      brace.setAttribute("stroke-width", "4.4");
+      brace.setAttribute("stroke-opacity", "0.52");
+      g.appendChild(brace);
+
+      const braceHi = document.createElementNS(SVG_NS, "line");
+      braceHi.setAttribute("x1", String((cx - halfChord).toFixed(1)));
+      braceHi.setAttribute("y1", String((cy + offsetY - 1.5).toFixed(1)));
+      braceHi.setAttribute("x2", String((cx + halfChord).toFixed(1)));
+      braceHi.setAttribute("y2", String((cy + offsetY - 1.5).toFixed(1)));
+      braceHi.setAttribute("stroke", "#6e4425");
+      braceHi.setAttribute("stroke-width", "0.8");
+      braceHi.setAttribute("stroke-opacity", "0.40");
+      g.appendChild(braceHi);
+    });
   }
 
+  // 4. Sombra projetada 3D da renda entalhada no fundo da cavidade
+  const petalOuterD = makePetalPath(radius * 0.50, radius * 0.96, isSatellite ? 8 : 12, 0);
+  const star12Pts = makeStarPoly(radius * 0.88, radius * 0.56, isSatellite ? 8 : 12, -90);
+  const innerPetalD = makePetalPath(radius * 0.24, radius * 0.60, isSatellite ? 8 : 12, isSatellite ? 22.5 : 15);
+
+  if (!isSatellite) {
+    const shGroup = document.createElementNS(SVG_NS, "g");
+    shGroup.setAttribute("transform", "translate(2.4 3.2)");
+    shGroup.setAttribute("opacity", "0.84");
+    [
+      { tag: "path", attr: "d", val: petalOuterD, sw: "2.2" },
+      { tag: "polygon", attr: "points", val: star12Pts, sw: "2.0" },
+      { tag: "path", attr: "d", val: innerPetalD, sw: "1.6" }
+    ].forEach((item) => {
+      const el = document.createElementNS(SVG_NS, item.tag);
+      el.setAttribute(item.attr, item.val);
+      el.setAttribute("fill", "none");
+      el.setAttribute("stroke", "#020101");
+      el.setAttribute("stroke-width", item.sw);
+      shGroup.appendChild(el);
+    });
+    g.appendChild(shGroup);
+  }
+
+  // 5. Filigrana sagrada entalhada em cedro dourado & marfim (12 pontas + arcos ogivais)
+  const outerPetals = document.createElementNS(SVG_NS, "path");
+  outerPetals.setAttribute("d", petalOuterD);
+  outerPetals.setAttribute("fill", "rgba(212, 168, 83, 0.08)");
+  outerPetals.setAttribute("stroke", "url(#goldBezelGrad)");
+  outerPetals.setAttribute("stroke-width", isSatellite ? "0.9" : "1.35");
+  outerPetals.setAttribute("stroke-linejoin", "round");
+  g.appendChild(outerPetals);
+
+  const mainStar = document.createElementNS(SVG_NS, "polygon");
+  mainStar.setAttribute("points", star12Pts);
+  mainStar.setAttribute("fill", "rgba(24, 15, 8, 0.44)");
+  mainStar.setAttribute("stroke", "#f5e7c8");
+  mainStar.setAttribute("stroke-width", isSatellite ? "0.75" : "1.1");
+  mainStar.setAttribute("stroke-linejoin", "round");
+  g.appendChild(mainStar);
+
+  if (!isSatellite) {
+    const innerRing = document.createElementNS(SVG_NS, "circle");
+    innerRing.setAttribute("cx", String(cx));
+    innerRing.setAttribute("cy", String(cy));
+    innerRing.setAttribute("r", String((radius * 0.56).toFixed(1)));
+    innerRing.setAttribute("fill", "none");
+    innerRing.setAttribute("stroke", "url(#goldBezelGrad)");
+    innerRing.setAttribute("stroke-width", "0.95");
+    innerRing.setAttribute("stroke-opacity", "0.86");
+    g.appendChild(innerRing);
+
+    const innerPetals = document.createElementNS(SVG_NS, "path");
+    innerPetals.setAttribute("d", innerPetalD);
+    innerPetals.setAttribute("fill", "rgba(232, 196, 122, 0.10)");
+    innerPetals.setAttribute("stroke", "#f6ebd4");
+    innerPetals.setAttribute("stroke-width", "0.85");
+    g.appendChild(innerPetals);
+  }
+
+  // 6. Núcleo da Singularidade (aura harmônica + Rub el Hizb lapidado)
+  const coreGlow = document.createElementNS(SVG_NS, "circle");
+  coreGlow.setAttribute("class", "oud-rosette-core");
+  coreGlow.setAttribute("cx", String(cx));
+  coreGlow.setAttribute("cy", String(cy));
+  coreGlow.setAttribute("r", String((radius * 0.48).toFixed(1)));
+  coreGlow.setAttribute("fill", "url(#rosetteCoreGlow)");
+  coreGlow.setAttribute("pointer-events", "none");
+  g.appendChild(coreGlow);
+
   const innerStar = document.createElementNS(SVG_NS, "polygon");
-  innerStar.setAttribute("points", createOctagramStarPath(cx, cy, radius * 0.52, radius * 0.28));
-  innerStar.setAttribute("fill", "rgba(201, 154, 73, 0.18)");
-  innerStar.setAttribute("stroke", "#e2d9c8");
-  innerStar.setAttribute("stroke-width", "1");
+  innerStar.setAttribute("points", createOctagramStarPath(cx, cy, radius * 0.36, radius * 0.19));
+  innerStar.setAttribute("fill", "rgba(226, 182, 92, 0.28)");
+  innerStar.setAttribute("stroke", "#fff5de");
+  innerStar.setAttribute("stroke-width", isSatellite ? "0.7" : "1.0");
   g.appendChild(innerStar);
+
+  const coreDot = document.createElementNS(SVG_NS, "circle");
+  coreDot.setAttribute("cx", String(cx));
+  coreDot.setAttribute("cy", String(cy));
+  coreDot.setAttribute("r", String((radius * 0.11).toFixed(1)));
+  coreDot.setAttribute("fill", "url(#goldBezelGrad)");
+  coreDot.setAttribute("stroke", "#fffaf0");
+  coreDot.setAttribute("stroke-width", "0.55");
+  g.appendChild(coreDot);
 
   svg.appendChild(g);
 }
@@ -544,10 +776,10 @@ function renderPositionRegionsOverlay(svg, state, nutCoord, neckLengthPx, edgeSt
     jointLine.setAttribute("x2", String(jointCoord));
     jointLine.setAttribute("y2", String(edgeEnd + 16));
   }
-  jointLine.setAttribute("stroke", isLight ? "#8f5e1c" : "#c99a49");
-  jointLine.setAttribute("stroke-width", "1.6");
-  jointLine.setAttribute("stroke-dasharray", "5,3");
-  jointLine.setAttribute("opacity", "0.8");
+  jointLine.setAttribute("stroke", isLight ? "#8f5e1c" : "#d4a84f");
+  jointLine.setAttribute("stroke-width", "1");
+  jointLine.setAttribute("stroke-dasharray", "2.5,4");
+  jointLine.setAttribute("opacity", "0.52");
   g.appendChild(jointLine);
 
   const toggleHoverZone = (regionId, visible) => {
@@ -1115,13 +1347,13 @@ function appendNoteJewel(
 
   // Pontos-fantasma mínimos fora da posição ativa (conceito String Atlas v8.9)
   if ((tierInfo.isGhost || !isSelectedActiveNote) && !forceShow) {
-    const ghostR = Math.max(3.6, tierInfo.radius || 4.2);
+    const ghostR = Math.max(3.1, (tierInfo.radius || 4.0) * 0.88);
     const ghostFill = isRoot
-      ? "rgba(239, 107, 107, 0.50)"
-      : (isGhammaz ? "rgba(243, 201, 105, 0.48)" : (isMicroNote ? "rgba(196, 155, 224, 0.48)" : "rgba(226, 217, 200, 0.34)"));
+      ? "rgba(235, 118, 108, 0.46)"
+      : (isGhammaz ? "rgba(238, 196, 102, 0.44)" : (isMicroNote ? "rgba(204, 166, 232, 0.44)" : "rgba(232, 223, 206, 0.24)"));
     const ghostStroke = isRoot
-      ? "rgba(245, 222, 179, 0.55)"
-      : (isMicroNote ? "rgba(216, 180, 248, 0.45)" : "rgba(226, 217, 200, 0.32)");
+      ? "rgba(245, 222, 179, 0.48)"
+      : (isMicroNote ? "rgba(224, 192, 248, 0.40)" : "rgba(232, 223, 206, 0.24)");
 
     const hitArea = document.createElementNS(SVG_NS, "circle");
     hitArea.setAttribute("cx", String(nx));
@@ -1251,35 +1483,148 @@ function appendNoteJewel(
     diamond.setAttribute("stroke-width", isExactStaffMatch ? "2.6" : "2.0");
     group.appendChild(diamond);
   } else if (isMicroNote) {
-    // ✳ Estrela octagrama (Magenta Okabe-Ito no modo Daltonismo) para Quarto de Tom
-    const outerR = Number((baseR * 1.13).toFixed(2));
+    // ✳ Incrustação embutida Rub el Hizb (8 pontas) — pedra ametista/madrepérola fosca (sem brilho plástico)
+    const outerR = Number((baseR * 1.18).toFixed(2));
     const innerR = Number((baseR * 0.80).toFixed(2));
+    const facetR = Number((baseR * 0.72).toFixed(2));
+
+    // Soquete rebaixado no ébano
+    const socket = document.createElementNS(SVG_NS, "polygon");
+    socket.setAttribute("points", createOctagramStarPath(nx, ny + 0.6, outerR + 0.9, innerR + 0.7));
+    socket.setAttribute("fill", "rgba(5, 3, 2, 0.78)");
+    group.appendChild(socket);
+
     const star = document.createElementNS(SVG_NS, "polygon");
     star.setAttribute("points", createOctagramStarPath(nx, ny, outerR, innerR));
     star.setAttribute("fill", isColorblindMode ? "#cc79a7" : fillGrad);
-    star.setAttribute("stroke", isExactStaffMatch || isColorblindMode ? "#ffffff" : strokeColor);
-    star.setAttribute("stroke-width", isExactStaffMatch || isColorblindMode ? "2.3" : String(effectiveTier.strokeWidth || 1.6));
+    star.setAttribute("stroke", isExactStaffMatch || isColorblindMode ? "#ffffff" : "#eadcf8");
+    star.setAttribute("stroke-width", isExactStaffMatch || isColorblindMode ? "2.0" : "1.25");
+    star.setAttribute("stroke-linejoin", "round");
     group.appendChild(star);
+
+    // Filigrana octogonal gravada dentro da pedra (marchetaria real)
+    if (!isColorblindMode) {
+      const innerOct = [];
+      for (let k = 0; k < 8; k++) {
+        const ang = (k * Math.PI) / 4 + Math.PI / 8;
+        innerOct.push(`${(nx + facetR * Math.cos(ang)).toFixed(1)},${(ny + facetR * Math.sin(ang)).toFixed(1)}`);
+      }
+      const facet = document.createElementNS(SVG_NS, "polygon");
+      facet.setAttribute("points", innerOct.join(" "));
+      facet.setAttribute("fill", "rgba(255, 248, 255, 0.07)");
+      facet.setAttribute("stroke", "rgba(245, 232, 255, 0.36)");
+      facet.setAttribute("stroke-width", "0.65");
+      facet.setAttribute("pointer-events", "none");
+      group.appendChild(facet);
+    }
   } else if (effectiveTier.ringOnly) {
-    // ● Nível 3 (Demais graus estruturais): centro translúcido + anel nítido (Azul Okabe-Ito no modo Daltonismo)
+    // ● Nível 3 (Demais graus estruturais): anel de madrepérola/prata embutido nivelado no ébano
+    const socket = document.createElementNS(SVG_NS, "circle");
+    socket.setAttribute("cx", String(nx));
+    socket.setAttribute("cy", String(ny));
+    socket.setAttribute("r", String((baseR + 1.0).toFixed(2)));
+    socket.setAttribute("fill", "rgba(6, 4, 3, 0.74)");
+    group.appendChild(socket);
+
     const circle = document.createElementNS(SVG_NS, "circle");
     circle.setAttribute("cx", String(nx));
     circle.setAttribute("cy", String(ny));
     circle.setAttribute("r", String(baseR));
-    circle.setAttribute("fill", isColorblindMode ? "#0072b2" : "rgba(18, 26, 38, 0.74)");
-    circle.setAttribute("stroke", isExactStaffMatch || isColorblindMode ? "#ffffff" : strokeColor);
-    circle.setAttribute("stroke-width", isExactStaffMatch ? "2.4" : String(effectiveTier.strokeWidth || 2.0));
+    circle.setAttribute("fill", isColorblindMode ? "#0072b2" : "rgba(18, 15, 14, 0.88)");
+    circle.setAttribute("stroke", isExactStaffMatch || isColorblindMode ? "#ffffff" : "#cfd9e6");
+    circle.setAttribute("stroke-width", isExactStaffMatch ? "2.1" : "1.35");
+    circle.setAttribute("stroke-opacity", isExactStaffMatch ? "1" : "0.86");
     group.appendChild(circle);
+
+    if (!isColorblindMode) {
+      // Sulco interno fino de latão/madrepérola
+      const groove = document.createElementNS(SVG_NS, "circle");
+      groove.setAttribute("cx", String(nx));
+      groove.setAttribute("cy", String(ny));
+      groove.setAttribute("r", String((baseR - 2.1).toFixed(2)));
+      groove.setAttribute("fill", "none");
+      groove.setAttribute("stroke", "rgba(226, 204, 158, 0.34)");
+      groove.setAttribute("stroke-width", "0.6");
+      groove.setAttribute("pointer-events", "none");
+      group.appendChild(groove);
+    }
   } else {
-    // Nível 1 (Qarar / Tônica) & Nível 2 (Ghammaz): sólidos com anel fino único
-    const circle = document.createElementNS(SVG_NS, "circle");
-    circle.setAttribute("cx", String(nx));
-    circle.setAttribute("cy", String(ny));
-    circle.setAttribute("r", String(baseR));
-    circle.setAttribute("fill", fillGrad);
-    circle.setAttribute("stroke", isExactStaffMatch ? "#ffffff" : strokeColor);
-    circle.setAttribute("stroke-width", isExactStaffMatch ? "2.6" : String(effectiveTier.strokeWidth || (isRoot ? 1.9 : 1.6)));
-    group.appendChild(circle);
+    // Nível 1 (Qarar / Tônica) & Nível 2 (Ghammaz): Marchetaria em pedra mineral fosca + engaste de ouro escovado
+    const socket = document.createElementNS(SVG_NS, "circle");
+    socket.setAttribute("cx", String(nx));
+    socket.setAttribute("cy", String((ny + 0.6).toFixed(2)));
+    socket.setAttribute("r", String((baseR + 1.4).toFixed(2)));
+    socket.setAttribute("fill", "rgba(5, 3, 2, 0.82)");
+    group.appendChild(socket);
+
+    if (isRoot && !isColorblindMode) {
+      // 4 garras / pontos cardeais de madrepérola embutidos no ébano ao redor do Qarar
+      const prongR = baseR + 2.4;
+      [0, 90, 180, 270].forEach((deg) => {
+        const a = (deg * Math.PI) / 180;
+        const px = nx + prongR * Math.cos(a);
+        const py = ny + prongR * Math.sin(a);
+        const stud = document.createElementNS(SVG_NS, "polygon");
+        stud.setAttribute(
+          "points",
+          `${px.toFixed(1)},${(py - 1.7).toFixed(1)} ${(px + 1.7).toFixed(1)},${py.toFixed(1)} ${px.toFixed(1)},${(py + 1.7).toFixed(1)} ${(px - 1.7).toFixed(1)},${py.toFixed(1)}`
+        );
+        stud.setAttribute("fill", "#f8eed7");
+        stud.setAttribute("stroke", "#78531b");
+        stud.setAttribute("stroke-width", "0.45");
+        stud.setAttribute("pointer-events", "none");
+        group.appendChild(stud);
+      });
+    }
+
+    // Corpo da incrustação: octógono lapidado suave para Qarar; medalhão gravado para Ghammaz
+    if (isRoot && !isColorblindMode) {
+      const octOuter = [];
+      const octInner = [];
+      const rOut = baseR * 1.04;
+      const rIn = baseR * 0.78;
+      for (let k = 0; k < 8; k++) {
+        const ang = (k * Math.PI) / 4 + Math.PI / 8;
+        octOuter.push(`${(nx + rOut * Math.cos(ang)).toFixed(1)},${(ny + rOut * Math.sin(ang)).toFixed(1)}`);
+        octInner.push(`${(nx + rIn * Math.cos(ang)).toFixed(1)},${(ny + rIn * Math.sin(ang)).toFixed(1)}`);
+      }
+      const bezel = document.createElementNS(SVG_NS, "polygon");
+      bezel.setAttribute("points", octOuter.join(" "));
+      bezel.setAttribute("fill", fillGrad);
+      bezel.setAttribute("stroke", isExactStaffMatch ? "#ffffff" : "url(#goldBezelGrad)");
+      bezel.setAttribute("stroke-width", isExactStaffMatch ? "2.4" : "1.85");
+      bezel.setAttribute("stroke-linejoin", "round");
+      group.appendChild(bezel);
+
+      // Lapidação interna acetinada (mesa da pedra gravada — zero gloss de bilhar)
+      const tableFacet = document.createElementNS(SVG_NS, "polygon");
+      tableFacet.setAttribute("points", octInner.join(" "));
+      tableFacet.setAttribute("fill", "rgba(255, 240, 210, 0.06)");
+      tableFacet.setAttribute("stroke", "rgba(248, 224, 168, 0.42)");
+      tableFacet.setAttribute("stroke-width", "0.7");
+      tableFacet.setAttribute("pointer-events", "none");
+      group.appendChild(tableFacet);
+    } else {
+      const circle = document.createElementNS(SVG_NS, "circle");
+      circle.setAttribute("cx", String(nx));
+      circle.setAttribute("cy", String(ny));
+      circle.setAttribute("r", String(baseR));
+      circle.setAttribute("fill", fillGrad);
+      circle.setAttribute("stroke", isExactStaffMatch ? "#ffffff" : "url(#goldBezelGrad)");
+      circle.setAttribute("stroke-width", isExactStaffMatch ? "2.3" : "1.55");
+      group.appendChild(circle);
+
+      // Filete duplo gravado no medalhão de Ghammaz
+      const engravedRing = document.createElementNS(SVG_NS, "circle");
+      engravedRing.setAttribute("cx", String(nx));
+      engravedRing.setAttribute("cy", String(ny));
+      engravedRing.setAttribute("r", String((baseR - 2.3).toFixed(2)));
+      engravedRing.setAttribute("fill", "none");
+      engravedRing.setAttribute("stroke", "rgba(255, 242, 206, 0.36)");
+      engravedRing.setAttribute("stroke-width", "0.65");
+      engravedRing.setAttribute("pointer-events", "none");
+      group.appendChild(engravedRing);
+    }
   }
 
   // Tipografia adaptativa ao raio da camada e comprimento do texto
@@ -1711,47 +2056,198 @@ export function renderOudNeckSVG(
   defs.innerHTML = `
     <linearGradient id="soundboardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="${palette.soundboard}" />
+      <stop offset="52%" stop-color="${palette.soundboard}" />
       <stop offset="100%" stop-color="${palette.soundboardEdge}" />
     </linearGradient>
+    <radialGradient id="soundboardDome" cx="38%" cy="28%" r="76%">
+      <stop offset="0%" stop-color="#fff4da" stop-opacity="0.34" />
+      <stop offset="38%" stop-color="#fff0cf" stop-opacity="0.06" />
+      <stop offset="72%" stop-color="#1a0b03" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#090301" stop-opacity="0.52" />
+    </radialGradient>
+    <filter id="woodGrainSpruce" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="${isVert ? "0.24 0.014" : "0.014 0.24"}" numOctaves="3" seed="11" result="noise" />
+      <feColorMatrix type="matrix" in="noise" values="
+        0.55 0 0 0 0.14
+        0 0.34 0 0 0.06
+        0 0 0.16 0 0.01
+        0 0 0 0.36 0" result="grain" />
+      <feComposite in="grain" in2="SourceGraphic" operator="in" />
+    </filter>
+    <filter id="woodGrainEbony" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="${isVert ? "0.28 0.012" : "0.012 0.28"}" numOctaves="2" seed="23" result="noise" />
+      <feColorMatrix type="matrix" in="noise" values="
+        0.38 0 0 0 0.08
+        0 0.28 0 0 0.05
+        0 0 0.20 0 0.03
+        0 0 0 0.26 0" result="grain" />
+      <feComposite in="grain" in2="SourceGraphic" operator="in" />
+    </filter>
+    <pattern id="damasceneStripH" width="14" height="6" patternUnits="userSpaceOnUse">
+      <rect width="14" height="6" fill="#18100a" />
+      <polygon points="3.5,0.6 6.4,3 3.5,5.4 0.6,3" fill="#f3e6cc" fill-opacity="0.88" />
+      <polygon points="10.5,1.2 12.6,3 10.5,4.8 8.4,3" fill="${palette.rosetteRing}" fill-opacity="0.86" />
+    </pattern>
+    <pattern id="damasceneStripV" width="6" height="14" patternUnits="userSpaceOnUse">
+      <rect width="6" height="14" fill="#18100a" />
+      <polygon points="3,0.6 5.4,3.5 3,6.4 0.6,3.5" fill="#f3e6cc" fill-opacity="0.88" />
+      <polygon points="3,8.4 4.8,10.5 3,12.6 1.2,10.5" fill="${palette.rosetteRing}" fill-opacity="0.86" />
+    </pattern>
     <linearGradient id="ebonyGrad" x1="0%" y1="0%" x2="${isVert ? "100%" : "0%"}" y2="${isVert ? "0%" : "100%"}">
-      <stop offset="0%" stop-color="${palette.ebonyLight || '#24201d'}" />
-      <stop offset="50%" stop-color="${palette.ebony}" />
-      <stop offset="100%" stop-color="${palette.ebonyDark || '#0b0908'}" />
+      <stop offset="0%" stop-color="${palette.ebonyDark || '#0d0907'}" />
+      <stop offset="16%" stop-color="${palette.ebonyLight || '#332922'}" />
+      <stop offset="32%" stop-color="${palette.ebony}" />
+      <stop offset="76%" stop-color="${palette.ebony}" />
+      <stop offset="100%" stop-color="#060403" />
+    </linearGradient>
+    <linearGradient id="ebonySheen" x1="0%" y1="0%" x2="${isVert ? "100%" : "0%"}" y2="${isVert ? "0%" : "100%"}">
+      <stop offset="0%" stop-color="#fff2d8" stop-opacity="0.06" />
+      <stop offset="18%" stop-color="#fff4de" stop-opacity="0.18" />
+      <stop offset="36%" stop-color="#ffffff" stop-opacity="0.02" />
+      <stop offset="78%" stop-color="#000000" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.44" />
+    </linearGradient>
+    <linearGradient id="guideGoldV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e5be6a" stop-opacity="0.04" />
+      <stop offset="22%" stop-color="#e5be6a" stop-opacity="0.34" />
+      <stop offset="78%" stop-color="#e5be6a" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#e5be6a" stop-opacity="0.04" />
+    </linearGradient>
+    <linearGradient id="guideMicroV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#cfa6ec" stop-opacity="0.04" />
+      <stop offset="22%" stop-color="#cfa6ec" stop-opacity="0.32" />
+      <stop offset="78%" stop-color="#cfa6ec" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#cfa6ec" stop-opacity="0.04" />
+    </linearGradient>
+    <linearGradient id="guideGoldH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#e5be6a" stop-opacity="0.04" />
+      <stop offset="22%" stop-color="#e5be6a" stop-opacity="0.34" />
+      <stop offset="78%" stop-color="#e5be6a" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#e5be6a" stop-opacity="0.04" />
+    </linearGradient>
+    <linearGradient id="guideMicroH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#cfa6ec" stop-opacity="0.04" />
+      <stop offset="22%" stop-color="#cfa6ec" stop-opacity="0.32" />
+      <stop offset="78%" stop-color="#cfa6ec" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#cfa6ec" stop-opacity="0.04" />
+    </linearGradient>
+    <radialGradient id="rosetteCavity" cx="42%" cy="38%" r="64%">
+      <stop offset="0%" stop-color="#050302" />
+      <stop offset="62%" stop-color="#0f0906" />
+      <stop offset="100%" stop-color="#28180e" />
+    </radialGradient>
+    <linearGradient id="raqmaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3c2212" stop-opacity="0.96" />
+      <stop offset="34%" stop-color="${palette.raqma}" stop-opacity="0.95" />
+      <stop offset="66%" stop-color="#170d07" stop-opacity="0.96" />
+      <stop offset="100%" stop-color="#2e180c" stop-opacity="0.98" />
+    </linearGradient>
+    <linearGradient id="raqmaGloss" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff3da" stop-opacity="0.22" />
+      <stop offset="42%" stop-color="#fff3da" stop-opacity="0.04" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.28" />
+    </linearGradient>
+    <linearGradient id="activeZoneGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f0ca72" stop-opacity="0.18" />
+      <stop offset="50%" stop-color="#f0ca72" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#f0ca72" stop-opacity="0.18" />
+    </linearGradient>
+    <linearGradient id="goldBezelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff0c6" />
+      <stop offset="38%" stop-color="${palette.rosetteRing}" />
+      <stop offset="76%" stop-color="#a87424" />
+      <stop offset="100%" stop-color="#f3d691" />
+    </linearGradient>
+    <linearGradient id="ivoryNutGradH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#bda888" />
+      <stop offset="28%" stop-color="#fffaf0" />
+      <stop offset="66%" stop-color="#efe2c6" />
+      <stop offset="100%" stop-color="#8b6f4a" />
+    </linearGradient>
+    <linearGradient id="ivoryNutGradV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#bda888" />
+      <stop offset="28%" stop-color="#fffaf0" />
+      <stop offset="66%" stop-color="#efe2c6" />
+      <stop offset="100%" stop-color="#8b6f4a" />
+    </linearGradient>
+    <radialGradient id="rosetteCoreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffdf8e" stop-opacity="0.48" />
+      <stop offset="52%" stop-color="#d49e3a" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#d49e3a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="neckJointShadowH" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#080401" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#080401" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="neckJointShadowV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#080401" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#080401" stop-opacity="0" />
     </linearGradient>
     <linearGradient id="pegboxWoodGrad" x1="0%" y1="0%" x2="${isVert ? "100%" : "0%"}" y2="${isVert ? "0%" : "100%"}">
-      <stop offset="0%" stop-color="${pegStyle.woodLight}" />
-      <stop offset="50%" stop-color="${pegStyle.woodMid}" />
+      <stop offset="0%" stop-color="${pegStyle.woodDark}" />
+      <stop offset="24%" stop-color="${pegStyle.woodLight}" />
+      <stop offset="58%" stop-color="${pegStyle.woodMid}" />
       <stop offset="100%" stop-color="${pegStyle.woodDark}" />
     </linearGradient>
     <linearGradient id="pegChamberGrad" x1="${isVert ? "0%" : "100%"}" y1="${isVert ? "100%" : "0%"}" x2="0%" y2="0%">
       <stop offset="0%" stop-color="${pegStyle.chamberTop}" />
       <stop offset="55%" stop-color="${pegStyle.chamberBot}" />
-      <stop offset="100%" stop-color="#080504" />
+      <stop offset="100%" stop-color="#060403" />
     </linearGradient>
     <linearGradient id="pegHeadGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="${pegStyle.pegLight}" />
       <stop offset="100%" stop-color="${pegStyle.pegDark}" />
     </linearGradient>
-    <radialGradient id="rootGem" cx="35%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="${gemSet.root[0]}" />
-      <stop offset="60%" stop-color="${gemSet.root[1]}" />
-      <stop offset="100%" stop-color="${gemSet.root[2]}" />
+    <linearGradient id="pegWoodTurned" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="${pegStyle.pegDark}" />
+      <stop offset="28%" stop-color="${pegStyle.woodLight}" />
+      <stop offset="56%" stop-color="${pegStyle.pegLight}" />
+      <stop offset="100%" stop-color="${pegStyle.pegDark}" />
+    </linearGradient>
+    <radialGradient id="pegSculptRadial" cx="38%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="${pegStyle.woodLight}" />
+      <stop offset="52%" stop-color="${pegStyle.pegLight}" />
+      <stop offset="86%" stop-color="${pegStyle.pegDark}" />
+      <stop offset="100%" stop-color="#070403" />
     </radialGradient>
-    <radialGradient id="ghammazGem" cx="35%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="${gemSet.ghammaz[0]}" />
-      <stop offset="60%" stop-color="${gemSet.ghammaz[1]}" />
-      <stop offset="100%" stop-color="${gemSet.ghammaz[2]}" />
+    <radialGradient id="pegBowlRecess" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#060302" stop-opacity="0.62" />
+      <stop offset="72%" stop-color="${pegStyle.woodDark}" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="${pegStyle.woodLight}" stop-opacity="0.16" />
     </radialGradient>
-    <radialGradient id="fixedGem" cx="35%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="${gemSet.fixed[0]}" />
-      <stop offset="60%" stop-color="${gemSet.fixed[1]}" />
-      <stop offset="100%" stop-color="${gemSet.fixed[2]}" />
-    </radialGradient>
-    <radialGradient id="microGem" cx="35%" cy="35%" r="65%">
-      <stop offset="0%" stop-color="${gemSet.micro[0]}" />
-      <stop offset="55%" stop-color="${gemSet.micro[1]}" />
-      <stop offset="100%" stop-color="${gemSet.micro[2]}" />
-    </radialGradient>
+    <linearGradient id="bodyFadeRight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#090401" stop-opacity="0" />
+      <stop offset="62%" stop-color="#090401" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#070301" stop-opacity="0.54" />
+    </linearGradient>
+    <linearGradient id="neckDropEdgeTop" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#060301" stop-opacity="0" />
+      <stop offset="100%" stop-color="#060301" stop-opacity="0.55" />
+    </linearGradient>
+    <linearGradient id="neckDropEdgeBot" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#060301" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#060301" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="rootGem" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="${gemSet.root[1]}" />
+      <stop offset="48%" stop-color="${gemSet.root[2]}" />
+      <stop offset="100%" stop-color="#3b0c0c" />
+    </linearGradient>
+    <linearGradient id="ghammazGem" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="${gemSet.ghammaz[1]}" />
+      <stop offset="52%" stop-color="${gemSet.ghammaz[2]}" />
+      <stop offset="100%" stop-color="#452905" />
+    </linearGradient>
+    <linearGradient id="fixedGem" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="${gemSet.fixed[1]}" />
+      <stop offset="55%" stop-color="${gemSet.fixed[2]}" />
+      <stop offset="100%" stop-color="#111b2c" />
+    </linearGradient>
+    <linearGradient id="microGem" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="${gemSet.micro[1]}" />
+      <stop offset="55%" stop-color="${gemSet.micro[2]}" />
+      <stop offset="100%" stop-color="#2a1142" />
+    </linearGradient>
     <marker id="sayrArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#e2b963" />
     </marker>
@@ -1796,15 +2292,28 @@ export function renderOudNeckSVG(
     const bodyJointY = getPhysicalX(10, nutY, neckLengthPx, false);
     const soundboardFarY = 1070;
 
+    const sbVertD = `M ${leftX - 20},${bodyJointY} Q 12,${bodyJointY + 50} 12,${bodyJointY + 145} L 12,${soundboardFarY} L 446,${soundboardFarY} L 446,${bodyJointY + 145} Q 446,${bodyJointY + 50} ${rightX + 20},${bodyJointY} Z`;
+
     const sbPath = document.createElementNS(SVG_NS, "path");
-    sbPath.setAttribute(
-      "d",
-      `M ${leftX - 20},${bodyJointY} Q 12,${bodyJointY + 50} 12,${bodyJointY + 145} L 12,${soundboardFarY} L 446,${soundboardFarY} L 446,${bodyJointY + 145} Q 446,${bodyJointY + 50} ${rightX + 20},${bodyJointY} Z`
-    );
+    sbPath.setAttribute("d", sbVertD);
     sbPath.setAttribute("fill", "url(#soundboardGrad)");
     sbPath.setAttribute("stroke", palette.rosetteRing);
-    sbPath.setAttribute("stroke-width", "3");
+    sbPath.setAttribute("stroke-width", "1.8");
+    sbPath.setAttribute("stroke-opacity", "0.86");
     svg.appendChild(sbPath);
+
+    const sbGrainV = document.createElementNS(SVG_NS, "path");
+    sbGrainV.setAttribute("d", sbVertD);
+    sbGrainV.setAttribute("fill", "#8c5726");
+    sbGrainV.setAttribute("filter", "url(#woodGrainSpruce)");
+    sbGrainV.setAttribute("pointer-events", "none");
+    svg.appendChild(sbGrainV);
+
+    const sbDomeV = document.createElementNS(SVG_NS, "path");
+    sbDomeV.setAttribute("d", sbVertD);
+    sbDomeV.setAttribute("fill", "url(#soundboardDome)");
+    sbDomeV.setAttribute("pointer-events", "none");
+    svg.appendChild(sbDomeV);
 
     const rosetteCenterY = 998;
     const raqma = document.createElementNS(SVG_NS, "path");
@@ -1812,10 +2321,10 @@ export function renderOudNeckSVG(
       "d",
       `M ${leftX - 6},${neckEndY - 12} Q ${leftX - 24},${neckEndY + 25} ${centerX - 46},${rosetteCenterY - 38} L ${centerX + 46},${rosetteCenterY - 38} Q ${rightX + 24},${neckEndY + 25} ${rightX + 6},${neckEndY - 12} Z`
     );
-    raqma.setAttribute("fill", palette.raqma);
+    raqma.setAttribute("fill", "url(#raqmaGrad)");
     raqma.setAttribute("stroke", palette.rosetteRing);
-    raqma.setAttribute("stroke-width", "1.2");
-    raqma.setAttribute("opacity", "0.88");
+    raqma.setAttribute("stroke-width", "0.95");
+    raqma.setAttribute("opacity", "0.92");
     svg.appendChild(raqma);
 
     renderShamsiyyaRosette(svg, centerX, rosetteCenterY, 38, palette, onRosetteClick);
@@ -1877,16 +2386,16 @@ export function renderOudNeckSVG(
       });
     }
 
-    const openZoneRect = document.createElementNS(SVG_NS, "rect");
-    openZoneRect.setAttribute("x", String((nutLeftX + 2).toFixed(1)));
-    openZoneRect.setAttribute("y", String(openRailY - 17));
-    openZoneRect.setAttribute("width", String(((nutRightX - nutLeftX) - 4).toFixed(1)));
-    openZoneRect.setAttribute("height", "34");
-    openZoneRect.setAttribute("rx", "6");
-    openZoneRect.setAttribute("fill", showPegbox ? "rgba(226, 217, 200, 0.05)" : (isLight ? "rgba(143, 94, 28, 0.08)" : "rgba(226, 217, 200, 0.06)"));
-    openZoneRect.setAttribute("stroke", showPegbox ? "rgba(226, 217, 200, 0.24)" : (isLight ? "rgba(143, 94, 28, 0.34)" : "rgba(226, 217, 200, 0.24)"));
-    openZoneRect.setAttribute("stroke-dasharray", "3,3");
-    svg.appendChild(openZoneRect);
+    const openAxisV = document.createElementNS(SVG_NS, "line");
+    openAxisV.setAttribute("x1", String((nutLeftX + 12).toFixed(1)));
+    openAxisV.setAttribute("y1", String(openRailY.toFixed(1)));
+    openAxisV.setAttribute("x2", String((nutRightX - 12).toFixed(1)));
+    openAxisV.setAttribute("y2", String(openRailY.toFixed(1)));
+    openAxisV.setAttribute("stroke", "url(#guideGoldH)");
+    openAxisV.setAttribute("stroke-width", "0.95");
+    openAxisV.setAttribute("stroke-dasharray", "1.5,3.5");
+    openAxisV.setAttribute("opacity", showPegbox ? "0.42" : "0.60");
+    svg.appendChild(openAxisV);
 
     const openLbl = document.createElementNS(SVG_NS, "text");
     openLbl.setAttribute("x", String(leftX - 44));
@@ -1900,27 +2409,41 @@ export function renderOudNeckSVG(
 
     const bodyLeftEdgeX = endLeftSpan - 20;
     const bodyRightEdgeX = endRightSpan + 20;
+    const vNeckPts = `${nutLeftX.toFixed(1)},${nutY} ${nutRightX.toFixed(1)},${nutY} ${bodyRightEdgeX.toFixed(1)},${neckEndY} ${bodyLeftEdgeX.toFixed(1)},${neckEndY}`;
     const neckPolygon = document.createElementNS(SVG_NS, "polygon");
     neckPolygon.setAttribute("class", "oud-neck-polygon");
-    neckPolygon.setAttribute("points", `${nutLeftX.toFixed(1)},${nutY} ${nutRightX.toFixed(1)},${nutY} ${bodyRightEdgeX.toFixed(1)},${neckEndY} ${bodyLeftEdgeX.toFixed(1)},${neckEndY}`);
+    neckPolygon.setAttribute("points", vNeckPts);
     neckPolygon.setAttribute("fill", "url(#ebonyGrad)");
     neckPolygon.setAttribute("stroke", palette.rosetteRing);
-    neckPolygon.setAttribute("stroke-width", "2");
+    neckPolygon.setAttribute("stroke-width", "1.4");
+    neckPolygon.setAttribute("stroke-opacity", "0.82");
     svg.appendChild(neckPolygon);
 
+    const vNeckGrain = document.createElementNS(SVG_NS, "polygon");
+    vNeckGrain.setAttribute("points", vNeckPts);
+    vNeckGrain.setAttribute("fill", "#2c221b");
+    vNeckGrain.setAttribute("filter", "url(#woodGrainEbony)");
+    vNeckGrain.setAttribute("pointer-events", "none");
+    svg.appendChild(vNeckGrain);
+
+    const vNeckSheen = document.createElementNS(SVG_NS, "polygon");
+    vNeckSheen.setAttribute("points", vNeckPts);
+    vNeckSheen.setAttribute("fill", "url(#ebonySheen)");
+    vNeckSheen.setAttribute("pointer-events", "none");
+    svg.appendChild(vNeckSheen);
+
     [
-      { x1: nutLeftX + 3, x2: bodyLeftEdgeX + 3 },
-      { x1: nutRightX - 3, x2: bodyRightEdgeX - 3 }
+      { x1: nutLeftX + 2.8, x2: bodyLeftEdgeX + 2.8 },
+      { x1: nutRightX - 2.8, x2: bodyRightEdgeX - 2.8 }
     ].forEach(strip => {
       const line = document.createElementNS(SVG_NS, "line");
       line.setAttribute("x1", String(strip.x1));
       line.setAttribute("y1", String(nutY));
       line.setAttribute("x2", String(strip.x2));
       line.setAttribute("y2", String(neckEndY));
-      line.setAttribute("stroke", "#e2d9c8");
-      line.setAttribute("stroke-width", "1.8");
-      line.setAttribute("stroke-dasharray", "8,4,2,4");
-      line.setAttribute("opacity", "0.65");
+      line.setAttribute("stroke", "#efe6d4");
+      line.setAttribute("stroke-width", "1.05");
+      line.setAttribute("opacity", "0.46");
       svg.appendChild(line);
     });
 
@@ -1943,23 +2466,25 @@ export function renderOudNeckSVG(
       svg.appendChild(boxRect);
     }
 
-    const nutLine = document.createElementNS(SVG_NS, "line");
-    nutLine.setAttribute("x1", String((nutLeftX - 1).toFixed(1)));
-    nutLine.setAttribute("y1", String(nutY));
-    nutLine.setAttribute("x2", String((nutRightX + 1).toFixed(1)));
-    nutLine.setAttribute("y2", String(nutY));
-    nutLine.setAttribute("stroke", "#f5ebd8");
-    nutLine.setAttribute("stroke-width", "9");
-    svg.appendChild(nutLine);
+    const vNutCast = document.createElementNS(SVG_NS, "rect");
+    vNutCast.setAttribute("x", String((nutLeftX - 1).toFixed(1)));
+    vNutCast.setAttribute("y", String((nutY + 4.5).toFixed(1)));
+    vNutCast.setAttribute("width", String((nutRightX - nutLeftX + 2).toFixed(1)));
+    vNutCast.setAttribute("height", "7");
+    vNutCast.setAttribute("fill", "url(#neckJointShadowV)");
+    vNutCast.setAttribute("pointer-events", "none");
+    svg.appendChild(vNutCast);
 
-    const nutBorder = document.createElementNS(SVG_NS, "line");
-    nutBorder.setAttribute("x1", String((nutLeftX - 1).toFixed(1)));
-    nutBorder.setAttribute("y1", String(nutY + 4.5));
-    nutBorder.setAttribute("x2", String((nutRightX + 1).toFixed(1)));
-    nutBorder.setAttribute("y2", String(nutY + 4.5));
-    nutBorder.setAttribute("stroke", "#78350f");
-    nutBorder.setAttribute("stroke-width", "1.5");
-    svg.appendChild(nutBorder);
+    const vNutBlock = document.createElementNS(SVG_NS, "rect");
+    vNutBlock.setAttribute("x", String((nutLeftX - 2).toFixed(1)));
+    vNutBlock.setAttribute("y", String((nutY - 4.8).toFixed(1)));
+    vNutBlock.setAttribute("width", String((nutRightX - nutLeftX + 4).toFixed(1)));
+    vNutBlock.setAttribute("height", "9.6");
+    vNutBlock.setAttribute("rx", "2.2");
+    vNutBlock.setAttribute("fill", "url(#ivoryNutGradV)");
+    vNutBlock.setAttribute("stroke", "#6e512e");
+    vNutBlock.setAttribute("stroke-width", "0.9");
+    svg.appendChild(vNutBlock);
 
     const nutTag = document.createElementNS(SVG_NS, "text");
     nutTag.setAttribute("x", String(leftX - 44));
@@ -1984,9 +2509,9 @@ export function renderOudNeckSVG(
       gLine.setAttribute("y1", String(gy));
       gLine.setAttribute("x2", String(gRight.toFixed(1)));
       gLine.setAttribute("y2", String(gy));
-      gLine.setAttribute("stroke", isMicro ? "rgba(196, 155, 224, 0.24)" : "rgba(212, 168, 79, 0.24)");
-      gLine.setAttribute("stroke-width", isMicro ? "1" : "1.4");
-      if (isMicro) gLine.setAttribute("stroke-dasharray", "3,4");
+      gLine.setAttribute("stroke", isMicro ? "url(#guideMicroH)" : "url(#guideGoldH)");
+      gLine.setAttribute("stroke-width", isMicro ? "0.95" : "1.2");
+      if (isMicro) gLine.setAttribute("stroke-dasharray", "2.2,4.5");
       svg.appendChild(gLine);
 
       if (keySemitones.includes(q)) {
@@ -2158,18 +2683,45 @@ export function renderOudNeckSVG(
           svg.appendChild(stubLine);
         }
 
+        const xStart = cx + offsetX;
+        const xEnd = cxFar + offsetX;
+        const gauge = isWoundBass
+          ? (1.48 + (cIdx - 3) * 0.22)
+          : (1.02 + cIdx * 0.11);
+
+        const sShadow = document.createElementNS(SVG_NS, "line");
+        sShadow.setAttribute("x1", String((xStart + 1.8).toFixed(1)));
+        sShadow.setAttribute("y1", String(nutY));
+        sShadow.setAttribute("x2", String((xEnd + 1.8).toFixed(1)));
+        sShadow.setAttribute("y2", String(soundboardFarY));
+        sShadow.setAttribute("stroke", "rgba(0, 0, 0, 0.44)");
+        sShadow.setAttribute("stroke-width", (gauge + 0.35).toFixed(2));
+        sShadow.setAttribute("pointer-events", "none");
+        svg.appendChild(sShadow);
+
         const sLine = document.createElementNS(SVG_NS, "line");
         sLine.setAttribute("class", "oud-course-string");
         sLine.setAttribute("data-course", String(cObj.course));
         sLine.setAttribute("data-orient", "V");
-        sLine.setAttribute("x1", String((cx + offsetX).toFixed(1)));
+        sLine.setAttribute("x1", String(xStart.toFixed(1)));
         sLine.setAttribute("y1", String(nutY));
-        sLine.setAttribute("x2", String((cxFar + offsetX).toFixed(1)));
+        sLine.setAttribute("x2", String(xEnd.toFixed(1)));
         sLine.setAttribute("y2", String(soundboardFarY));
-        sLine.setAttribute("stroke", isWoundBass ? (palette.bassString || "#c98b3c") : (palette.trebleString || "#e2e8f0"));
-        sLine.setAttribute("stroke-width", isWoundBass ? "1.65" : "1.15");
-        sLine.setAttribute("opacity", isWoundBass ? "0.88" : "0.76");
+        sLine.setAttribute("stroke", isWoundBass ? (palette.bassString || "#cf9344") : (palette.trebleString || "#e8eef6"));
+        sLine.setAttribute("stroke-width", gauge.toFixed(2));
+        sLine.setAttribute("opacity", isWoundBass ? "0.94" : "0.80");
         svg.appendChild(sLine);
+
+        const sSpec = document.createElementNS(SVG_NS, "line");
+        sSpec.setAttribute("x1", String((xStart - 0.3).toFixed(1)));
+        sSpec.setAttribute("y1", String(nutY));
+        sSpec.setAttribute("x2", String((xEnd - 0.3).toFixed(1)));
+        sSpec.setAttribute("y2", String(soundboardFarY));
+        sSpec.setAttribute("stroke", isWoundBass ? "rgba(255, 240, 206, 0.46)" : "rgba(255, 255, 255, 0.48)");
+        sSpec.setAttribute("stroke-width", isWoundBass ? "0.65" : "0.42");
+        if (isWoundBass) sSpec.setAttribute("stroke-dasharray", "1.4,1.3");
+        sSpec.setAttribute("pointer-events", "none");
+        svg.appendChild(sSpec);
       });
 
       for (let qFromNut = 0; qFromNut <= MAX_NECK_Q; qFromNut++) {
@@ -2330,51 +2882,6 @@ export function renderOudNeckSVG(
 
   const dir = state.leftHanded ? -1 : 1;
   const awayDir = -dir; // Aponta da pestana em direção à coroa do cabeçote
-  const curveCtrlX = bodyJointX + dir * 55;
-  const sbTopY = 70;
-  const sbBotY = 370;
-
-  const sbPath = document.createElementNS(SVG_NS, "path");
-  sbPath.setAttribute(
-    "d",
-    `M ${bodyJointX},${topY - 22} Q ${curveCtrlX},${sbTopY} ${bodyJointX + dir * 160},${sbTopY} L ${soundboardFarX},${sbTopY} L ${soundboardFarX},${sbBotY} L ${bodyJointX + dir * 160},${sbBotY} Q ${curveCtrlX},${sbBotY} ${bodyJointX},${bottomY + 22} Z`
-  );
-  sbPath.setAttribute("fill", "url(#soundboardGrad)");
-  sbPath.setAttribute("stroke", palette.rosetteRing);
-  sbPath.setAttribute("stroke-width", "3");
-  svg.appendChild(sbPath);
-
-  const sbInlay = document.createElementNS(SVG_NS, "path");
-  sbInlay.setAttribute(
-    "d",
-    `M ${bodyJointX + dir * 5},${topY - 18} Q ${curveCtrlX + dir * 4},${sbTopY + 6} ${bodyJointX + dir * 160},${sbTopY + 6} L ${soundboardFarX - dir * 6},${sbTopY + 6} L ${soundboardFarX - dir * 6},${sbBotY - 6} L ${bodyJointX + dir * 160},${sbBotY - 6} Q ${curveCtrlX + dir * 4},${sbBotY - 6} ${bodyJointX + dir * 5},${bottomY + 18}`
-  );
-  sbInlay.setAttribute("fill", "none");
-  sbInlay.setAttribute("stroke", "#e2d9c8");
-  sbInlay.setAttribute("stroke-width", "1.4");
-  sbInlay.setAttribute("stroke-dasharray", "6,3");
-  sbInlay.setAttribute("opacity", "0.7");
-  svg.appendChild(sbInlay);
-
-  const rosetteCenterX = state.leftHanded ? 75 : 1045;
-  const raqmaStartX = neckEndX - dir * 18;
-  const raqmaEndX = rosetteCenterX - dir * 48;
-
-  const raqma = document.createElementNS(SVG_NS, "path");
-  raqma.setAttribute(
-    "d",
-    `M ${raqmaStartX},${topY - 8} Q ${(raqmaStartX + raqmaEndX) / 2},${topY - 26} ${raqmaEndX},${centerY - 48} L ${raqmaEndX},${centerY + 48} Q ${(raqmaStartX + raqmaEndX) / 2},${bottomY + 26} ${raqmaStartX},${bottomY + 8} Z`
-  );
-  raqma.setAttribute("fill", palette.raqma);
-  raqma.setAttribute("stroke", palette.rosetteRing);
-  raqma.setAttribute("stroke-width", "1.2");
-  raqma.setAttribute("opacity", "0.88");
-  svg.appendChild(raqma);
-
-  renderShamsiyyaRosette(svg, rosetteCenterX, centerY, 44, palette, onRosetteClick);
-  renderShamsiyyaRosette(svg, rosetteCenterX - dir * 56, sbTopY + 26, 13, palette, onRosetteClick);
-  renderShamsiyyaRosette(svg, rosetteCenterX - dir * 56, sbBotY - 26, 13, palette, onRosetteClick);
-
   const getHorizScaleAtX = (/** @type {number} */ xVal) => {
     if (!isTapered) return 1;
     const t = (xVal - nutX) / (neckEndX - nutX);
@@ -2393,6 +2900,116 @@ export function renderOudNeckSVG(
   const nutBotY = nutBotSpan + (isTapered ? 12 : 14);
   const bodyTopY = endTopSpan - 22;
   const bodyBotY = endBotSpan + 22;
+
+  const sbTopY = 64;
+  const sbBotY = 376;
+  const sbMidY = (sbTopY + sbBotY) / 2;
+  const sbRx = Math.max(46, Math.abs(soundboardFarX - (neckEndX + dir * 130)));
+  const sbRy = (sbBotY - sbTopY) / 2;
+  const archBaseX = soundboardFarX - dir * sbRx;
+  const bellyX = neckEndX + dir * 124;
+
+  // Silhueta contínua em pera (Kasa): nasce tangente às bordas do espelho e fecha em arco suave
+  const sbD = [
+    `M ${neckEndX.toFixed(1)},${bodyTopY.toFixed(1)}`,
+    `C ${(neckEndX + dir * 42).toFixed(1)},${(bodyTopY - 2).toFixed(1)} ${(neckEndX + dir * 72).toFixed(1)},${(sbTopY - 2).toFixed(1)} ${bellyX.toFixed(1)},${sbTopY.toFixed(1)}`,
+    `L ${archBaseX.toFixed(1)},${sbTopY.toFixed(1)}`,
+    `A ${sbRx.toFixed(1)},${sbRy.toFixed(1)} 0 0 ${dir > 0 ? 1 : 0} ${archBaseX.toFixed(1)},${sbBotY.toFixed(1)}`,
+    `L ${bellyX.toFixed(1)},${sbBotY.toFixed(1)}`,
+    `C ${(neckEndX + dir * 72).toFixed(1)},${(sbBotY + 2).toFixed(1)} ${(neckEndX + dir * 42).toFixed(1)},${(bodyBotY + 2).toFixed(1)} ${neckEndX.toFixed(1)},${bodyBotY.toFixed(1)}`,
+    `Z`
+  ].join(" ");
+
+  const sbOuterRim = document.createElementNS(SVG_NS, "path");
+  sbOuterRim.setAttribute("d", sbD);
+  sbOuterRim.setAttribute("fill", "none");
+  sbOuterRim.setAttribute("stroke", "#160b05");
+  sbOuterRim.setAttribute("stroke-width", "5.6");
+  sbOuterRim.setAttribute("stroke-linejoin", "round");
+  svg.appendChild(sbOuterRim);
+
+  const sbPath = document.createElementNS(SVG_NS, "path");
+  sbPath.setAttribute("d", sbD);
+  sbPath.setAttribute("fill", "url(#soundboardGrad)");
+  sbPath.setAttribute("stroke", "url(#goldBezelGrad)");
+  sbPath.setAttribute("stroke-width", "1.9");
+  svg.appendChild(sbPath);
+
+  const sbGrain = document.createElementNS(SVG_NS, "path");
+  sbGrain.setAttribute("d", sbD);
+  sbGrain.setAttribute("fill", "#8c5726");
+  sbGrain.setAttribute("filter", "url(#woodGrainSpruce)");
+  sbGrain.setAttribute("pointer-events", "none");
+  svg.appendChild(sbGrain);
+
+  const sbSheen = document.createElementNS(SVG_NS, "path");
+  sbSheen.setAttribute("d", sbD);
+  sbSheen.setAttribute("fill", "url(#soundboardDome)");
+  sbSheen.setAttribute("pointer-events", "none");
+  svg.appendChild(sbSheen);
+
+  // Emenda central bookmatched contínua até o ápice do bojo
+  const bookmatchLine = document.createElementNS(SVG_NS, "line");
+  bookmatchLine.setAttribute("x1", String(neckEndX.toFixed(1)));
+  bookmatchLine.setAttribute("y1", String(centerY.toFixed(1)));
+  bookmatchLine.setAttribute("x2", String((soundboardFarX - dir * 3).toFixed(1)));
+  bookmatchLine.setAttribute("y2", String(sbMidY.toFixed(1)));
+  bookmatchLine.setAttribute("stroke", "#241105");
+  bookmatchLine.setAttribute("stroke-width", "0.85");
+  bookmatchLine.setAttribute("stroke-opacity", "0.32");
+  bookmatchLine.setAttribute("pointer-events", "none");
+  svg.appendChild(bookmatchLine);
+
+  // Filetagem contínua acompanhando a curva orgânica do bojo
+  const purfRx = Math.max(40, sbRx - 5.5);
+  const purfRy = sbRy - 5.5;
+  const purfD = [
+    `M ${(neckEndX + dir * 10).toFixed(1)},${(bodyTopY + 1.5).toFixed(1)}`,
+    `C ${(neckEndX + dir * 46).toFixed(1)},${(bodyTopY + 0.5).toFixed(1)} ${(neckEndX + dir * 76).toFixed(1)},${(sbTopY + 5.5).toFixed(1)} ${bellyX.toFixed(1)},${(sbTopY + 5.5).toFixed(1)}`,
+    `L ${archBaseX.toFixed(1)},${(sbTopY + 5.5).toFixed(1)}`,
+    `A ${purfRx.toFixed(1)},${purfRy.toFixed(1)} 0 0 ${dir > 0 ? 1 : 0} ${archBaseX.toFixed(1)},${(sbBotY - 5.5).toFixed(1)}`,
+    `L ${bellyX.toFixed(1)},${(sbBotY - 5.5).toFixed(1)}`,
+    `C ${(neckEndX + dir * 76).toFixed(1)},${(sbBotY - 5.5).toFixed(1)} ${(neckEndX + dir * 46).toFixed(1)},${(bodyBotY - 0.5).toFixed(1)} ${(neckEndX + dir * 10).toFixed(1)},${(bodyBotY - 1.5).toFixed(1)}`
+  ].join(" ");
+
+  const sbInlay = document.createElementNS(SVG_NS, "path");
+  sbInlay.setAttribute("d", purfD);
+  sbInlay.setAttribute("fill", "none");
+  sbInlay.setAttribute("stroke", "#f6ebd4");
+  sbInlay.setAttribute("stroke-width", "1.2");
+  sbInlay.setAttribute("stroke-dasharray", "3,2.4");
+  sbInlay.setAttribute("opacity", "0.78");
+  svg.appendChild(sbInlay);
+
+  const rosetteCenterX = state.leftHanded ? 75 : 1045;
+  // Raqma integrada: nasce junto ao final curvo do espelho e abraça a roseta em arco suave
+  const raqmaStartX = neckEndX - dir * 14;
+  const raqmaArchX = rosetteCenterX - dir * 56;
+  const raqmaD = [
+    `M ${raqmaStartX.toFixed(1)},${(bodyTopY + 2).toFixed(1)}`,
+    `C ${(neckEndX + dir * 26).toFixed(1)},${(bodyTopY - 12).toFixed(1)} ${(neckEndX + dir * 48).toFixed(1)},${(centerY - 66).toFixed(1)} ${raqmaArchX.toFixed(1)},${(centerY - 54).toFixed(1)}`,
+    `A 74,74 0 0 ${dir > 0 ? 0 : 1} ${raqmaArchX.toFixed(1)},${(centerY + 54).toFixed(1)}`,
+    `C ${(neckEndX + dir * 48).toFixed(1)},${(centerY + 66).toFixed(1)} ${(neckEndX + dir * 26).toFixed(1)},${(bodyBotY + 12).toFixed(1)} ${raqmaStartX.toFixed(1)},${(bodyBotY - 2).toFixed(1)}`,
+    `Z`
+  ].join(" ");
+
+  const raqma = document.createElementNS(SVG_NS, "path");
+  raqma.setAttribute("d", raqmaD);
+  raqma.setAttribute("fill", "url(#raqmaGrad)");
+  raqma.setAttribute("stroke", "url(#goldBezelGrad)");
+  raqma.setAttribute("stroke-width", "1.25");
+  svg.appendChild(raqma);
+
+  const raqmaShine = document.createElementNS(SVG_NS, "path");
+  raqmaShine.setAttribute("d", raqmaD);
+  raqmaShine.setAttribute("fill", "url(#raqmaGloss)");
+  raqmaShine.setAttribute("pointer-events", "none");
+  svg.appendChild(raqmaShine);
+
+  renderShamsiyyaRosette(svg, rosetteCenterX, centerY, 44, palette, onRosetteClick);
+  renderShamsiyyaRosette(svg, rosetteCenterX - dir * 56, sbTopY + 26, 13, palette, onRosetteClick);
+  renderShamsiyyaRosette(svg, rosetteCenterX - dir * 56, sbBotY - 26, 13, palette, onRosetteClick);
+
   const openRailX = getPhysicalX(0, nutX, neckLengthPx, state.leftHanded);
 
   // Geometria do Banjak Horizontal — perfil orgânico opulento em lira/cálice (curva S + volutas + arco côncavo)
@@ -2434,16 +3051,17 @@ export function renderOudNeckSVG(
     });
   }
 
-  const openZoneRect = document.createElementNS(SVG_NS, "rect");
-  openZoneRect.setAttribute("x", String(openRailX - 17));
-  openZoneRect.setAttribute("y", String(nutTopY + 2));
-  openZoneRect.setAttribute("width", "34");
-  openZoneRect.setAttribute("height", String(nutBotY - nutTopY - 4));
-  openZoneRect.setAttribute("rx", "6");
-  openZoneRect.setAttribute("fill", showPegbox ? "rgba(226, 217, 200, 0.05)" : (isLight ? "rgba(143, 94, 28, 0.08)" : "rgba(226, 217, 200, 0.06)"));
-  openZoneRect.setAttribute("stroke", showPegbox ? "rgba(226, 217, 200, 0.24)" : (isLight ? "rgba(143, 94, 28, 0.34)" : "rgba(226, 217, 200, 0.24)"));
-  openZoneRect.setAttribute("stroke-dasharray", "3,3");
-  svg.appendChild(openZoneRect);
+  // Eixo sutil de corda solta (sem caixa tracejada artificial cortando o Banjak)
+  const openAxisLine = document.createElementNS(SVG_NS, "line");
+  openAxisLine.setAttribute("x1", String(openRailX.toFixed(1)));
+  openAxisLine.setAttribute("y1", String((nutTopY + 12).toFixed(1)));
+  openAxisLine.setAttribute("x2", String(openRailX.toFixed(1)));
+  openAxisLine.setAttribute("y2", String((nutBotY - 12).toFixed(1)));
+  openAxisLine.setAttribute("stroke", "url(#guideGoldV)");
+  openAxisLine.setAttribute("stroke-width", "0.95");
+  openAxisLine.setAttribute("stroke-dasharray", "1.5,3.5");
+  openAxisLine.setAttribute("opacity", showPegbox ? "0.42" : "0.60");
+  svg.appendChild(openAxisLine);
 
   const openLbl = document.createElementNS(SVG_NS, "text");
   openLbl.setAttribute("x", String(openRailX));
@@ -2455,29 +3073,51 @@ export function renderOudNeckSVG(
   openLbl.textContent = isEn ? "OPEN (0)" : "SOLTA (0)";
   svg.appendChild(openLbl);
 
+  const neckPts = `${nutX},${nutTopY.toFixed(1)} ${neckEndX},${bodyTopY.toFixed(1)} ${neckEndX},${bodyBotY.toFixed(1)} ${nutX},${nutBotY.toFixed(1)}`;
   const neckPolygon = document.createElementNS(SVG_NS, "polygon");
   neckPolygon.setAttribute("class", "oud-neck-polygon");
-  neckPolygon.setAttribute("points", `${nutX},${nutTopY.toFixed(1)} ${neckEndX},${bodyTopY.toFixed(1)} ${neckEndX},${bodyBotY.toFixed(1)} ${nutX},${nutBotY.toFixed(1)}`);
+  neckPolygon.setAttribute("points", neckPts);
   neckPolygon.setAttribute("fill", "url(#ebonyGrad)");
   neckPolygon.setAttribute("stroke", palette.rosetteRing);
-  neckPolygon.setAttribute("stroke-width", "2");
+  neckPolygon.setAttribute("stroke-width", "1.4");
+  neckPolygon.setAttribute("stroke-opacity", "0.82");
   svg.appendChild(neckPolygon);
 
-  [
-    { y1: nutTopY + 3, y2: bodyTopY + 3 },
-    { y1: nutBotY - 3, y2: bodyBotY - 3 }
-  ].forEach(strip => {
-    const line = document.createElementNS(SVG_NS, "line");
-    line.setAttribute("x1", String(nutX));
-    line.setAttribute("y1", String(strip.y1));
-    line.setAttribute("x2", String(neckEndX));
-    line.setAttribute("y2", String(strip.y2));
-    line.setAttribute("stroke", "#e2d9c8");
-    line.setAttribute("stroke-width", "1.8");
-    line.setAttribute("stroke-dasharray", "8,4,2,4");
-    line.setAttribute("opacity", "0.65");
-    svg.appendChild(line);
-  });
+  const neckGrain = document.createElementNS(SVG_NS, "polygon");
+  neckGrain.setAttribute("points", neckPts);
+  neckGrain.setAttribute("fill", "#2c221b");
+  neckGrain.setAttribute("filter", "url(#woodGrainEbony)");
+  neckGrain.setAttribute("pointer-events", "none");
+  svg.appendChild(neckGrain);
+
+  const neckSheen = document.createElementNS(SVG_NS, "polygon");
+  neckSheen.setAttribute("points", neckPts);
+  neckSheen.setAttribute("fill", "url(#ebonySheen)");
+  neckSheen.setAttribute("pointer-events", "none");
+  svg.appendChild(neckSheen);
+
+  // Sombra da ponta do espelho projetada sobre a Raqma/tampo + colar dourado na junção
+  const endCast = document.createElementNS(SVG_NS, "rect");
+  endCast.setAttribute("x", String((dir > 0 ? neckEndX : neckEndX - 10).toFixed(1)));
+  endCast.setAttribute("y", String((bodyTopY + 1).toFixed(1)));
+  endCast.setAttribute("width", "10");
+  endCast.setAttribute("height", String((bodyBotY - bodyTopY - 2).toFixed(1)));
+  endCast.setAttribute("fill", "url(#neckJointShadowH)");
+  endCast.setAttribute("pointer-events", "none");
+  svg.appendChild(endCast);
+
+  // Arremate curvo ogival fundindo o final do espelho à Raqma sem degrau duro
+  const tipArcX = neckEndX + dir * 14;
+  const tipArc = document.createElementNS(SVG_NS, "path");
+  tipArc.setAttribute(
+    "d",
+    `M ${neckEndX.toFixed(1)},${bodyTopY.toFixed(1)} Q ${tipArcX.toFixed(1)},${centerY.toFixed(1)} ${neckEndX.toFixed(1)},${bodyBotY.toFixed(1)}`
+  );
+  tipArc.setAttribute("fill", "url(#ebonyGrad)");
+  tipArc.setAttribute("stroke", "url(#goldBezelGrad)");
+  tipArc.setAttribute("stroke-width", "1.1");
+  tipArc.setAttribute("opacity", "0.86");
+  svg.appendChild(tipArc);
 
   renderRegionHoverZones(svg, state, nutX, neckLengthPx, bodyTopY, bodyBotY, false, isLight);
 
@@ -2489,34 +3129,48 @@ export function renderOudNeckSVG(
 
     const boxRect = document.createElementNS(SVG_NS, "rect");
     boxRect.setAttribute("x", String(rectX));
-    boxRect.setAttribute("y", String(bodyTopY + 5));
+    boxRect.setAttribute("y", String(bodyTopY + 6));
     boxRect.setAttribute("width", String(rectW));
-    boxRect.setAttribute("height", String(bodyBotY - bodyTopY - 10));
-    boxRect.setAttribute("rx", "8");
-    boxRect.setAttribute("fill", "rgba(201, 154, 73, 0.11)");
+    boxRect.setAttribute("height", String(bodyBotY - bodyTopY - 12));
+    boxRect.setAttribute("rx", "12");
+    boxRect.setAttribute("fill", "url(#activeZoneGrad)");
     boxRect.setAttribute("stroke", palette.rosetteRing);
-    boxRect.setAttribute("stroke-width", "1.8");
-    boxRect.setAttribute("stroke-dasharray", "6,4");
+    boxRect.setAttribute("stroke-width", "1.1");
+    boxRect.setAttribute("stroke-opacity", "0.52");
+    boxRect.setAttribute("stroke-dasharray", "3,4");
     svg.appendChild(boxRect);
   }
 
-  const nutLine = document.createElementNS(SVG_NS, "line");
-  nutLine.setAttribute("x1", String(nutX));
-  nutLine.setAttribute("y1", String(nutTopY - 2));
-  nutLine.setAttribute("x2", String(nutX));
-  nutLine.setAttribute("y2", String(nutBotY + 2));
-  nutLine.setAttribute("stroke", "#f5ebd8");
-  nutLine.setAttribute("stroke-width", "9");
-  svg.appendChild(nutLine);
+  // Sombra da pestana projetada sobre o início do espelho de ébano
+  const nutCastShadow = document.createElementNS(SVG_NS, "rect");
+  nutCastShadow.setAttribute("x", String((dir > 0 ? nutX + 4.5 : nutX - 11.5).toFixed(1)));
+  nutCastShadow.setAttribute("y", String((nutTopY - 1).toFixed(1)));
+  nutCastShadow.setAttribute("width", "7");
+  nutCastShadow.setAttribute("height", String((nutBotY - nutTopY + 2).toFixed(1)));
+  nutCastShadow.setAttribute("fill", "url(#neckJointShadowH)");
+  nutCastShadow.setAttribute("pointer-events", "none");
+  svg.appendChild(nutCastShadow);
 
-  const nutInnerEdge = document.createElementNS(SVG_NS, "line");
-  nutInnerEdge.setAttribute("x1", String(nutX + dir * 4.5));
-  nutInnerEdge.setAttribute("y1", String(nutTopY - 2));
-  nutInnerEdge.setAttribute("x2", String(nutX + dir * 4.5));
-  nutInnerEdge.setAttribute("y2", String(nutBotY + 2));
-  nutInnerEdge.setAttribute("stroke", "#78350f");
-  nutInnerEdge.setAttribute("stroke-width", "1.6");
-  svg.appendChild(nutInnerEdge);
+  // Pestana (Anf) esculpida em marfim/osso 3D com chanfro luminoso
+  const nutBlock = document.createElementNS(SVG_NS, "rect");
+  nutBlock.setAttribute("x", String((nutX - 4.8).toFixed(1)));
+  nutBlock.setAttribute("y", String((nutTopY - 2.5).toFixed(1)));
+  nutBlock.setAttribute("width", "9.6");
+  nutBlock.setAttribute("height", String((nutBotY - nutTopY + 5).toFixed(1)));
+  nutBlock.setAttribute("rx", "2.2");
+  nutBlock.setAttribute("fill", "url(#ivoryNutGradH)");
+  nutBlock.setAttribute("stroke", "#6e512e");
+  nutBlock.setAttribute("stroke-width", "0.9");
+  svg.appendChild(nutBlock);
+
+  const nutSpec = document.createElementNS(SVG_NS, "line");
+  nutSpec.setAttribute("x1", String((nutX - 1.4).toFixed(1)));
+  nutSpec.setAttribute("y1", String((nutTopY - 1).toFixed(1)));
+  nutSpec.setAttribute("x2", String((nutX - 1.4).toFixed(1)));
+  nutSpec.setAttribute("y2", String((nutBotY + 1).toFixed(1)));
+  nutSpec.setAttribute("stroke", "rgba(255, 255, 255, 0.72)");
+  nutSpec.setAttribute("stroke-width", "1.1");
+  svg.appendChild(nutSpec);
 
   const nutTag = document.createElementNS(SVG_NS, "text");
   nutTag.setAttribute("x", String(nutX));
@@ -2541,17 +3195,24 @@ export function renderOudNeckSVG(
     gLine.setAttribute("y1", String(gTop.toFixed(1)));
     gLine.setAttribute("x2", String(gx));
     gLine.setAttribute("y2", String(gBot.toFixed(1)));
-    gLine.setAttribute("stroke", isMicro ? "rgba(196, 155, 224, 0.24)" : "rgba(212, 168, 79, 0.24)");
-    gLine.setAttribute("stroke-width", isMicro ? "1" : "1.4");
-    if (isMicro) gLine.setAttribute("stroke-dasharray", "3,4");
+    gLine.setAttribute("stroke", isMicro ? "url(#guideMicroV)" : "url(#guideGoldV)");
+    gLine.setAttribute("stroke-width", isMicro ? "0.95" : "1.2");
+    if (isMicro) gLine.setAttribute("stroke-dasharray", "2.2,4.5");
     svg.appendChild(gLine);
 
     if (keySemitones.includes(q)) {
-      const inlayDiamond = document.createElementNS(SVG_NS, "polygon");
-      const iy = bodyTopY - 5;
-      inlayDiamond.setAttribute("points", `${gx},${iy - 4} ${gx + 4},${iy} ${gx},${iy + 4} ${gx - 4},${iy}`);
-      inlayDiamond.setAttribute("fill", isMicro ? extColors.inlayMicro : extColors.inlayFixed);
-      svg.appendChild(inlayDiamond);
+      const inlayStar = document.createElementNS(SVG_NS, "polygon");
+      const iy = bodyTopY - 5.5;
+      const rO = 4.8;
+      const rI = 1.8;
+      inlayStar.setAttribute(
+        "points",
+        `${gx},${iy - rO} ${gx + rI},${iy - rI} ${gx + rO},${iy} ${gx + rI},${iy + rI} ${gx},${iy + rO} ${gx - rI},${iy + rI} ${gx - rO},${iy} ${gx - rI},${iy - rI}`
+      );
+      inlayStar.setAttribute("fill", isMicro ? extColors.inlayMicro : "#f5ebd6");
+      inlayStar.setAttribute("stroke", "url(#goldBezelGrad)");
+      inlayStar.setAttribute("stroke-width", "0.65");
+      svg.appendChild(inlayStar);
     }
 
     if (!isMicro || state.showMicroGuides) {
@@ -2714,18 +3375,59 @@ export function renderOudNeckSVG(
         svg.appendChild(stubLine);
       }
 
+      const yStart = cy + offsetY;
+      const yEnd = cyFar + offsetY;
+      const gauge = isWoundBass
+        ? (1.48 + (cIdx - 3) * 0.22)
+        : (1.02 + cIdx * 0.11);
+
+      // Sulco gravado na pestana de marfim
+      const nutSlot = document.createElementNS(SVG_NS, "line");
+      nutSlot.setAttribute("x1", String((nutX - 4.4).toFixed(1)));
+      nutSlot.setAttribute("y1", String(yStart.toFixed(1)));
+      nutSlot.setAttribute("x2", String((nutX + 4.4).toFixed(1)));
+      nutSlot.setAttribute("y2", String(yStart.toFixed(1)));
+      nutSlot.setAttribute("stroke", "rgba(56, 36, 18, 0.58)");
+      nutSlot.setAttribute("stroke-width", (gauge * 0.85).toFixed(2));
+      nutSlot.setAttribute("pointer-events", "none");
+      svg.appendChild(nutSlot);
+
+      // Sombra projetada da corda sobre o espelho de ébano e tampo
+      const sShadow = document.createElementNS(SVG_NS, "line");
+      sShadow.setAttribute("x1", String(nutX));
+      sShadow.setAttribute("y1", String((yStart + 2.0).toFixed(1)));
+      sShadow.setAttribute("x2", String(soundboardFarX));
+      sShadow.setAttribute("y2", String((yEnd + 2.0).toFixed(1)));
+      sShadow.setAttribute("stroke", "rgba(0, 0, 0, 0.44)");
+      sShadow.setAttribute("stroke-width", (gauge + 0.35).toFixed(2));
+      sShadow.setAttribute("pointer-events", "none");
+      svg.appendChild(sShadow);
+
+      // Corda física principal (mantém classe & data-attrs do liveNeckFx.js)
       const sLine = document.createElementNS(SVG_NS, "line");
       sLine.setAttribute("class", "oud-course-string");
       sLine.setAttribute("data-course", String(cObj.course));
       sLine.setAttribute("data-orient", "H");
       sLine.setAttribute("x1", String(nutX));
-      sLine.setAttribute("y1", String((cy + offsetY).toFixed(1)));
+      sLine.setAttribute("y1", String(yStart.toFixed(1)));
       sLine.setAttribute("x2", String(soundboardFarX));
-      sLine.setAttribute("y2", String((cyFar + offsetY).toFixed(1)));
-      sLine.setAttribute("stroke", isWoundBass ? (palette.bassString || "#c98b3c") : (palette.trebleString || "#e2e8f0"));
-      sLine.setAttribute("stroke-width", isWoundBass ? "1.65" : "1.15");
-      sLine.setAttribute("opacity", isWoundBass ? "0.88" : "0.76");
+      sLine.setAttribute("y2", String(yEnd.toFixed(1)));
+      sLine.setAttribute("stroke", isWoundBass ? (palette.bassString || "#cf9344") : (palette.trebleString || "#e8eef6"));
+      sLine.setAttribute("stroke-width", gauge.toFixed(2));
+      sLine.setAttribute("opacity", isWoundBass ? "0.94" : "0.80");
       svg.appendChild(sLine);
+
+      // Micro-trama helicoidal nos bordões enrolados vs. reflexo especular nas agudas de nylon
+      const sSpec = document.createElementNS(SVG_NS, "line");
+      sSpec.setAttribute("x1", String(nutX));
+      sSpec.setAttribute("y1", String((yStart - 0.32).toFixed(1)));
+      sSpec.setAttribute("x2", String(soundboardFarX));
+      sSpec.setAttribute("y2", String((yEnd - 0.32).toFixed(1)));
+      sSpec.setAttribute("stroke", isWoundBass ? "rgba(255, 240, 206, 0.46)" : "rgba(255, 255, 255, 0.48)");
+      sSpec.setAttribute("stroke-width", isWoundBass ? "0.65" : "0.42");
+      if (isWoundBass) sSpec.setAttribute("stroke-dasharray", "1.4,1.3");
+      sSpec.setAttribute("pointer-events", "none");
+      svg.appendChild(sSpec);
     });
 
     for (let qFromNut = 0; qFromNut <= MAX_NECK_Q; qFromNut++) {

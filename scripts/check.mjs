@@ -611,9 +611,10 @@ async function runEngineeringAndMobileGuards() {
   // 7.1 Balanceamento de chaves e variáveis CSS indefinidas
   const mainCss = fs.readFileSync(path.join(ROOT, "styles/main.css"), "utf8");
   const addonsCss = fs.readFileSync(path.join(ROOT, "styles/string-atlas-addons.css"), "utf8");
+  const atelierCss = fs.readFileSync(path.join(ROOT, "styles/atelier-organic.css"), "utf8");
   const themesSrc = fs.readFileSync(path.join(ROOT, "js/core/themes.js"), "utf8");
 
-  for (const [label, cssBody] of [["styles/main.css", mainCss], ["styles/string-atlas-addons.css", addonsCss]]) {
+  for (const [label, cssBody] of [["styles/main.css", mainCss], ["styles/string-atlas-addons.css", addonsCss], ["styles/atelier-organic.css", atelierCss]]) {
     const stripped = cssBody.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(["'])(?:\\.|(?!\1).)*\1/g, "");
     const opens = (stripped.match(/\{/g) || []).length;
     const closes = (stripped.match(/\}/g) || []).length;

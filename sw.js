@@ -40,6 +40,7 @@ const CORE_ASSETS = [
   "./js/ui/zahfaController.js",
   "./js/ui/staffRenderer.js",
   "./styles/string-atlas-addons.css",
+  "./styles/atelier-organic.css",
   "./js/core/pitchStabilizer.js",
   "./js/core/neckClarity.js",
   "./js/core/customTunings.js",
@@ -97,7 +98,25 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+const IS_LOCAL_DEV =
+  self.location.hostname === "localhost" ||
+  self.location.hostname === "127.0.0.1";
+
 self.addEventListener("fetch", (event) => {
+  if (IS_LOCAL_DEV && event.request.method === "GET") {
+    event.respondWith(
+      fetch(event.request, { cache: "no-store" })
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+          }
+          return res;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
   if (event.request.method !== "GET") return;
   const reqUrl = new URL(event.request.url);
   if (reqUrl.origin !== self.location.origin) return;
