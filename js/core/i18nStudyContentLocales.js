@@ -284,75 +284,75 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_25_egyptian_cairo_school": {
         "title": "Afinación y Estética de El Cairo (D–G–A–d–g–c)",
-        "summary": "Egyptian afinación aligns low courses with common Cairo tonics and fifths, supporting warm, singing resonance.",
-        "task": "Explore D–G–A–d–g–c afinación, hearing open low resonance alongside Bayati phrases.",
-        "earTip": "Use low órdenes al aire expressively without overpowering the phrase."
+        "summary": "La afinación egipcia acerca los bordones graves a las tónicas y dominantes más frecuentes del repertorio de El Cairo, favoreciendo un timbre cálido y cantado.",
+        "task": "Explora la afinación D–G–A–d–g–c escuchando la resonancia de los bordones graves junto a las frases en Bayati.",
+        "earTip": "Emplea las cuerdas graves al aire con intención expresiva sin excederte en el volumen."
       },
       "les_26_turkish_istanbul_school": {
         "title": "Afinación y Articulación de Estambul",
-        "summary": "Turkish afinación brightens string tension and clarity, favoring crisp articulation, ornaments, and agility.",
-        "task": "Toca in Turkish afinación and notice the crispness of articulation and melodic contour.",
-        "earTip": "Keep Risha motion light and controlled for clean note separation."
+        "summary": "La afinación turca eleva la tensión y la claridad del instrumento, favoreciendo una articulación precisa, ornamentos limpios y gran agilidad rítmica.",
+        "task": "Escucha y toca el modo en afinación turca observando la nitidez de la articulación y del fraseo.",
+        "earTip": "Mantén la Risha ligera y controlada para conservar la transparencia de cada nota."
       },
       "les_27_iraqi_baghdad_school": {
         "title": "Afinación de Bagdad y Claridad Espacial",
-        "summary": "Iraqi afinación extends upper reach and values acoustic clarity, silence, and careful listening on every note.",
-        "task": "Toca short phrases with clear rests between them to hear natural sustain.",
-        "earTip": "Silence between phrases shapes expression just as much as the notes played."
+        "summary": "La afinación iraquí amplía el registro agudo y realza la claridad acústica, el silencio y la escucha atenta de cada sonido.",
+        "task": "Toca frases cortas dejando pausas definidas entre ellas para apreciar la sustentación natural de la caja.",
+        "earTip": "El silencio entre frases forma parte de la expresión tanto como las notas tocadas."
       },
       "les_28_taqsim_architecture": {
         "title": "Arco Dramático de un Taqsim",
-        "summary": "Strong improvisation shapes tension and release over time: clear opening, development, peak, and arrival.",
-        "task": "Follow the Sayr path and shape a phrase that rises in register before settling home.",
-        "earTip": "Plan your arrival before climbing to the highest register."
+        "summary": "Una buena improvisación dosifica tensión y reposo a lo largo del tiempo: apertura clara, desarrollo, clímax y cierre consciente.",
+        "task": "Sigue el recorrido del Sayr y construye una frase que ascienda gradualmente en registro antes de reposar.",
+        "earTip": "Visualiza la llegada de la frase antes de subir hacia el registro más agudo."
       },
       "les_29_chained_modulation": {
         "title": "Modulaciones Encadenadas y Retorno",
-        "summary": "Moving across modal colors and returning cleanly to home brings variety without losing unity.",
-        "task": "Explore the Modulación Radar from the active center and return home with clear intent.",
-        "earTip": "Each modulación lands best with a clear entry, development, and return."
+        "summary": "Transitar por distintos colores modales y regresar con claridad al centro original aporta variedad sin perder la unidad de la pieza.",
+        "task": "Explora el Radar de Modulación desde el centro activo y practica el retorno al punto de partida con intención.",
+        "earTip": "Cada modulación cobra pleno sentido cuando tiene entrada, desarrollo y regreso claro."
       },
       "les_30_master_recital": {
         "title": "Síntesis Clásica: Taqsim y Pulso Compuesto",
-        "summary": "Unite microtonal listening, phrasing, and compound ritmo in a focused Zen Stage session.",
-        "task": "Aplica the preset, start the groove when ready, and improvise with singing tone and clear resolution.",
-        "earTip": "Trust your oído and phrase breath over speed."
+        "summary": "Reúne escucha microtonal, fraseo y pulso compuesto en una práctica integral dentro del Modo Inmersivo.",
+        "task": "Aplica el escenario, activa el ritmo cuando lo desees e improvisa uniendo canto, articulación y resolución clara.",
+        "earTip": "Confía en el oído y en la respiración de la frase más que en la velocidad."
       },
       "les_31_dorian_aeolian_folk": {
         "title": "Modo Dórico y Folk Modal",
-        "summary": "Dorian pairs a minor base with a signature natural 6th, fitting open drones and folk-inspired lines.",
-        "task": "Toca motifs in Dorian alternating stopped notes and open bordón support.",
-        "earTip": "Highlight the natural 6th to bring out Dorian color."
+        "summary": "El modo Dórico combina color menor con una 6ª mayor luminosa, ideal para bordones abiertos y melodías de raíz folk.",
+        "task": "Toca motivos en modo Dórico alternando notas pisadas y cuerdas al aire de apoyo.",
+        "earTip": "Subraya la 6ª mayor para fijar de inmediato el carácter Dórico de la melodía."
       },
       "les_32_lydian_mixolydian_open": {
         "title": "Lidio y Mixolidio en Espacio Abierto",
-        "summary": "Lydian (#4) and Mixolydian (b7) offer bright, open colors for cues, arrangements, and modal solos.",
-        "task": "Try long, spacious phrases exploring the mode's signature afinación over the root.",
-        "earTip": "Let notes ring unhurriedly to showcase wood resonance."
+        "summary": "Lidio (#4) y Mixolidio (b7) ofrecen atmósferas amplias y luminosas para bandas sonoras, arreglos e improvisaciones modales.",
+        "task": "Prueba frases largas y espaciosas explorando la nota característica del modo sobre la tónica.",
+        "earTip": "Deja resonar cada nota sin prisa para lucir la calidez de la madera."
       },
       "les_33_power_voicings_box": {
         "title": "Voicings por Quintas y Groove Modal",
-        "summary": "Open fifth voicings provide direct support in modal grooves and fusion without third clashes.",
-        "task": "Practica the movable box voicing and combine crisp riffs with rhythmic accents.",
-        "earTip": "Keep fifth entonación clean so beating disappears."
+        "summary": "Los voicings abiertos de quinta justa ofrecen un sostén directo en grooves modales y fusiones sin choques armónicos.",
+        "task": "Practica el voicing en la posición móvil combinando riffs breves con acentos rítmicos claros.",
+        "earTip": "Busca máxima precisión en la quinta justa para eliminar cualquier batimiento."
       },
       "les_34_pentatonics_fretless": {
         "title": "Pentatónica Menor en Mástil sin Trastes",
-        "summary": "Minor pentatonic provides direct, expressive motifs for rhythmic phrasing, blues, and fusion.",
-        "task": "Toca short minor-pentatonic cells varying ritmo, articulation, and repetition.",
-        "earTip": "Repeat short motifs with subtle shifts rather than running scales."
+        "summary": "La pentatónica menor ofrece motivos directos y expresivos para improvisación rítmica, blues y fusiones.",
+        "task": "Toca células breves en pentatónica menor variando ritmo, articulación y repeticiones.",
+        "earTip": "Repite motivos cortos con pequeñas variantes en lugar de recorrer la escala de corrido."
       },
       "les_35_microtonal_blue_notes": {
         "title": "Blue Notes Neutras y Deslizamientos (Zahfa)",
-        "summary": "Neutral thirds and sevenths link Oud microtonal color with vocal blues inflections.",
-        "task": "Try short glides into the neutral afinación with live afinación feedback to lock placement.",
-        "earTip": "Glides need clear direction and a steady arrival point."
+        "summary": "La tercera y la séptima neutras acercan la expresividad microtonal del Oud a las inflexiones vocales del blues.",
+        "task": "Ensaya deslizamientos breves hacia la nota neutra con la escucha activa para afianzar el punto exacto.",
+        "earTip": "El deslizamiento debe tener una dirección definida y una llegada estable."
       },
       "les_36_blues_shuffle_bass": {
         "title": "Llamada y Respuesta y Feel Shuffle",
-        "summary": "Pairing singing treble phrases with bass answers builds rhythmic dialogue on the Oud.",
-        "task": "Practica treble call phrases answered by steady bass notes on the beat.",
-        "earTip": "Keep the groove relaxed and steady in the shuffle."
+        "summary": "Alternar frases cantadas en las órdenes agudas con respuestas graves construye un diálogo rítmico vivo en el Oud.",
+        "task": "Practica preguntas melódicas en el registro agudo respondidas por notas graves marcadas en el pulso.",
+        "earTip": "Mantén el pulso relajado y constante dentro del balanceo ternario."
       },
       "les_37_ziryab_andalusian": {
         "title": "Cadencia Andaluza y Puente Histórico",
@@ -855,170 +855,170 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_25_egyptian_cairo_school": {
         "tags": [
-          "Egyptian Afinación (D–G–A–d–g–c)",
-          "Cairo School",
-          "Tarab & Legato",
-          "D & G Bass Courses"
+          "Afinación Egipcia (D–G–A–d–g–c)",
+          "Escuela de El Cairo",
+          "Tarab y Legato",
+          "Bordones en D y G"
         ],
-        "structure": "Egyptian afinación (D–G–A–d–g–c) replaces low C with D on the 6th course and F with G on the 5th. Instantly, both bass courses resonate on the exact Qarar (D) and Ghammaz (G) of Egypt's core Maqamat (Bayati, Hijaz, Saba, Kurd).",
-        "temperament": "Egyptian Ouds traditionally feature a slightly larger bowl and warm, deep sustain. The Cairo school (al-Qasabgi, al-Sunbati, Farid al-Atrash) champions vocal phrasing, rich vibrato, and emotional Tarab. The warmer, singing aesthetic tied to Cairo tradition inspires lyrical phrasing and resonant support in expressive settings.",
-        "pitfall": "Forgetting that the 5th course is now G (not F) and playing Syrian bass fingerings out of habit. Fix: use open low D and G deliberately as resonant bass punctuation at phrase endings. Avoid overdoing vibrato or sustain so much that rhythmic clarity with the group blurs.",
+        "structure": "La afinación egipcia (D–G–A–d–g–c) sustituye el C grave por D en la 6ª orden y F por G en la 5ª orden. El resultado es inmediato: los dos bordones graves coinciden exactamente con el Qarar (D) y el Ghammaz (G) de los Maqamat centrales en Egipto (Bayati, Hijaz, Saba y Kurd).",
+        "temperament": "Los Ouds egipcios suelen tener una caja algo más grande, tapa robusta y un sonido cálido, profundo y sostenido. La escuela de El Cairo (Mohamed al-Qasabgi, Riyad al-Sunbati, Farid al-Atrash) cultiva el fraseo cantado, el vibrato amplio y la emoción intensa (Tarab) en contextos líricos.",
+        "pitfall": "Olvidar que la 5ª orden es ahora G (y no F) y tocar patrones antiguos de 1ª posición sin reajustar el oído. Solución: emplea los bordones D y G al aire como puntuación grave en las pausas del Sayr sin recargar el vibrato ni perder claridad rítmica.",
         "repertoireListenFor": [
-          "Hear the majestic weight of the low D and G bass courses answering lyrical mid-register phrases."
+          "Observa el peso majestuoso de los bordones en D y G respondiendo a las frases líricas del registro medio."
         ]
       },
       "les_26_turkish_istanbul_school": {
         "tags": [
-          "Turkish Afinación (D–E–A–B–e–a)",
-          "Istanbul School",
-          "53-TET Comma System",
-          "Agile Risha"
+          "Afinación Turca (D–E–A–B–e–a)",
+          "Escuela de Estambul",
+          "Sistema 53-TET (Comas)",
+          "Risha Ágil"
         ],
-        "structure": "The Turkish Ud has a shorter escala (~58.5 cm vs. ~60–62 cm Arabic) tuned a whole step higher (D–E–A–B–e–a). Its brighter tension and compact reach favor swift trills, wide leaps, and crystalline articulation.",
-        "temperament": "Classical Ottoman theory (Arel–Ezgi–Uzdilek) divides the octave into 53 Holderian commas (~22.6¢ each) rather than 24 cuartos de tono. Consequently, Makam Uşşak's 2nd degree sits subtly different from Arabic Bayati, giving Istanbul its unmistakable accent. The agile articulation and clarity of Istanbul tradition offer strong cues for crisp ornaments, ornate melodies, and rhythmic interplay.",
-        "pitfall": "Using heavy Egyptian Risha pressure on the brighter Turkish afinación. Fix: lighten the right wrist and favor nimble, crisp ornaments and clean staccato clarity. Do not sacrifice afinación accuracy or steady pulse when chasing ornament speed.",
+        "structure": "El Ud turco posee un mástil más corto (tiro de ~58,5 cm frente a ~60–62 cm del Oud árabe) y afinación un tono más aguda (D–E–A–B–e–a o C#–F#–B–e–a–d). Su tensión brillante y tiro compacto favorecen trinos rápidos, saltos amplios y articulación cristalina.",
+        "temperament": "En la teoría clásica otomana (sistema Arel–Ezgi–Uzdilek), la octava se divide en 53 comas de Holder (~22,6¢ cada una) y no en 24 cuartos de tono. Por eso el 2º grado del Makam Uşşak (hermano de Bayati) suena más alto (~1–2 comas bajo E natural) que el 2- árabe, definiendo el acento de Estambul.",
+        "pitfall": "Aplicar la misma fuerza pesada de Risha del Oud egipcio sobre el timbre agudo turco. Solución: aligera la muñeca derecha con golpes cortos y ornamentos precisos de mano izquierda sin sacrificar afinación ni pulso.",
         "repertoireListenFor": [
-          "Listen to the effortless speed of trills, bright woody timbre, and sparkling note-to-note separation."
+          "Repara en la velocidad sin esfuerzo de los trinos, el timbre brillante y la transparencia de cada nota articulada."
         ]
       },
       "les_27_iraqi_baghdad_school": {
         "tags": [
-          "Iraqi Afinación (F–C–d–g–c–f)",
-          "Floating Bridge",
-          "Baghdad School",
-          "Space & Silence"
+          "Afinación Iraquí (F–C–d–g–c–f)",
+          "Puente Flotante",
+          "Escuela de Bagdad",
+          "Espacio y Silencio"
         ],
-        "structure": "Pioneered by Sharif Muhiddin Haydar, Jamil Bashir, and Munir Bashir, the Baghdad school raises the 1st course to high F (F–C–d–g–c–f), extending treble reach effortlessly while pairing open-fifth F–C bass resonance.",
-        "temperament": "Many Iraqi Ouds use a floating bridge with a tailpiece and oval soundholes, producing a focused, crystalline, meditative sustain where every single note decays cleanly into silence. Baghdad tradition's spatial clarity and purposeful silence shine in acoustic ensembles, solos, and fusions where every note matters.",
-        "pitfall": "Filling every beat with nonstop notes. Fix: adopt Baghdad discipline — after every 4-to-6 note phrase, leave 2 beats of total silence to hear the instrument's decay. Avoid filling every gap with notes; let silence and resonance do their work.",
+        "structure": "Consagrada por Sharif Muhiddin Haydar, Jamil Bashir y Munir Bashir, la escuela de Bagdad eleva la 1ª orden aguda a F (F–C–d–g–c–f), ampliando el registro agudo sin exigir cambios extremos sobre la tapa y ofreciendo bordones en quinta/octava (F–C) de gran proyección.",
+        "temperament": "Muchos Ouds iraquíes utilizan puente flotante (con cordal en la base, como un violonchelo) y rosetas ovaladas que producen un ataque enfocado, límpido y meditativo donde cada nota decae en el silencio con precisión camerística.",
+        "pitfall": "Llenar cada segundo con notas veloces sin dejar respirar la acústica. Solución: practica la disciplina de Bagdad — tras cada frase de 4 a 6 notas, cuenta 2 tiempos de silencio absoluto escuchando resonar la madera.",
         "repertoireListenFor": [
-          "Hear the masterful use of silence, open F/C bass resonance, and chamber-like clarity of the Baghdad school."
+          "Observa el dominio magistral del silencio, los graves en F/C y la claridad casi camerística de la escuela de Bagdad."
         ]
       },
       "les_28_taqsim_architecture": {
         "tags": [
-          "4-Act Dramatic Arc",
-          "Istihlal (Act 1)",
-          "Ghammaz (Act 2)",
-          "Jawab (Act 3) & Qafla (Act 4)"
+          "Dramaturgia en 4 Actos",
+          "Istihlal (Acto 1)",
+          "Ghammaz (Acto 2)",
+          "Jawab (Acto 3) y Qafla (Acto 4)"
         ],
-        "structure": "A great Taqsim is not random noodling but an architectural story: (1) Istihlal — calmly establishes the lower Jins; (2) Ghammaz — develops the upper Jins and modulations; (3) Jawab — peaks in the high octave; (4) Qafla — descends gracefully home to Qarar.",
-        "temperament": "During the opening Istihlal, your job is to lock the entonación of signature pitches (like Rast's E-) so the listener's oído settles into the Maqam before any virtuosity appears. Thinking in opening, development, peak, and closure helps shape solos in any style, avoiding aimless rambling.",
-        "pitfall": "Jumping to your highest, fastest notes in the first 10 seconds, flattening the dramatic arc. Fix: honor register discipline — save the high 1st course and 3ª Posición strictly for Act 3. Do not spend full range and intensity right at the start; build the arc gradually.",
+        "structure": "Un gran Taqsim no es una sucesión aleatoria de notas, sino una narración arquitectónica: (1) Istihlal presenta el 1º Jins sin prisa en el registro medio-grave; (2) Ghammaz desarrolla el 2º Jins y abre modulaciones; (3) Jawab alcanza la cumbre emocional en la octava aguda; (4) Qafla desciende con control hasta reposar en el Qarar.",
+        "temperament": "En los minutos iniciales (Istihlal), la prioridad es clavar las notas características (como E- en Rast) para «afinar el oído del público» en el Maqam antes de cualquier despliegue técnico. Pensar en cuatro actos da forma clara a cualquier solo.",
+        "pitfall": "Subir en los primeros 10 segundos a las notas más agudas y rápidas, agotando la curva dramática. Solución: respeta el mapa de alturas y reserva la 1ª orden aguda y la 3ª Posición para el Acto 3.",
         "repertoireListenFor": [
-          "Track all 4 acts in real time: calm lower-Jins opening, dialogue on Ghammaz G, soaring Jawab peak, and final descent through Bb."
+          "Sigue con el reloj cada una de las 4 fases: apertura serena en el 1º Jins, diálogo en el Ghammaz G, clímax agudo en el Jawab y descenso final por Bb."
         ]
       },
       "les_29_chained_modulation": {
         "tags": [
-          "Chained Intiqal",
+          "Cadena de Intiqal",
           "Bayati → Hijaz → Saba → Bayati",
-          "Shared Pivots (D & G)",
-          "Modal Cohesion"
+          "Pivote Común (D y G)",
+          "Cohesión Modal"
         ],
-        "structure": "The chain Bayati (D) → Jins Hijaz on Ghammaz (G) → Maqam Saba (D) → return to Bayati (D) is one of Arabic music's richest emotional arcs: balanced lyricism, upper-register drama (Bayati Shuri), poignant diminished-4th depth (Gb), and the relief of restoring natural G.",
-        "temperament": "In chained modulations, spotlight the exact changing afinación: when entering Saba from Bayati, linger on F before dropping G to Gb; when returning home, highlight the restoration of natural G clearly. Chaining modulations with purpose sustains interest across a piece or solo when each stop is clear and resolves coherently.",
-        "pitfall": "Switching Maqamat every 3 seconds before the listener absorbs each color. Fix: give every visited Jins at least 2 full call-and-response phrases before moving on. Avoid shifting colors without melodic purpose; give each change time to settle.",
+        "structure": "El encadenamiento Bayati (D) → Jins Hijaz en el Ghammaz (G) → Maqam Saba (D) → regreso a Bayati (D) es uno de los viajes emocionales más poderosos de la música árabe: parte del lirismo equilibrado, enciende el drama arriba (Bayati Shuri), desciende al dolor íntimo de la 4ª disminuida (Gb) y devuelve la calma de la 4ª justa (G).",
+        "temperament": "En modulaciones encadenadas la clave reside en preparar el grado que cambia: al pasar de Bayati a Saba refuerza el 3º grado F antes de bajar G a Gb; al volver de Saba a Bayati, celebra con firmeza la reaparición de G natural.",
+        "pitfall": "Cambiar de Maqam cada 3 segundos sin dejar que el oyente absorba cada color. Solución: dedica al menos 2 frases completas (pregunta y respuesta) a cada Jins visitado antes de seguir avanzando.",
         "repertoireListenFor": [
-          "Feel the emotional release the instant Saba's Gb yields back to Bayati's natural G on the way home."
+          "Percibe el estremecimiento armónico en el instante en que el Gb de Saba cede paso de nuevo al G natural de Bayati en el regreso a casa."
         ]
       },
       "les_30_master_recital": {
         "tags": [
-          "Complete Synthesis",
-          "Free Taqsim + 10/8 Iqa'",
-          "Zen Stage",
-          "Personal Voice on Oud"
+          "Síntesis Completa",
+          "Taqsim Libre + Iqa' 10/8",
+          "Escenario Zen",
+          "Voz Propia en el Oud"
         ],
-        "structure": "In a traditional Wasla or solo recital, an unmetered Taqsim serves as a meditative portal introducing a rhythmic cycle (such as Sama'i Thaqil 10/8). Bridging rubato freedom into compound-meter precision marks true maturity on the Oud.",
-        "temperament": "Inside Zen Stage, rely less on visual labels and trust the triangle you trained across all 10 chapters: inner oído (singing phrases mentally), natural wood resonance, and occasional Live Afinación 24-TET checks. Uniting listening, entonación, articulation, and sense of form keeps the Oud's identity alive across any repertoire, from classical to fusion.",
-        "pitfall": "Trying to cram every technique into a single solo. Fix: mastery on the Oud is measured by pure entonación, resonant tone, and the musical truth of every pause. Avoid playing on autopilot; listen to your tone and the surrounding music in every phrase.",
+        "structure": "En el repertorio tradicional (Wasla o recital solista), el Taqsim libre sin pulso actúa como umbral meditativo que prepara al oído para la entrada del ciclo rítmico (como Sama'i Thaqil 10/8). Unir la libertad del rubato con la precisión del compás compuesto refleja plena madurez instrumental.",
+        "temperament": "En el escenario despejado del Modo Inmersivo (Zen), reduce el apoyo visual al mínimo y confía en la triangulación trabajada en los 10 capítulos: oído interno, resonancia acústica de la madera y comprobación puntual en la Escuta 24-TET.",
+        "pitfall": "Creer que el dominio exige acumular todas las técnicas a la vez. Solución: la maestría en el Oud se mide por la pureza de la afinación, la belleza del timbre y la sinceridad de cada pausa.",
         "repertoireListenFor": [
-          "Enjoy the seamless bridge from free rubato improvisation into the pulsed Sama'i, inspiring your own Zen Stage recital."
+          "Disfruta la transición orgánica entre la improvisación libre inicial y la entrada pulsada del Sama'i para inspirar tu propia interpretación en Modo Inmersivo."
         ]
       },
       "les_31_dorian_aeolian_folk": {
         "tags": [
-          "Dorian Mode (1–2–b3–4–5–6–b7)",
-          "Signature Major 6th",
-          "Celtic & Modal Folk",
-          "Open D Bordón"
+          "Modo Dórico (1–2–b3–4–5–6–b7)",
+          "6ª Mayor Característica",
+          "Folk Celta y Modal",
+          "Bordón en D"
         ],
-        "structure": "Dorian shares 6 of 7 pitches with Natural Minor (Aeolian), raising only b6 to a natural 6th. On a D-rooted Oud, that afinación is B natural on the 2nd course (4q) — creating an instant bright lift against minor 3rd F.",
-        "temperament": "In European Folk, modal Rock, and film scoring, pitches follow clean 12-TET. Yet the Oud's double-course wood resonance and fretless glides on the 6th and b7 evoke Celtic bouzouki and uilleann pipes naturally. In Folk and modal Rock settings, órdenes al aire (especially D and A) serve as a steady pedal while melodies weave across the 3rd and 2nd courses with light alternating Risha.",
-        "pitfall": "Slipping back into Bb out of Nahawand/Kurd muscle memory. Fix: deliberately emphasize F → B → A in your opening phrases to lock Dorian's brightness into your oído. Avoid overly tonal cadential clichés that flatten the open modal feel of the accompaniment.",
+        "structure": "El Modo Dórico comparte 6 de las 7 notas de la escala menor natural (Eólico), sustituyendo únicamente la 6ª menor (b6) por la 6ª mayor (6). En el Oud en D, esa nota es B natural en la 2ª orden (4q), generando un contraste luminoso frente a la 3ª menor (F).",
+        "temperament": "En folk europeo, rock modal y bandas sonoras todo sigue un 12-TET limpio, pero la madera de órdenes dobles sin trastes permite glissandos sutiles en la 6ª mayor y la 7ª menor cercanos a la gaita y al bouzouki. Los bordones D y A tienden un suelo continuo bajo la melodía.",
+        "pitfall": "Caer por reflejo en Nahawand/Kurd tocando Bb en lugar de B natural. Solución: destaca intencionadamente el giro F → B → A al comenzar para grabar el brillo Dórico y evita cadencias tonales cerradas que rompan el ambiente modal.",
         "repertoireListenFor": [
-          "Hear how the natural 6th (B in D Dorian) brightens the melody while keeping its ancient minor gravity."
+          "Observa cómo la 6ª mayor (B natural en D) ilumina la frase principal sin perder jamás el aire ancestral del modo menor."
         ]
       },
       "les_32_lydian_mixolydian_open": {
         "tags": [
-          "Lydian Mode (#4)",
-          "Cinematic Atmosphere",
-          "Mixolydian (b7)",
-          "Rosette Sustain"
+          "Modo Lidio (#4)",
+          "Atmósfera Cinematográfica",
+          "Mixolidio (b7)",
+          "Sustentación en la Roseta"
         ],
-        "structure": "Lydian (C–D–E–F#–G–A–B) replaces the downward pull of the perfect 4th (F → E) with an upward-floating #4 (F# → G). Mixolydian (C–D–E–F–G–A–Bb) lowers the 7th to b7, mirroring the descendente path of Maqam Ajam.",
-        "temperament": "In film scoring and acoustic fusion, playing Lydian on the Oud with the warm Egyptian profile near the rosette yields velvety overtones that blend seamlessly with cello, piano, and ambient pads. In cinematic and ambient settings, plucking near the rosette with the Egyptian profile highlights open sustain and contrasts Lydian's #4 against Mixolydian's b7.",
-        "pitfall": "Letting #4 (F#) wander without anchoring C, making the oído drift into G Major. Fix: keep the C Bordón on and ground phrase endings on C–E–G before floating over F#. When chording instruments are present, avoid over-repeating the root and favor sustained tones with generous space.",
+        "structure": "El Modo Lidio (C–D–E–F#–G–A–B) elimina la gravedad descendente de la 4ª justa (F → E) y la reemplaza por la 4ª aumentada ascendente (F# → G). Por su parte, Mixolidio (C–D–E–F–G–A–Bb) rebaja la 7ª a b7, reflejando el descenso clásico de Maqam Ajam.",
+        "temperament": "En música cinematográfica y fusión acústica, tocar Lidio cerca de la roseta con estética egipcia despierta armónicos aterciopelados que se funden con violonchelo, piano y texturas ambientales, resaltando el contraste entre #4 y b7.",
+        "pitfall": "Dejar F# (#4) colgando sin resolver en G o E hasta desdibujar la tónica C. Solución: usa el Drone en C y apoya los cierres en la tríada C–E–G antes de flotar por F#, dejando espacio si hay otros instrumentos armónicos.",
         "repertoireListenFor": [
-          "Notice the spacious 5ths, major 7ths, and #4 colors letting the Oud sing like a chamber instrument."
+          "Observa el uso de intervalos abiertos de 5ª, 7ª mayor y #4 dejando que la caja del Oud cante con aire camerístico."
         ]
       },
       "les_33_power_voicings_box": {
         "tags": [
-          "Power Acorde (1–5)",
-          "Perfect Fourths (A–d–g–c)",
-          "Closed Movable Box",
-          "Risha Palm Mute"
+          "Acorde de Quinta (1–5)",
+          "Cuartas Justas (A–d–g–c)",
+          "Posición Móvil Cerrada",
+          "Sordina de Risha"
         ],
-        "structure": "A Power Voicing (1–5, e.g. D–A) omits the 3rd — making it compatible with major, minor, or microtonal melodies alike! Across the four fourth-tuned upper courses (A–d–g–c), the perfect 5th always sits 1 whole tone (4q) forward on the next higher course.",
-        "temperament": "A pure perfect fifth (3:2 ratio) is the most resonant interval after the octave. On a fretless mástil, locking finger 1 and finger 3 on a pure fifth makes beating vanish and doubles tapa projection. Alongside guitar, bass, or percussion in 12-TET, open fifth (1–5) and sus4 voicings avoid third clashes and lock in direct rhythmic pulse.",
-        "pitfall": "Letting finger 3 slip slightly flat on the adjacent course, turning the fifth dull. Fix: check both notes individually before strumming them together. Avoid harsh or overly loud strums when your role is simply to lock the groove with the ensemble.",
+        "structure": "Un Power Voicing (1–5, p. ej. D–A) omite la tercera, por lo que encaja sin fricción sobre modos mayores, menores o microtonales. En las 4 órdenes agudas afinadas por cuartas (A–d–g–c), la quinta justa se encuentra siempre un tono (4q) más arriba en la orden aguda vecina.",
+        "temperament": "La quinta justa pura (razón 3:2) es la consonancia más estable tras la octava. En el mástil sin trastes, cuando los dedos 1 y 3 clavan la quinta exacta desaparece el batimiento y la tapa proyecta el doble de cuerpo junto a bajo, guitarra o percusión en 12-TET.",
+        "pitfall": "Dejar caer un poco el dedo 3 en la cuerda vecina produciendo una quinta apagada y desafinada. Solución: comprueba el acorde despacio nota a nota antes de rasguear juntas ambas órdenes sin golpear con dureza.",
         "repertoireListenFor": [
-          "Hear the razor-sharp right-hand groove alternating low riffs with open fifth and fourth voicings."
+          "Nota la precisión rítmica de la mano derecha alternando riffs graves con acordes abiertos de quinta y cuarta."
         ]
       },
       "les_34_pentatonics_fretless": {
         "tags": [
-          "Minor Pentatonic",
-          "Desert Blues (Sahel)",
-          "3-Note Groupings",
-          "No Semitones"
+          "Pentatónica Menor",
+          "Blues del Desierto (Sahel)",
+          "Grupos de 3 Notas",
+          "Sin Semitonos"
         ],
-        "structure": "Minor Pentatonic (1–b3–4–5–b7) removes degrees 2 and 6, eliminating all semitones. On the Oud, it naturally bridges American Blues with Tuareg/Sahelian music (Mali & Niger), historic cousins of West African lutes (ngoni and tidinit).",
-        "temperament": "Because every step is either a whole tone (4q) or minor third (6q), the left hand moves briskly without cramped semitone fingerings. In African grooves and Blues fusion, repeating short minor-pentatonic cells builds hypnotic momentum alongside percussion and bass.",
-        "pitfall": "Running pentatonic notes straight up and down. Fix: break patterns into fourth leaps (D→G, F→A, G→C) and repeat hypnotic 3-note rhythmic cells. Do not treat the pentatonic only as a warm-up pattern: shape offbeat accents and brief rests between motifs.",
+        "structure": "La Pentatónica Menor (1–b3–4–5–b7) prescinde del 2º y el 6º grado eliminando todos los semitonos. En el Oud tiende un puente directo entre el blues estadounidense y la música tuareg y saheliana (Malí y Níger), pariente histórica de laúdes africanos como el ngoni y el tidinit.",
+        "temperament": "Como todos los pasos son de 1 tono (4q) o 1,5 tonos (6q), la mano izquierda fluye con soltura en frases rítmicas sin tropezar en semitonos estrechos, creando células hipnóticas que dialogan con percusión y graves.",
+        "pitfall": "Subir y bajar la pentatónica en orden lineal como mero calentamiento. Solución: rompe el contorno con saltos de cuarta (D→G, F→A, G→C), acentos desplazados y pausas breves entre motivos de 3 notas.",
         "repertoireListenFor": [
-          "Feel the hypnotic pulse of short minor-pentatonic phrases anchored over repeating low bass notes."
+          "Siente el pulso hipnótico de las frases breves en pentatónica menor sostenidas sobre graves repetitivos."
         ]
       },
       "les_35_microtonal_blue_notes": {
         "tags": [
-          "True Blue Note (3- & 7-)",
-          "Zahfa Instead of Bend",
-          "Delta Blues ↔ Rast Bridge",
-          "Live Afinación 24-TET"
+          "Blue Note Real (3- y 7-)",
+          "Zahfa en Lugar de Bend",
+          "Puente Delta Blues ↔ Rast",
+          "Escucha 24-TET"
         ],
-        "structure": "Ethnomusicologists have long documented that the original vocal 'blue note' of the Mississippi Delta and Sahel is neither a strict minor 3rd nor major 3rd, but a NEUTRAL THIRD (~350¢) — the exact same afinación as Sikah (E-) in Maqam Rast!",
-        "temperament": "Instead of pushing strings sideways (bending) like on a steel-string guitar, an Oud player glides smoothly along the mástil (Zahfa), entering E- (3-) from Eb and resting cleanly between dark and bright. When blending neutral blue notes (3- and 7-) into Blues or fusion, a smooth longitudinal glide (Zahfa) adds expressive color without throwing paired Oud strings out of tune.",
-        "pitfall": "Attempting guitar-style string bends on double Oud courses, which throws pairs out of tune. Fix: always use smooth longitudinal slides (Zahfa) along the mástil. Avoid aimless afinación wavering; land on the neutral afinación with clear intent so it reads as stylistic color rather than inaccuracy.",
+        "structure": "La etnomusicología ha mostrado que la «blue note» original del canto del Delta del Misisipi y del Sahel no es ni una tercera menor ni mayor fija, sino una TERCERA NEUTRA (~350¢) — la misma altura exacta que Sikah (E-) en Maqam Rast.",
+        "temperament": "En lugar de estirar lateralmente la cuerda (bend) como en una guitarra de acero, el laudista desliza el dedo longitudinalmente sobre el diapasón (Zahfa), entrando en E- (3-) desde abajo (Eb → E-) sin desafinar el par de cuerdas.",
+        "pitfall": "Intentar hacer bend tirando hacia arriba o abajo de las órdenes dobles del Oud, lo que desafina el par y puede mover el puente. Solución: emplea siempre Zahfa longitudinal llegando con firmeza e intención a la altura neutra.",
         "repertoireListenFor": [
-          "Listen for expressive glides across the tercera neutra and b5 tritone, fusing Blues soul with Oud articulation."
+          "Atiende a los deslizamientos expresivos sobre la tercera neutra y el tritono (b5), fundiendo el alma del blues con el fraseo del Oud."
         ]
       },
       "les_36_blues_shuffle_bass": {
         "tags": [
-          "Call & Response",
-          "b5 Tritone (Blue Note)",
-          "Bass Courses (D & A)",
+          "Llamada y Respuesta",
+          "Tritono b5 (Blue Note)",
+          "Bordones Graves (D y A)",
           "Swing / Shuffle"
         ],
-        "structure": "Acoustic Blues is built as a conversation: a vocal phrase on treble courses (Call) answered by a percussive low bass phrase (Response) — mirroring the call-and-response logic of a classical Taqsim.",
-        "temperament": "Rather than straight eighth notes, Blues swings in triplet subdivision (long–short). On the Risha, give downstrokes (↓) a slightly longer weight and lay back gently on upstrokes (↑). In lean acoustic settings, using low courses to answer treble phrases supplies rhythmic weight and keeps the shuffle swinging.",
-        "pitfall": "Camping too long on the b5 (Ab in D). Fix: treat b5 as a spicy passing inflection between G and A so the groove stays infectious. Be careful not to stiffen or rush the triplet shuffle feel around the b5.",
+        "structure": "El blues acústico se articula como conversación: una frase cantada en las órdenes agudas (Call) seguida de una respuesta grave y percusiva en los bordones (Response), espejo directo del diálogo de pregunta y respuesta de un Taqsim clásico.",
+        "temperament": "Frente al rock recto, el blues se balancea en subdivisión ternaria (shuffle: larga–corta). En la Risha equivale a un golpe descendente (↓) algo más amplio y un golpe ascendente (↑) más relajado, sosteniendo el swing con los bordones.",
+        "pitfall": "Detenerse demasiado sobre la nota b5 (Ab en D) o endurecer el pulso perdiendo el balanceo ternario. Solución: trata el b5 como especia breve de paso entre G y A para mantener vivo el groove.",
         "repertoireListenFor": [
-          "Notice how low bass strokes lock the groove while the left hand plays slurs and glides on the treble courses."
+          "Observa cómo los graves sostienen el pulso mientras la mano izquierda juega con ligados y deslizamientos en las órdenes agudas."
         ]
       },
       "les_37_ziryab_andalusian": {
@@ -1638,75 +1638,75 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_25_egyptian_cairo_school": {
         "title": "Accordage & Esthétique du Caire (D–G–A–d–g–c)",
-        "summary": "Egyptian accordage aligns low courses with common Cairo tonics and fifths, supporting warm, singing resonance.",
-        "task": "Explore D–G–A–d–g–c accordage, hearing open low resonance alongside Bayati phrases.",
-        "earTip": "Use low chœurs à vide expressively without overpowering the phrase."
+        "summary": "L'accordage égyptien rapproche les bourdons graves des toniques et dominantes clés du répertoire cairote, favorisant un timbre ample et chantant.",
+        "task": "Explorez l'accordage D–G–A–d–g–c en écoutant la résonance des bourdons graves face aux phrases en Bayati.",
+        "earTip": "Appuyez-vous sur les basses à vide avec intention expressive sans forcer le volume."
       },
       "les_26_turkish_istanbul_school": {
         "title": "Accordage & Articulation d'Istanbul",
-        "summary": "Turkish accordage brightens string tension and clarity, favoring crisp articulation, ornaments, and agility.",
-        "task": "Jouez in Turkish accordage and notice the crispness of articulation and melodic contour.",
-        "earTip": "Keep Risha motion light and controlled for clean note separation."
+        "summary": "L'accordage turc accroît la tension et la clarté de l'instrument, favorisant une articulation nette, des ornements ciselés et une grande vélocité.",
+        "task": "Écoutez et jouez le mode en accordage turc en observant la précision de l'articulation et du phrasé.",
+        "earTip": "Gardez une Risha souple et maîtrisée pour préserver la limpidité de chaque hauteur."
       },
       "les_27_iraqi_baghdad_school": {
         "title": "Accordage de Bagdad & Clarté Spatiale",
-        "summary": "Iraqi accordage extends upper reach and values acoustic clarity, silence, and careful listening on every note.",
-        "task": "Jouez short phrases with clear rests between them to hear natural sustain.",
-        "earTip": "Silence between phrases shapes expression just as much as the notes played."
+        "summary": "L'accordage irakien étend l'aigu et met à l'honneur la pureté acoustique, le silence et l'écoute attentive de chaque note.",
+        "task": "Jouez des phrases courtes séparées par des silences nets afin d'écouter la résonance naturelle de la caisse.",
+        "earTip": "Le silence entre deux phrases compte autant dans l'expression que les notes jouées."
       },
       "les_28_taqsim_architecture": {
         "title": "Arc Dramatique d'un Taqsim",
-        "summary": "Strong improvisation shapes tension and release over time: clear opening, development, peak, and arrival.",
-        "task": "Follow the Sayr path and shape a phrase that rises in register before settling home.",
-        "earTip": "Plan your arrival before climbing to the highest register."
+        "summary": "Une improvisation réussie dose tension et détente dans la durée : ouverture lisible, développement, climax et retour maîtrisé.",
+        "task": "Suivez le trajet du Sayr et façonnez une phrase qui s'élève progressivement en registre avant de se poser.",
+        "earTip": "Anticipez le point d'arrivée avant de gravir le registre le plus aigu."
       },
       "les_29_chained_modulation": {
         "title": "Modulations Enchaînées & Retour",
-        "summary": "Moving across modal colors and returning cleanly to home brings variety without losing unity.",
-        "task": "Explore the Modulation Radar from the active center and return home with clear intent.",
-        "earTip": "Each modulation lands best with a clear entry, development, and return."
+        "summary": "Passer d'une couleur modale à l'autre puis revenir clairement au centre d'origine renouvelle le discours sans briser l'unité.",
+        "task": "Explorez le Radar de Modulation depuis le centre actif et exercez un retour franc au point de départ.",
+        "earTip": "Une modulation prend tout son sens lorsqu'elle s'ouvre, se déploie et revient avec clarté."
       },
       "les_30_master_recital": {
         "title": "Synthèse Classique : Taqsim & Groove Composé",
-        "summary": "Unite microtonal listening, phrasing, and compound rythme in a focused Zen Stage session.",
-        "task": "Appliquez the preset, start the groove when ready, and improvise with singing tone and clear resolution.",
-        "earTip": "Trust your oreille and phrase breath over speed."
+        "summary": "Réunissez écoute microtonale, phrasé et cycle composé dans une séance complète en Mode Immersif.",
+        "task": "Appliquez le scénario, lancez le rythme au moment voulu et improvisez en unissant chant, articulation et conclusion claire.",
+        "earTip": "Fiez-vous à l'oreille et à la respiration de la phrase plutôt qu'à la vitesse."
       },
       "les_31_dorian_aeolian_folk": {
         "title": "Mode Dorien & Folk Modal",
-        "summary": "Dorian pairs a minor base with a signature natural 6th, fitting open drones and folk-inspired lines.",
-        "task": "Jouez motifs in Dorian alternating stopped notes and open bourdon support.",
-        "earTip": "Highlight the natural 6th to bring out Dorian color."
+        "summary": "Le mode Dorien marie une teinte mineure à une 6te majeure lumineuse, idéale avec des bourdons ouverts et des mélodies folk.",
+        "task": "Jouez des motifs en mode Dorien en alternant notes doigtées et chœurs à vide d'appui.",
+        "earTip": "Mettez en valeur la 6te majeure pour ancrer aussitôt la couleur Dorienne."
       },
       "les_32_lydian_mixolydian_open": {
         "title": "Lydien & Mixolydien en Espace Ouvert",
-        "summary": "Lydian (#4) and Mixolydian (b7) offer bright, open colors for cues, arrangements, and modal solos.",
-        "task": "Try long, spacious phrases exploring the mode's signature justesse over the root.",
-        "earTip": "Let notes ring unhurriedly to showcase wood resonance."
+        "summary": "Lydien (#4) et Mixolydien (b7) ouvrent des paysages sonores lumineux pour musiques de film, arrangements et improvisations modales.",
+        "task": "Façonnez des phrases amples et aérées en mettant en relief le degré caractéristique sur la tonique.",
+        "earTip": "Laissez sonner les notes sans hâte pour révéler toute la chaleur du bois."
       },
       "les_33_power_voicings_box": {
         "title": "Voicings par Quintes & Groove Modal",
-        "summary": "Open fifth voicings provide direct support in modal grooves and fusion without third clashes.",
-        "task": "Pratiquez the movable box voicing and combine crisp riffs with rhythmic accents.",
-        "earTip": "Keep fifth intonation clean so beating disappears."
+        "summary": "Les voicings ouverts en quinte juste offrent un soutien franc sur les grooves modaux et fusions sans frottement harmonique.",
+        "task": "Travaillez le voicing dans la boîte mobile en combinant riffs brefs et accents rythmiques précis.",
+        "earTip": "Visez une justesse parfaite sur la quinte pour éliminer tout battement acoustique."
       },
       "les_34_pentatonics_fretless": {
         "title": "Pentatonique Mineure sur Manche Fretless",
-        "summary": "Minor pentatonic provides direct, expressive motifs for rhythmic phrasing, blues, and fusion.",
-        "task": "Jouez short minor-pentatonic cells varying rythme, articulation, and repetition.",
-        "earTip": "Repeat short motifs with subtle shifts rather than running scales."
+        "summary": "La pentatonique mineure fournit des motifs directs et expressifs pour l'improvisation rythmique, le blues et les fusions.",
+        "task": "Jouez de courtes cellules pentatoniques en variant rythmes, articulations et reprises.",
+        "earTip": "Répétez des motifs brefs avec de subtiles variantes au lieu de parcourir la gamme mécaniquement."
       },
       "les_35_microtonal_blue_notes": {
         "title": "Blue Notes Neutres & Glissandos (Zahfa)",
-        "summary": "Neutral thirds and sevenths link Oud microtonal color with vocal blues inflections.",
-        "task": "Try short glides into the neutral justesse with live justesse feedback to lock placement.",
-        "earTip": "Glides need clear direction and a steady arrival point."
+        "summary": "La tierce et la septième neutres rapprochent la richesse microtonale du Oud des inflexions vocales du blues.",
+        "task": "Travaillez de courts glissés vers la note neutre avec l'écoute active pour fixer le point exact.",
+        "earTip": "Chaque glissé doit garder une trajectoire nette et une arrivée stable."
       },
       "les_36_blues_shuffle_bass": {
         "title": "Appel & Réponse et Feel Shuffle",
-        "summary": "Pairing singing treble phrases with bass answers builds rhythmic dialogue on the Oud.",
-        "task": "Pratiquez treble call phrases answered by steady bass notes on the beat.",
-        "earTip": "Keep the groove relaxed and steady in the shuffle."
+        "summary": "Alterner des phrases chantées dans les aigus et des réponses graves bâtit un dialogue rythmique vivant au Oud.",
+        "task": "Exercez des appels mélodiques dans l'aigu suivis de réponses graves bien placées sur la pulsation.",
+        "earTip": "Gardez une pulsation détendue et régulière dans le balancement ternaire."
       },
       "les_37_ziryab_andalusian": {
         "title": "Cadence Andalouse & Pont Historique",
@@ -2209,170 +2209,170 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_25_egyptian_cairo_school": {
         "tags": [
-          "Egyptian Accordage (D–G–A–d–g–c)",
-          "Cairo School",
+          "Accordage Égyptien (D–G–A–d–g–c)",
+          "École du Caire",
           "Tarab & Legato",
-          "D & G Bass Courses"
+          "Bourdons en D et G"
         ],
-        "structure": "Egyptian accordage (D–G–A–d–g–c) replaces low C with D on the 6th course and F with G on the 5th. Instantly, both bass courses resonate on the exact Qarar (D) and Ghammaz (G) of Egypt's core Maqamat (Bayati, Hijaz, Saba, Kurd).",
-        "temperament": "Egyptian Ouds traditionally feature a slightly larger bowl and warm, deep sustain. The Cairo school (al-Qasabgi, al-Sunbati, Farid al-Atrash) champions vocal phrasing, rich vibrato, and emotional Tarab. The warmer, singing aesthetic tied to Cairo tradition inspires lyrical phrasing and resonant support in expressive settings.",
-        "pitfall": "Forgetting that the 5th course is now G (not F) and playing Syrian bass fingerings out of habit. Fix: use open low D and G deliberately as resonant bass punctuation at phrase endings. Avoid overdoing vibrato or sustain so much that rhythmic clarity with the group blurs.",
+        "structure": "L'accordage égyptien (D–G–A–d–g–c) remplace le C grave par D au 6e chœur et F par G au 5e chœur. Les deux bourdons graves coïncident aussitôt avec le Qarar (D) et le Ghammaz (G) des Maqamat phares du Caire (Bayati, Hijaz, Saba et Kurd).",
+        "temperament": "Les Ouds égyptiens ont souvent une caisse plus ample, une table robuste et un son chaud, profond et soutenu. L'école du Caire (Mohamed al-Qasabgi, Riyad al-Sunbati, Farid al-Atrash) privilégie le chant lié, le vibrato ample et l'intensité émotionnelle (Tarab).",
+        "pitfall": "Oublier que le 5e chœur est désormais G (et non F) et rejouer machinalement d'anciens doigtés de 1re position. Solution : utilisez les bourdons D et G à vide pour ponctuer les silences du Sayr sans noyer la clarté rythmique sous trop de vibrato.",
         "repertoireListenFor": [
-          "Hear the majestic weight of the low D and G bass courses answering lyrical mid-register phrases."
+          "Observez l'assise majestueuse des bourdons en D et G qui répondent aux phrases lyriques du registre médium."
         ]
       },
       "les_26_turkish_istanbul_school": {
         "tags": [
-          "Turkish Accordage (D–E–A–B–e–a)",
-          "Istanbul School",
-          "53-TET Comma System",
-          "Agile Risha"
+          "Accordage Turc (D–E–A–B–e–a)",
+          "École d'Istanbul",
+          "Système 53-TET (Commas)",
+          "Risha Agile"
         ],
-        "structure": "The Turkish Ud has a shorter gamme (~58.5 cm vs. ~60–62 cm Arabic) tuned a whole step higher (D–E–A–B–e–a). Its brighter tension and compact reach favor swift trills, wide leaps, and crystalline articulation.",
-        "temperament": "Classical Ottoman theory (Arel–Ezgi–Uzdilek) divides the octave into 53 Holderian commas (~22.6¢ each) rather than 24 quarts de ton. Consequently, Makam Uşşak's 2nd degree sits subtly different from Arabic Bayati, giving Istanbul its unmistakable accent. The agile articulation and clarity of Istanbul tradition offer strong cues for crisp ornaments, ornate melodies, and rhythmic interplay.",
-        "pitfall": "Using heavy Egyptian Risha pressure on the brighter Turkish accordage. Fix: lighten the right wrist and favor nimble, crisp ornaments and clean staccato clarity. Do not sacrifice justesse accuracy or steady pulse when chasing ornament speed.",
+        "structure": "Le Ud turc possède un manche plus court (diapason ~58,5 cm contre ~60–62 cm pour le Oud arabe) et un accordage un ton plus haut (D–E–A–B–e–a ou C#–F#–B–e–a–d). Sa tension brillante et son manche ramassé favorisent trilles vifs, grands écarts et attaque cristalline.",
+        "temperament": "Dans la théorie classique ottomane (système Arel–Ezgi–Uzdilek), l'octave se divise en 53 commas de Holder (~22,6¢ chacun) plutôt qu'en 24 quarts de ton. Le 2e degré du Makam Uşşak (cousin du Bayati) sonne donc plus haut (~1–2 commas sous E bécarre) que le 2- arabe, signant l'accent d'Istanbul.",
+        "pitfall": "Appliquer la même attaque lourde du Oud égyptien sur le timbre tendu de l'accordage turc. Solution : allégez le poignet droit par des coups courts et des ornements vifs de main gauche sans sacrifier la justesse ni la pulsation.",
         "repertoireListenFor": [
-          "Listen to the effortless speed of trills, bright woody timbre, and sparkling note-to-note separation."
+          "Remarquez l'aisance fulgurante des trilles, l'éclat du timbre et la netteté de chaque attaque articulée."
         ]
       },
       "les_27_iraqi_baghdad_school": {
         "tags": [
-          "Iraqi Accordage (F–C–d–g–c–f)",
-          "Floating Bridge",
-          "Baghdad School",
-          "Space & Silence"
+          "Accordage Irakien (F–C–d–g–c–f)",
+          "Chevalet Flottant",
+          "École de Bagdad",
+          "Espace & Silence"
         ],
-        "structure": "Pioneered by Sharif Muhiddin Haydar, Jamil Bashir, and Munir Bashir, the Baghdad school raises the 1st course to high F (F–C–d–g–c–f), extending treble reach effortlessly while pairing open-fifth F–C bass resonance.",
-        "temperament": "Many Iraqi Ouds use a floating bridge with a tailpiece and oval soundholes, producing a focused, crystalline, meditative sustain where every single note decays cleanly into silence. Baghdad tradition's spatial clarity and purposeful silence shine in acoustic ensembles, solos, and fusions where every note matters.",
-        "pitfall": "Filling every beat with nonstop notes. Fix: adopt Baghdad discipline — after every 4-to-6 note phrase, leave 2 beats of total silence to hear the instrument's decay. Avoid filling every gap with notes; let silence and resonance do their work.",
+        "structure": "Consacrée par Sharif Muhiddin Haydar, Jamil Bashir et Munir Bashir, l'école de Bagdad élève le 1er chœur aigu en F (F–C–d–g–c–f), ouvrant le registre aigu sans démanchés extrêmes tout en offrant des bourdons en quinte/octave (F–C) très projetés.",
+        "temperament": "Nombre de Ouds irakiens adoptent un chevalet flottant (avec cordier en bout de caisse, comme un violoncelle) et des ouïes ovales qui produisent une attaque centrée, limpide et méditative où chaque son s'éteint dans le silence avec une précision de musique de chambre.",
+        "pitfall": "Remplir chaque seconde de traits rapides sans laisser l'acoustique respirer. Solution : adoptez la discipline de Bagdad — après chaque phrase de 4 à 6 notes, comptez 2 temps de silence absolu en écoutant vibrer le bois.",
         "repertoireListenFor": [
-          "Hear the masterful use of silence, open F/C bass resonance, and chamber-like clarity of the Baghdad school."
+          "Admirez la maîtrise du silence, la profondeur des basses en F/C et la clarté presque chambriste de l'école de Bagdad."
         ]
       },
       "les_28_taqsim_architecture": {
         "tags": [
-          "4-Act Dramatic Arc",
-          "Istihlal (Act 1)",
-          "Ghammaz (Act 2)",
-          "Jawab (Act 3) & Qafla (Act 4)"
+          "Dramaturgie en 4 Actes",
+          "Istihlal (Acte 1)",
+          "Ghammaz (Acte 2)",
+          "Jawab (Acte 3) & Qafla (Acte 4)"
         ],
-        "structure": "A great Taqsim is not random noodling but an architectural story: (1) Istihlal — calmly establishes the lower Jins; (2) Ghammaz — develops the upper Jins and modulations; (3) Jawab — peaks in the high octave; (4) Qafla — descends gracefully home to Qarar.",
-        "temperament": "During the opening Istihlal, your job is to lock the intonation of signature pitches (like Rast's E-) so the listener's oreille settles into the Maqam before any virtuosity appears. Thinking in opening, development, peak, and closure helps shape solos in any style, avoiding aimless rambling.",
-        "pitfall": "Jumping to your highest, fastest notes in the first 10 seconds, flattening the dramatic arc. Fix: honor register discipline — save the high 1st course and 3e Position strictly for Act 3. Do not spend full range and intensity right at the start; build the arc gradually.",
+        "structure": "Un grand Taqsim n'est jamais une suite fortuite de notes mais une narration construite : (1) Istihlal expose sans hâte le 1er Jins dans le grave-médium ; (2) Ghammaz déploie le 2e Jins et ouvre aux modulations ; (3) Jawab culmine dans l'octave aiguë ; (4) Qafla redescend en arc maîtrisé vers le Qarar.",
+        "temperament": "Durant l'Istihlal, l'essentiel est d'ancrer avec précision les degrés caractéristiques (tel E- dans Rast) afin d'« accorder l'oreille du public » au Maqam avant toute virtuosité. Penser en quatre actes structure solidement tout solo.",
+        "pitfall": "Grimper dès les dix premières secondes vers les notes les plus aiguës et rapides, épuisant aussitôt la courbe dramatique. Solution : respectez la carte des registres en gardant le 1er chœur aigu et la 3e Position pour l'Acte 3.",
         "repertoireListenFor": [
-          "Track all 4 acts in real time: calm lower-Jins opening, dialogue on Ghammaz G, soaring Jawab peak, and final descent through Bb."
+          "Repérez montre en main les 4 phases : ouverture calme dans le 1er Jins, dialogue au Ghammaz G, sommet aigu au Jawab et descente finale par Bb."
         ]
       },
       "les_29_chained_modulation": {
         "tags": [
-          "Chained Intiqal",
+          "Chaîne d'Intiqal",
           "Bayati → Hijaz → Saba → Bayati",
-          "Shared Pivots (D & G)",
-          "Modal Cohesion"
+          "Pivot Commun (D & G)",
+          "Cohésion Modale"
         ],
-        "structure": "The chain Bayati (D) → Jins Hijaz on Ghammaz (G) → Maqam Saba (D) → return to Bayati (D) is one of Arabic music's richest emotional arcs: balanced lyricism, upper-register drama (Bayati Shuri), poignant diminished-4th depth (Gb), and the relief of restoring natural G.",
-        "temperament": "In chained modulations, spotlight the exact changing justesse: when entering Saba from Bayati, linger on F before dropping G to Gb; when returning home, highlight the restoration of natural G clearly. Chaining modulations with purpose sustains interest across a piece or solo when each stop is clear and resolves coherently.",
-        "pitfall": "Switching Maqamat every 3 seconds before the listener absorbs each color. Fix: give every visited Jins at least 2 full call-and-response phrases before moving on. Avoid shifting colors without melodic purpose; give each change time to settle.",
+        "structure": "L'enchaînement Bayati (D) → Jins Hijaz au Ghammaz (G) → Maqam Saba (D) → retour au Bayati (D) trace l'un des plus puissants voyages émotionnels de la musique arabe : lyrisme initial, éclat dramatique dans l'aigu (Bayati Shuri), douleur intime de la 4te diminuée (Gb) puis paix retrouvée de la 4te juste (G).",
+        "temperament": "Dans les modulations enchaînées, la clé tient à la préparation du degré qui mute : pour passer de Bayati à Saba, affirmez le 3e degré F avant d'abaisser G vers Gb ; au retour, célébrez avec franchise la réapparition du G bécarre.",
+        "pitfall": "Changer de Maqam toutes les trois secondes sans laisser l'auditeur goûter chaque couleur. Solution : accordez au moins 2 phrases complètes (question et réponse) à chaque Jins visité avant de poursuivre.",
         "repertoireListenFor": [
-          "Feel the emotional release the instant Saba's Gb yields back to Bayati's natural G on the way home."
+          "Ressentez le frisson harmonique à l'instant exact où le Gb du Saba cède de nouveau la place au G bécarre du Bayati lors du retour."
         ]
       },
       "les_30_master_recital": {
         "tags": [
-          "Complete Synthesis",
-          "Free Taqsim + 10/8 Iqa'",
-          "Zen Stage",
-          "Personal Voice on Oud"
+          "Synthèse Complète",
+          "Taqsim Libre + Iqa' 10/8",
+          "Scène Zen",
+          "Voix Personnelle au Oud"
         ],
-        "structure": "In a traditional Wasla or solo recital, an unmetered Taqsim serves as a meditative portal introducing a rhythmic cycle (such as Sama'i Thaqil 10/8). Bridging rubato freedom into compound-meter precision marks true maturity on the Oud.",
-        "temperament": "Inside Zen Stage, rely less on visual labels and trust the triangle you trained across all 10 chapters: inner oreille (singing phrases mentally), natural wood resonance, and occasional Live Justesse 24-TET checks. Uniting listening, intonation, articulation, and sense of form keeps the Oud's identity alive across any repertoire, from classical to fusion.",
-        "pitfall": "Trying to cram every technique into a single solo. Fix: mastery on the Oud is measured by pure intonation, resonant tone, and the musical truth of every pause. Avoid playing on autopilot; listen to your tone and the surrounding music in every phrase.",
+        "structure": "Dans le répertoire traditionnel (Wasla ou récital solo), le Taqsim libre sans pulsation ouvre un portail méditatif qui prépare l'oreille à l'entrée du cycle rythmique (tel le Sama'i Thaqil 10/8). Relier liberté rubato et rigueur du mètre composé consacre la maturité sur l'instrument.",
+        "temperament": "Sur la scène épurée du Mode Immersif (Zen), réduisez les repères visuels au minimum et fiez-vous à la triangulation forgée sur 10 chapitres : oreille intérieure, résonance acoustique du bois et repère ponctuel de l'Écoute 24-TET.",
+        "pitfall": "Croire que la maîtrise impose d'exhiber toutes les techniques à la fois. Solution : l'art du Oud se mesure à la pureté de la justesse, à la noblesse du timbre et à la vérité de chaque silence.",
         "repertoireListenFor": [
-          "Enjoy the seamless bridge from free rubato improvisation into the pulsed Sama'i, inspiring your own Zen Stage recital."
+          "Appréciez le passage organique de l'improvisation libre à l'entrée pulsée du Sama'i pour inspirer votre propre jeu en Mode Immersif."
         ]
       },
       "les_31_dorian_aeolian_folk": {
         "tags": [
-          "Dorian Mode (1–2–b3–4–5–6–b7)",
-          "Signature Major 6th",
-          "Celtic & Modal Folk",
-          "Open D Bourdon"
+          "Mode Dorien (1–2–b3–4–5–6–b7)",
+          "6te Majeure Caractéristique",
+          "Folk Celtique & Modal",
+          "Bourdon en D"
         ],
-        "structure": "Dorian shares 6 of 7 pitches with Natural Minor (Aeolian), raising only b6 to a natural 6th. On a D-rooted Oud, that justesse is B natural on the 2nd course (4q) — creating an instant bright lift against minor 3rd F.",
-        "temperament": "In European Folk, modal Rock, and film scoring, pitches follow clean 12-TET. Yet the Oud's double-course wood resonance and fretless glides on the 6th and b7 evoke Celtic bouzouki and uilleann pipes naturally. In Folk and modal Rock settings, chœurs à vide (especially D and A) serve as a steady pedal while melodies weave across the 3rd and 2nd courses with light alternating Risha.",
-        "pitfall": "Slipping back into Bb out of Nahawand/Kurd muscle memory. Fix: deliberately emphasize F → B → A in your opening phrases to lock Dorian's brightness into your oreille. Avoid overly tonal cadential clichés that flatten the open modal feel of the accompaniment.",
+        "structure": "Le Mode Dorien partage 6 des 7 hauteurs du mineur naturel (Éolien), remplaçant seulement la 6te mineure (b6) par la 6te majeure (6). Sur le Oud en D, c'est le B bécarre du 2e chœur (4q), qui crée un contraste lumineux immédiat face à la 3ce mineure (F).",
+        "temperament": "En folk européen, rock modal et musiques de film, l'intonation suit un 12-TET propre, mais les chœurs doubles sans frettes autorisent de fins glissés sur la 6te majeure et la 7e mineure évoquant cornemuse et bouzouki, portés par les bourdons D et A.",
+        "pitfall": "Retomber par réflexe de Nahawand/Kurd sur Bb au lieu de B bécarre. Solution : soulignez dès l'entrée le contour F → B → A pour graver l'éclat Dorien et évitez les cadences tonales trop fermées.",
         "repertoireListenFor": [
-          "Hear how the natural 6th (B in D Dorian) brightens the melody while keeping its ancient minor gravity."
+          "Remarquez comment la 6te majeure (B bécarre en D) illumine la phrase sans jamais effacer la couleur ancestrale du mineur."
         ]
       },
       "les_32_lydian_mixolydian_open": {
         "tags": [
-          "Lydian Mode (#4)",
-          "Cinematic Atmosphere",
-          "Mixolydian (b7)",
-          "Rosette Sustain"
+          "Mode Lydien (#4)",
+          "Atmosphère Cinématographique",
+          "Mixolydien (b7)",
+          "Résonance à la Rosace"
         ],
-        "structure": "Lydian (C–D–E–F#–G–A–B) replaces the downward pull of the perfect 4th (F → E) with an upward-floating #4 (F# → G). Mixolydian (C–D–E–F–G–A–Bb) lowers the 7th to b7, mirroring the descendant path of Maqam Ajam.",
-        "temperament": "In film scoring and acoustic fusion, playing Lydian on the Oud with the warm Egyptian profile near the rosette yields velvety overtones that blend seamlessly with cello, piano, and ambient pads. In cinematic and ambient settings, plucking near the rosette with the Egyptian profile highlights open sustain and contrasts Lydian's #4 against Mixolydian's b7.",
-        "pitfall": "Letting #4 (F#) wander without anchoring C, making the oreille drift into G Major. Fix: keep the C Bourdon on and ground phrase endings on C–E–G before floating over F#. When chording instruments are present, avoid over-repeating the root and favor sustained tones with generous space.",
+        "structure": "Le Mode Lydien (C–D–E–F#–G–A–B) efface l'attraction descendante de la 4te juste (F → E) au profit d'une 4te augmentée ascendante (F# → G). Le Mixolydien (C–D–E–F–G–A–Bb) abaisse la 7e en b7, en miroir avec la descente classique du Maqam Ajam.",
+        "temperament": "En musique de film et fusion acoustique, jouer Lydien près de la rosace avec le profil égyptien libère des harmoniques veloutés qui se mêlent idéalement au violoncelle, au piano et aux nappes ambiantes.",
+        "pitfall": "Laisser F# (#4) suspendu sans résoudre sur G ou E au risque d'effacer la tonique C. Solution : activez le Drone en C et ancrez vos fins de phrase sur la triade C–E–G avant de planer sur F#.",
         "repertoireListenFor": [
-          "Notice the spacious 5ths, major 7ths, and #4 colors letting the Oud sing like a chamber instrument."
+          "Observez l'emploi d'intervalles ouverts de 5te, 7e majeure et #4 laissant la caisse du Oud chanter comme un instrument de chambre."
         ]
       },
       "les_33_power_voicings_box": {
         "tags": [
-          "Power Accord (1–5)",
-          "Perfect Fourths (A–d–g–c)",
-          "Closed Movable Box",
-          "Risha Palm Mute"
+          "Power Chord (1–5)",
+          "Quartes Justes (A–d–g–c)",
+          "Position Mobile Fermée",
+          "Étouffé à la Risha"
         ],
-        "structure": "A Power Voicing (1–5, e.g. D–A) omits the 3rd — making it compatible with major, minor, or microtonal melodies alike! Across the four fourth-tuned upper courses (A–d–g–c), the perfect 5th always sits 1 whole tone (4q) forward on the next higher course.",
-        "temperament": "A pure perfect fifth (3:2 ratio) is the most resonant interval after the octave. On a fretless manche, locking finger 1 and finger 3 on a pure fifth makes beating vanish and doubles table projection. Alongside guitar, bass, or percussion in 12-TET, open fifth (1–5) and sus4 voicings avoid third clashes and lock in direct rhythmic pulse.",
-        "pitfall": "Letting finger 3 slip slightly flat on the adjacent course, turning the fifth dull. Fix: check both notes individually before strumming them together. Avoid harsh or overly loud strums when your role is simply to lock the groove with the ensemble.",
+        "structure": "Un Power Voicing (1–5, ex. D–A) omet la tierce et s'adapte donc aussi bien aux modes majeurs, mineurs que microtonaux. Sur les 4 chœurs aigus accordés en quartes (A–d–g–c), la quinte juste se situe toujours un ton (4q) plus loin sur le chœur supérieur voisin.",
+        "temperament": "La quinte juste pure (rapport 3:2) est la consonance la plus stable après l'octave. Sur le manche sans frettes, lorsque les doigts 1 et 3 trouvent la quinte exacte, tout battement s'efface et la table double sa projection auprès d'une guitare, d'une basse ou de percussions en 12-TET.",
+        "pitfall": "Laisser le doigt 3 légèrement trop bas sur le chœur voisin, produisant une quinte terne et fausse. Solution : vérifiez l'accord note après note avant de brosser les deux chœurs ensemble avec mesure.",
         "repertoireListenFor": [
-          "Hear the razor-sharp right-hand groove alternating low riffs with open fifth and fourth voicings."
+          "Notez la précision rythmique de la main droite alternant motifs graves et accords ouverts de quinte et de quarte."
         ]
       },
       "les_34_pentatonics_fretless": {
         "tags": [
-          "Minor Pentatonic",
-          "Desert Blues (Sahel)",
-          "3-Note Groupings",
-          "No Semitones"
+          "Pentatonique Mineure",
+          "Blues du Désert (Sahel)",
+          "Groupes de 3 Notes",
+          "Sans Demi-Tons"
         ],
-        "structure": "Minor Pentatonic (1–b3–4–5–b7) removes degrees 2 and 6, eliminating all semitones. On the Oud, it naturally bridges American Blues with Tuareg/Sahelian music (Mali & Niger), historic cousins of West African lutes (ngoni and tidinit).",
-        "temperament": "Because every step is either a whole tone (4q) or minor third (6q), the left hand moves briskly without cramped semitone fingerings. In African grooves and Blues fusion, repeating short minor-pentatonic cells builds hypnotic momentum alongside percussion and bass.",
-        "pitfall": "Running pentatonic notes straight up and down. Fix: break patterns into fourth leaps (D→G, F→A, G→C) and repeat hypnotic 3-note rhythmic cells. Do not treat the pentatonic only as a warm-up pattern: shape offbeat accents and brief rests between motifs.",
+        "structure": "La Pentatonique Mineure (1–b3–4–5–b7) supprime les 2e et 6e degrés et élimine tout demi-ton. Sur le Oud, elle tisse un pont naturel entre le blues américain et les musiques touarègue et sahélienne (Mali, Niger), parentes historiques des luths africains (ngoni, tidinit).",
+        "temperament": "Tous les intervalles mesurant 1 ton (4q) ou 1,5 ton (6q), la main gauche gagne une aisance immédiate dans les phrases rapides sans serrer les doigts sur des demi-tons, créant des ostinatos hypnotiques face aux percussions.",
+        "pitfall": "Parcourir la pentatonique en montant et descendant mécaniquement. Solution : brisez la ligne par des sauts de quarte (D→G, F→A, G→C), des accents déplacés et des silences courts entre cellules de 3 notes.",
         "repertoireListenFor": [
-          "Feel the hypnotic pulse of short minor-pentatonic phrases anchored over repeating low bass notes."
+          "Ressentez la pulsation hypnotique des courtes phrases pentatoniques posées sur des basses répétitives."
         ]
       },
       "les_35_microtonal_blue_notes": {
         "tags": [
-          "True Blue Note (3- & 7-)",
-          "Zahfa Instead of Bend",
-          "Delta Blues ↔ Rast Bridge",
-          "Live Justesse 24-TET"
+          "Vraie Blue Note (3- & 7-)",
+          "Zahfa au Lieu du Bend",
+          "Pont Delta Blues ↔ Rast",
+          "Écoute 24-TET"
         ],
-        "structure": "Ethnomusicologists have long documented that the original vocal 'blue note' of the Mississippi Delta and Sahel is neither a strict minor 3rd nor major 3rd, but a NEUTRAL THIRD (~350¢) — the exact same justesse as Sikah (E-) in Maqam Rast!",
-        "temperament": "Instead of pushing strings sideways (bending) like on a steel-string guitar, an Oud player glides smoothly along the manche (Zahfa), entering E- (3-) from Eb and resting cleanly between dark and bright. When blending neutral blue notes (3- and 7-) into Blues or fusion, a smooth longitudinal glide (Zahfa) adds expressive color without throwing paired Oud strings out of tune.",
-        "pitfall": "Attempting guitar-style string bends on double Oud courses, which throws pairs out of tune. Fix: always use smooth longitudinal slides (Zahfa) along the manche. Avoid aimless justesse wavering; land on the neutral justesse with clear intent so it reads as stylistic color rather than inaccuracy.",
+        "structure": "L'ethnomusicologie a montré depuis longtemps que la « blue note » originelle du chant du Delta du Mississippi et du Sahel n'est ni une tierce mineure ni majeure fixe, mais une TIERCE NEUTRE (~350¢) — exactement la hauteur du degré Sikah (E-) dans Maqam Rast.",
+        "temperament": "Plutôt que de tirer la corde latéralement (bend) comme sur une guitare acier, l'oudiste fait glisser le doigt le long de la touche (Zahfa), entrant sur E- (3-) par en dessous (Eb → E-) sans désaccorder le chœur double.",
+        "pitfall": "Tenter un bend vertical sur les cordes doubles du Oud, ce qui fausse la paire et risque de déplacer le chevalet. Solution : employez toujours la Zahfa longitudinale avec une arrivée franche et intentionnelle.",
         "repertoireListenFor": [
-          "Listen for expressive glides across the tierce neutre and b5 tritone, fusing Blues soul with Oud articulation."
+          "Écoutez les glissés expressifs sur la tierce neutre et le triton (b5), fondant l'âme du blues dans le phrasé du Oud."
         ]
       },
       "les_36_blues_shuffle_bass": {
         "tags": [
-          "Call & Response",
-          "b5 Tritone (Blue Note)",
-          "Bass Courses (D & A)",
+          "Appel & Réponse",
+          "Triton b5 (Blue Note)",
+          "Bourdons Graves (D & A)",
           "Swing / Shuffle"
         ],
-        "structure": "Acoustic Blues is built as a conversation: a vocal phrase on treble courses (Call) answered by a percussive low bass phrase (Response) — mirroring the call-and-response logic of a classical Taqsim.",
-        "temperament": "Rather than straight eighth notes, Blues swings in triplet subdivision (long–short). On the Risha, give downstrokes (↓) a slightly longer weight and lay back gently on upstrokes (↑). In lean acoustic settings, using low courses to answer treble phrases supplies rhythmic weight and keeps the shuffle swinging.",
-        "pitfall": "Camping too long on the b5 (Ab in D). Fix: treat b5 as a spicy passing inflection between G and A so the groove stays infectious. Be careful not to stiffen or rush the triplet shuffle feel around the b5.",
+        "structure": "Le blues acoustique fonctionne en conversation : une phrase chantée sur les chœurs aigus (Call) suivie d'une réponse grave et percussive sur les bourdons (Response), reflet exact du dialogue question-réponse du Taqsim classique.",
+        "temperament": "Contrairement au rock binaire, le blues balance en division ternaire (shuffle : longue–courte). À la Risha, cela se traduit par un coup descendant (↓) légèrement allongé et un retour ascendant (↑) détendu, soutenu par les bourdons.",
+        "pitfall": "S'attarder trop longtemps sur la note b5 (Ab en D) ou raidir la pulsation au détriment du balancement ternaire. Solution : utilisez le b5 comme épice fugace de passage entre G et A pour entretenir le swing.",
         "repertoireListenFor": [
-          "Notice how low bass strokes lock the groove while the left hand plays slurs and glides on the treble courses."
+          "Observez comment les basses tiennent le tempo tandis que la main gauche joue de liés et de glissés dans les aigus."
         ]
       },
       "les_37_ziryab_andalusian": {
@@ -2992,75 +2992,75 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_25_egyptian_cairo_school": {
         "title": "دوزان وجماليات مدرسة القاهرة (D–G–A–d–g–c)",
-        "summary": "Egyptian الدوزان aligns low courses with common Cairo tonics and fifths, supporting warm, singing resonance.",
-        "task": "Explore D–G–A–d–g–c الدوزان, hearing open low resonance alongside Bayati phrases.",
-        "earTip": "Use low الأوتار المطلقة expressively without overpowering the phrase."
+        "summary": "يقرّب الدوزان المصري أوتار القرار الغليظة من أهم القرارات والغمّازات في التراث القاهري، مما يمنح العود صوتاً ممتلئاً وغنائياً.",
+        "task": "استكشف دوزان D–G–A–d–g–c منصتاً إلى رنين الأوتار الغليظة بالتكامل مع جمل مقام البياتي.",
+        "earTip": "وظّف أوتار القرار المطلقة بقصد تعبيري متزن دون المبالغة في الجهارة."
       },
       "les_26_turkish_istanbul_school": {
         "title": "دوزان ونطق مدرسة إسطنبول",
-        "summary": "Turkish الدوزان brightens string tension and clarity, favoring crisp articulation, ornaments, and agility.",
-        "task": "Play in Turkish الدوزان and notice the crispness of articulation and melodic contour.",
-        "earTip": "Keep Risha motion light and controlled for clean note separation."
+        "summary": "يرفع الدوزان التركي شدّ الأوتار ووضوح الجرس، مما يخدم دقة النطق والزخارف السريعة والرشاقة الإيقاعية.",
+        "task": "استمع إلى المقام واعزفه بالدوزان التركي متأملاً نقاء التقطيع وانسياب الصياغة اللحنية.",
+        "earTip": "أبقِ الريشة خفيفة ومنضبطة للحفاظ على صفاء كل نغمة."
       },
       "les_27_iraqi_baghdad_school": {
         "title": "دوزان بغداد والنقاء المكاني",
-        "summary": "Iraqi الدوزان extends upper reach and values acoustic clarity, silence, and careful listening on every note.",
-        "task": "Play short phrases with clear rests between them to hear natural sustain.",
-        "earTip": "Silence between phrases shapes expression just as much as the notes played."
+        "summary": "يوسّع الدوزان العراقي المدى الحاد ويبرز الصفاء الصوتي وقيمة الصمت والإنصات المتأني لكل نغمة.",
+        "task": "اعزف جملاً قصيرة تاركاً بينها سكتات واضحة لتتذوّق الرنين الطبيعي لصندوق العود.",
+        "earTip": "الصمت بين الجمل شريك أساسي في التعبير تماماً كالنغمات المعزوفة."
       },
       "les_28_taqsim_architecture": {
         "title": "القوس الدرامي للتقاسيم",
-        "summary": "Strong improvisation shapes tension and release over time: clear opening, development, peak, and arrival.",
-        "task": "Follow the Sayr path and shape a phrase that rises in register before settling home.",
-        "earTip": "Plan your arrival before climbing to the highest register."
+        "summary": "يبني التقسيم الناجح التوتر والاستقرار تدريجياً عبر الزمن: استهلال واضح، وتطوير، وذروة، وقفلة واعية.",
+        "task": "اتبع مسار السير وجرّب بناء جملة تتدرّج صعوداً في الطبقة قبل أن تهبط للاستقرار.",
+        "earTip": "خطّط لمحطة وصول الجملة قبل الانطلاق نحو الطبقة الأكثر حدة."
       },
       "les_29_chained_modulation": {
         "title": "التحويلات المتسلسلة والعودة للقرار",
-        "summary": "Moving across modal colors and returning cleanly to home brings variety without losing unity.",
-        "task": "Explore the التحويل المقامي Radar from the active center and return home with clear intent.",
-        "earTip": "Each تحويل مقامي lands best with a clear entry, development, and return."
+        "summary": "التنقل بين ألوان مقامية متتابعة والرجوع الواضح إلى المركز الأصلي يمنح المقطوعة تنوّعاً دون فقدان وحدتها.",
+        "task": "استكشف رادار الانتقال المقامي انطلاقاً من المركز النشط وتدرّب على العودة المحكمة إلى نقطة البداية.",
+        "earTip": "يكتسب كل انتقال معناه الكامل حين يكون له مدخل واضح وتطوير وعودة مقنعة."
       },
       "les_30_master_recital": {
         "title": "الخلاصة الكلاسيكية: التقاسيم والإيقاع المركب",
-        "summary": "Unite microtonal listening, phrasing, and compound إيقاع in a focused Zen Stage session.",
-        "task": "Apply the preset, start the groove when ready, and improvise with singing tone and clear resolution.",
-        "earTip": "Trust your ear and phrase breath over speed."
+        "summary": "اجمع بين الإصغاء الربع توني والصياغة اللحنية والإيقاع المركّب في جلسة شاملة داخل الوضع الغامر.",
+        "task": "طبّق الإعداد وشغّل الإيقاع متى شئت، ثم ارتجل جامعاً بين الغنائية ودقة التقطيع والقفلة الواضحة.",
+        "earTip": "ثق بأذنك وتنفّس الجملة أكثر من اعتمادك على السرعة."
       },
       "les_31_dorian_aeolian_folk": {
         "title": "النمط الدوري والفولك المقامي",
-        "summary": "Dorian pairs a minor base with a signature natural 6th, fitting open drones and folk-inspired lines.",
-        "task": "Play motifs in Dorian alternating stopped notes and open القرار المستمر support.",
-        "earTip": "Highlight the natural 6th to bring out Dorian color."
+        "summary": "يجمع مقام الدوريان بين الشجن الصغير والدرجة السادسة الكبيرة المشرقة، مما ينسجم مع أوتار الارتكاز المفتوحة والألحان الفولكلورية.",
+        "task": "اعزف موتيفات في الدوريان بالتناوب بين النغمات المغموزة والأوتار المطلقة المساندة.",
+        "earTip": "أبرز السادسة الكبيرة لترسيخ هوية الدوريان في اللحن فوراً."
       },
       "les_32_lydian_mixolydian_open": {
         "title": "الليدي والميكسوليدي في الفضاء المفتوح",
-        "summary": "Lydian (#4) and Mixolydian (b7) offer bright, open colors for cues, arrangements, and modal solos.",
-        "task": "Try long, spacious phrases exploring the mode's signature pitch over the root.",
-        "earTip": "Let notes ring unhurriedly to showcase wood resonance."
+        "summary": "يمنح الليديان (#4) والميكسوليديان (b7) أجواءً مفتوحة ومضيئة تلائم الموسيقى التصويرية والتوزيعات والارتجال المقامي.",
+        "task": "جرّب جملاً طويلة ومتسعة تستكشف النغمة المميّزة لكل نمط فوق القرار.",
+        "earTip": "اترك النغمات ترنّ بتمهّل لإبراز دفء خشب العود."
       },
       "les_33_power_voicings_box": {
         "title": "تآلفات الخامسة والإيقاع المقامي",
-        "summary": "Open fifth voicings provide direct support in modal grooves and fusion without third clashes.",
-        "task": "Practice the movable box voicing and combine crisp riffs with rhythmic accents.",
-        "earTip": "Keep fifth الدوزان clean so beating disappears."
+        "summary": "توفر تآلفات الخامسة التامة المفتوحة دعماً مباشراً في الإيقاعات المقامية والموسيقى المعاصرة دون تضارب هارموني.",
+        "task": "تدرّب على التوزيع داخل القالب المتحرك دامجاً عبارات قصيرة مع نبرات إيقاعية واضحة.",
+        "earTip": "احرص على دقة ضبط الخامسة التامة لتجنب أي اهتزاز صوتي غير مرغوب."
       },
       "les_34_pentatonics_fretless": {
         "title": "السلم الخماسي الصغير على الزند الحر",
-        "summary": "Minor pentatonic provides direct, expressive motifs for rhythmic phrasing, blues, and fusion.",
-        "task": "Play short minor-pentatonic cells varying إيقاع, articulation, and repetition.",
-        "earTip": "Repeat short motifs with subtle shifts rather than running scales."
+        "summary": "تمنح الخماسية الصغيرة موتيفات مباشرة ومعبّرة للارتجال الإيقاعي والبلوز والأنماط الهجينة.",
+        "task": "اعزف خلايا قصيرة بالخماسية الصغيرة مع تنويع الإيقاع والتقطيع والتكرار.",
+        "earTip": "كرّر موتيفات وجيزة بتنويعات دقيقة بدلاً من الركض صعوداً وهبوطاً على السلم."
       },
       "les_35_microtonal_blue_notes": {
         "title": "الـ Blue Notes المحايدة والزحفة",
-        "summary": "Neutral thirds and sevenths link Oud microtonal color with vocal blues inflections.",
-        "task": "Try short glides into the neutral pitch with live pitch feedback to lock placement.",
-        "earTip": "Glides need clear direction and a steady arrival point."
+        "summary": "تقرّب الثالثة والسابعة المحايدتان التعبير الربع توني للعود من الانعطافات الغنائية في موسيقى البلوز.",
+        "task": "جرّب زحفات قصيرة نحو النغمة المحايدة مع تشغيل أداة الاستماع لتثبيت الموضع الدقيق.",
+        "earTip": "ينبغي أن تكون للزحفة وجهة واضحة وهبوط مستقر على النغمة الهدف."
       },
       "les_36_blues_shuffle_bass": {
         "title": "السؤال والجواب وإحساس الـ Shuffle",
-        "summary": "Pairing singing treble phrases with bass answers builds rhythmic dialogue on the Oud.",
-        "task": "Practice treble call phrases answered by steady bass notes on the beat.",
-        "earTip": "Keep the groove relaxed and steady in the shuffle."
+        "summary": "التناوب بين جمل غنائية على الأوتار الحادة وإجابات غليظة على القرارات يبني حواراً إيقاعياً حياً على العود.",
+        "task": "تدرّب على جمل سؤال في المنطقة الحادة تُجيبها نغمات غليظة منضبطة على النبض.",
+        "earTip": "حافظ على نبض مسترخٍ ومتماسك داخل التأرجح الثلاثي."
       },
       "les_37_ziryab_andalusian": {
         "title": "القفلة الأندلسية والجسر التاريخي",
@@ -3563,170 +3563,170 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_25_egyptian_cairo_school": {
         "tags": [
-          "Egyptian الدوزان (D–G–A–d–g–c)",
-          "Cairo School",
-          "Tarab & Legato",
-          "D & G Bass Courses"
+          "الدوزان المصري (D–G–A–d–g–c)",
+          "مدرسة القاهرة",
+          "الطرب والليغاتو",
+          "قرارات D وG"
         ],
-        "structure": "Egyptian الدوزان (D–G–A–d–g–c) replaces low C with D on the 6th course and F with G on the 5th. Instantly, both bass courses resonate on the exact Qarar (D) and Ghammaz (G) of Egypt's core Maqamat (Bayati, Hijaz, Saba, Kurd).",
-        "temperament": "Egyptian Ouds traditionally feature a slightly larger bowl and warm, deep sustain. The Cairo school (al-Qasabgi, al-Sunbati, Farid al-Atrash) champions vocal phrasing, rich vibrato, and emotional Tarab. The warmer, singing aesthetic tied to Cairo tradition inspires lyrical phrasing and resonant support in expressive settings.",
-        "pitfall": "Forgetting that the 5th course is now G (not F) and playing Syrian bass fingerings out of habit. Fix: use open low D and G deliberately as resonant bass punctuation at phrase endings. Avoid overdoing vibrato or sustain so much that rhythmic clarity with the group blurs.",
+        "structure": "يستبدل الدوزان المصري (D–G–A–d–g–c) وتر C الغليظ بـ D في الوتر السادس وF بـ G في الوتر الخامس، فتتطابق فوراً الأوتار الغليظة المطلقة مع قرار (D) وغمّاز (G) أشهر المقامات المصرية (البياتي والحجاز والصبا والكرد).",
+        "temperament": "تمتاز الأعواد المصرية تقليدياً بصندوق أرحب ووجه متين وصوت دافئ عميق وممتد. وتُعلي مدرسة القاهرة (القصبجي والسنباطي وفريد الأطرش) من شأن الجملة الغنائية والهزّة السخية والطرب العاطفي في السياقات اللحنية.",
+        "pitfall": "نسيان أن الوتر الخامس أصبح G لا F وعزف نماذج الوضعية الأولى القديمة دون تعديل السمع. الحل: وظّف وترَي D وG المطلقين للترقيم الجهير في وقفات السير دون المبالغة في الهزّة على حساب الوضوح الإيقاعي.",
         "repertoireListenFor": [
-          "Hear the majestic weight of the low D and G bass courses answering lyrical mid-register phrases."
+          "لاحظ الوقار المهيب لوترَي القرار D وG وهما يجيبان الجمل الغنائية في الطبقة الوسطى."
         ]
       },
       "les_26_turkish_istanbul_school": {
         "tags": [
-          "Turkish الدوزان (D–E–A–B–e–a)",
-          "Istanbul School",
-          "53-TET Comma System",
-          "Agile Risha"
+          "الدوزان التركي (D–E–A–B–e–a)",
+          "مدرسة إسطنبول",
+          "نظام 53-TET (الكوما)",
+          "ريشة رشيقة"
         ],
-        "structure": "The Turkish Ud has a shorter سلم (~58.5 cm vs. ~60–62 cm Arabic) tuned a whole step higher (D–E–A–B–e–a). Its brighter tension and compact reach favor swift trills, wide leaps, and crystalline articulation.",
-        "temperament": "Classical Ottoman theory (Arel–Ezgi–Uzdilek) divides the octave into 53 Holderian commas (~22.6¢ each) rather than 24 أرباع التون. Consequently, Makam Uşşak's 2nd degree sits subtly different from Arabic Bayati, giving Istanbul its unmistakable accent. The agile articulation and clarity of Istanbul tradition offer strong cues for crisp ornaments, ornate melodies, and rhythmic interplay.",
-        "pitfall": "Using heavy Egyptian Risha pressure on the brighter Turkish الدوزان. Fix: lighten the right wrist and favor nimble, crisp ornaments and clean staccato clarity. Do not sacrifice pitch accuracy or steady pulse when chasing ornament speed.",
+        "structure": "يتميز العود التركي بزند أقصر (~58.5 سم مقابل ~60–62 سم في العود العربي) ودوزان أعلى بتون كامل (D–E–A–B–e–a أو C#–F#–B–e–a–d)، فتمنح زيادة الشدّ وقصر الزند سرعة في الزخارف وقفزات واسعة ونطقاً بلورياً.",
+        "temperament": "في النظرية العثمانية الكلاسيكية (نظام آرال–أزغي–أوزديليك) ينقسم الديوان إلى 53 كوما (~22.6¢ للكوما) لا 24 ربع تون؛ لذا ترتفع الدرجة الثانية في مقام العشّاق (شقيق البياتي) قليلاً عن 2- العربية (~1–2 كوما تحت E)، مما يصنع لهجة إسطنبول المميّزة.",
+        "pitfall": "استخدام شدة ضرب الريشة المصرية الثقيلة فوق الجرس الحاد للدوزان التركي. الحل: أرخِ المعصم الأيمن بضربات قصيرة خفيفة مع زخارف يسارية رشيقة دون التفريط في الضبط أو النبض.",
         "repertoireListenFor": [
-          "Listen to the effortless speed of trills, bright woody timbre, and sparkling note-to-note separation."
+          "انتبه إلى انسيابية الزخارف السريعة بلا تكلف، وبريق الجرس، وصفاء كل نغمة منطوقة."
         ]
       },
       "les_27_iraqi_baghdad_school": {
         "tags": [
-          "Iraqi الدوزان (F–C–d–g–c–f)",
-          "Floating Bridge",
-          "Baghdad School",
-          "Space & Silence"
+          "الدوزان العراقي (F–C–d–g–c–f)",
+          "الفرس المتحرك",
+          "مدرسة بغداد",
+          "الفراغ والصمت"
         ],
-        "structure": "Pioneered by Sharif Muhiddin Haydar, Jamil Bashir, and Munir Bashir, the Baghdad school raises the 1st course to high F (F–C–d–g–c–f), extending treble reach effortlessly while pairing open-fifth F–C bass resonance.",
-        "temperament": "Many Iraqi Ouds use a floating bridge with a tailpiece and oval soundholes, producing a focused, crystalline, meditative sustain where every single note decays cleanly into silence. Baghdad tradition's spatial clarity and purposeful silence shine in acoustic ensembles, solos, and fusions where every note matters.",
-        "pitfall": "Filling every beat with nonstop notes. Fix: adopt Baghdad discipline — after every 4-to-6 note phrase, leave 2 beats of total silence to hear the instrument's decay. Avoid filling every gap with notes; let silence and resonance do their work.",
+        "structure": "رسّخت مدرسة بغداد (الشريف محيي الدين حيدر وجميل ومنير بشير) رفع الوتر الأول الحاد إلى F (F–C–d–g–c–f)، مما يوسّع المدى العالي دون انتقالات شاقة ويوفّر قرارات قوية بالخامسة والديوان (F–C).",
+        "temperament": "تعتمد كثير من الأعواد العراقية على فرس متحرك وشمسية بيضاوية بلا عوارض أسفل الفرس، فتنتج ضربة مركّزة صافية وتأملية تتيح لكل نغمة أن تخفت في الصمت بدقة تشبه موسيقى الحجرة.",
+        "pitfall": "ملء كل ثانية بنغمات سريعة دون ترك مساحة للصوت كي يتنفس. الحل: التزم بانضباط بغداد — بعد كل جملة من 4 إلى 6 نغمات عدّ زمنين من الصمت التام مستمعاً لرنين الخشب.",
         "repertoireListenFor": [
-          "Hear the masterful use of silence, open F/C bass resonance, and chamber-like clarity of the Baghdad school."
+          "تأمل التوظيف البارع للصمت، وعمق قرارات F وC، والصفاء الحجري الآسر لمدرسة بغداد."
         ]
       },
       "les_28_taqsim_architecture": {
         "tags": [
-          "4-Act Dramatic Arc",
-          "Istihlal (Act 1)",
-          "Ghammaz (Act 2)",
-          "Jawab (Act 3) & Qafla (Act 4)"
+          "بناء التقسيم في 4 فصول",
+          "الاستهلال (الفصل 1)",
+          "الغمّاز (الفصل 2)",
+          "الجواب (3) والقفلة (4)"
         ],
-        "structure": "A great Taqsim is not random noodling but an architectural story: (1) Istihlal — calmly establishes the lower Jins; (2) Ghammaz — develops the upper Jins and modulations; (3) Jawab — peaks in the high octave; (4) Qafla — descends gracefully home to Qarar.",
-        "temperament": "During the opening Istihlal, your job is to lock the الدوزان of signature pitches (like Rast's E-) so the listener's ear settles into the Maqam before any virtuosity appears. Thinking in opening, development, peak, and closure helps shape solos in any style, avoiding aimless rambling.",
-        "pitfall": "Jumping to your highest, fastest notes in the first 10 seconds, flattening the dramatic arc. Fix: honor register discipline — save the high 1st course and الوضعية الثالثة strictly for Act 3. Do not spend full range and intensity right at the start; build the arc gradually.",
+        "structure": "التقسيم العظيم ليس تدفقاً عشوائياً بل سرد معماري محكم: (1) الاستهلال يعرض الجنس الأول بتأنٍ في الوسط والقرار؛ (2) الغمّاز يطوّر الجنس الثاني ويفتح للانتقالات؛ (3) الجواب يبلغ الذروة في الديوان الحاد؛ (4) القفلة تهبط بقوس منضبط إلى القرار.",
+        "temperament": "في الدقائق الأولى (الاستهلال) ينصبّ التركيز على تثبيت النغمات المميّزة (مثل E- في الراست) «لضبط أذن المستمع» على المقام المختار قبل أي استعراض تقني؛ والتفكير في أربعة فصول يصوغ بناءً متيناً لأي ارتجال.",
+        "pitfall": "الصعود خلال الثواني العشر الأولى إلى أعلى النغمات وأسرعها مما يستنفد المنحنى الدرامي مبكراً. الحل: احترم خريطة الطبقات وادّخر الوتر الأول الحاد والوضعية الثالثة للفصل الثالث.",
         "repertoireListenFor": [
-          "Track all 4 acts in real time: calm lower-Jins opening, dialogue on Ghammaz G, soaring Jawab peak, and final descent through Bb."
+          "تتبّع بالساعة المراحل الأربع: الاستهلال الهادئ في الجنس الأول، الحوار عند الغمّاز G، الذروة في الجواب والهبوط الختامي عبر Bb."
         ]
       },
       "les_29_chained_modulation": {
         "tags": [
-          "Chained Intiqal",
-          "Bayati → Hijaz → Saba → Bayati",
-          "Shared Pivots (D & G)",
-          "Modal Cohesion"
+          "سلسلة الانتقال (Intiqal)",
+          "بياتي → حجاز → صبا → بياتي",
+          "محور مشترك (D وG)",
+          "التماسك المقامي"
         ],
-        "structure": "The chain Bayati (D) → Jins Hijaz on Ghammaz (G) → Maqam Saba (D) → return to Bayati (D) is one of Arabic music's richest emotional arcs: balanced lyricism, upper-register drama (Bayati Shuri), poignant diminished-4th depth (Gb), and the relief of restoring natural G.",
-        "temperament": "In chained modulations, spotlight the exact changing pitch: when entering Saba from Bayati, linger on F before dropping G to Gb; when returning home, highlight the restoration of natural G clearly. Chaining modulations with purpose sustains interest across a piece or solo when each stop is clear and resolves coherently.",
-        "pitfall": "Switching Maqamat every 3 seconds before the listener absorbs each color. Fix: give every visited Jins at least 2 full call-and-response phrases before moving on. Avoid shifting colors without melodic purpose; give each change time to settle.",
+        "structure": "تتابع البياتي (D) → جنس الحجاز على الغمّاز (G) → مقام الصبا (D) → العودة للبياتي (D) هو من أقوى الرحلات الوجدانية في الموسيقى العربية: يبدأ بشجن متزن، ويشتعل درامياً في الجواب (بياتي شوري)، ويغوص في ألم الرابعة الناقصة (Gb) ثم يعيد طمأنينة الرابعة التامة (G).",
+        "temperament": "سرّ الانتقالات المتسلسلة هو التمهيد السلس للدرجة المتحولة: فعند الانتقال من البياتي إلى الصبا أكّد الدرجة الثالثة F قبل خفض G إلى Gb، وعند العودة احتفِ باستعادة G الطبيعية بثبات ووضوح.",
+        "pitfall": "تبديل المقام كل ثلاث ثوانٍ قبل أن يتشرب المستمع لون كل محطة. الحل: خصّص جملتين كاملتين على الأقل (سؤالاً وجواباً) لكل جنس تزوره قبل المضي إلى التالي.",
         "repertoireListenFor": [
-          "Feel the emotional release the instant Saba's Gb yields back to Bayati's natural G on the way home."
+          "استشعر القشعريرة اللحنية في اللحظة التي تتنحى فيها Gb الصبا لتعود G الطبيعية للبياتي عند الرجوع إلى البيت."
         ]
       },
       "les_30_master_recital": {
         "tags": [
-          "Complete Synthesis",
-          "Free Taqsim + 10/8 Iqa'",
-          "Zen Stage",
-          "Personal Voice on Oud"
+          "الخلاصة الكلاسيكية",
+          "تقسيم حر + إيقاع 10/8",
+          "منصة زِن (Zen)",
+          "الهوية الشخصية على العود"
         ],
-        "structure": "In a traditional Wasla or solo recital, an unmetered Taqsim serves as a meditative portal introducing a rhythmic cycle (such as Sama'i Thaqil 10/8). Bridging rubato freedom into compound-meter precision marks true maturity on the Oud.",
-        "temperament": "Inside Zen Stage, rely less on visual labels and trust the triangle you trained across all 10 chapters: inner ear (singing phrases mentally), natural wood resonance, and occasional Live Pitch 24-TET checks. Uniting listening, الدوزان, articulation, and sense of form keeps the Oud's identity alive across any repertoire, from classical to fusion.",
-        "pitfall": "Trying to cram every technique into a single solo. Fix: mastery on the Oud is measured by pure الدوزان, resonant tone, and the musical truth of every pause. Avoid playing on autopilot; listen to your tone and the surrounding music in every phrase.",
+        "structure": "في الوصلة التراثية أو الحفل المنفرد يعمل التقسيم الحر بلا وزن كبوابة تأملية تهيّئ الأذن لدخول الدورة الإيقاعية (مثل السماعي الثقيل 10/8). والجمع بين حرية الزمن الحر ودقة الميزان المركّب يمثّل النضج الكامل على الآلة.",
+        "temperament": "على المسرح الصافي للوضع الغامر (Zen) قلّل المؤشرات البصرية إلى الحد الأدنى واعتمد على المثلث الذي درّبته عبر الفصول العشرة: الأذن الداخلية، ورنين الخشب الطبيعي، والمراجعة الخاطفة لأداة الاستماع 24-TET.",
+        "pitfall": "الاعتقاد بأن الإتقان يعني حشد جميع التقنيات معاً. الحل: تُقاس الأستاذية على العود بصفاء الدوزان، وجمال الجرس، وصدق كل سكتة.",
         "repertoireListenFor": [
-          "Enjoy the seamless bridge from free rubato improvisation into the pulsed Sama'i, inspiring your own Zen Stage recital."
+          "تذوّق الانتقال العضوي بين الارتجال الحر الافتتاحي ودخول السماعي الموزون لتستلهم منه عرضك الخاص في الوضع الغامر."
         ]
       },
       "les_31_dorian_aeolian_folk": {
         "tags": [
-          "Dorian Mode (1–2–b3–4–5–6–b7)",
-          "Signature Major 6th",
-          "Celtic & Modal Folk",
-          "Open D القرار المستمر"
+          "سلم الدوريان (1–2–b3–4–5–6–b7)",
+          "السادسة الكبيرة المميّزة",
+          "فولكلور كلتي ومقامي",
+          "ارتكاز على D"
         ],
-        "structure": "Dorian shares 6 of 7 pitches with Natural Minor (Aeolian), raising only b6 to a natural 6th. On a D-rooted Oud, that pitch is B natural on the 2nd course (4q) — creating an instant bright lift against minor 3rd F.",
-        "temperament": "In European Folk, modal Rock, and film scoring, pitches follow clean 12-TET. Yet the Oud's double-course wood resonance and fretless glides on the 6th and b7 evoke Celtic bouzouki and uilleann pipes naturally. In Folk and modal Rock settings, الأوتار المطلقة (especially D and A) serve as a steady pedal while melodies weave across the 3rd and 2nd courses with light alternating Risha.",
-        "pitfall": "Slipping back into Bb out of Nahawand/Kurd muscle memory. Fix: deliberately emphasize F → B → A in your opening phrases to lock Dorian's brightness into your ear. Avoid overly tonal cadential clichés that flatten the open modal feel of the accompaniment.",
+        "structure": "يشترك سلم الدوريان في 6 من أصل 7 نغمات مع الصغير الطبيعي (الإيولي)، مستبدلاً السادسة الصغيرة (b6) بسادسة كبيرة (6). وعلى العود من D تكون هذه النغمة هي B الطبيعية على الوتر الثاني (4q)، فتصنع تبايناً مشرقاً فورياً أمام الثالثة الصغيرة (F).",
+        "temperament": "في الفولكلور الأوروبي والروك المقامي والموسيقى التصويرية تتبع النغمات نظام 12-TET نقياً، غير أن الأوتار المزدوجة بلا دساتين تسمح بزحفات رقيقة على السادسة الكبيرة والسابعة الصغيرة مع استمرار أوتار الارتكاز D وA كأرضية دافئة.",
+        "pitfall": "الانزلاق بالعادة من النهاوند أو الكرد إلى Bb بدلاً من B الطبيعية. الحل: أبرز حركة F → B → A في الجمل الأولى لترسيخ إشراقة الدوريان، وتجنّب القفلات التونالية المغلقة التي تكسر الطابع المقامي المفتوح.",
         "repertoireListenFor": [
-          "Hear how the natural 6th (B in D Dorian) brightens the melody while keeping its ancient minor gravity."
+          "لاحظ كيف تضيء السادسة الكبيرة (B الطبيعية على D) الجملة الرئيسية دون أن تفقد المناخ العريق للسلم الصغير."
         ]
       },
       "les_32_lydian_mixolydian_open": {
         "tags": [
-          "Lydian Mode (#4)",
-          "Cinematic Atmosphere",
-          "Mixolydian (b7)",
-          "Rosette Sustain"
+          "سلم الليديان (#4)",
+          "أجواء سينمائية",
+          "الميكسوليديان (b7)",
+          "رنين قرب الشمسية"
         ],
-        "structure": "Lydian (C–D–E–F#–G–A–B) replaces the downward pull of the perfect 4th (F → E) with an upward-floating #4 (F# → G). Mixolydian (C–D–E–F–G–A–Bb) lowers the 7th to b7, mirroring the هبوطاً path of Maqam Ajam.",
-        "temperament": "In film scoring and acoustic fusion, playing Lydian on the Oud with the warm Egyptian profile near the rosette yields velvety overtones that blend seamlessly with cello, piano, and ambient pads. In cinematic and ambient settings, plucking near the rosette with the Egyptian profile highlights open sustain and contrasts Lydian's #4 against Mixolydian's b7.",
-        "pitfall": "Letting #4 (F#) wander without anchoring C, making the ear drift into G Major. Fix: keep the C القرار المستمر on and ground phrase endings on C–E–G before floating over F#. When chording instruments are present, avoid over-repeating the root and favor sustained tones with generous space.",
+        "structure": "يزيل سلم الليديان (C–D–E–F#–G–A–B) الجاذبية الهابطة للرابعة التامة (F → E) ويستبدلها برابعة زائدة صاعدة (F# → G). أما الميكسوليديان (C–D–E–F–G–A–Bb) فيخفض السابعة إلى b7 محاكياً الهبوط الكلاسيكي لمقام العجم.",
+        "temperament": "في الموسيقى السينمائية والاندماج الصوتي، يولّد عزف الليديان قرب الشمسية بالجمالية المصرية توافقيات مخملية تنسجم بسلاسة مع التشيللو والبيانو والأجواء المحيطة وتبرز التباين بين #4 وb7.",
+        "pitfall": "ترك نغمة F# (#4) معلّقة بلا حلّ إلى G أو E مما يضيع الإحساس بقرار C. الحل: شغّل الارتكاز على C وثبّت ختام الجمل على ثالوث C–E–G قبل التحليق نحو F# مع ترك فراغ للآلات المرافقة.",
         "repertoireListenFor": [
-          "Notice the spacious 5ths, major 7ths, and #4 colors letting the Oud sing like a chamber instrument."
+          "تأمّل استخدام الأبعاد المفتوحة للخامسة والسابعة الكبيرة و#4 مما يجعل صندوق العود يتنفس كآلة حجرة."
         ]
       },
       "les_33_power_voicings_box": {
         "tags": [
-          "Power تآلف (1–5)",
-          "Perfect Fourths (A–d–g–c)",
-          "Closed Movable Box",
-          "Risha Palm Mute"
+          "تآلف الخامسة (1–5)",
+          "رابعات تامة (A–d–g–c)",
+          "قالب متحرك مغلق",
+          "كتم خفيف بالريشة"
         ],
-        "structure": "A Power Voicing (1–5, e.g. D–A) omits the 3rd — making it compatible with major, minor, or microtonal melodies alike! Across the four fourth-tuned upper courses (A–d–g–c), the perfect 5th always sits 1 whole tone (4q) forward on the next higher course.",
-        "temperament": "A pure perfect fifth (3:2 ratio) is the most resonant interval after the octave. On a fretless الزند, locking finger 1 and finger 3 on a pure fifth makes beating vanish and doubles الصدر projection. Alongside guitar, bass, or percussion in 12-TET, open fifth (1–5) and sus4 voicings avoid third clashes and lock in direct rhythmic pulse.",
-        "pitfall": "Letting finger 3 slip slightly flat on the adjacent course, turning the fifth dull. Fix: check both notes individually before strumming them together. Avoid harsh or overly loud strums when your role is simply to lock the groove with the ensemble.",
+        "structure": "يستغني تآلف الخامسة (1–5 مثل D–A) عن الثالثة، ولذلك ينسجم بسلاسة مع المقامات الكبيرة والصغيرة والربع تونية معاً. وعلى الأوتار الأربعة الحادة المضبوطة بالرابعة (A–d–g–c) تقع الخامسة التامة دائماً على مسافة تون واحد (4q) للأمام على الوتر الأعلى المجاور.",
+        "temperament": "الخامسة التامة الخالصة (نسبة 3:2) هي أصفى توافق بعد الديوان. وعلى الزند بلا دساتين، حين يضبط الإصبعان 1 و3 الخامسة بدقة يختفي الاهتزاز ويتضاعف إسقاط وجه العود في مرافقة الغيتار أو الباص أو الإيقاع في 12-TET.",
+        "pitfall": "تراخي الإصبع 3 قليلاً على الوتر المجاور فتنتج خامسة خافتة غير مضبوطة. الحل: راجع التآلف نغمةً فنغمة ببطء قبل ضرب الوترين معاً بهدوء ودون قسوة.",
         "repertoireListenFor": [
-          "Hear the razor-sharp right-hand groove alternating low riffs with open fifth and fourth voicings."
+          "انتبه إلى الدقة الإيقاعية لليد اليمنى وهي تناوب بين عبارات القرار وتآلفات الخامسة والرابعة المفتوحة."
         ]
       },
       "les_34_pentatonics_fretless": {
         "tags": [
-          "Minor Pentatonic",
-          "Desert Blues (Sahel)",
-          "3-Note Groupings",
-          "No Semitones"
+          "الخماسية الصغيرة",
+          "بلوز الصحراء (الساحل)",
+          "مجموعات من 3 نغمات",
+          "بلا أنصاف أتون"
         ],
-        "structure": "Minor Pentatonic (1–b3–4–5–b7) removes degrees 2 and 6, eliminating all semitones. On the Oud, it naturally bridges American Blues with Tuareg/Sahelian music (Mali & Niger), historic cousins of West African lutes (ngoni and tidinit).",
-        "temperament": "Because every step is either a whole tone (4q) or minor third (6q), the left hand moves briskly without cramped semitone fingerings. In African grooves and Blues fusion, repeating short minor-pentatonic cells builds hypnotic momentum alongside percussion and bass.",
-        "pitfall": "Running pentatonic notes straight up and down. Fix: break patterns into fourth leaps (D→G, F→A, G→C) and repeat hypnotic 3-note rhythmic cells. Do not treat the pentatonic only as a warm-up pattern: shape offbeat accents and brief rests between motifs.",
+        "structure": "تحذف الخماسية الصغيرة (1–b3–4–5–b7) الدرجتين الثانية والسادسة فتزيل جميع أنصاف الأتون. وعلى العود تبني جسراً طبيعياً بين البلوز الأمريكي وموسيقى الطوارق والساحل الإفريقي (مالي والنيجر) القريبة تاريخياً من آلات العود الإفريقية (النغوني والتيدينيت).",
+        "temperament": "لأن جميع خطواتها تون كامل (4q) أو تون ونصف (6q)، تكتسب اليد اليسرى سلاسة فورية في الجمل الإيقاعية دون تزاحم الأصابع في أنصاف الأتون، مما يصوغ خلايا ساحرة تتحاور مع الإيقاع.",
+        "pitfall": "عزف الخماسية صعوداً وهبوطاً بترتيب خطي جامد كإحماء تقليدي. الحل: اكسر المسار بقفزات رابعة (D→G وF→A وG→C) ونبرات مزاحة وسكتات قصيرة بين موتيفات من 3 نغمات.",
         "repertoireListenFor": [
-          "Feel the hypnotic pulse of short minor-pentatonic phrases anchored over repeating low bass notes."
+          "استشعر النبض الآسر للجمل الخماسية القصيرة المستندة إلى نغمات قرار متكررة."
         ]
       },
       "les_35_microtonal_blue_notes": {
         "tags": [
-          "True Blue Note (3- & 7-)",
-          "Zahfa Instead of Bend",
-          "Delta Blues ↔ Rast Bridge",
-          "Live Pitch 24-TET"
+          "نغمة البلوز الأصيلة (3- و7-)",
+          "الزحفة بدلاً من الشدّ",
+          "جسر دلتا بلوز ↔ راست",
+          "استماع 24-TET"
         ],
-        "structure": "Ethnomusicologists have long documented that the original vocal 'blue note' of the Mississippi Delta and Sahel is neither a strict minor 3rd nor major 3rd, but a NEUTRAL THIRD (~350¢) — the exact same pitch as Sikah (E-) in Maqam Rast!",
-        "temperament": "Instead of pushing strings sideways (bending) like on a steel-string guitar, an Oud player glides smoothly along the الزند (Zahfa), entering E- (3-) from Eb and resting cleanly between dark and bright. When blending neutral blue notes (3- and 7-) into Blues or fusion, a smooth longitudinal glide (Zahfa) adds expressive color without throwing paired Oud strings out of tune.",
-        "pitfall": "Attempting guitar-style string bends on double Oud courses, which throws pairs out of tune. Fix: always use smooth longitudinal slides (Zahfa) along the الزند. Avoid aimless pitch wavering; land on the neutral pitch with clear intent so it reads as stylistic color rather than inaccuracy.",
+        "structure": "أثبتت أبحاث الإثنوموزيكولوجيا أن «نغمة البلوز» الأصلية في غناء دلتا المسيسيبي والساحل ليست ثالثة صغيرة ولا كبيرة ثابتة، بل ثالثة محايدة (~350¢) — أي الطبقة نفسها تماماً لدرجة السيكاه (E-) في مقام الراست.",
+        "temperament": "بدلاً من شدّ الوتر جانبياً (bend) كما في الغيتار المعدني، يُزلق عازف العود إصبعه طولياً على الزند (زحفة)، داخلاً إلى E- (3-) من الأسفل (Eb → E-) دون الإخلال بدوزان زوج الأوتار.",
+        "pitfall": "محاولة شدّ الأوتار المزدوجة جانبياً مما يُفسد تآلف الزوج وقد يزيح الفرس. الحل: التزم دائماً بالزحفة الطولية على امتداد الزند مع استقرار واعٍ على الدرجة المحايدة.",
         "repertoireListenFor": [
-          "Listen for expressive glides across the الثالثة المحايدة and b5 tritone, fusing Blues soul with Oud articulation."
+          "أصغِ إلى الزحفات التعبيرية فوق الثالثة المحايدة والترايتون (b5) وهي تمزج روح البلوز بصياغة العود."
         ]
       },
       "les_36_blues_shuffle_bass": {
         "tags": [
-          "Call & Response",
-          "b5 Tritone (Blue Note)",
-          "Bass Courses (D & A)",
-          "Swing / Shuffle"
+          "السؤال والجواب",
+          "الترايتون b5 (بلو نوت)",
+          "قرارات D وA",
+          "تأرجح الشافل (Shuffle)"
         ],
-        "structure": "Acoustic Blues is built as a conversation: a vocal phrase on treble courses (Call) answered by a percussive low bass phrase (Response) — mirroring the call-and-response logic of a classical Taqsim.",
-        "temperament": "Rather than straight eighth notes, Blues swings in triplet subdivision (long–short). On the Risha, give downstrokes (↓) a slightly longer weight and lay back gently on upstrokes (↑). In lean acoustic settings, using low courses to answer treble phrases supplies rhythmic weight and keeps the shuffle swinging.",
-        "pitfall": "Camping too long on the b5 (Ab in D). Fix: treat b5 as a spicy passing inflection between G and A so the groove stays infectious. Be careful not to stiffen or rush the triplet shuffle feel around the b5.",
+        "structure": "يُبنى البلوز الصوتي كحوار حي: جملة غنائية على الأوتار الحادة (سؤال) تعقبها إجابة جهيرة إيقاعية على أوتار القرار (جواب)، وهو ما يعكس تماماً بنية السؤال والجواب في التقسيم الكلاسيكي.",
+        "temperament": "خلافاً للروك المستقيم يتأرجح البلوز بتقسيم ثلاثي (طويل–قصير). ويقابل ذلك بالريشة ضربة هابطة (↓) أطول قليلاً وضربة صاعدة (↑) أكثر استرخاءً، مع تكفل القرارات بحفظ التأرجح.",
+        "pitfall": "الإفراط في التوقف عند نغمة b5 (Ab على D) أو تقسية النبض وإضاعة التأرجح الثلاثي. الحل: استخدم b5 كبهار عابر وسريع بين G وA لإبقاء الإيقاع متدفقاً.",
         "repertoireListenFor": [
-          "Notice how low bass strokes lock the groove while the left hand plays slurs and glides on the treble courses."
+          "راقب كيف تحفظ النغمات الغليظة النبض بينما تبتكر اليد اليسرى ربطات وزحفات رشيقة على الأوتار الحادة."
         ]
       },
       "les_37_ziryab_andalusian": {
@@ -4346,75 +4346,75 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_25_egyptian_cairo_school": {
         "title": "Kahire Akordu ve Estetiği (D–G–A–d–g–c)",
-        "summary": "Egyptian akort aligns low courses with common Cairo tonics and fifths, supporting warm, singing resonance.",
-        "task": "Explore D–G–A–d–g–c akort, hearing open low resonance alongside Bayati phrases.",
-        "earTip": "Use low açık teller expressively without overpowering the phrase."
+        "summary": "Mısır akordu pes dem tellerini Kahire repertuvarının en sık karar ve güçlü seslerine yaklaştırarak dolgun, şarkılı bir tını sunar.",
+        "task": "D–G–A–d–g–c akordunu Beyati cümleleriyle birlikte pes dem tellerinin tınlamasını dinleyerek keşfedin.",
+        "earTip": "Pes açık telleri gürlüğü abartmadan ifadeli bir vurguyla kullanın."
       },
       "les_26_turkish_istanbul_school": {
         "title": "İstanbul Akordu ve Artikülasyonu",
-        "summary": "Turkish akort brightens string tension and clarity, favoring crisp articulation, ornaments, and agility.",
-        "task": "Play in Turkish akort and notice the crispness of articulation and melodic contour.",
-        "earTip": "Keep Risha motion light and controlled for clean note separation."
+        "summary": "Türk akordu tel gerginliğini ve berraklığı artırarak keskin artikülasyon, ince süslemeler ve ritmik çeviklik kazandırır.",
+        "task": "Makamı Türk akordunda dinleyip çalarken artikülasyon ve cümleleme netliğini gözlemleyin.",
+        "earTip": "Her notanın şeffaflığını korumak için mızrabı (Rişe) hafif ve kontrollü tutun."
       },
       "les_27_iraqi_baghdad_school": {
         "title": "Bağdat Akordu ve Mekânsal Berraklık",
-        "summary": "Iraqi akort extends upper reach and values acoustic clarity, silence, and careful listening on every note.",
-        "task": "Play short phrases with clear rests between them to hear natural sustain.",
-        "earTip": "Silence between phrases shapes expression just as much as the notes played."
+        "summary": "Irak akordu tiz ses alanını genişletir; akustik berraklığı, sessizliği ve her tek notanın dinlenişini öne çıkarır.",
+        "task": "Çalgının doğal tınlama süresini duymak için aralarında belirgin suslar bırakarak kısa cümleler çalın.",
+        "earTip": "Cümleler arasındaki sessizlik, çalınan notalar kadar ifadenin ayrılmaz parçasıdır."
       },
       "les_28_taqsim_architecture": {
         "title": "Bir Taksimin Dramatik Yayı",
-        "summary": "Strong improvisation shapes tension and release over time: clear opening, development, peak, and arrival.",
-        "task": "Follow the Sayr path and shape a phrase that rises in register before settling home.",
-        "earTip": "Plan your arrival before climbing to the highest register."
+        "summary": "İyi bir doğaçlama zaman içinde gerilim ve gevşemeyi örer: berrak açılış, gelişim, doruk ve bilinçli karar.",
+        "task": "Seyir hattını izleyin ve karara inmeden önce ses alanı yükselerek büyüyen bir cümle kurun.",
+        "earTip": "En tiz bölgeye çıkmadan önce cümlenin varış noktasını zihninizde planlayın."
       },
       "les_29_chained_modulation": {
         "title": "Zincirleme Geçkiler ve Karara Dönüş",
-        "summary": "Moving across modal colors and returning cleanly to home brings variety without losing unity.",
-        "task": "Explore the Geçki Radar from the active center and return home with clear intent.",
-        "earTip": "Each geçki lands best with a clear entry, development, and return."
+        "summary": "Farklı modal renkler arasında dolaşıp özgün merkeze berrakça dönmek eserin bütünlüğünü bozmadan zenginlik katar.",
+        "task": "Etkin merkezden Geçki Radarını keşfedin ve başlangıç noktasına bilinçli bir dönüş çalışın.",
+        "earTip": "Her geçki açık bir giriş, gelişim ve kararlı bir dönüşle anlam kazanır."
       },
       "les_30_master_recital": {
         "title": "Klasik Sentez: Taksim ve Bileşik Usul",
-        "summary": "Unite microtonal listening, phrasing, and compound usul in a focused Zen Stage session.",
-        "task": "Apply the preset, start the groove when ready, and improvise with singing tone and clear resolution.",
-        "earTip": "Trust your ear and phrase breath over speed."
+        "summary": "Mikrotonal duyum, cümleleme ve bileşik usulü Daldırma (Zen) Modunda bütüncül bir pratikte birleştirin.",
+        "task": "Ön ayarı uygulayın, dilediğinizde usulü açın ve ezgi, artikülasyon ve net kalışları birleştirerek doğaçlayın.",
+        "earTip": "Hızdan çok kulağınıza ve cümlenin nefesine güvenin."
       },
       "les_31_dorian_aeolian_folk": {
         "title": "Doryen Modu ve Modal Folk",
-        "summary": "Dorian pairs a minor base with a signature natural 6th, fitting open drones and folk-inspired lines.",
-        "task": "Play motifs in Dorian alternating stopped notes and open dem sesi support.",
-        "earTip": "Highlight the natural 6th to bring out Dorian color."
+        "summary": "Doryen modu minör rengi karakteristik büyük 6'lı ile birleştirerek açık dem telleri ve halk ezgileriyle doğal uyum sağlar.",
+        "task": "Basılı seslerle açık destek tellerini nöbetleştirerek Doryen modunda motifler çalın.",
+        "earTip": "Ezginin Doryen rengini pekiştirmek için büyük 6'lıyı belirginleştirin."
       },
       "les_32_lydian_mixolydian_open": {
         "title": "Açık Alanda Lidyen ve Miksolidyen",
-        "summary": "Lydian (#4) and Mixolydian (b7) offer bright, open colors for cues, arrangements, and modal solos.",
-        "task": "Try long, spacious phrases exploring the mode's signature pitch over the root.",
-        "earTip": "Let notes ring unhurriedly to showcase wood resonance."
+        "summary": "Lidyen (#4) ve Miksolidyen (b7), film müzikleri, düzenlemeler ve modal doğaçlamalar için ferah ve aydınlık atmosferler sunar.",
+        "task": "Karar üzerinde modun karakteristik derecesini öne çıkaran uzun ve geniş nefesli cümleler deneyin.",
+        "earTip": "Ahşabın sıcak tınısını parlatmak için seslerin acele etmeden tınlamasına izin verin."
       },
       "les_33_power_voicings_box": {
         "title": "Beşli Dizilimler ve Modal Ritim",
-        "summary": "Open fifth voicings provide direct support in modal grooves and fusion without third clashes.",
-        "task": "Practice the movable box voicing and combine crisp riffs with rhythmic accents.",
-        "earTip": "Keep fifth entonasyon clean so beating disappears."
+        "summary": "Tam beşli açık akorları, modal ritimler ve füzyonlarda armonik çakışma yaratmadan doğrudan destek verir.",
+        "task": "Taşınabilir kalıpta voicing'i çalışın; kısa riffleri net ritmik vurgularla birleştirin.",
+        "earTip": "Dalgalanmayı (vuru) önlemek için beşli aralığında tam entonasyon hedefleyin."
       },
       "les_34_pentatonics_fretless": {
         "title": "Perdesiz Klavyede Minör Pentatonik",
-        "summary": "Minor pentatonic provides direct, expressive motifs for rhythmic phrasing, blues, and fusion.",
-        "task": "Play short minor-pentatonic cells varying usul, articulation, and repetition.",
-        "earTip": "Repeat short motifs with subtle shifts rather than running scales."
+        "summary": "Minör pentatonik, ritmik doğaçlama, blues ve füzyonlar için dolaysız ve ifadeli motifler sunar.",
+        "task": "Minör pentatonikte ritim, artikülasyon ve tekrarları çeşitlendirerek kısa hücreler çalın.",
+        "earTip": "Diziyi baştan sona koşmak yerine küçük çeşitlemelerle kısa motifleri yineleyin."
       },
       "les_35_microtonal_blue_notes": {
         "title": "Nötr Blue Notlar ve Kaydırmalar (Zahfa)",
-        "summary": "Neutral thirds and sevenths link Oud microtonal color with vocal blues inflections.",
-        "task": "Try short glides into the neutral pitch with live pitch feedback to lock placement.",
-        "earTip": "Glides need clear direction and a steady arrival point."
+        "summary": "Nötr üçlü ve yedili, Udun mikrotonal ifade gücünü blues'un vokal bükülmeleriyle buluşturur.",
+        "task": "Tam hedefi oturtmak için canlı dinleme açıkken nötr sese doğru kısa kaydırmalar deneyin.",
+        "earTip": "Kaydırmanın yönü net, varış noktası ise kararlı olmalıdır."
       },
       "les_36_blues_shuffle_bass": {
         "title": "Soru-Cevap ve Shuffle Hissi",
-        "summary": "Pairing singing treble phrases with bass answers builds rhythmic dialogue on the Oud.",
-        "task": "Practice treble call phrases answered by steady bass notes on the beat.",
-        "earTip": "Keep the groove relaxed and steady in the shuffle."
+        "summary": "Tiz tellerdeki şarkılı cümlelerle pes tellerdeki yanıtları nöbetleştirmek Udda canlı bir ritmik diyalog kurar.",
+        "task": "Tiz bölgede soru cümleleri çalıp zamana oturan pes seslerle yanıt verme çalışması yapın.",
+        "earTip": "Üçlemeli salınımda (swing) rahat ve istikrarlı bir nabız koruyun."
       },
       "les_37_ziryab_andalusian": {
         "title": "Endülüs Kadansı ve Tarihsel Köprü",
@@ -4917,170 +4917,170 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_25_egyptian_cairo_school": {
         "tags": [
-          "Egyptian Akort (D–G–A–d–g–c)",
-          "Cairo School",
+          "Mısır Akordu (D–G–A–d–g–c)",
+          "Kahire Ekolü",
           "Tarab & Legato",
-          "D & G Bass Courses"
+          "D ve G Dem Telleri"
         ],
-        "structure": "Egyptian akort (D–G–A–d–g–c) replaces low C with D on the 6th course and F with G on the 5th. Instantly, both bass courses resonate on the exact Qarar (D) and Ghammaz (G) of Egypt's core Maqamat (Bayati, Hijaz, Saba, Kurd).",
-        "temperament": "Egyptian Ouds traditionally feature a slightly larger bowl and warm, deep sustain. The Cairo school (al-Qasabgi, al-Sunbati, Farid al-Atrash) champions vocal phrasing, rich vibrato, and emotional Tarab. The warmer, singing aesthetic tied to Cairo tradition inspires lyrical phrasing and resonant support in expressive settings.",
-        "pitfall": "Forgetting that the 5th course is now G (not F) and playing Syrian bass fingerings out of habit. Fix: use open low D and G deliberately as resonant bass punctuation at phrase endings. Avoid overdoing vibrato or sustain so much that rhythmic clarity with the group blurs.",
+        "structure": "Mısır akordu (D–G–A–d–g–c) 6. teldeki pes C yerine D, 5. teldeki F yerine G koyar. Sonuç anında hissedilir: iki pes dem teli Mısır'da en sık çalınan makamların (Beyati, Hicaz, Saba ve Kürdî) Karar (D) ve Gammaz (G) sesleriyle birebir örtüşür.",
+        "temperament": "Mısır udları geleneksel olarak biraz daha geniş gövdeli, sağlam göğüslü, sıcak ve uzun tınlayan bir sese sahiptir. Kahire ekolü (Kasabci, Sunbati, Ferid el-Atraş) şarkılı cümleleme, geniş vibrato ve yoğun duygusal derinliği (Tarab) öne çıkarır.",
+        "pitfall": "5. telin artık F değil G olduğunu unutup 1. pozisyon alışkanlıklarını kulağı ayarlamadan çalmak. Çözüm: açık D ve G demlerini Seyir duraklarında güçlü noktalama olarak kullanın; vibratoyu ritmik berraklığı bozacak kadar abartmayın.",
         "repertoireListenFor": [
-          "Hear the majestic weight of the low D and G bass courses answering lyrical mid-register phrases."
+          "Orta bölgedeki lirik cümlelere yanıt veren D ve G dem tellerinin görkemli ağırlığını dinleyin."
         ]
       },
       "les_26_turkish_istanbul_school": {
         "tags": [
-          "Turkish Akort (D–E–A–B–e–a)",
-          "Istanbul School",
-          "53-TET Comma System",
-          "Agile Risha"
+          "Türk Akordu (D–E–A–B–e–a)",
+          "İstanbul Ekolü",
+          "53-TET Sistemi (Koma)",
+          "Çevik Mızrap"
         ],
-        "structure": "The Turkish Ud has a shorter dizi (~58.5 cm vs. ~60–62 cm Arabic) tuned a whole step higher (D–E–A–B–e–a). Its brighter tension and compact reach favor swift trills, wide leaps, and crystalline articulation.",
-        "temperament": "Classical Ottoman theory (Arel–Ezgi–Uzdilek) divides the octave into 53 Holderian commas (~22.6¢ each) rather than 24 çeyrek sesler. Consequently, Makam Uşşak's 2nd degree sits subtly different from Arabic Bayati, giving Istanbul its unmistakable accent. The agile articulation and clarity of Istanbul tradition offer strong cues for crisp ornaments, ornate melodies, and rhythmic interplay.",
-        "pitfall": "Using heavy Egyptian Risha pressure on the brighter Turkish akort. Fix: lighten the right wrist and favor nimble, crisp ornaments and clean staccato clarity. Do not sacrifice pitch accuracy or steady pulse when chasing ornament speed.",
+        "structure": "Türk udu daha kısa saplıdır (~58,5 cm tel boyu, Arap udunun ~60–62 cm'sine karşılık) ve bir tam ses daha tiz akortlanır (D–E–A–B–e–a veya C#–F#–B–e–a–d). Daha parlak gerginlik ve kısa tel boyu hızlı triller, geniş sıçramalar ve berrak artikülasyonu kolaylaştırır.",
+        "temperament": "Klasik Osmanlı kuramında (Arel–Ezgi–Uzdilek) oktav 24 çeyrek sese değil 53 Holder komasına (~22,6¢) bölünür. Bu yüzden Uşşak makamının 2. derecesi Arap Beyati'sinin 2-'sinden biraz daha dik (~natürel E'den 1–2 koma pes) duyularak İstanbul şivesini belirler.",
+        "pitfall": "Mısır udunun ağır mızrap baskısını Türk akordunun parlak tınısına aynen uygulamak. Çözüm: sağ bileği hafifletip kısa, temiz mızrap vuruşları ve seri sol el süslemeleriyle entonasyon ve nabzı koruyun.",
         "repertoireListenFor": [
-          "Listen to the effortless speed of trills, bright woody timbre, and sparkling note-to-note separation."
+          "Trillerin zahmetsiz akıcılığına, parlak tınıya ve her artiküle notanın kristal şeffaflığına dikkat edin."
         ]
       },
       "les_27_iraqi_baghdad_school": {
         "tags": [
-          "Iraqi Akort (F–C–d–g–c–f)",
-          "Floating Bridge",
-          "Baghdad School",
-          "Space & Silence"
+          "Irak Akordu (F–C–d–g–c–f)",
+          "Hareketli Köprü",
+          "Bağdat Ekolü",
+          "Boşluk & Sessizlik"
         ],
-        "structure": "Pioneered by Sharif Muhiddin Haydar, Jamil Bashir, and Munir Bashir, the Baghdad school raises the 1st course to high F (F–C–d–g–c–f), extending treble reach effortlessly while pairing open-fifth F–C bass resonance.",
-        "temperament": "Many Iraqi Ouds use a floating bridge with a tailpiece and oval soundholes, producing a focused, crystalline, meditative sustain where every single note decays cleanly into silence. Baghdad tradition's spatial clarity and purposeful silence shine in acoustic ensembles, solos, and fusions where every note matters.",
-        "pitfall": "Filling every beat with nonstop notes. Fix: adopt Baghdad discipline — after every 4-to-6 note phrase, leave 2 beats of total silence to hear the instrument's decay. Avoid filling every gap with notes; let silence and resonance do their work.",
+        "structure": "Şerif Muhiddin Haydar, Cemil Beşir ve Münir Beşir'le özdeşleşen Bağdat ekolü, en tiz 1. teli F'ye çıkarır (F–C–d–g–c–f); böylece göğüste zorlayıcı geçişler gerekmeden tiz alan genişler ve F–C demleri güçlü beşli/oktav projeksiyonu sunar.",
+        "temperament": "Pek çok Irak udu (viyolonseldeki gibi kuyruklu) hareketli köprü ve oval kafeslerle odaklanmış, berrak ve dingin bir atak üretir; her nota sessizliğin içinde oda müziği hassasiyetiyle sönümlenir.",
+        "pitfall": "Akustik boşluk bırakmadan her saniyeyi hızlı notalarla doldurmak. Çözüm: Bağdat disiplinini benimseyin — her 4–6 notalık cümleden sonra 2 vuruş mutlak sessizlik sayıp teknenin tınlayışını dinleyin.",
         "repertoireListenFor": [
-          "Hear the masterful use of silence, open F/C bass resonance, and chamber-like clarity of the Baghdad school."
+          "Sessizliğin ustaca kullanımını, F/C baslarını ve Bağdat ekolünün oda müziğini andıran berraklığını izleyin."
         ]
       },
       "les_28_taqsim_architecture": {
         "tags": [
-          "4-Act Dramatic Arc",
-          "Istihlal (Act 1)",
-          "Ghammaz (Act 2)",
-          "Jawab (Act 3) & Qafla (Act 4)"
+          "4 Perdeli Dramaturji",
+          "İstihlâl (1. Perde)",
+          "Gammaz (2. Perde)",
+          "Cevap (3) & Kafle (4)"
         ],
-        "structure": "A great Taqsim is not random noodling but an architectural story: (1) Istihlal — calmly establishes the lower Jins; (2) Ghammaz — develops the upper Jins and modulations; (3) Jawab — peaks in the high octave; (4) Qafla — descends gracefully home to Qarar.",
-        "temperament": "During the opening Istihlal, your job is to lock the entonasyon of signature pitches (like Rast's E-) so the listener's ear settles into the Maqam before any virtuosity appears. Thinking in opening, development, peak, and closure helps shape solos in any style, avoiding aimless rambling.",
-        "pitfall": "Jumping to your highest, fastest notes in the first 10 seconds, flattening the dramatic arc. Fix: honor register discipline — save the high 1st course and 3. Pozisyon strictly for Act 3. Do not spend full range and intensity right at the start; build the arc gradually.",
+        "structure": "Büyük bir taksim rastgele notalar akışı değil, mimari bir anlatıdır: (1) İstihlâl alt cinsi pes-orta bölgede acele etmeden tanıtır; (2) Gammaz üst cinsi işler ve geçkilere kapı açar; (3) Cevap tiz oktavda duygusal zirveye ulaşır; (4) Kafle kontrollü bir yayla Karar'a iner.",
+        "temperament": "İlk dakikalarda (İstihlâl) öncelik, virtüözlükten önce karakteristik perdeleri (Rast'ta E- gibi) kusursuz basarak dinleyicinin kulağını makama «akortlamaktır». Dört perdeli düşünmek her türde doğaçlamaya net yön verir.",
+        "pitfall": "İlk 10 saniyede en tiz ve hızlı seslere tırmanıp dramatik eğriyi baştan tüketmek. Çözüm: ses alanı haritasına sadık kalın; tiz 1. teli ve 3. Pozisyonu yalnızca 3. Perdeye saklayın.",
         "repertoireListenFor": [
-          "Track all 4 acts in real time: calm lower-Jins opening, dialogue on Ghammaz G, soaring Jawab peak, and final descent through Bb."
+          "Saat tutarak 4 evreyi işaretleyin: alt cinste dingin açılış, Gammaz G'de diyalog, Cevap'ta doruk ve Bb üzerinden karar inişi."
         ]
       },
       "les_29_chained_modulation": {
         "tags": [
-          "Chained Intiqal",
-          "Bayati → Hijaz → Saba → Bayati",
-          "Shared Pivots (D & G)",
-          "Modal Cohesion"
+          "Zincirleme Geçki",
+          "Beyati → Hicaz → Saba → Beyati",
+          "Ortak Pivot (D & G)",
+          "Modal Bütünlük"
         ],
-        "structure": "The chain Bayati (D) → Jins Hijaz on Ghammaz (G) → Maqam Saba (D) → return to Bayati (D) is one of Arabic music's richest emotional arcs: balanced lyricism, upper-register drama (Bayati Shuri), poignant diminished-4th depth (Gb), and the relief of restoring natural G.",
-        "temperament": "In chained modulations, spotlight the exact changing pitch: when entering Saba from Bayati, linger on F before dropping G to Gb; when returning home, highlight the restoration of natural G clearly. Chaining modulations with purpose sustains interest across a piece or solo when each stop is clear and resolves coherently.",
-        "pitfall": "Switching Maqamat every 3 seconds before the listener absorbs each color. Fix: give every visited Jins at least 2 full call-and-response phrases before moving on. Avoid shifting colors without melodic purpose; give each change time to settle.",
+        "structure": "Beyati (D) → Gammaz'da (G) Hicaz → Saba (D) → Beyati'ye (D) dönüş zinciri Arap müziğinin en etkileyici duygusal yolculuklarındandır: dengeli lirizmle başlar, tizde dramı yakar (Beyati Şuri), eksik 4'lünün (Gb) sızısına dalar ve sonunda tam 4'lünün (G) huzurunu geri getirir.",
+        "temperament": "Zincirleme geçkilerde anahtar, değişen dereceyi yumuşakça hazırlamaktır: Beyati'den Saba'ya geçerken G'yi Gb'ye indirmeden önce 3. derece F'yi pekiştirin; Saba'dan dönerken natürel G'nin dönüşünü kararlılıkla vurgulayın.",
+        "pitfall": "Dinleyici rengi sindirmeden her 3 saniyede bir makam değiştirmek. Çözüm: bir sonrakine geçmeden önce uğranan her cinse en az 2 tam cümle (soru ve yanıt) ayırın.",
         "repertoireListenFor": [
-          "Feel the emotional release the instant Saba's Gb yields back to Bayati's natural G on the way home."
+          "Eve dönüşte Saba'nın Gb'si yerini yeniden Beyati'nin natürel G'sine bıraktığı andaki armonik ürpertiyi hissedin."
         ]
       },
       "les_30_master_recital": {
         "tags": [
-          "Complete Synthesis",
-          "Free Taqsim + 10/8 Iqa'",
-          "Zen Stage",
-          "Personal Voice on Oud"
+          "Tam Sentez",
+          "Serbest Taksim + 10/8 Usul",
+          "Zen Sahnesi",
+          "Udda Özgün Ses"
         ],
-        "structure": "In a traditional Wasla or solo recital, an unmetered Taqsim serves as a meditative portal introducing a rhythmic cycle (such as Sama'i Thaqil 10/8). Bridging rubato freedom into compound-meter precision marks true maturity on the Oud.",
-        "temperament": "Inside Zen Stage, rely less on visual labels and trust the triangle you trained across all 10 chapters: inner ear (singing phrases mentally), natural wood resonance, and occasional Live Pitch 24-TET checks. Uniting listening, entonasyon, articulation, and sense of form keeps the Oud's identity alive across any repertoire, from classical to fusion.",
-        "pitfall": "Trying to cram every technique into a single solo. Fix: mastery on the Oud is measured by pure entonasyon, resonant tone, and the musical truth of every pause. Avoid playing on autopilot; listen to your tone and the surrounding music in every phrase.",
+        "structure": "Geleneksel Vusla veya solo resitalde ölçüsüz serbest taksim, kulağı ritmik döngünün (Semaî Sakil 10/8 gibi) girişine hazırlayan meditatif bir eşiktir. Rubato özgürlüğünü aksak usul kesinliğiyle birleştirmek çalgıda olgunluğun göstergesidir.",
+        "temperament": "Daldırma (Zen) Modunun sade sahnesinde görsel yardımı en aza indirin ve 10 bölümde kurduğunuz üçgene güvenin: iç kulak, ahşabın akustik rezonansı ve 24-TET dinleyicisinin noktasal geri bildirimi.",
+        "pitfall": "Ustalığın tüm teknikleri aynı anda sergilemek olduğunu sanmak. Çözüm: Udda ustalık entonasyon berraklığı, tını güzelliği ve her susun samimiyetiyle ölçülür.",
         "repertoireListenFor": [
-          "Enjoy the seamless bridge from free rubato improvisation into the pulsed Sama'i, inspiring your own Zen Stage recital."
+          "Başlangıçtaki serbest doğaçlamadan Semaî'nin nabızlı girişine organik geçişi dinleyerek Zen Modu icranıza ilham alın."
         ]
       },
       "les_31_dorian_aeolian_folk": {
         "tags": [
-          "Dorian Mode (1–2–b3–4–5–6–b7)",
-          "Signature Major 6th",
-          "Celtic & Modal Folk",
-          "Open D Dem sesi"
+          "Doryen Modu (1–2–b3–4–5–6–b7)",
+          "Karakteristik Büyük 6'lı",
+          "Kelt & Modal Folk",
+          "D Dem Sesi"
         ],
-        "structure": "Dorian shares 6 of 7 pitches with Natural Minor (Aeolian), raising only b6 to a natural 6th. On a D-rooted Oud, that pitch is B natural on the 2nd course (4q) — creating an instant bright lift against minor 3rd F.",
-        "temperament": "In European Folk, modal Rock, and film scoring, pitches follow clean 12-TET. Yet the Oud's double-course wood resonance and fretless glides on the 6th and b7 evoke Celtic bouzouki and uilleann pipes naturally. In Folk and modal Rock settings, açık teller (especially D and A) serve as a steady pedal while melodies weave across the 3rd and 2nd courses with light alternating Risha.",
-        "pitfall": "Slipping back into Bb out of Nahawand/Kurd muscle memory. Fix: deliberately emphasize F → B → A in your opening phrases to lock Dorian's brightness into your ear. Avoid overly tonal cadential clichés that flatten the open modal feel of the accompaniment.",
+        "structure": "Doryen modu doğal minörün (Eolyen) 7 sesinden 6'sını paylaşır; yalnızca küçük 6'lı (b6) yerine büyük 6'lı (6) getirir. D kararlı Udda bu ses 2. teldeki natürel B'dir (4q) ve küçük 3'lü (F) karşısında anında aydınlık bir kontrast kurar.",
+        "temperament": "Avrupa halk müziği, modal rock ve film müziklerinde 12-TET temizliği geçerlidir; yine de perdesiz çift telli Ud, gayda ve buzukiyi andıran ince kaydırmalarla D ve A demleri üzerinde zengin bir ses dünyası açar.",
+        "pitfall": "Nihavend/Kürdî refleksiyle natürel B yerine Bb'ye düşmek. Çözüm: ilk cümlelerde F → B → A dönüşünü özellikle vurgulayarak Doryen parıltısını kulağa kazıyın ve kapalı tonal kadanslardan kaçının.",
         "repertoireListenFor": [
-          "Hear how the natural 6th (B in D Dorian) brightens the melody while keeping its ancient minor gravity."
+          "Büyük 6'lının (D'de natürel B) minörün kadim atmosferini bozmadan ana cümleyi nasıl aydınlattığını izleyin."
         ]
       },
       "les_32_lydian_mixolydian_open": {
         "tags": [
-          "Lydian Mode (#4)",
-          "Cinematic Atmosphere",
-          "Mixolydian (b7)",
-          "Rosette Sustain"
+          "Lidyen Modu (#4)",
+          "Sinematik Atmosfer",
+          "Miksolidyen (b7)",
+          "Kafes Yanında Tınlama"
         ],
-        "structure": "Lydian (C–D–E–F#–G–A–B) replaces the downward pull of the perfect 4th (F → E) with an upward-floating #4 (F# → G). Mixolydian (C–D–E–F–G–A–Bb) lowers the 7th to b7, mirroring the inici path of Maqam Ajam.",
-        "temperament": "In film scoring and acoustic fusion, playing Lydian on the Oud with the warm Egyptian profile near the rosette yields velvety overtones that blend seamlessly with cello, piano, and ambient pads. In cinematic and ambient settings, plucking near the rosette with the Egyptian profile highlights open sustain and contrasts Lydian's #4 against Mixolydian's b7.",
-        "pitfall": "Letting #4 (F#) wander without anchoring C, making the ear drift into G Major. Fix: keep the C Dem sesi on and ground phrase endings on C–E–G before floating over F#. When chording instruments are present, avoid over-repeating the root and favor sustained tones with generous space.",
+        "structure": "Lidyen modu (C–D–E–F#–G–A–B), tam 4'lünün aşağı çekimini (F → E) kaldırıp yerine yukarı çekilen artık 4'lüyü (F# → G) koyar. Miksolidyen (C–D–E–F–G–A–Bb) ise 7'liyi b7'ye indirerek Acem makamının klasik inişini yansıtır.",
+        "temperament": "Film müziği ve akustik füzyonda Mısır profiliyle kafese yakın çalınan Lidyen, çello, piyano ve ambiyans dokularıyla kusursuz kaynaşan kadifemsi doğuşkanlar üretir.",
+        "pitfall": "F# (#4) sesini G veya E'ye çözmeden havada bırakıp C kararını kaybettirmek. Çözüm: C dem sesini açın ve F#'de süzülmeden önce cümle sonlarını C–E–G üçlüsüne sabitleyin.",
         "repertoireListenFor": [
-          "Notice the spacious 5ths, major 7ths, and #4 colors letting the Oud sing like a chamber instrument."
+          "Açık 5'li, büyük 7'li ve #4 aralıklarının Ud teknesine oda müziği soluğu kazandırdığı anları dinleyin."
         ]
       },
       "les_33_power_voicings_box": {
         "tags": [
-          "Power Akor (1–5)",
-          "Perfect Fourths (A–d–g–c)",
-          "Closed Movable Box",
-          "Risha Palm Mute"
+          "Beşli Akor (1–5)",
+          "Tam Dörtlüler (A–d–g–c)",
+          "Kapalı Taşınabilir Kalıp",
+          "Mızrap Susturma"
         ],
-        "structure": "A Power Voicing (1–5, e.g. D–A) omits the 3rd — making it compatible with major, minor, or microtonal melodies alike! Across the four fourth-tuned upper courses (A–d–g–c), the perfect 5th always sits 1 whole tone (4q) forward on the next higher course.",
-        "temperament": "A pure perfect fifth (3:2 ratio) is the most resonant interval after the octave. On a fretless sap/klavye, locking finger 1 and finger 3 on a pure fifth makes beating vanish and doubles göğüs projection. Alongside guitar, bass, or percussion in 12-TET, open fifth (1–5) and sus4 voicings avoid third clashes and lock in direct rhythmic pulse.",
-        "pitfall": "Letting finger 3 slip slightly flat on the adjacent course, turning the fifth dull. Fix: check both notes individually before strumming them together. Avoid harsh or overly loud strums when your role is simply to lock the groove with the ensemble.",
+        "structure": "Bir Power Voicing (1–5, ör. D–A) üçlüyü dışarıda bıraktığı için majör, minör veya mikrotonal modların tümünde sürtünmesiz çalışır. Dörtlü akortlu 4 tiz telde (A–d–g–c) tam beşli her zaman üst komşu telde 1 tam ses (4q) ileridedir.",
+        "temperament": "Saf tam beşli (3:2 oranı) oktavdan sonraki en uyumlu aralıktır. Perdesiz sapta 1. ve 3. parmak tam beşliyi kusursuz bastığında vuru kaybolur ve göğüs, 12-TET bas, gitar veya vurmalılarla birlikte iki kat projeksiyon kazanır.",
+        "pitfall": "3. parmağın komşu telde biraz pes kalıp mat ve detone bir beşli üretmesi. Çözüm: iki teli birlikte taramadan önce akoru nota nota yavaşça kontrol edin ve aşırı sert vurmayın.",
         "repertoireListenFor": [
-          "Hear the razor-sharp right-hand groove alternating low riffs with open fifth and fourth voicings."
+          "Sağ elin pes rifflerle açık beşli ve dörtlü akorları nöbetleştirirken koruduğu ritmik kesinliğe dikkat edin."
         ]
       },
       "les_34_pentatonics_fretless": {
         "tags": [
-          "Minor Pentatonic",
-          "Desert Blues (Sahel)",
-          "3-Note Groupings",
-          "No Semitones"
+          "Minör Pentatonik",
+          "Çöl Blues'u (Sahel)",
+          "3 Notalık Gruplar",
+          "Yarım Sessiz Yapı"
         ],
-        "structure": "Minor Pentatonic (1–b3–4–5–b7) removes degrees 2 and 6, eliminating all semitones. On the Oud, it naturally bridges American Blues with Tuareg/Sahelian music (Mali & Niger), historic cousins of West African lutes (ngoni and tidinit).",
-        "temperament": "Because every step is either a whole tone (4q) or minor third (6q), the left hand moves briskly without cramped semitone fingerings. In African grooves and Blues fusion, repeating short minor-pentatonic cells builds hypnotic momentum alongside percussion and bass.",
-        "pitfall": "Running pentatonic notes straight up and down. Fix: break patterns into fourth leaps (D→G, F→A, G→C) and repeat hypnotic 3-note rhythmic cells. Do not treat the pentatonic only as a warm-up pattern: shape offbeat accents and brief rests between motifs.",
+        "structure": "Minör Pentatonik (1–b3–4–5–b7), minör diziden 2. ve 6. dereceleri çıkararak tüm yarım sesleri kaldırır. Udda Amerikan blues'u ile Afrika lavtalarına (ngoni, tidinit) akraba Tuareg/Sahel (Mali ve Nijer) müziği arasında doğal bir köprü kurar.",
+        "temperament": "Tüm adımlar 1 tam ses (4q) veya 1,5 ses (6q) olduğundan sol el dar yarım seslere takılmadan hızlı cümlelerde akıcılık kazanır; vurmalı ve baslarla hipnotik bir diyalog kurar.",
+        "pitfall": "Pentatoniği yalnızca ısınma egzersizi gibi düz çıkıp inmek. Çözüm: çizgiyi dörtlü sıçramalarla (D→G, F→A, G→C), kaydırılmış vurgularla ve 3 notalık kısa motifler arasındaki suslarla kırın.",
         "repertoireListenFor": [
-          "Feel the hypnotic pulse of short minor-pentatonic phrases anchored over repeating low bass notes."
+          "Tekrarlı pes sesler üzerine kurulan kısa minör pentatonik cümlelerin hipnotik nabzını hissedin."
         ]
       },
       "les_35_microtonal_blue_notes": {
         "tags": [
-          "True Blue Note (3- & 7-)",
-          "Zahfa Instead of Bend",
-          "Delta Blues ↔ Rast Bridge",
-          "Live Pitch 24-TET"
+          "Gerçek Blue Note (3- & 7-)",
+          "Bend Yerine Zahfa",
+          "Delta Blues ↔ Rast Köprüsü",
+          "24-TET Dinleme"
         ],
-        "structure": "Ethnomusicologists have long documented that the original vocal 'blue note' of the Mississippi Delta and Sahel is neither a strict minor 3rd nor major 3rd, but a NEUTRAL THIRD (~350¢) — the exact same pitch as Sikah (E-) in Maqam Rast!",
-        "temperament": "Instead of pushing strings sideways (bending) like on a steel-string guitar, an Oud player glides smoothly along the klavye (Zahfa), entering E- (3-) from Eb and resting cleanly between dark and bright. When blending neutral blue notes (3- and 7-) into Blues or fusion, a smooth longitudinal glide (Zahfa) adds expressive color without throwing paired Oud strings out of tune.",
-        "pitfall": "Attempting guitar-style string bends on double Oud courses, which throws pairs out of tune. Fix: always use smooth longitudinal slides (Zahfa) along the sap/klavye. Avoid aimless pitch wavering; land on the neutral pitch with clear intent so it reads as stylistic color rather than inaccuracy.",
+        "structure": "Etnomüzikoloji, Mississippi Deltası ve Sahel vokal geleneğindeki özgün «blue note»un sabit bir küçük ya da büyük üçlü değil, NÖTR ÜÇLÜ (~350¢) olduğunu gösterir — yani Rast makamındaki Segâh (E-) perdesiyle birebir aynı yüksekliktedir.",
+        "temperament": "Çelik telli gitardaki gibi teli yana çekmek (bend) yerine udi parmağını klavye boyunca uzunlamasına kaydırır (Zahfa); E- (3-) sesine alttan (Eb → E-) girerek tel çiftinin akordunu bozmadan ifade yakalar.",
+        "pitfall": "Udun çift tellerini yukarı-aşağı çekerek bend yapmaya çalışmak — bu hem çift teli akorttan düşürür hem köprüyü oynatabilir. Çözüm: her zaman sap boyunca Zahfa kullanıp nötr sese net niyetle varın.",
         "repertoireListenFor": [
-          "Listen for expressive glides across the nötr üçlü and b5 tritone, fusing Blues soul with Oud articulation."
+          "Nötr üçlü ve artmış dörtlü (b5) üzerindeki ifadeli kaydırmaların blues ruhunu Ud cümleleriyle nasıl buluşturduğunu dinleyin."
         ]
       },
       "les_36_blues_shuffle_bass": {
         "tags": [
-          "Call & Response",
-          "b5 Tritone (Blue Note)",
-          "Bass Courses (D & A)",
+          "Soru & Yanıt",
+          "Triton b5 (Blue Note)",
+          "Pes Demler (D & A)",
           "Swing / Shuffle"
         ],
-        "structure": "Acoustic Blues is built as a conversation: a vocal phrase on treble courses (Call) answered by a percussive low bass phrase (Response) — mirroring the call-and-response logic of a classical Taqsim.",
-        "temperament": "Rather than straight eighth notes, Blues swings in triplet subdivision (long–short). On the Risha, give downstrokes (↓) a slightly longer weight and lay back gently on upstrokes (↑). In lean acoustic settings, using low courses to answer treble phrases supplies rhythmic weight and keeps the shuffle swinging.",
-        "pitfall": "Camping too long on the b5 (Ab in D). Fix: treat b5 as a spicy passing inflection between G and A so the groove stays infectious. Be careful not to stiffen or rush the triplet shuffle feel around the b5.",
+        "structure": "Akustik blues bir söyleşi gibi kurulur: tiz tellerde söylenen şarkılı cümleyi (Call), pes dem tellerindeki vurmalı yanıt (Response) izler; bu yapı klasik taksimin soru-cevap mantığını doğrudan yansıtır.",
+        "temperament": "Düz rock'ın aksine blues üçlemeli bölünmeyle salınır (shuffle: uzun–kısa). Mızrapta bu biraz daha uzun aşağı vuruş (↓) ve hafifçe gecikmiş rahat yukarı vuruş (↑) anlamına gelir; dem telleri salınımı taşır.",
+        "pitfall": "b5 (D üzerinde Ab) notasında fazla oyalanmak veya üçlemeli salınımı sertleştirip kaybetmek. Çözüm: b5'i G ile A arasında kısa bir geçit baharatı olarak kullanarak ritmik akışı canlı tutun.",
         "repertoireListenFor": [
-          "Notice how low bass strokes lock the groove while the left hand plays slurs and glides on the treble courses."
+          "Sol el tiz tellerde bağlı geçişler ve kaydırmalarla oynarken pes seslerin nabzı nasıl taşıdığını izleyin."
         ]
       },
       "les_37_ziryab_andalusian": {
