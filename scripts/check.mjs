@@ -1459,6 +1459,202 @@ async function runAudioExpressivityV560Tests() {
 
 await runAudioExpressivityV560Tests();
 
+// =========================================================================
+// 16. Ciclo de Vida Áudio/Captura, Estabilidade & Anti-Redundância (v5.9.0)
+// =========================================================================
+async function runAudioLifecycleAndRedundancyV590Tests() {
+  console.log("\n=== 16. Ciclo de Vida Áudio/Captura, Estabilidade & Anti-Redundância (v5.9.0) ===");
+
+  const synth = await import(pathToFileURL(path.join(ROOT, "js/audio/synthEngine.js")).href);
+  const pitch = await import(pathToFileURL(path.join(ROOT, "js/audio/pitchEngine.js")).href);
+  const uiRt = await import(pathToFileURL(path.join(ROOT, "js/core/uiRuntime.js")).href);
+
+  const walkJsLocal = (dir) => {
+    const out = [];
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) out.push(...walkJsLocal(full));
+      else if (entry.name.endsWith(".js")) out.push(full);
+    }
+    return out.sort();
+  };
+
+  // 16.1 Utilitários canônicos consolidados em uiRuntime.js
+  const rtOk =
+    uiRt.clampFinite(Number.NaN, 0, 10, 5) === 5 &&
+    uiRt.clampFinite(Number.POSITIVE_INFINITY, 0, 10, 5) === 5 &&
+    uiRt.clampFinite(25, 0, 10, 5) === 10 &&
+    uiRt.clampFinite(-4, 0, 10, 5) === 0 &&
+    uiRt.escapeXml('<a title="x&y">') === "&lt;a title=&quot;x&amp;y&quot;&gt;" &&
+    uiRt.formatMmSs(65) === "1:05" &&
+    uiRt.formatMmSs(65, { padMinutes: true }) === "01:05" &&
+    uiRt.formatMmSs(-10) === "0:00" &&
+    Math.abs(uiRt.computeRootFreqHz(0, 440) - 130.81278265) < 1e-4 &&
+    Math.abs(uiRt.computeRootFreqHz(24, 440) - 130.81278265) < 1e-4 &&
+    uiRt.computeRootFreqHz(0, 432) < uiRt.computeRootFreqHz(0, 440) &&
+    uiRt.parseCourseLabel("6ª C").ord === "6ª" &&
+    uiRt.parseCourseLabel("6ª C").note === "C";
+
+  if (!rtOk) {
+    fail("Utilitários canônicos consolidados em uiRuntime.js falharam");
+  } else {
+    ok("uiRuntime.js (clampFinite, escapeXml, formatMmSs, computeRootFreqHz, parseCourseLabel) OK");
+  }
+
+  // 16.2 synthEngine.js: tokens de geração, idempotência, anti-NaN e telemetria expandida
+  const d0 = synth.getAudioEngineDiagnostics();
+  const hasTelemetryFields =
+    typeof d0.rebuildCount === "number" &&
+    typeof d0.activeSequenceTimers === "number" &&
+    typeof d0.activeIqaBeatTimers === "number" &&
+    typeof d0.activeRashCount === "number" &&
+    typeof d0.activeSlideCount === "number" &&
+    typeof d0.clockCheckPending === "boolean" &&
+    typeof d0.idleSuspendArmed === "boolean" &&
+    typeof d0.sequenceGeneration === "number" &&
+    typeof d0.droneGeneration === "number" &&
+    typeof d0.iqaSessionToken === "number";
+
+  synth.clearSequenceTimers();
+  synth.clearSequenceTimers();
+  const d1 = synth.getAudioEngineDiagnostics();
+
+  synth.stopDroneAudio();
+  synth.stopDroneAudio();
+  const d2 = synth.getAudioEngineDiagnostics();
+
+  synth.stopIqaEngine();
+  synth.stopIqaEngine();
+  const d3 = synth.getAudioEngineDiagnostics();
+
+  let noThrowOnBadInputs = true;
+  try {
+    synth.playPluckedNote(Number.NaN, Number.POSITIVE_INFINITY, Number.NaN);
+    synth.playPluckedNote(-50, 1, 0.5);
+    const badSlide = synth.startStringSlide(Number.NaN, Number.POSITIVE_INFINITY);
+    badSlide.updateFreq(Number.NaN);
+    badSlide.stop();
+    synth.playScaleSequence(0, []);
+    synth.playTaqsimPhrase(0, []);
+    synth.scheduleCadenceSequence(-3, () => {});
+  } catch {
+    noThrowOnBadInputs = false;
+  }
+
+  const prevMix = synth.getStudioMixerLevels();
+  const afterBadMix = synth.setStudioMixerLevels({ oud: Number.NaN, drone: Number.POSITIVE_INFINITY, iqa: -5, room: 99 });
+  const mixClampedOk =
+    afterBadMix.oud === prevMix.oud &&
+    afterBadMix.drone === prevMix.drone &&
+    afterBadMix.iqa === 0 &&
+    afterBadMix.room === 1.5;
+  synth.setStudioMixerLevels(prevMix);
+
+  const prevA4 = synth.getReferenceA4Hz();
+  const a4NaN = synth.setReferenceA4Hz(Number.NaN);
+  const a4ClampedHigh = synth.setReferenceA4Hz(999);
+  const a4ClampedLow = synth.setReferenceA4Hz(100);
+  synth.setReferenceA4Hz(prevA4);
+
+  const synthHardenedOk =
+    hasTelemetryFields &&
+    d1.sequenceGeneration === d0.sequenceGeneration + 2 &&
+    d2.droneGeneration === d1.droneGeneration + 2 &&
+    d3.iqaSessionToken === d2.iqaSessionToken + 2 &&
+    d3.activeSequenceTimers === 0 &&
+    d3.activeIqaBeatTimers === 0 &&
+    noThrowOnBadInputs &&
+    mixClampedOk &&
+    a4NaN === 440 &&
+    a4ClampedHigh === 446 &&
+    a4ClampedLow === 415;
+
+  if (!synthHardenedOk) {
+    fail("synthEngine.js ciclo de vida / tokens / anti-NaN falhou: " + JSON.stringify({ d0, d3 }));
+  } else {
+    ok("synthEngine.js (tokens de sessão, idempotência stop*, guards anti-NaN e telemetria expandida) OK");
+  }
+
+  // 16.3 pitchEngine.js: diagnóstico, idempotência, anti-NaN e boot seguro sem browser
+  const p0 = pitch.getPitchEngineDiagnostics();
+  pitch.stopPitchListening();
+  pitch.stopPitchListening();
+  const p1 = pitch.getPitchEngineDiagnostics();
+
+  const prevGate = pitch.getPitchNoiseGate();
+  pitch.setPitchNoiseGate(Number.NaN);
+  const gateAfterNaN = pitch.getPitchNoiseGate();
+  pitch.setPitchNoiseGate(0.99);
+  const gateClamped = pitch.getPitchNoiseGate();
+  pitch.setPitchNoiseGate(prevGate);
+
+  const prevPitchA4 = pitch.getPitchReferenceA4Hz();
+  const nextPitchA4 = pitch.setPitchReferenceA4Hz(432);
+  pitch.setPitchReferenceA4Hz(prevPitchA4);
+
+  let errCode = null;
+  const startRes = await pitch.startPitchListening({
+    getState: () => ({}),
+    onDetection: () => {},
+    onError: (c) => { errCode = c; }
+  });
+  const p2 = pitch.getPitchEngineDiagnostics();
+
+  const pitchHardenedOk =
+    typeof p0.captureSessionToken === "number" &&
+    p1.captureSessionToken === p0.captureSessionToken + 2 &&
+    gateAfterNaN === prevGate &&
+    gateClamped === 0.08 &&
+    nextPitchA4 === 432 &&
+    startRes === false &&
+    errCode === "UNSUPPORTED" &&
+    p2.listening === false &&
+    p2.starting === false &&
+    p2.hasActiveStream === false;
+
+  if (!pitchHardenedOk) {
+    fail("pitchEngine.js ciclo de vida / anti-NaN falhou: " + JSON.stringify({ p0, p2, errCode }));
+  } else {
+    ok("pitchEngine.js (captureSessionToken, stop idempotente, guards anti-NaN e diagnóstico) OK");
+  }
+
+  // 16.4 Auditoria estática anti-redundância e invariantes de ciclo de vida
+  const jsFiles = walkJsLocal(path.join(ROOT, "js"));
+  const canonicalNames = ["escapeXml", "formatMmSs", "gateRmsToVuPct", "parseCourseLabel", "getRootFreqHz"];
+  const redeclared = [];
+  for (const full of jsFiles) {
+    const rel = path.relative(ROOT, full);
+    if (rel === "js/core/uiRuntime.js" || rel === "js/ui/tunerController.js") continue;
+    const src = fs.readFileSync(full, "utf8");
+    for (const fnName of canonicalNames) {
+      if (new RegExp("^\\s*(?:export\\s+)?(?:async\\s+)?function\\s+" + fnName + "\\s*\\(", "m").test(src)) {
+        redeclared.push(fnName + " em " + rel);
+      }
+    }
+  }
+
+  const mainSrcCheck = fs.readFileSync(path.join(ROOT, "js/main.js"), "utf8");
+  const mainVisCount = (mainSrcCheck.match(/addEventListener\s*\(\s*["']visibilitychange["']/g) || []).length;
+  const mainWrapperCount = (mainSrcCheck.match(/\(\s*\.\.\.args\s*\)\s*=>\s*[A-Za-z_$][\w$]*\s*\(\s*\.\.\.args\s*\)/g) || []).length;
+  const mainHasSafePanic = mainSrcCheck.includes("stopDroneAudio(") && mainSrcCheck.includes("cancelPendingLivePitchFrame()");
+  const mainHasAtomicBpm = !mainSrcCheck.includes("state.iqaPlaying");
+
+  const redundancyOk =
+    redeclared.length === 0 &&
+    mainVisCount === 1 &&
+    mainWrapperCount <= 8 &&
+    mainHasSafePanic &&
+    mainHasAtomicBpm;
+
+  if (!redundancyOk) {
+    fail("Auditoria anti-redundância falhou: " + JSON.stringify({ redeclared, mainVisCount, mainWrapperCount, mainHasSafePanic, mainHasAtomicBpm }));
+  } else {
+    ok("Auditoria anti-redundância & ciclo de vida OK (0 funções canônicas duplicadas, 1 visibilitychange em main.js, " + mainWrapperCount + " wrappers residuais, Panic & BPM atômicos)");
+  }
+}
+
+await runAudioLifecycleAndRedundancyV590Tests();
+
 
 console.log("");
 if (failures > 0) {

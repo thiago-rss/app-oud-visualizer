@@ -121,6 +121,11 @@ let yinCmndfBuf = null;
 
 let listening = false;
 let starting = false;
+let captureSessionToken = 0;
+/** @type {number | undefined} */
+let pitchDeviceChangeDebounceTimer;
+/** @type {((code: string, rawErr?: unknown) => void) | null} */
+let errorCallback = null;
 /** @type {number | null} */
 let rafId = null;
 let lastFrameTs = 0;
@@ -594,7 +599,7 @@ function tickAnalysisLoop(nowTs) {
   // Atualiza medidor VU/Clip pré-filtro mesmo abaixo do gate
   if (meterAnalyser && meterDomainBuf && levelCallback) {
     meterAnalyser.getFloatTimeDomainData(meterDomainBuf);
-    levelCallback(computeInputLevel(meterDomainBuf));
+    try { levelCallback(computeInputLevel(meterDomainBuf)); } catch { /* isolado */ }
   }
 
   // Pausa temporária apenas no modo MIC (no modo LINE com interface não há eco acústico)
@@ -608,12 +613,12 @@ function tickAnalysisLoop(nowTs) {
     if (lastValidResult && nowTs - lastValidTs <= HOLD_MS) {
       if (!lastValidResult.isHolding) {
         lastValidResult = { ...lastValidResult, isHolding: true };
-        detectionCallback?.(lastValidResult);
+        try { detectionCallback?.(lastValidResult); } catch { /* isolado */ }
       }
     } else if (lastValidResult !== null) {
       lastValidResult = null;
       smoothedFreqHz = 0;
-      detectionCallback?.(null);
+      try { detectionCallback?.(null); } catch { /* isolado */ }
     }
     return;
   }
@@ -657,7 +662,7 @@ function tickAnalysisLoop(nowTs) {
   lastValidTs = nowTs;
   const enriched = applyStabilizerToDetection(resolved, stabilizedHz);
   lastValidResult = enriched;
-  detectionCallback?.(enriched);
+  try { detectionCallback?.(enriched); } catch { /* isolado */ }
 }
 
 /**
@@ -780,49 +785,64 @@ function classifyMicError(err) {
  * @returns {Promise<boolean>}
  */
 export async function startPitchListening(config) {
-  stateGetter = config.getState;
-  detectionCallback = config.onDetection;
-  levelCallback = config.onLevel || null;
-  devicesChangeCallback = config.onDevicesChange || null;
-  stateChangeCallback = config.onStateChange || null;
+  stateGetter = config?.getState || null;
+  detectionCallback = config?.onDetection || null;
+  levelCallback = config?.onLevel || null;
+  devicesChangeCallback = config?.onDevicesChange || null;
+  stateChangeCallback = config?.onStateChange || null;
+  errorCallback = config?.onError || null;
 
   if (listening || starting) return true;
 
   if (typeof window !== "undefined" && !window.isSecureContext) {
-    config.onError?.("INSECURE_CONTEXT");
+    errorCallback?.("INSECURE_CONTEXT");
     return false;
   }
 
-  if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
-    config.onError?.("UNSUPPORTED");
+  if (typeof navigator === "undefined" || !navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== "function") {
+    errorCallback?.("UNSUPPORTED");
     return false;
   }
 
   const AudioCtxCtor = window.AudioContext || /** @type {any} */ (window).webkitAudioContext;
   if (!AudioCtxCtor) {
-    config.onError?.("UNSUPPORTED");
+    errorCallback?.("UNSUPPORTED");
     return false;
   }
 
+  const mySessionToken = ++captureSessionToken;
   starting = true;
+
+  /** @type {MediaStream | null} */
+  let localStream = null;
+  /** @type {AudioContext | null} */
+  let localCtx = null;
 
   try {
     // 1. Prepara a sessão do iOS para "play-and-record" ANTES do getUserMedia()
     setMicSessionActive(true);
 
     // 2. Cria e acorda o AudioContext SINCRONAMENTE dentro do gesto do usuário
-    micAudioCtx = new AudioCtxCtor();
-    if (micAudioCtx.state !== "running") {
-      micAudioCtx.resume().catch(() => {});
+    localCtx = new AudioCtxCtor();
+    micAudioCtx = localCtx;
+    if (localCtx.state !== "running") {
+      localCtx.resume().catch(() => {});
     }
 
     // 3. Solicita o stream da interface/microfone (com suporte a deviceId e 2 canais)
-    micStream = await requestAudioInputStream();
+    localStream = await requestAudioInputStream();
 
-    if (!starting || !micAudioCtx) {
-      stopPitchListening();
+    // Verifica se a sessão foi cancelada/reiniciada durante o await do getUserMedia()
+    if (mySessionToken !== captureSessionToken || !starting || micAudioCtx !== localCtx) {
+      localStream.getTracks().forEach((tr) => { try { tr.stop(); } catch {} });
+      if (localCtx && localCtx !== micAudioCtx) {
+        try { localCtx.close(); } catch {}
+      }
+      if (mySessionToken === captureSessionToken) stopPitchListening();
       return false;
     }
+
+    micStream = localStream;
 
     // Sincroniza o deviceId realmente entregue pelo navegador (caso tenha havido fallback)
     const activeTrack = micStream.getAudioTracks()[0];
@@ -833,9 +853,24 @@ export async function startPitchListening(config) {
       selectedInputDeviceId = trackSettings.deviceId;
     }
 
+    // Trata desconexão abrupta de hardware (ex.: interface USB removida durante a prática)
+    if (activeTrack && typeof activeTrack.addEventListener === "function") {
+      activeTrack.addEventListener("ended", () => {
+        if (mySessionToken !== captureSessionToken || !listening) return;
+        stopPitchListening();
+        try { errorCallback?.("DEVICE_DISCONNECTED"); } catch { /* isolado */ }
+      }, { once: true });
+    }
+
     // 4. Retoma o AudioContext novamente após abrir o stream (o iOS pode marcar "interrupted")
     if (micAudioCtx.state !== "running") {
       await micAudioCtx.resume();
+    }
+
+    if (mySessionToken !== captureSessionToken || !starting || micAudioCtx !== localCtx) {
+      localStream.getTracks().forEach((tr) => { try { tr.stop(); } catch {} });
+      if (mySessionToken === captureSessionToken) stopPitchListening();
+      return false;
     }
 
     // 5. Grafo profissional de entrada:
@@ -899,13 +934,18 @@ export async function startPitchListening(config) {
       }).catch(() => {});
     }
 
-    stateChangeCallback?.(true);
+    try { stateChangeCallback?.(true); } catch { /* isolado */ }
     rafId = window.requestAnimationFrame(tickAnalysisLoop);
     return true;
   } catch (err) {
-    starting = false;
-    stopPitchListening();
-    config.onError?.(classifyMicError(err), err);
+    if (localStream && localStream !== micStream) {
+      localStream.getTracks().forEach((tr) => { try { tr.stop(); } catch {} });
+    }
+    if (mySessionToken === captureSessionToken) {
+      starting = false;
+      stopPitchListening();
+      try { errorCallback?.(classifyMicError(err), err); } catch { /* isolado */ }
+    }
     return false;
   }
 }
@@ -914,7 +954,9 @@ export async function startPitchListening(config) {
  * Encerra imediatamente a captura de áudio e libera hardware/bateria do sistema operacional.
  */
 export function stopPitchListening() {
+  captureSessionToken += 1;
   lowEndStabilizer.reset();
+  lastStabilizedTargetKey = null;
   const wasListening = listening;
   listening = false;
   starting = false;
@@ -984,10 +1026,10 @@ export function stopPitchListening() {
   smoothedFreqHz = 0;
   lastValidResult = null;
 
-  levelCallback?.(null);
-  detectionCallback?.(null);
+  try { levelCallback?.(null); } catch { /* isolado */ }
+  try { detectionCallback?.(null); } catch { /* isolado */ }
   if (wasListening) {
-    stateChangeCallback?.(false);
+    try { stateChangeCallback?.(false); } catch { /* isolado */ }
   }
 }
 
@@ -1085,7 +1127,9 @@ export function getLockedTunerCourse() {
  * @param {number} rmsThreshold
  */
 export function setPitchNoiseGate(rmsThreshold) {
-  noiseGateRms = Math.max(0.002, Math.min(0.08, rmsThreshold));
+  const num = Number(rmsThreshold);
+  if (!Number.isFinite(num)) return;
+  noiseGateRms = Math.max(0.002, Math.min(0.08, num));
 }
 
 /** @returns {number} */
@@ -1100,14 +1144,16 @@ export function getPitchNoiseGate() {
  */
 export function suspendPitchDetection(durationMs = 380) {
   if (!listening || inputProfile === "LINE") return;
-  suspendedUntilTs = performance.now() + durationMs;
+  const dur = Number(durationMs);
+  const safeDur = Math.max(0, Math.min(15000, Number.isFinite(dur) ? dur : 380));
+  suspendedUntilTs = performance.now() + safeDur;
   recentFreqWindow = [];
 }
 
-// Encerra captura ao ocultar a tela e atualiza lista de entradas ao plugar/desplugar interface USB
+// Encerra captura (mesmo se ainda em boot/permissão) ao ocultar a tela e debounced devicechange
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden" && listening) {
+    if (document.visibilityState === "hidden" && (listening || starting)) {
       stopPitchListening();
     }
   });
@@ -1115,7 +1161,7 @@ if (typeof document !== "undefined") {
 
 if (typeof window !== "undefined") {
   window.addEventListener("pagehide", () => {
-    if (listening) {
+    if (listening || starting) {
       stopPitchListening();
     }
   });
@@ -1128,9 +1174,19 @@ if (
 ) {
   navigator.mediaDevices.addEventListener("devicechange", () => {
     if (!devicesChangeCallback) return;
-    listAudioInputDevices().then(devs => {
-      devicesChangeCallback?.(devs);
-    }).catch(() => {});
+    if (typeof window !== "undefined") {
+      window.clearTimeout(pitchDeviceChangeDebounceTimer);
+      pitchDeviceChangeDebounceTimer = window.setTimeout(() => {
+        pitchDeviceChangeDebounceTimer = undefined;
+        listAudioInputDevices().then(devs => {
+          try { devicesChangeCallback?.(devs); } catch { /* isolado */ }
+        }).catch(() => {});
+      }, 220);
+    } else {
+      listAudioInputDevices().then(devs => {
+        try { devicesChangeCallback?.(devs); } catch { /* isolado */ }
+      }).catch(() => {});
+    }
   });
 }
 
@@ -1145,8 +1201,32 @@ let lastStabilizedTargetKey = null;
  * @param {number} a4Hz
  */
 export function setPitchReferenceA4Hz(a4Hz) {
-  pitchReferenceA4Hz = clampA4Hz(a4Hz);
+  const next = clampA4Hz(a4Hz);
+  if (next !== pitchReferenceA4Hz) {
+    pitchReferenceA4Hz = next;
+    lowEndStabilizer.reset();
+    lastStabilizedTargetKey = null;
+    recentFreqWindow = [];
+  }
   return pitchReferenceA4Hz;
+}
+
+/**
+ * Retorna telemetria de estabilidade da sessão de captura YIN/microfone.
+ */
+export function getPitchEngineDiagnostics() {
+  return {
+    listening: Boolean(listening),
+    starting: Boolean(starting),
+    mode: detectionMode,
+    inputProfile,
+    inputChannel,
+    noiseGateRms,
+    a4Hz: pitchReferenceA4Hz,
+    captureSessionToken,
+    hasActiveStream: Boolean(micStream),
+    suspended: typeof performance !== "undefined" ? performance.now() < suspendedUntilTs : false
+  };
 }
 
 /**

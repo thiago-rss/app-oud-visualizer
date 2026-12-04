@@ -1,7 +1,7 @@
 import { studyT } from "../core/i18nStudyLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
-import { safeJsonParse } from "../core/uiRuntime.js";
+import { safeJsonParse, formatMmSs as formatMmSsCanonical, computeRootFreqHz } from "../core/uiRuntime.js";
 /**
  * studyCoachView.js — Tutor Ativo de Prática para o Guia de Estudos (v3.18.0)
  *
@@ -232,11 +232,7 @@ export function createStudyCoachController(deps) {
     return Number.isFinite(a4) && a4 >= 400 && a4 <= 460 ? a4 / 440 : 1;
   }
 
-  function getRootFreqHz() {
-    const st = deps.getState?.() || {};
-    const rq = ((Number(st.rootQ) || 0) % 24 + 24) % 24;
-    return 130.81278265 * getA4Scale() * Math.pow(2, rq / 24);
-  }
+  const getRootFreqHz = () => computeRootFreqHz((deps.getState?.() || {}).rootQ, deps.getA4Hz?.() || 440);
 
   /**
    * @param {"A" | "B"} kind
@@ -516,15 +512,8 @@ export function createStudyCoachController(deps) {
     );
   }
 
-  /**
-   * @param {number} sec
-   */
-  function formatMmSs(sec) {
-    const s = Math.max(0, Math.floor(sec));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
-  }
+  /** @param {number} sec */
+  const formatMmSs = (sec) => formatMmSsCanonical(sec, { padMinutes: true });
 
   function renderCoachStrip() {
     if (typeof document === "undefined") return;

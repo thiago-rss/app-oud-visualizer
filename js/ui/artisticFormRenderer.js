@@ -1,4 +1,5 @@
 // @ts-check
+import { parseCourseLabel } from "../core/uiRuntime.js";
 /**
  * artisticFormRenderer.js — Motor Escultórico Pós-Esqueumórfico (Fase 8D · v5.8.0)
  *
@@ -151,12 +152,7 @@ function el(tag, attrs = {}) {
   return node;
 }
 
-/** @param {string} label */
-function parseCourseLabel(label) {
-  const parts = String(label || "").trim().split(/\s+/);
-  if (parts.length >= 2) return { ord: parts[0], note: parts.slice(1).join("") };
-  return { ord: "", note: parts[0] || "" };
-}
+// parseCourseLabel importado de ../core/uiRuntime.js
 
 /**
  * Garante gradientes suaves, véus translúcidos e acabamentos escultóricos no <defs>.

@@ -8,6 +8,7 @@ import { uiIcon, setIconButtonContent } from "./icons.js";
  */
 
 import { showToast } from "./toastView.js";
+import { computeRootFreqHz } from "../core/uiRuntime.js";
 
 const EAR_DRILLS = Object.freeze([
   {
@@ -93,12 +94,7 @@ export function createEarTrainerController(deps) {
   const locDrillDesc = (d) => DRILL_KEYS[d.id] ? toolT(getLang(), DRILL_KEYS[d.id].d) : d.descEn;
   const locOptLabel = (o) => o ? (OPT_KEYS[o.id] ? toolT(getLang(), OPT_KEYS[o.id]) : o.labelEn) : "";
 
-  function getRootFreqHz() {
-    const st = deps.getState?.() || {};
-    const rq = ((Number(st.rootQ) || 0) % 24 + 24) % 24;
-    const a4Scale = (Number(deps.getA4Hz?.()) || 440) / 440;
-    return BASE_C3_HZ * a4Scale * Math.pow(2, rq / 24);
-  }
+  const getRootFreqHz = () => computeRootFreqHz((deps.getState?.() || {}).rootQ, deps.getA4Hz?.() || 440);
 
   function pickNextQuestion() {
     const drill = EAR_DRILLS.find((d) => d.id === drillId) || EAR_DRILLS[0];

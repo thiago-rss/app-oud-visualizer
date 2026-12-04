@@ -1,5 +1,5 @@
 // @ts-check
-import { createTunerController } from "./ui/tunerController.js";
+import { createTunerController, gateRmsToVuPct } from "./ui/tunerController.js";
 import { createOverlaysAndModals } from "./ui/overlaysAndModals.js";
 import { createStudyGuideView } from "./ui/studyGuideView.js";
 import { createDeckPanelsView } from "./ui/deckPanelsView.js";
@@ -74,6 +74,7 @@ import {
   playTaqsimPhrase,
   scheduleCadenceSequence,
   toggleDroneAudio,
+  stopDroneAudio,
   updateDronePitch,
   startIqaEngine,
   stopIqaEngine,
@@ -398,14 +399,7 @@ function clearAllActivePlayback() {
 // Controlador do Detector 24-TET, Modo Linha (Interface) & Afinador 6 Ordens
 // ==========================================================================
 
-/**
- * Converte valor linear de Noise Gate na posição visual (0..100%) sobre a barra VU (-60..0 dBFS).
- * @param {number} gateRms
- */
-function gateRmsToVuPct(gateRms) {
-  const db = 20 * Math.log10(Math.max(1e-5, gateRms));
-  return Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
-}
+// gateRmsToVuPct importado de ./ui/tunerController.js (fonte única)
 
 /**
  * Traduz códigos de erro de entrada de áudio para mensagens claras ao músico.
@@ -451,12 +445,12 @@ const tunerController = createTunerController({
   getLatestPitchDetection: () => latestPitchDetection,
   isTunerBarOpen: () => isTunerBarOpen,
   isIqaPlaying: () => isIqaPlaying,
-  listAudioInputDevices: (...args) => listAudioInputDevices(...args),
+  listAudioInputDevices,
   getPitchInputDeviceId,
   getPitchNoiseGate,
-  setPitchNoiseGate: (...args) => setPitchNoiseGate(...args),
-  startLiveMicCapture: (...args) => startLiveMicCapture(...args),
-  isPitchListening: (...args) => isPitchListening(...args),
+  setPitchNoiseGate,
+  startLiveMicCapture,
+  isPitchListening,
   getPitchInputProfile,
   getPitchDetectionMode,
   getPitchInputChannel,
@@ -498,6 +492,14 @@ function flushLivePitchFrame() {
   }
 }
 
+function cancelPendingLivePitchFrame() {
+  if (livePitchRafId !== null) {
+    cancelAnimationFrame(livePitchRafId);
+    livePitchRafId = null;
+  }
+  pendingLivePitchDetection = null;
+}
+
 function handleLivePitchDetection(detection) {
   pendingLivePitchDetection = detection;
   if (livePitchRafId === null) {
@@ -519,6 +521,7 @@ async function startLiveMicCapture() {
       renderAudioInputDeviceOptions();
     },
     onError: (code, rawErr) => {
+      cancelPendingLivePitchFrame();
       tunerErrorCode = code;
       tunerErrorDetail = rawErr?.name ? String(rawErr.name) : null;
       latestPitchDetection = null;
@@ -528,6 +531,7 @@ async function startLiveMicCapture() {
     },
     onStateChange: (active) => {
       if (!active) {
+        cancelPendingLivePitchFrame();
         latestPitchDetection = null;
         clearLivePitchOverlayOnNeck();
         renderLiveInputLevel(null);
@@ -898,11 +902,8 @@ function applyStudioBpmValue(nextBpm) {
   const sliderBpm = /** @type {HTMLInputElement | null} */ (document.getElementById("slider-bpm"));
   if (sliderBpm) sliderBpm.value = String(clamped);
   commitStatePatch({ bpm: clamped }, { syncControls: true, refresh: true });
-  if (state.iqaPlaying && typeof toggleIqaPlayback === "function") {
-    // Reinicia o ciclo no novo BPM sem desligar definitivamente
-    stopIqaEngine();
-    state.iqaPlaying = false;
-    toggleIqaPlayback();
+  if (isIqaPlaying && typeof restartIqaIfPlaying === "function") {
+    restartIqaIfPlaying();
   }
 }
 
@@ -1514,28 +1515,28 @@ const studyGuideView = createStudyGuideView({
   getAllStudyLessons,
   getStudyLessonById,
   getNextStudyLesson,
-  localizeStudyModule: (...args) => localizeStudyModule(...args),
-  localizeStudyLesson: (...args) => localizeStudyLesson(...args),
+  localizeStudyModule,
+  localizeStudyLesson,
   getLocalizedStudyDossier,
   getAvailableEtudeKinds,
-  generateTechnicalEtude: (...args) => generateTechnicalEtude(...args),
-  applyStudyLessonPreset: (...args) => applyStudyLessonPreset(...args),
-  playStudyLessonExample: (...args) => playStudyLessonExample(...args),
-  toggleStudyLessonComplete: (...args) => toggleStudyLessonComplete(...args),
-  saveStudyProgress: (...args) => saveStudyProgress(...args),
+  generateTechnicalEtude,
+  applyStudyLessonPreset,
+  playStudyLessonExample,
+  toggleStudyLessonComplete,
+  saveStudyProgress,
   syncCommandBarSummaries: (...args) => syncCommandBarSummaries(...args),
   syncLiveTunerUI: (...args) => syncLiveTunerUI(...args),
-  openLiveTunerBar: (...args) => openLiveTunerBar(...args),
-  toggleDroneAudio: (...args) => toggleDroneAudio(...args),
-  toggleIqaPlayback: (...args) => toggleIqaPlayback(...args),
+  openLiveTunerBar,
+  toggleDroneAudio,
+  toggleIqaPlayback,
   setActiveDeckTab,
   openGlossary: (...args) => openGlossary(...args),
-  playPluckedNote: (...args) => playPluckedNote(...args),
-  playCountInClick: (...args) => playCountInClick(...args),
-  clearSequenceTimers: (...args) => clearSequenceTimers(...args),
-  suspendPitchDetection: (...args) => suspendPitchDetection(...args),
-  escapeHtml: (...args) => escapeHtml(...args),
-  safeT: (...args) => safeT(...args),
+  playPluckedNote,
+  playCountInClick,
+  clearSequenceTimers,
+  suspendPitchDetection,
+  escapeHtml,
+  safeT,
   getActiveStudyLevelFilter: () => typeof activeStudyLevelFilter !== "undefined" ? activeStudyLevelFilter : "ALL",
   setActiveStudyLevelFilter: (v) => { if (typeof activeStudyLevelFilter !== "undefined") activeStudyLevelFilter = v; },
   getActiveEtudeKind: () => typeof activeEtudeKind !== "undefined" ? activeEtudeKind : "ALL",
@@ -1548,14 +1549,14 @@ const studyGuideView = createStudyGuideView({
   getHighlightedSequenceStep: () => highlightedSequenceStep,
   setHighlightedSequenceStep: (v) => { highlightedSequenceStep = v; },
   getIsIqaPlaying: () => isIqaPlaying,
-  isPitchListening: (...args) => isPitchListening(...args),
-  getOudTimbreProfile: (...args) => getOudTimbreProfile(...args),
-  toggleOudTimbreProfileWithPreview: (...args) => toggleOudTimbreProfileWithPreview(...args),
-  commitStatePatch: (...args) => commitStatePatch(...args),
-  toggleZenMode: (...args) => toggleZenMode(...args),
-  refreshAll: (...args) => refreshAll(...args),
-  syncControlsWithState: (...args) => syncControlsWithState(...args),
-  clearAllActivePlayback: (...args) => clearAllActivePlayback(...args),
+  isPitchListening,
+  getOudTimbreProfile,
+  toggleOudTimbreProfileWithPreview,
+  commitStatePatch,
+  toggleZenMode,
+  refreshAll,
+  syncControlsWithState,
+  clearAllActivePlayback,
   getIsStudyDossierOpen: () => typeof isStudyDossierOpen !== "undefined" ? isStudyDossierOpen : false,
   setIsStudyDossierOpen: (v) => { if (typeof isStudyDossierOpen !== "undefined") isStudyDossierOpen = Boolean(v); },
 });
@@ -1682,10 +1683,10 @@ const overlaysAndModals = createOverlaysAndModals({
   setGlossaryQuery: (val) => { glossaryQuery = val; },
   getGlossaryCategory: () => glossaryCategory,
   setGlossaryCategory: (val) => { glossaryCategory = val; },
-  localizeGlossaryEntry: (...args) => localizeGlossaryEntry(...args),
-  t: (...args) => t(...args),
-  escapeHtml: (...args) => escapeHtml(...args),
-  scheduleUiTimeout: (...args) => scheduleUiTimeout(...args),
+  localizeGlossaryEntry,
+  t,
+  escapeHtml,
+  scheduleUiTimeout,
 });
 
 const {
@@ -1877,20 +1878,20 @@ const deckPanelsView = createDeckPanelsView({
   getAllStudyLessons,
   getActiveStructure,
   getModulationRoutesForCurrentState,
-  hasValidAnchor: (...args) => hasValidAnchor(...args),
-  resolvePitchClassQ: (...args) => resolvePitchClassQ(...args),
-  localizeEntity: (...args) => localizeEntity(...args),
-  t: (...args) => t(...args),
-  safeT: (...args) => safeT(...args),
-  escapeHtml: (...args) => escapeHtml(...args),
-  commitStatePatch: (...args) => commitStatePatch(...args),
-  refreshAll: (...args) => refreshAll(...args),
-  clearAllActivePlayback: (...args) => clearAllActivePlayback(...args),
-  clearShiftOverlay: (...args) => clearShiftOverlay(...args),
-  suspendPitchDetection: (...args) => suspendPitchDetection(...args),
-  strumChordVoicing: (...args) => strumChordVoicing(...args),
-  playScaleSequence: (...args) => playScaleSequence(...args),
-  playPluckedNote: (...args) => playPluckedNote(...args),
+  hasValidAnchor,
+  resolvePitchClassQ,
+  localizeEntity,
+  t,
+  safeT,
+  escapeHtml,
+  commitStatePatch,
+  refreshAll,
+  clearAllActivePlayback,
+  clearShiftOverlay,
+  suspendPitchDetection,
+  strumChordVoicing,
+  playScaleSequence,
+  playPluckedNote,
   setActivePopover,
   setActiveDeckTab,
   syncMobileMicButton: (...args) => syncMobileMicButton(...args),
@@ -3420,14 +3421,8 @@ if ("serviceWorker" in navigator && !isLocalhost) {
           }
         });
       });
-      // Revalida atualizações do Service Worker ao retornar ao app no iPhone/PWA (throttle 5 min)
-      let lastSwUpdateCheck = Date.now();
-      document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && Date.now() - lastSwUpdateCheck > 5 * 60 * 1000) {
-          lastSwUpdateCheck = Date.now();
-          reg.update().catch(() => {});
-        }
-      });
+      swRegistrationForVisibility = reg;
+      lastSwUpdateCheckTs = Date.now();
     }).catch(() => {
       // Ignora em ambientes sem suporte a Service Worker
     });
@@ -3490,9 +3485,14 @@ function clearUiTimeouts() {
   uiTimeouts.clear();
 }
 
+/** @type {ServiceWorkerRegistration | null} */
+let swRegistrationForVisibility = null;
+let lastSwUpdateCheckTs = Date.now();
+
 if (typeof document !== "undefined") {
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      cancelPendingLivePitchFrame();
       clearUiTimeouts();
       if (typeof setActivePopover === "function") {
         try { setActivePopover(null); } catch (_) {}
@@ -3503,6 +3503,9 @@ if (typeof document !== "undefined") {
       if (typeof setThemePickerOpen === "function") {
         try { setThemePickerOpen(false); } catch (_) {}
       }
+    } else if (swRegistrationForVisibility && Date.now() - lastSwUpdateCheckTs > 5 * 60 * 1000) {
+      lastSwUpdateCheckTs = Date.now();
+      swRegistrationForVisibility.update().catch(() => {});
     }
   });
 }
@@ -3678,13 +3681,16 @@ function ensureStringAtlasBridge() {
       }
     },
     onPanicStopAll: () => {
+      cancelPendingLivePitchFrame();
       if (typeof clearSequenceTimers === "function") clearSequenceTimers();
       if (typeof stopIqaEngine === "function") stopIqaEngine();
       if (typeof isIqaPlaying !== "undefined") isIqaPlaying = false;
-      if (state.droneActive && typeof toggleDroneAudio === "function") {
-        toggleDroneAudio(false);
-        state.droneActive = false;
-      }
+      activeIqaBeatIdx = -1;
+      const droneBtn = document.getElementById("btn-drone");
+      stopDroneAudio(state.rootQ, droneBtn);
+      state.droneActive = false;
+      stringAtlasBridge?.stopMotifStudio?.();
+      stringAtlasBridge?.stopCoachPractice?.();
       if (typeof isPitchListening === "function" && isPitchListening() && typeof stopPitchListening === "function") {
         stopPitchListening();
       }

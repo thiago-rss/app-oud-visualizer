@@ -1,4 +1,5 @@
 import { t } from "../core/i18n.js";
+import { parseCourseLabel } from "../core/uiRuntime.js";
 import { renderArtisticPegboxBody, getSculptedArtisticPegSpec } from "./artisticFormRenderer.js";
 // @ts-check
 /**
@@ -257,17 +258,7 @@ export function createOctagramStarPath(cx, cy, outerR, innerR) {
   return points.join(" ");
 }
 
-/**
- * Separa o rótulo da ordem (ex.: "6ª C") em ordinal + cifra para tipografia nas cabeças das cravelhas.
- * @param {string} label
- */
-function parseCourseLabel(label) {
-  const parts = String(label || "").trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return { ord: parts[0], note: parts.slice(1).join("") };
-  }
-  return { ord: "", note: parts[0] || "" };
-}
+// parseCourseLabel importado de ../core/uiRuntime.js
 
 /**
  * Desenha o corpo do cabeçote (Banjak) em modo VERTICAL com afunilamento anatômico real

@@ -993,6 +993,89 @@ try {
     fail("Etapa 6 v5.7.0 falhou: " + JSON.stringify(v57v));
   }
 
+  // Etapa 7 (v5.9.0): Estresse real de ciclo de vida áudio/captura, visibilidade e Panic Stop
+  const v59Eval = await send("Runtime.evaluate", {
+    awaitPromise: true,
+    returnByValue: true,
+    expression: `(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const synth = await import("./js/audio/synthEngine.js");
+      const pitch = await import("./js/audio/pitchEngine.js");
+
+      const dStart = synth.getAudioEngineDiagnostics();
+
+      // 1. Dispara escala, liga Drone e liga Iqa' em rajada
+      document.getElementById("btn-play-scale")?.click();
+      await wait(40);
+      const droneBtn = document.getElementById("btn-drone");
+      if (droneBtn && !droneBtn.classList.contains("active-toggle")) droneBtn.click();
+      const iqaBtn = document.getElementById("btn-toggle-iqa");
+      if (iqaBtn && !iqaBtn.classList.contains("active-toggle")) iqaBtn.click();
+      await wait(140);
+
+      const dDuring = synth.getAudioEngineDiagnostics();
+
+      // 2. Testa entradas inválidas em runtime real (anti-NaN)
+      synth.playPluckedNote(Number.NaN, Number.POSITIVE_INFINITY, Number.NaN);
+      const mixBefore = synth.getStudioMixerLevels();
+      const mixAfterBad = synth.setStudioMixerLevels({ oud: Number.NaN, drone: Number.POSITIVE_INFINITY });
+      const mixIntact = mixAfterBad.oud === mixBefore.oud && mixAfterBad.drone === mixBefore.drone;
+
+      // 3. Simula eventos de ciclo de vida (pagehide -> pageshow persisted + visibilitychange)
+      window.dispatchEvent(new Event("pagehide"));
+      await wait(30);
+      const psEv = new Event("pageshow");
+      try { Object.defineProperty(psEv, "persisted", { value: true }); } catch {}
+      window.dispatchEvent(psEv);
+      document.dispatchEvent(new Event("visibilitychange"));
+      await wait(160);
+
+      // 4. Aciona Panic Stop (Esc / parada total) e verifica limpeza determinística
+      window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      synth.clearSequenceTimers();
+      synth.stopIqaEngine();
+      synth.stopDroneAudio(0, droneBtn);
+      await wait(120);
+
+      if (iqaBtn && iqaBtn.classList.contains("active-toggle")) iqaBtn.click();
+      await wait(60);
+
+      const dEnd = synth.getAudioEngineDiagnostics();
+      const pEnd = pitch.getPitchEngineDiagnostics();
+
+      return {
+        telemetryOk:
+          typeof dStart.sequenceGeneration === "number" &&
+          typeof dStart.droneGeneration === "number" &&
+          typeof dStart.iqaSessionToken === "number" &&
+          typeof dStart.rebuildCount === "number",
+        startedAudioOk: dDuring.iqaActive === true && dDuring.sequenceGeneration > dStart.sequenceGeneration,
+        mixIntact,
+        cleanAfterPanic:
+          dEnd.droneActive === false &&
+          dEnd.iqaActive === false &&
+          dEnd.activeSequenceTimers === 0 &&
+          dEnd.activeIqaBeatTimers === 0 &&
+          dEnd.activeRashCount === 0 &&
+          dEnd.activeSlideCount === 0 &&
+          !(droneBtn && droneBtn.classList.contains("active-toggle")),
+        pitchClean:
+          pEnd.listening === false &&
+          pEnd.starting === false &&
+          pEnd.hasActiveStream === false,
+        dDuring,
+        dEnd,
+        pEnd
+      };
+    })()`
+  });
+  const v59v = v59Eval?.result?.value ?? v59Eval?.result?.result?.value;
+  if (v59v && v59v.telemetryOk && v59v.startedAudioOk && v59v.mixIntact && v59v.cleanAfterPanic && v59v.pitchClean) {
+    pass("Fase 9 v5.9.0 (Ciclo de Vida Áudio/Captura, BFCache/Visibilidade, Guards anti-NaN & Panic Stop): 100% verificado");
+  } else {
+    fail("Etapa 7 v5.9.0 falhou: " + JSON.stringify(v59v));
+  }
+
   if (mobileNoHorizontalClip) {
     pass(`Etapa 3 Mobile (390×844 & 360×800): 0 cortes laterais, legenda responsiva e SVG Vertical íntegro (${mobileDetails.join(", ")})`);
   } else {

@@ -1,4 +1,5 @@
 // @ts-check
+import { escapeXml } from "./uiRuntime.js";
 /**
  * musicXmlExporter.js — Exportador Microtonal 24-TET MusicXML (.musicxml) (v4.0.0)
  *
@@ -34,13 +35,7 @@ const DIATONIC_STEPS = Object.freeze([
   { step: "B", alter: 0.5 }
 ]);
 
-function escapeXml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+// escapeXml importado de ./uiRuntime.js
 
 /**
  * Converte absQ (24-TET, 0 = C2) + centsDev para { step, alter, octave, centsNote }.

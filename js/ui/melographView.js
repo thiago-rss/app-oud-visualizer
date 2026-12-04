@@ -9,6 +9,7 @@ import { uiIcon } from "./icons.js";
  */
 
 import { showToast } from "./toastView.js";
+import { formatMmSs } from "../core/uiRuntime.js";
 
 /**
  * Formata amostras capturadas do Melógrafo em CSV (UTF-8) para análise externa.
@@ -329,12 +330,7 @@ export function createMelographController(deps) {
   /** @type {number | null} */
   let pendingStreamPollId = null;
 
-  function formatMmSs(sec) {
-    const s = Math.max(0, Math.floor(Number(sec) || 0));
-    const m = Math.floor(s / 60);
-    const r = s % 60;
-    return `${m}:${String(r).padStart(2, "0")}`;
-  }
+  // formatMmSs importado de ../core/uiRuntime.js
 
   function stopPlayheadLoop() {
     if (playheadRafId !== null && typeof window !== "undefined") {

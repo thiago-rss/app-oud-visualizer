@@ -191,6 +191,8 @@ let activeRashStoppers = [];
 let audioCtx = null;
 /** @type {GainNode | null} */
 let masterGain = null;
+/** @type {DynamicsCompressorNode | null} */
+let masterLimiter = null;
 /** @type {GainNode | null} */
 let oudBodyInput = null;
 /** @type {AudioBuffer | null} */
@@ -219,10 +221,18 @@ let bodyBusNodes = null;
 
 /** @type {number | undefined} */
 let idleSuspendTimer;
+/** @type {number | undefined} */
+let clockCheckTimerId;
+/** @type {number | undefined} */
+let deviceChangeDebounceTimer;
 /** @type {boolean} */
 let isMicSessionActive = false;
 /** @type {boolean} */
 let needsContextRebuild = false;
+/** @type {boolean} */
+let isRebuildingContext = false;
+/** @type {number} */
+let contextRebuildCount = 0;
 /** @type {number} */
 let lastUnlockTs = 0;
 /** @type {number} */
@@ -232,17 +242,57 @@ let lastClockRecoveryTs = 0;
 /** @type {boolean} */
 let clockCheckPending = false;
 
+/** @type {number} */
+let sequenceGeneration = 0;
+/** @type {number} */
+let droneGeneration = 0;
+/** @type {number} */
+let iqaSessionToken = 0;
+
 /** @type {number[]} */
 let sequenceTimers = [];
+/** @type {Set<() => void>} */
+const activeSlideStoppers = new Set();
 /** @type {number | null} */
 let iqaIntervalId = null;
-/** @type {number[]} */
-let iqaBeatTimers = [];
+/** @type {Set<number>} */
+const iqaBeatTimers = new Set();
 
 /** @type {{ osc1: OscillatorNode, osc2: OscillatorNode, filter: BiquadFilterNode, gain: GainNode } | null} */
 let droneNodes = null;
 /** @type {number} */
 let lastDroneRootQ = 0;
+
+/**
+ * @param {AudioNode | null | undefined} node
+ */
+function safeDisconnectNode(node) {
+  if (!node) return;
+  try {
+    node.disconnect();
+  } catch {
+    // Ignora nós já desconectados
+  }
+}
+
+function clearClockWatchdog() {
+  if (clockCheckTimerId !== undefined) {
+    if (typeof window !== "undefined") window.clearTimeout(clockCheckTimerId);
+    clockCheckTimerId = undefined;
+  }
+  clockCheckPending = false;
+}
+
+function hasActiveContinuousAudio() {
+  return Boolean(
+    isMicSessionActive ||
+    droneNodes !== null ||
+    iqaIntervalId !== null ||
+    sequenceTimers.length > 0 ||
+    activeRashStoppers.length > 0 ||
+    activeSlideStoppers.size > 0
+  );
+}
 
 /**
  * Limpa metadados e estado da MediaSession para impedir exibição de player
@@ -285,7 +335,11 @@ function configureIosAudioSession(overrideType) {
  * impedindo que o iOS exiba controles de mídia na tela de bloqueio.
  */
 function releaseAudioSessionForBackground() {
-  window.clearTimeout(idleSuspendTimer);
+  if (typeof window !== "undefined") {
+    window.clearTimeout(idleSuspendTimer);
+  }
+  idleSuspendTimer = undefined;
+  clearClockWatchdog();
   clearMediaSession();
 
   if (!isMicSessionActive) {
@@ -299,15 +353,18 @@ function releaseAudioSessionForBackground() {
 
 /**
  * Agenda suspensão silenciosa do AudioContext após 5 s de inatividade
- * (quando Drone, Iqa' e sequências estiverem parados), economizando bateria
- * e garantindo que nenhum player apareça caso o usuário bloqueie a tela em seguida.
+ * (quando Drone, Iqa', microfone, sequências, Rash e Zahfa estiverem parados),
+ * economizando bateria e evitando player fantasma na tela de bloqueio.
  */
 function scheduleIdleSuspend() {
+  if (typeof window === "undefined") return;
   window.clearTimeout(idleSuspendTimer);
-  if (isMicSessionActive || droneNodes !== null || iqaIntervalId !== null) return;
+  idleSuspendTimer = undefined;
+  if (hasActiveContinuousAudio()) return;
 
   idleSuspendTimer = window.setTimeout(() => {
-    if (isMicSessionActive || droneNodes !== null || iqaIntervalId !== null || sequenceTimers.length > 0) return;
+    idleSuspendTimer = undefined;
+    if (hasActiveContinuousAudio()) return;
     clearMediaSession();
     configureIosAudioSession("ambient");
     if (audioCtx && audioCtx.state === "running") {
@@ -753,43 +810,91 @@ function createAudioContextSafe() {
  * (recupera de troca de fones Bluetooth/AirPods, estado "interrupted" ou relógio congelado no iOS).
  * @returns {AudioContext | null}
  */
-function rebuildAudioContext() {
-  const wasDroneActive = droneNodes !== null;
-  const savedRootQ = lastDroneRootQ;
-
-  if (droneNodes) {
-    try {
-      droneNodes.osc1.stop();
-      droneNodes.osc2.stop();
-    } catch {
-      // Ignora
-    }
-    droneNodes = null;
+function teardownAudioGraphReferences() {
+  safeDisconnectNode(masterGain);
+  safeDisconnectNode(masterLimiter);
+  safeDisconnectNode(oudBodyInput);
+  if (bodyBusNodes) {
+    safeDisconnectNode(bodyBusNodes.input);
+    safeDisconnectNode(bodyBusNodes.dryGain);
+    safeDisconnectNode(bodyBusNodes.wetGain);
+    safeDisconnectNode(bodyBusNodes.convolverSyrian);
+    safeDisconnectNode(bodyBusNodes.convolverEgyptian);
+    safeDisconnectNode(bodyBusNodes.convolverTurkish);
+    safeDisconnectNode(bodyBusNodes.highpass);
+    safeDisconnectNode(bodyBusNodes.lowWarmth);
+    safeDisconnectNode(bodyBusNodes.nasalPresence);
+    safeDisconnectNode(bodyBusNodes.harshTrim);
   }
-
-  const oldCtx = audioCtx;
-  audioCtx = null;
+  if (roomReverbBus) {
+    safeDisconnectNode(roomReverbBus.sendGain);
+    safeDisconnectNode(roomReverbBus.convolver);
+    safeDisconnectNode(roomReverbBus.wetGain);
+  }
   masterGain = null;
+  masterLimiter = null;
   oudBodyInput = null;
   bodyBusNodes = null;
   roomReverbBus = null;
   rishaThumpBuffer = null;
   rishaScrapeBuffer = null;
-  needsContextRebuild = false;
+}
 
-  if (oldCtx) {
-    try {
-      oldCtx.close().catch(() => {});
-    } catch {
-      // Ignora
+function rebuildAudioContext() {
+  if (isRebuildingContext) return audioCtx;
+  isRebuildingContext = true;
+  clearClockWatchdog();
+
+  try {
+    const wasDroneActive = droneNodes !== null;
+    const savedRootQ = lastDroneRootQ;
+
+    if (droneNodes) {
+      const oldDrone = droneNodes;
+      droneNodes = null;
+      droneGeneration += 1;
+      try {
+        oldDrone.osc1.stop();
+        oldDrone.osc2.stop();
+      } catch {
+        // Ignora
+      }
+      safeDisconnectNode(oldDrone.osc1);
+      safeDisconnectNode(oldDrone.osc2);
+      safeDisconnectNode(oldDrone.filter);
+      safeDisconnectNode(oldDrone.gain);
     }
-  }
 
-  const freshCtx = ensureAudioContext();
-  if (wasDroneActive && freshCtx) {
-    startDroneNodes(savedRootQ);
+    if (activeSlideStoppers.size) {
+      const stoppers = Array.from(activeSlideStoppers);
+      activeSlideStoppers.clear();
+      stoppers.forEach((fn) => {
+        try { fn(); } catch { /* Ignora */ }
+      });
+    }
+
+    const oldCtx = audioCtx;
+    audioCtx = null;
+    teardownAudioGraphReferences();
+    needsContextRebuild = false;
+
+    if (oldCtx) {
+      contextRebuildCount += 1;
+      try {
+        oldCtx.close().catch(() => {});
+      } catch {
+        // Ignora
+      }
+    }
+
+    const freshCtx = ensureAudioContext();
+    if (wasDroneActive && freshCtx) {
+      startDroneNodes(savedRootQ);
+    }
+    return freshCtx;
+  } finally {
+    isRebuildingContext = false;
   }
-  return freshCtx;
 }
 
 /**
@@ -803,11 +908,7 @@ function ensureAudioContext() {
 
   if (audioCtx && /** @type {string} */ (audioCtx.state) === "closed") {
     audioCtx = null;
-    masterGain = null;
-    oudBodyInput = null;
-    bodyBusNodes = null;
-    rishaThumpBuffer = null;
-    rishaScrapeBuffer = null;
+    teardownAudioGraphReferences();
   }
 
   if (!audioCtx) {
@@ -835,6 +936,7 @@ function ensureAudioContext() {
     }
 
     const limiter = ctx.createDynamicsCompressor();
+    masterLimiter = limiter;
     limiter.threshold.setValueAtTime(-8, ctx.currentTime);
     limiter.knee.setValueAtTime(14, ctx.currentTime);
     limiter.ratio.setValueAtTime(5.5, ctx.currentTime);
@@ -862,13 +964,15 @@ function ensureAudioContext() {
  * @param {(ctx: AudioContext, masterDest: AudioNode, bodyDest: AudioNode) => void} retryFn
  */
 function verifyAudioClockProgress(ctx, retryFn) {
+  if (typeof window === "undefined") return;
   const nowPerf = performance.now();
-  if (clockCheckPending || nowPerf - lastClockVerifiedTs < 1500) return;
+  if (clockCheckPending || isRebuildingContext || nowPerf - lastClockVerifiedTs < 1500) return;
 
   clockCheckPending = true;
   const t0 = ctx.currentTime;
 
-  window.setTimeout(() => {
+  clockCheckTimerId = window.setTimeout(() => {
+    clockCheckTimerId = undefined;
     clockCheckPending = false;
     if (ctx !== audioCtx || ctx.state !== "running") return;
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
@@ -998,17 +1102,21 @@ if (typeof window !== "undefined") {
   window.addEventListener("pointerup", handleUserGesture, { capture: true, passive: true });
   window.addEventListener("keydown", handleUserGesture, { capture: true, passive: true });
 
-  // Detecta conexão/desconexão de AirPods ou fones Bluetooth em tempo real
+  // Detecta conexão/desconexão de AirPods ou fones Bluetooth em tempo real (com debounce)
   if (navigator.mediaDevices && typeof navigator.mediaDevices.addEventListener === "function") {
     navigator.mediaDevices.addEventListener("devicechange", () => {
       if (!audioCtx) return;
       needsContextRebuild = true;
       lastClockVerifiedTs = 0;
-
-      if ((droneNodes !== null || iqaIntervalId !== null) && document.visibilityState === "visible") {
-        const rebuilt = rebuildAudioContext();
-        rebuilt?.resume().catch(() => {});
-      }
+      window.clearTimeout(deviceChangeDebounceTimer);
+      deviceChangeDebounceTimer = window.setTimeout(() => {
+        deviceChangeDebounceTimer = undefined;
+        if (!audioCtx) return;
+        if ((droneNodes !== null || iqaIntervalId !== null) && document.visibilityState === "visible") {
+          const rebuilt = rebuildAudioContext();
+          rebuilt?.resume().catch(() => {});
+        }
+      }, 180);
     });
   }
 
@@ -1049,12 +1157,22 @@ if (typeof window !== "undefined") {
 }
 
 export function clearSequenceTimers() {
-  sequenceTimers.forEach(id => window.clearTimeout(id));
+  sequenceGeneration += 1;
+  if (typeof window !== "undefined") {
+    sequenceTimers.forEach(id => window.clearTimeout(id));
+  }
   sequenceTimers = [];
   if (activeRashStoppers.length) {
     const stoppers = activeRashStoppers.slice();
     activeRashStoppers = [];
     stoppers.forEach((fn) => {
+      try { fn(); } catch { /* Ignora */ }
+    });
+  }
+  if (activeSlideStoppers.size) {
+    const slides = Array.from(activeSlideStoppers);
+    activeSlideStoppers.clear();
+    slides.forEach((fn) => {
       try { fn(); } catch { /* Ignora */ }
     });
   }
@@ -1691,9 +1809,11 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {})
   withReadyAudio((ctx, _masterDest, bodyDest) => {
     const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
     const now = ctx.currentTime + 0.015;
-    const safeDur = Math.max(0.28, Math.min(1.9, duration));
+    const durNum = Number(duration);
+    const volNum = Number(volume);
+    const safeDur = Math.max(0.28, Math.min(1.9, Number.isFinite(durNum) ? durNum : 1.45));
     const volJitter = 0.95 + Math.random() * 0.10;
-    const safeVol = Math.max(0.02, volume * volJitter);
+    const safeVol = Math.max(0.02, Math.min(0.92, (Number.isFinite(volNum) ? volNum : 0.38) * volJitter));
 
     const rishaSpec = computeRishaAttackSpec(freq, rishaDir, activeTimbreProfile, rrIdx, false);
 
@@ -1991,7 +2111,8 @@ export function startStringSlide(startFreq, volume = 0.42) {
     const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
     const now = ctx.currentTime + 0.01;
     const slideDur = 3.1;
-    const safeVol = Math.max(0.05, Math.min(0.85, volume));
+    const volNum = Number(volume);
+    const safeVol = Math.max(0.05, Math.min(0.85, Number.isFinite(volNum) ? volNum : 0.42));
 
     // 1. Corda física dupla com sustentação estendida para o glissando
     const stringBuf = synthesizeDoubleCourseOudBuffer(ctx, baseScaled, slideDur);
@@ -2086,6 +2207,34 @@ export function startStringSlide(startFreq, volume = 0.42) {
     }
   });
 
+  const stopSlide = () => {
+    if (stopped) return;
+    stopped = true;
+    activeSlideStoppers.delete(stopSlide);
+    if (activeCtx && activeNoteGain) {
+      const now = activeCtx.currentTime;
+      try {
+        activeNoteGain.gain.cancelScheduledValues(now);
+        activeNoteGain.gain.setTargetAtTime(0.0001, now, 0.075);
+        if (activeFricGain) {
+          activeFricGain.gain.cancelScheduledValues(now);
+          activeFricGain.gain.setTargetAtTime(0.0001, now, 0.02);
+        }
+        if (activeVibGain) {
+          activeVibGain.gain.cancelScheduledValues(now);
+          activeVibGain.gain.setTargetAtTime(0, now, 0.03);
+        }
+        if (activeStrSrc) activeStrSrc.stop(now + 0.35);
+        if (activeFricSrc) activeFricSrc.stop(now + 0.12);
+        if (activeVibOsc) activeVibOsc.stop(now + 0.36);
+      } catch {
+        // Ignora se já parado
+      }
+    }
+    scheduleIdleSuspend();
+  };
+  activeSlideStoppers.add(stopSlide);
+
   return {
     updateFreq(nextFreq) {
       if (stopped) return;
@@ -2118,30 +2267,7 @@ export function startStringSlide(startFreq, volume = 0.42) {
         activeVibOsc.frequency.setTargetAtTime(safeRate, now, 0.055);
       }
     },
-    stop() {
-      if (stopped) return;
-      stopped = true;
-      if (activeCtx && activeNoteGain) {
-        const now = activeCtx.currentTime;
-        try {
-          activeNoteGain.gain.cancelScheduledValues(now);
-          activeNoteGain.gain.setTargetAtTime(0.0001, now, 0.075);
-          if (activeFricGain) {
-            activeFricGain.gain.cancelScheduledValues(now);
-            activeFricGain.gain.setTargetAtTime(0.0001, now, 0.02);
-          }
-          if (activeVibGain) {
-            activeVibGain.gain.cancelScheduledValues(now);
-            activeVibGain.gain.setTargetAtTime(0, now, 0.03);
-          }
-          if (activeStrSrc) activeStrSrc.stop(now + 0.35);
-          if (activeFricSrc) activeFricSrc.stop(now + 0.12);
-          if (activeVibOsc) activeVibOsc.stop(now + 0.36);
-        } catch {
-          // Ignora se já parado
-        }
-      }
-    }
+    stop: stopSlide
   };
 }
 
@@ -2177,13 +2303,20 @@ export function playCountInClick(isAccent = false) {
  * @param {{ course: number, freq: number }[]} voicingFreqs
  */
 export function strumChordVoicing(voicingFreqs) {
-  if (!Array.isArray(voicingFreqs) || !voicingFreqs.length) return;
+  if (typeof window === "undefined" || !Array.isArray(voicingFreqs) || !voicingFreqs.length) return;
   clearSequenceTimers();
+  const gen = sequenceGeneration;
   unlockAudioEngine();
 
   voicingFreqs.forEach((item, idx) => {
+    if (!item || !Number.isFinite(Number(item.freq))) return;
     const id = window.setTimeout(() => {
-      playPluckedNote(item.freq, 1.55, 0.28);
+      if (gen !== sequenceGeneration) return;
+      playPluckedNote(Number(item.freq), 1.55, 0.28);
+      if (idx === voicingFreqs.length - 1) {
+        sequenceTimers = [];
+        scheduleIdleSuspend();
+      }
     }, idx * 42);
     sequenceTimers.push(id);
   });
@@ -2194,13 +2327,20 @@ export function strumChordVoicing(voicingFreqs) {
  * @param {{ course: number, freq: number }[]} voicingFreqs
  */
 export function arpeggiateChordVoicing(voicingFreqs) {
-  if (!Array.isArray(voicingFreqs) || !voicingFreqs.length) return;
+  if (typeof window === "undefined" || !Array.isArray(voicingFreqs) || !voicingFreqs.length) return;
   clearSequenceTimers();
+  const gen = sequenceGeneration;
   unlockAudioEngine();
 
   voicingFreqs.forEach((item, idx) => {
+    if (!item || !Number.isFinite(Number(item.freq))) return;
     const id = window.setTimeout(() => {
-      playPluckedNote(item.freq, 1.4, 0.34);
+      if (gen !== sequenceGeneration) return;
+      playPluckedNote(Number(item.freq), 1.4, 0.34);
+      if (idx === voicingFreqs.length - 1) {
+        sequenceTimers = [];
+        scheduleIdleSuspend();
+      }
     }, idx * 210);
     sequenceTimers.push(id);
   });
@@ -2213,17 +2353,21 @@ export function arpeggiateChordVoicing(voicingFreqs) {
  * @param {Record<number, number>} [centsMap={}]
  */
 export function playScaleSequence(rootQ, intervals, centsMap = {}) {
-  if (!Array.isArray(intervals) || !intervals.length) return;
+  if (typeof window === "undefined" || !Array.isArray(intervals) || !intervals.length) return;
   clearSequenceTimers();
+  const gen = sequenceGeneration;
   unlockAudioEngine();
 
-  const safeRootQ = ((rootQ % 24) + 24) % 24;
+  const safeRootQ = (((Number(rootQ) || 0) % 24) + 24) % 24;
   const baseRootFreq = 130.81278 * Math.pow(2, safeRootQ / 24);
 
   intervals.forEach((intQ, idx) => {
-    const centsDev = centsMap[intQ] || 0;
-    const freq = baseRootFreq * Math.pow(2, (intQ * 50 + centsDev) / 1200);
+    const safeIntQ = Number.isFinite(Number(intQ)) ? Number(intQ) : 0;
+    const rawCents = centsMap && centsMap[safeIntQ];
+    const centsDev = Number.isFinite(Number(rawCents)) ? Number(rawCents) : 0;
+    const freq = baseRootFreq * Math.pow(2, (safeIntQ * 50 + centsDev) / 1200);
     const id = window.setTimeout(() => {
+      if (gen !== sequenceGeneration) return;
       playPluckedNote(freq, idx === intervals.length - 1 ? 1.6 : 0.95, 0.36);
       if (idx === intervals.length - 1) {
         sequenceTimers = [];
@@ -2242,38 +2386,45 @@ export function playScaleSequence(rootQ, intervals, centsMap = {}) {
  * @param {(stepIdx: number) => void} [onStepHighlight]
  */
 export function playTaqsimPhrase(rootQ, steps, centsMap = {}, onStepHighlight) {
-  if (!Array.isArray(steps) || !steps.length) return;
+  if (typeof window === "undefined" || !Array.isArray(steps) || !steps.length) return;
   clearSequenceTimers();
+  const gen = sequenceGeneration;
   unlockAudioEngine();
 
-  const safeRootQ = ((rootQ % 24) + 24) % 24;
-  const minInterval = Math.min(...steps.map(s => s.interval_q));
+  const safeRootQ = (((Number(rootQ) || 0) % 24) + 24) % 24;
+  const minInterval = Math.min(...steps.map(s => (Number.isFinite(Number(s?.interval_q)) ? Number(s.interval_q) : 0)));
   const baseC = minInterval >= 24 ? 65.40639 : 130.81278;
   const baseRootFreq = baseC * Math.pow(2, safeRootQ / 24);
 
   let elapsedMs = 0;
   steps.forEach((step, idx) => {
-    const durMs = step.dur_ms || 360;
-    const modQ = ((step.interval_q % 24) + 24) % 24;
-    const centsDev = centsMap[step.interval_q] ?? centsMap[modQ] ?? 0;
-    const freq = baseRootFreq * Math.pow(2, (step.interval_q * 50 + centsDev) / 1200);
+    const intQ = Number.isFinite(Number(step?.interval_q)) ? Number(step.interval_q) : 0;
+    const rawDur = Number(step?.dur_ms);
+    const durMs = Math.max(90, Math.min(4000, Number.isFinite(rawDur) && rawDur > 0 ? rawDur : 360));
+    const modQ = ((intQ % 24) + 24) % 24;
+    const rawCents = centsMap ? (centsMap[intQ] ?? centsMap[modQ] ?? 0) : 0;
+    const centsDev = Number.isFinite(Number(rawCents)) ? Number(rawCents) : 0;
+    const freq = baseRootFreq * Math.pow(2, (intQ * 50 + centsDev) / 1200);
 
     const id = window.setTimeout(() => {
-      if (onStepHighlight) onStepHighlight(idx);
+      if (gen !== sequenceGeneration) return;
+      if (typeof onStepHighlight === "function") {
+        try { onStepHighlight(idx); } catch { /* isolado */ }
+      }
       const isLast = idx === steps.length - 1;
-      const shouldRash = Boolean(/** @type {any} */ (step).rash) || (durMs >= 640 && (Boolean(step.accent) || isLast));
+      const shouldRash = Boolean(/** @type {any} */ (step)?.rash) || (durMs >= 640 && (Boolean(step?.accent) || isLast));
       if (shouldRash) {
         playRashTremolo(
           freq,
           Math.max(0.55, Math.min(1.65, (durMs / 1000) * 1.05)),
-          step.accent ? 0.37 : 0.32,
+          step?.accent ? 0.37 : 0.32,
           { contour: isLast ? "decrescendo" : "swell" }
         );
       } else {
         playPluckedNote(
           freq,
           Math.max(0.75, (durMs / 1000) * 1.9),
-          step.accent ? 0.40 : 0.33,
+          step?.accent ? 0.40 : 0.33,
           { risha: idx % 2 === 0 ? "DOWN" : "UP" }
         );
       }
@@ -2283,7 +2434,10 @@ export function playTaqsimPhrase(rootQ, steps, centsMap = {}, onStepHighlight) {
   });
 
   const endId = window.setTimeout(() => {
-    if (onStepHighlight) onStepHighlight(-1);
+    if (gen !== sequenceGeneration) return;
+    if (typeof onStepHighlight === "function") {
+      try { onStepHighlight(-1); } catch { /* isolado */ }
+    }
     sequenceTimers = [];
     scheduleIdleSuspend();
   }, elapsedMs + 280);
@@ -2296,14 +2450,19 @@ export function playTaqsimPhrase(rootQ, steps, centsMap = {}, onStepHighlight) {
  * @param {(stepIdx: number) => void} onStep
  */
 export function scheduleCadenceSequence(stepCount, onStep) {
-  if (!stepCount || stepCount <= 0) return;
+  const safeCount = Math.max(0, Math.min(64, Math.trunc(Number(stepCount) || 0)));
+  if (typeof window === "undefined" || safeCount <= 0) return;
   clearSequenceTimers();
+  const gen = sequenceGeneration;
   unlockAudioEngine();
 
-  for (let i = 0; i < stepCount; i++) {
+  for (let i = 0; i < safeCount; i++) {
     const id = window.setTimeout(() => {
-      onStep(i);
-      if (i === stepCount - 1) {
+      if (gen !== sequenceGeneration) return;
+      if (typeof onStep === "function") {
+        try { onStep(i); } catch { /* isolado */ }
+      }
+      if (i === safeCount - 1) {
         sequenceTimers = [];
         scheduleIdleSuspend();
       }
@@ -2313,35 +2472,52 @@ export function scheduleCadenceSequence(stepCount, onStep) {
 }
 
 function stopDroneNodes() {
+  droneGeneration += 1;
   if (!droneNodes) return;
+  const old = droneNodes;
+  droneNodes = null;
   try {
     const ctx = audioCtx;
-    if (ctx) {
+    if (ctx && ctx.state !== "closed") {
       const now = ctx.currentTime;
-      droneNodes.gain.gain.cancelScheduledValues(now);
-      droneNodes.gain.gain.setValueAtTime(Math.max(0.0001, droneNodes.gain.gain.value), now);
-      droneNodes.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
-      droneNodes.osc1.stop(now + 0.1);
-      droneNodes.osc2.stop(now + 0.1);
+      old.gain.gain.cancelScheduledValues(now);
+      old.gain.gain.setValueAtTime(Math.max(0.0001, old.gain.gain.value), now);
+      old.gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      old.osc1.stop(now + 0.1);
+      old.osc2.stop(now + 0.1);
+      old.osc1.onended = () => {
+        safeDisconnectNode(old.osc1);
+        safeDisconnectNode(old.osc2);
+        safeDisconnectNode(old.filter);
+        safeDisconnectNode(old.gain);
+      };
     } else {
-      droneNodes.osc1.stop();
-      droneNodes.osc2.stop();
+      old.osc1.stop();
+      old.osc2.stop();
+      safeDisconnectNode(old.osc1);
+      safeDisconnectNode(old.osc2);
+      safeDisconnectNode(old.filter);
+      safeDisconnectNode(old.gain);
     }
   } catch {
-    // Ignora
+    safeDisconnectNode(old.osc1);
+    safeDisconnectNode(old.osc2);
+    safeDisconnectNode(old.filter);
+    safeDisconnectNode(old.gain);
   }
-  droneNodes = null;
   scheduleIdleSuspend();
 }
 
 function startDroneNodes(rootQ) {
   stopDroneNodes();
-  const safeRootQ = ((rootQ % 24) + 24) % 24;
+  const gen = droneGeneration;
+  const safeRootQ = (((Number(rootQ) || 0) % 24) + 24) % 24;
   lastDroneRootQ = safeRootQ;
   const rootFreq = scaleFreqToA4(130.81278 * Math.pow(2, safeRootQ / 24), currentReferenceA4Hz);
   const fifthFreq = rootFreq * 1.498307;
 
   withReadyAudio((ctx, masterDest) => {
+    if (gen !== droneGeneration) return;
     const now = ctx.currentTime + 0.015;
     const osc1 = ctx.createOscillator();
     const osc2 = ctx.createOscillator();
@@ -2368,7 +2544,8 @@ function startDroneNodes(rootQ) {
     osc2.start(now);
 
     droneNodes = { osc1, osc2, filter, gain };
-    window.clearTimeout(idleSuspendTimer);
+    if (typeof window !== "undefined") window.clearTimeout(idleSuspendTimer);
+    idleSuspendTimer = undefined;
   });
 }
 
@@ -2410,6 +2587,16 @@ export function toggleDroneAudio(currentlyActive, rootQ, btnEl) {
   }
   updateDroneButtonUI(nextActive, rootQ, btnEl);
   return nextActive;
+}
+
+/**
+ * Para o Drone de forma idempotente (ideal para Panic / Esc e resets).
+ * @param {number} [rootQ=lastDroneRootQ]
+ * @param {HTMLElement | null} [btnEl=null]
+ */
+export function stopDroneAudio(rootQ = lastDroneRootQ, btnEl = null) {
+  stopDroneNodes();
+  if (btnEl) updateDroneButtonUI(false, rootQ, btnEl);
 }
 
 /**
@@ -2517,11 +2704,14 @@ function playIqaStroke(stroke, scheduleAtSec = null, stepIdx = 0) {
  */
 export function startIqaEngine(iqaObj, bpm, onBeat) {
   stopIqaEngine();
-  if (!iqaObj || !Array.isArray(iqaObj.pattern) || !iqaObj.pattern.length) return;
+  if (typeof window === "undefined" || !iqaObj || !Array.isArray(iqaObj.pattern) || !iqaObj.pattern.length) return;
+  const sessionToken = ++iqaSessionToken;
   unlockAudioEngine();
   window.clearTimeout(idleSuspendTimer);
+  idleSuspendTimer = undefined;
 
-  const safeBpm = Math.max(40, Math.min(200, bpm || 96));
+  const bpmNum = Number(bpm);
+  const safeBpm = Math.max(40, Math.min(200, Number.isFinite(bpmNum) && bpmNum > 0 ? bpmNum : 96));
   const stepSec = (60 / safeBpm) / 2;
   const LOOKAHEAD_SEC = 0.09;
   const TICK_MS = 25;
@@ -2532,6 +2722,7 @@ export function startIqaEngine(iqaObj, bpm, onBeat) {
   nextNoteTime = ctx0 ? ctx0.currentTime + 0.035 : 0;
 
   const schedulerTick = () => {
+    if (sessionToken !== iqaSessionToken) return;
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     const ctx = ensureAudioContext();
     if (!ctx) return;
@@ -2548,12 +2739,15 @@ export function startIqaEngine(iqaObj, bpm, onBeat) {
       const scheduledAt = nextNoteTime;
       if (step) {
         playIqaStroke(step.stroke, scheduledAt, currentIdx);
-        if (onBeat) {
+        if (typeof onBeat === "function") {
           const delayMs = Math.max(0, Math.round((scheduledAt - ctx.currentTime) * 1000));
           const beatTimer = window.setTimeout(() => {
-            if (iqaIntervalId !== null) onBeat(currentIdx);
+            iqaBeatTimers.delete(beatTimer);
+            if (sessionToken === iqaSessionToken && iqaIntervalId !== null) {
+              try { onBeat(currentIdx); } catch { /* isolado */ }
+            }
           }, delayMs);
-          iqaBeatTimers.push(beatTimer);
+          iqaBeatTimers.add(beatTimer);
         }
       }
       stepIdx = (stepIdx + 1) % iqaObj.pattern.length;
@@ -2567,12 +2761,15 @@ export function startIqaEngine(iqaObj, bpm, onBeat) {
 }
 
 export function stopIqaEngine() {
+  iqaSessionToken += 1;
   if (iqaIntervalId !== null) {
-    window.clearInterval(iqaIntervalId);
+    if (typeof window !== "undefined") window.clearInterval(iqaIntervalId);
     iqaIntervalId = null;
   }
-  iqaBeatTimers.forEach((id) => window.clearTimeout(id));
-  iqaBeatTimers = [];
+  if (typeof window !== "undefined") {
+    iqaBeatTimers.forEach((id) => window.clearTimeout(id));
+  }
+  iqaBeatTimers.clear();
   scheduleIdleSuspend();
 }
 
@@ -2615,7 +2812,17 @@ export function getAudioEngineDiagnostics() {
     droneActive: droneNodes !== null,
     iqaActive: iqaIntervalId !== null,
     micSessionActive: Boolean(isMicSessionActive),
-    needsRebuild: Boolean(needsContextRebuild)
+    needsRebuild: Boolean(needsContextRebuild),
+    rebuildCount: contextRebuildCount,
+    activeSequenceTimers: sequenceTimers.length,
+    activeIqaBeatTimers: iqaBeatTimers.size,
+    activeRashCount: activeRashStoppers.length,
+    activeSlideCount: activeSlideStoppers.size,
+    clockCheckPending: Boolean(clockCheckPending),
+    idleSuspendArmed: idleSuspendTimer !== undefined,
+    sequenceGeneration,
+    droneGeneration,
+    iqaSessionToken
   };
 }
 

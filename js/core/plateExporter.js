@@ -1,4 +1,5 @@
 // @ts-check
+import { escapeXml } from "./uiRuntime.js";
 /**
  * Exportação Editorial de Pranchas Didáticas (PNG 2x Retina & SVG Vetorial)
  * Migrado do String Atlas (plateExporter.js) para o App Oud Visualizer (v3.13.0).
@@ -16,13 +17,7 @@ function slugify(str) {
     .slice(0, 48) || "oud-prancha";
 }
 
-function escapeXml(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
+// escapeXml importado de ./uiRuntime.js
 
 /**
  * Constrói uma prancha SVG editorial autocontida envolvendo o #oud-neck atual.

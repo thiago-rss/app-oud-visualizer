@@ -72,7 +72,10 @@ export function createMotifStudioController(deps) {
     });
   }
 
+  let playbackToken = 0;
+
   function scheduleWithCountIn(bpm, speed, expectedKind, onReady) {
+    const token = playbackToken;
     if (!countInBeats || countInBeats <= 0) {
       onReady();
       return;
@@ -81,13 +84,13 @@ export function createMotifStudioController(deps) {
     deps.onSuspendPitch?.(beatMs * countInBeats + 220);
     for (let i = 0; i < countInBeats; i++) {
       const id = window.setTimeout(() => {
-        if (playingKind !== expectedKind) return;
+        if (token !== playbackToken || playingKind !== expectedKind) return;
         deps.playFreq?.(i === 0 ? 880 : 660, 0.06);
       }, i * beatMs);
       playTimers.push(id);
     }
     const startId = window.setTimeout(() => {
-      if (playingKind !== expectedKind) return;
+      if (token !== playbackToken || playingKind !== expectedKind) return;
       onReady();
     }, countInBeats * beatMs);
     playTimers.push(startId);
@@ -104,6 +107,7 @@ export function createMotifStudioController(deps) {
   }
 
   function clearTimers() {
+    playbackToken += 1;
     playTimers.forEach((id) => window.clearTimeout(id));
     playTimers = [];
   }

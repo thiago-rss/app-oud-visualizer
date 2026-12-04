@@ -1,4 +1,4 @@
-# Sayr Audio Labs · Oud Visualizer — v5.8.0
+# Sayr Audio Labs · Oud Visualizer — v5.9.0
 
 - **Expansão Curricular & Repertório Clássico/Jazz (v5.8.0):** **24 capítulos, 72 lições e 72 dossiês teóricos** nos 6 idiomas; **10 Dulabs**, **9 peças clássicas integrais** (*Longa, Sama'i e Bashraf* com *Khana 1–4 + Taslim* e *Risha* `↓`/`↑`) e **8 Jazz Standards / Estudos** com cifras, *grooves* (*Swing 4/4* e *Bossa Nova 4/4*) e filtros por dificuldade, *Iqa'* e forma.
 - **Taqsim & Setlist (v5.8.0):** Coach de Arco de Taqsim ao vivo em 4 atos (*Istihlal → Intiqal → Dhirwa → Qafla*) com leitura híbrida (Mic/DI 24-TET + braço virtual), Setlist de Palco com HUD no *Zen Stage*, alerta de troca física de afinação, suporte a pedal Bluetooth (`PageDown`/`PageUp`) e pacotes portáteis `.oudpack` (`oudpack/v1`) com pré-visualização e merge seguro.
@@ -11,7 +11,7 @@
 
 ---
 
-## Destaques da Versão v5.8.0
+## Destaques da Versão v5.9.0
 
 ### 1. Motor Expressivo Fretless: *Zahfa* Magnético & *Hazza* Físico
 - **Glissando contínuo (*Zahfa*) com atração modal suave (`applyZahfaMagneticSnap`):** deslize diretamente sobre qualquer corda no braço SVG com curva *smoothstep* opcional (`±21¢`) que puxa delicadamente para os graus do *Maqam* ativo — alternável no menu *Braço & Guias* ou na paleta `⌘K`.
@@ -53,7 +53,7 @@
 ```text
 ├── index.html                   # Entrada principal, CSP estrita e cabeçalho Sayr Audio Labs
 ├── manifest.json                # Manifesto PWA (Oud Visualizer — Sayr Audio Labs)
-├── sw.js                        # Service Worker com pré-cache 100% dos assets (oud-visualizer-v5.8.0)
+├── sw.js                        # Service Worker com pré-cache 100% dos assets (oud-visualizer-v5.9.0)
 ├── js/
 │   ├── main.js                  # Orquestração de estado, áudio, controles e ciclos de renderização
 │   ├── audio/                   # synthEngine.js (Karplus-Strong + Hazza LFO) & pitchEngine.js (YIN)
@@ -88,7 +88,21 @@ python3 -m http.server 8000
 
 ---
 
+## Comandos de Teste & Desenvolvimento
+
+```bash
+npm run test:quick       # Sintaxe JS + bateria focada de áudio/ciclo de vida + auditoria anti-redundância + métricas
+npm run test:audio       # Testes rápidos de synthEngine.js, pitchEngine.js e mobileAudioGuard.js
+npm run test:redundancy  # Varredura de funções duplicadas, listeners e wrappers
+npm run test:integrity   # Suíte completa de integridade (16 seções em scripts/check.mjs)
+npm run test:smoke       # Teste E2E real no Chrome Headless (Desktop, Mobile, RTL, 10 Temas e Ciclo de Vida Áudio)
+npm run test:all         # Bateria completa pré-commit (dev-audit + check.mjs + smoke-browser.mjs)
+```
+
+---
+
 ## Histórico Recente de Versões
+- **`v5.9.0` (Sayr Audio Labs):** Endurecimento integral de ciclo de vida, agendamento e estabilidade de áudio/captura (`synthEngine.js`, `pitchEngine.js`, `main.js`, `stringAtlasBridge.js`, `motifStudioView.js`), correção do *Panic Stop* do Drone e reinício atômico de BPM no *Iqa'*, consolidação de utilitários canônicos (`uiRuntime.js`) e expansão das suítes (`scripts/check.mjs` Seção 16, `scripts/smoke-browser.mjs` Etapa 7, `scripts/dev-audit.mjs` e comandos `npm run test:*`).
 
 - **`v5.8.0` (Sayr Audio Labs):** Expansão curricular para **24 capítulos / 72 lições / 72 dossiês** nos 6 idiomas; **10 Dulabs**, **9 peças clássicas** (*Longa, Sama'i, Bashraf*) e nova aba **Jazz Standards** (8 peças c/ cifras, *Risha* `↓`/`↑`, *Swing 4/4* e *Bossa Nova 4/4*) ordenados e filtráveis por dificuldade, *Iqa'* e estilo.
 - **`v5.8.0` (Sayr Audio Labs):** *Zahfa* magnético + *Hazza* via LFO com sincronia ao vivo na Pauta e Melógrafo; *Banjak* e cravelhas distintos para Damasco, Cairo e Istambul; modularização (`pegboxRenderer.js`, `zahfaController.js`); Melógrafo Guiado com trilho fantasma do *Sayr* e diagnóstico por grau/Jins; marca **Sayr Audio Labs** e suporte a **6 idiomas (`PT/EN/ES/FR/AR-RTL/TR`)**.

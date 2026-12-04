@@ -207,3 +207,70 @@ export function sanitizeExternalUrl(rawUrl) {
     return null;
   }
 }
+
+/**
+ * Restringe um número finito ao intervalo [min, max], retornando fallback caso seja NaN/Infinity.
+ * @param {unknown} value
+ * @param {number} min
+ * @param {number} max
+ * @param {number} fallback
+ * @returns {number}
+ */
+export function clampFinite(value, min, max, fallback) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.max(min, Math.min(max, num));
+}
+
+/**
+ * Escapa caracteres especiais XML/SVG (&, <, >, ").
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function escapeXml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/**
+ * Formata segundos em "M:SS" ou "MM:SS".
+ * @param {number} sec
+ * @param {{ padMinutes?: boolean }} [opts]
+ * @returns {string}
+ */
+export function formatMmSs(sec, opts = {}) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  const mStr = opts && opts.padMinutes ? String(m).padStart(2, "0") : String(m);
+  return `${mStr}:${String(r).padStart(2, "0")}`;
+}
+
+/**
+ * Calcula a frequência da tônica (C3 = 130.81278265 Hz @ A4=440) em 24-TET calibrada pelo A4.
+ * @param {number} rootQ
+ * @param {number} [a4Hz=440]
+ * @returns {number}
+ */
+export function computeRootFreqHz(rootQ, a4Hz = 440) {
+  const rq = ((Number(rootQ) || 0) % 24 + 24) % 24;
+  const a4Num = Number(a4Hz);
+  const a4Scale = Number.isFinite(a4Num) && a4Num >= 400 && a4Num <= 460 ? a4Num / 440 : 1;
+  return 130.81278265 * a4Scale * Math.pow(2, rq / 24);
+}
+
+/**
+ * Separa rótulo de ordem do Oud (ex.: "6ª C") em { ord, note }.
+ * @param {string} label
+ * @returns {{ ord: string, note: string }}
+ */
+export function parseCourseLabel(label) {
+  const parts = String(label || "").trim().split(/\s+/);
+  if (parts.length >= 2) {
+    return { ord: parts[0], note: parts.slice(1).join("") };
+  }
+  return { ord: "", note: parts[0] || "" };
+}

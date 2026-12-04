@@ -1,5 +1,5 @@
 // @ts-nocheck
-const CACHE_NAME = "oud-visualizer-v5.8.0";
+const CACHE_NAME = "oud-visualizer-v5.9.0";
 
 const CORE_ASSETS = [
   "./",

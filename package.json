@@ -1,0 +1,19 @@
+{
+  "name": "app-oud-visualizer",
+  "version": "5.9.0",
+  "private": true,
+  "type": "module",
+  "description": "Sayr Audio Labs · Oud Visualizer — Estúdio interativo microtonal 24-TET/53-TET para Oud (PWA 100% offline)",
+  "scripts": {
+    "serve": "python3 -m http.server 8000",
+    "test:syntax": "node scripts/dev-audit.mjs --syntax",
+    "test:audio": "node scripts/dev-audit.mjs --audio",
+    "test:redundancy": "node scripts/dev-audit.mjs --redundancy",
+    "test:metrics": "node scripts/dev-audit.mjs --metrics",
+    "test:quick": "node scripts/dev-audit.mjs --all",
+    "test:integrity": "node scripts/check.mjs",
+    "test:smoke": "node scripts/smoke-browser.mjs",
+    "test:all": "node scripts/dev-audit.mjs --all && node scripts/check.mjs && node scripts/smoke-browser.mjs",
+    "test": "npm run test:integrity"
+  }
+}

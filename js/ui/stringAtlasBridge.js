@@ -99,11 +99,25 @@ export function initStringAtlasBridge(deps) {
     sessionGuard.requestWakeLockIfNeeded(active);
   };
 
+  /** @type {number | null} */
+  let resumeSessionTimerId = null;
+  /** @type {(() => void) | null} */
+  let syncRosettePulseTimerState = null;
+
   if (typeof document !== "undefined" && document.body?.dataset.saSessionGuardBound !== "1") {
     document.body.dataset.saSessionGuardBound = "1";
+    const cancelResumeUiTimer = () => {
+      if (resumeSessionTimerId !== null) {
+        window.clearTimeout(resumeSessionTimerId);
+        resumeSessionTimerId = null;
+      }
+    };
     const resumeSessionUi = (shouldRearm) => {
       sessionGuard.markResumedNow(performance.now());
-      window.setTimeout(() => {
+      cancelResumeUiTimer();
+      resumeSessionTimerId = window.setTimeout(() => {
+        resumeSessionTimerId = null;
+        if (document.visibilityState === "hidden") return;
         if (shouldRearm) {
           const act = deps.getAudioActivity?.() || { drone: false, iqa: false, mic: false };
           if (act.drone || act.iqa) {
@@ -111,6 +125,7 @@ export function initStringAtlasBridge(deps) {
           }
         }
         syncSessionWakeLock();
+        syncRosettePulseTimerState?.();
         paletteCtrl?.updateAudioTransportDock?.();
         liveFxCtrl?.renderInspectorStrip?.();
         coachCtrl?.renderCoachStrip?.();
@@ -120,7 +135,9 @@ export function initStringAtlasBridge(deps) {
 
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
+        cancelResumeUiTimer();
         sessionGuard.releaseWakeLock();
+        syncRosettePulseTimerState?.();
       } else if (document.visibilityState === "visible") {
         resumeSessionUi(false);
       }
@@ -128,7 +145,9 @@ export function initStringAtlasBridge(deps) {
 
     if (typeof window !== "undefined") {
       window.addEventListener("pagehide", () => {
+        cancelResumeUiTimer();
         sessionGuard.releaseWakeLock();
+        syncRosettePulseTimerState?.();
       });
       window.addEventListener("pageshow", (ev) => {
         resumeSessionUi(Boolean(ev && ev.persisted));
@@ -2219,7 +2238,9 @@ export function initStringAtlasBridge(deps) {
       });
     });
 
-    // Pulso orgânico na roseta quando Drone, Ritmo ou Microfone estiverem ativos
+    // Pulso orgânico na roseta quando Drone, Ritmo ou Microfone estiverem ativos (pausado em background)
+    /** @type {number | null} */
+    let rosettePulseIntervalId = null;
     const syncRosettePulse = () => {
       const live = Boolean(
         deps.getIsDronePlaying?.() ||
@@ -2228,7 +2249,20 @@ export function initStringAtlasBridge(deps) {
       );
       document.body.classList.toggle("atelier-audio-live", live);
     };
-    window.setInterval(syncRosettePulse, 600);
+    syncRosettePulseTimerState = () => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") {
+        if (rosettePulseIntervalId !== null) {
+          window.clearInterval(rosettePulseIntervalId);
+          rosettePulseIntervalId = null;
+        }
+        return;
+      }
+      if (rosettePulseIntervalId === null) {
+        syncRosettePulse();
+        rosettePulseIntervalId = window.setInterval(syncRosettePulse, 600);
+      }
+    };
+    syncRosettePulseTimerState();
   }
   initAtelierBottomDeck();
 
