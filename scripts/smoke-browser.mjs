@@ -625,6 +625,59 @@ try {
     if (!ok) mobileNoHorizontalClip = false;
   }
 
+  // Etapa 4.6 E2E Mobile + RTL (390x844 em Árabe dir="rtl": Guia de Estudos + Dossiê nativo + Popover na viewport)
+  await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+  await send("Page.navigate", { url: `http://127.0.0.1:${port}/index.html` });
+  await new Promise((r) => setTimeout(r, 850));
+  const mRtlEval = await send("Runtime.evaluate", {
+    returnByValue: true,
+    awaitPromise: true,
+    expression: `(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const vw = window.innerWidth;
+      document.querySelector('[data-set-lang="ar"]')?.click();
+      await wait(160);
+      const dirRtl = document.documentElement.dir === "rtl";
+
+      // Abrir menu do cabeçalho em Mobile RTL e validar popover dentro da viewport
+      const menuBtn = document.getElementById("btn-header-menu");
+      const menuPop = document.getElementById("header-menu-popover");
+      if (menuPop && !menuPop.classList.contains("open")) menuBtn?.click();
+      await wait(100);
+      const popRect = menuPop?.getBoundingClientRect();
+      const popOk = Boolean(popRect && popRect.width > 120 && popRect.left >= -2 && popRect.right <= vw + 2);
+      if (menuPop?.classList.contains("open")) menuBtn?.click();
+      await wait(80);
+
+      // Abrir Guia de Estudos e expandir Dossiê Teórico em Árabe
+      const studyBtn = document.getElementById("btn-open-study-guide")
+        || document.getElementById("sa-btn-study-guide")
+        || document.querySelector('[data-open-study="true"]');
+      studyBtn?.click();
+      await wait(160);
+      const deepDiveBtn = document.querySelector(".btn-toggle-dossier, .study-dossier-toggle");
+      if (deepDiveBtn && deepDiveBtn.getAttribute("aria-expanded") !== "true") {
+        deepDiveBtn.click();
+        await wait(120);
+      }
+      const studyRoot = document.getElementById("study-guide-section") || document.getElementById("study-guide-modal") || document.body;
+      const studyTxt = (studyRoot?.innerText || "").slice(0, 4000);
+      const hasArabic = /[\u0600-\u06FF]{8,}/.test(studyTxt);
+      const noEnPtLeak = !/(The Oud|Lesson \d+\/|Lição \d+\/|Physical tuning|Afinação física)/i.test(studyTxt);
+      const docSw = document.documentElement.scrollWidth;
+      const noOverflow = docSw <= vw + 2;
+
+      // Restaurar para PT/LTR antes da Etapa 5
+      document.querySelector('[data-set-lang="pt"]')?.click();
+      await wait(140);
+      const restoredLtr = document.documentElement.dir === "ltr";
+
+      return { dirRtl, popOk, hasArabic, noEnPtLeak, noOverflow, docSw, vw, restoredLtr };
+    })()`
+  });
+  const mRtl = mRtlEval?.result?.value ?? mRtlEval?.result?.result?.value;
+  const mobileRtlStudyWorks = Boolean(mRtl && mRtl.dirRtl && mRtl.popOk && mRtl.hasArabic && mRtl.noEnPtLeak && mRtl.noOverflow && mRtl.restoredLtr);
+
   // Etapa 5 v5.4.0: Coach de Taqsim + Setlist de Palco + Zen HUD + Modal .oudpack (Desktop)
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 820, deviceScaleFactor: 1, mobile: false });
   await new Promise((r) => setTimeout(r, 250));
@@ -678,6 +731,11 @@ try {
     fail("Etapa 5 v5.4.0 falhou: " + JSON.stringify(v54v));
   }
 
+  if (mobileRtlStudyWorks) {
+    pass("Etapa 4.6 Mobile + RTL (390×844 AR): dir=rtl, Guia/Dossiê em árabe nativo, popover na viewport e 0 overflow");
+  } else {
+    fail(`Etapa 4.6 Mobile + RTL falhou (${JSON.stringify(mRtl)})`);
+  }
   if (mobileNoHorizontalClip) {
     pass(`Etapa 3 Mobile (390×844 & 360×800): 0 cortes laterais, legenda responsiva e SVG Vertical íntegro (${mobileDetails.join(", ")})`);
   } else {
