@@ -983,7 +983,116 @@ function renderPhysicalOudStringInto(
  * @param {number} durationSec
  * @returns {AudioBuffer}
  */
-function synthesizeDoubleCourseOudBuffer(ctx, freq, durationSec) {
+const DOUBLE_COURSE_STORAGE_KEY = "oud_double_course_mode_v1";
+export const DOUBLE_COURSE_MODES = Object.freeze(["single", "subtle", "luthier"]);
+const MAX_ACTIVE_OUD_VOICES = 14;
+let activeOudVoiceCount = 0;
+
+/** @type {"single" | "subtle" | "luthier"} */
+let activeDoubleCourseMode = (() => {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      const saved = window.localStorage.getItem(DOUBLE_COURSE_STORAGE_KEY);
+      if (saved === "single" || saved === "subtle" || saved === "luthier") return saved;
+    }
+  } catch {
+    // Ignora em ambientes sem storage
+  }
+  return "luthier";
+})();
+
+/**
+ * Define o modo de síntese das Ordens Duplas (Double Courses) do Oud.
+ * @param {"single" | "subtle" | "luthier"} mode
+ * @returns {"single" | "subtle" | "luthier"}
+ */
+export function setDoubleCourseMode(mode) {
+  const normalized = mode === "single" || mode === "subtle" || mode === "luthier" ? mode : "luthier";
+  activeDoubleCourseMode = normalized;
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(DOUBLE_COURSE_STORAGE_KEY, normalized);
+    }
+  } catch {
+    // Ignora
+  }
+  return activeDoubleCourseMode;
+}
+
+/**
+ * @returns {"single" | "subtle" | "luthier"}
+ */
+export function getDoubleCourseMode() {
+  return activeDoubleCourseMode;
+}
+
+/**
+ * Calcula os parâmetros físicos do par de cordas (micro-desafinação, atraso de Risha
+ * e direção de ataque ↓/↑) de forma pura para síntese e testes.
+ *
+ * @param {"single" | "subtle" | "luthier"} [mode=activeDoubleCourseMode]
+ * @param {number} [freqHz=220]
+ * @param {"DOWN" | "UP" | null} [rishaDir=null]
+ */
+export function getDoubleCourseProfileSpec(mode = activeDoubleCourseMode, freqHz = 220, rishaDir = null) {
+  const safeMode = mode === "single" || mode === "subtle" || mode === "luthier" ? mode : "luthier";
+  const isLowBass = Number(freqHz) < 105;
+  const isUp = rishaDir === "UP";
+  const leadString = isUp ? "LOWER" : "UPPER";
+
+  if (safeMode === "single") {
+    return {
+      mode: "single",
+      pairCount: 1,
+      detuneCents: 0,
+      staggerMs: 0,
+      leadString,
+      primaryGain: isLowBass ? 0.96 : 0.92,
+      secondaryGain: 0,
+      secondaryDecayMult: 1.0
+    };
+  }
+
+  if (safeMode === "subtle") {
+    // 6ª ordem grave tradicionalmente simples em boa parte dos Ouds árabes
+    if (isLowBass) {
+      return {
+        mode: "subtle",
+        pairCount: 1,
+        detuneCents: 0,
+        staggerMs: 0,
+        leadString,
+        primaryGain: 0.94,
+        secondaryGain: 0,
+        secondaryDecayMult: 1.0
+      };
+    }
+    return {
+      mode: "subtle",
+      pairCount: 2,
+      detuneCents: 1.6,
+      staggerMs: isUp ? 2.4 : 3.0,
+      leadString,
+      primaryGain: 0.56,
+      secondaryGain: 0.44,
+      secondaryDecayMult: 0.97
+    };
+  }
+
+  // Modo "luthier" (Luthieria Real): coro físico orgânico, atraso de Risha direcional e contraste de amortecimento
+  return {
+    mode: "luthier",
+    pairCount: 2,
+    detuneCents: isLowBass ? 1.5 : (freqHz > 290 ? 3.6 : 2.9),
+    staggerMs: isLowBass ? 2.6 : (isUp ? 3.8 : 5.4),
+    leadString,
+    primaryGain: isLowBass ? 0.72 : 0.55,
+    secondaryGain: isLowBass ? 0.32 : 0.49,
+    secondaryDecayMult: isLowBass ? 0.93 : 0.94
+  };
+}
+
+function synthesizeDoubleCourseOudBuffer(ctx, freq, durationSec, rishaDir = null) {
   const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
   const sampleRate = ctx.sampleRate || 44100;
   const safeDur = Math.max(0.28, Math.min(1.9, durationSec));
@@ -999,33 +1108,57 @@ function synthesizeDoubleCourseOudBuffer(ctx, freq, durationSec) {
     : (isHigh ? Math.min(safeDur * 0.84, 0.98) : Math.min(safeDur * 0.98, 1.38));
   const naturalDecay = Math.min(1.9, baseDecay * cfg.decayMult);
 
+  const spec = getDoubleCourseProfileSpec(activeDoubleCourseMode, freq, rishaDir);
+  // Proteção adaptativa de CPU sob polifonia intensa (arpejos/acordes em iOS/Bluetooth)
+  const effectivePairs = activeOudVoiceCount >= MAX_ACTIVE_OUD_VOICES - 2 ? 1 : spec.pairCount;
+
   const pluckPosA = cfg.pluckPosMin + Math.random() * cfg.pluckPosRange;
-  const pluckPosB = pluckPosA + cfg.pluckPairOffset;
-  const detuneRatio = isLowBass ? 0.0007 : 0.0012;
+  const pluckPosB = Math.min(0.46, Math.max(0.06, pluckPosA + (spec.leadString === "LOWER" ? -cfg.pluckPairOffset : cfg.pluckPairOffset)));
 
-  renderPhysicalOudStringInto(
-    out,
-    sampleRate,
-    freq * (1 - detuneRatio),
-    0,
-    isLowBass ? 0.72 : 0.56,
-    pluckPosA,
-    naturalDecay,
-    cfg
-  );
+  if (effectivePairs === 1) {
+    renderPhysicalOudStringInto(
+      out,
+      sampleRate,
+      freq,
+      0,
+      spec.primaryGain,
+      pluckPosA,
+      naturalDecay,
+      cfg
+    );
+  } else {
+    const jitterCents = spec.mode === "luthier" ? (Math.random() - 0.5) * 0.9 : (Math.random() - 0.5) * 0.35;
+    const halfCents = Math.max(0.4, (spec.detuneCents + jitterCents) * 0.5);
+    const ratioUp = Math.pow(2, halfCents / 1200);
+    const ratioDown = Math.pow(2, -halfCents / 1200);
+    const freqLead = spec.leadString === "LOWER" ? freq * ratioUp : freq * ratioDown;
+    const freqFollow = spec.leadString === "LOWER" ? freq * ratioDown : freq * ratioUp;
 
-  const staggerMs = isLowBass ? 1.8 : (2.3 + Math.random() * 1.3);
-  const staggerSamples = Math.floor((staggerMs / 1000) * sampleRate);
-  renderPhysicalOudStringInto(
-    out,
-    sampleRate,
-    freq * (1 + detuneRatio),
-    staggerSamples,
-    isLowBass ? 0.34 : 0.50,
-    pluckPosB,
-    naturalDecay * 0.96,
-    cfg
-  );
+    renderPhysicalOudStringInto(
+      out,
+      sampleRate,
+      freqLead,
+      0,
+      spec.primaryGain,
+      pluckPosA,
+      naturalDecay,
+      cfg
+    );
+
+    const staggerJitter = spec.mode === "luthier" ? (Math.random() * 1.4 - 0.5) : (Math.random() * 0.6 - 0.2);
+    const staggerMs = Math.max(1.2, spec.staggerMs + staggerJitter);
+    const staggerSamples = Math.floor((staggerMs / 1000) * sampleRate);
+    renderPhysicalOudStringInto(
+      out,
+      sampleRate,
+      freqFollow,
+      staggerSamples,
+      spec.secondaryGain,
+      pluckPosB,
+      naturalDecay * spec.secondaryDecayMult,
+      cfg
+    );
+  }
 
   const fadeOutSamples = Math.min(Math.floor(sampleRate * 0.075), Math.floor(length * 0.25));
   const fadeStart = length - fadeOutSamples;
@@ -1067,7 +1200,7 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {})
     const rishaDecaySec = isUp ? 0.013 : (isDown ? 0.018 : 0.017);
 
     // 1. Corda física dupla (Extended Karplus-Strong)
-    const stringBuf = synthesizeDoubleCourseOudBuffer(ctx, freq, safeDur);
+    const stringBuf = synthesizeDoubleCourseOudBuffer(ctx, freq, safeDur, rishaDir);
     const stringSrc = ctx.createBufferSource();
     stringSrc.buffer = stringBuf;
 
@@ -1086,6 +1219,10 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {})
     stringSrc.connect(noteGain);
     noteGain.connect(bodyDest);
 
+    activeOudVoiceCount = Math.min(MAX_ACTIVE_OUD_VOICES + 4, activeOudVoiceCount + 1);
+    stringSrc.onended = () => {
+      activeOudVoiceCount = Math.max(0, activeOudVoiceCount - 1);
+    };
     stringSrc.start(now);
     stringSrc.stop(now + safeDur + 0.02);
 
@@ -1760,6 +1897,7 @@ export function getAudioEngineDiagnostics() {
     baseLatencyMs: baseLat,
     outputLatencyMs: outLat,
     timbreProfile: activeTimbreProfile,
+    doubleCourseMode: activeDoubleCourseMode,
     a4Hz: typeof getReferenceA4Hz === "function" ? getReferenceA4Hz() : 440,
     droneActive: droneNodes !== null,
     iqaActive: iqaIntervalId !== null,

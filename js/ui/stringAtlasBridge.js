@@ -49,6 +49,8 @@ import { buildMicrotonalMidiBytes, buildMidiEventsFromEntity, downloadMidiFile }
 import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlExporter.js";
 import { createStudyCoachController } from "./studyCoachView.js";
 import { createMelographController } from "./melographView.js";
+import { createHandsFreePedalController, HANDS_FREE_ACTIONS } from "../core/handsFreePedal.js";
+import { createHandsFreeModalController } from "./handsFreeModalView.js";
 import { getActiveStructure } from "../core/modalEngine.js";
 import { t } from "../core/i18n.js";
 import { toolT } from "../core/i18nToolsLocales.js";
@@ -147,6 +149,8 @@ export function initStringAtlasBridge(deps) {
   let coachCtrl = null;
   /** @type {any} */
   let meloCtrl = null;
+  let pedalCtrl = null;
+  let handsFreeModalCtrl = null;
   /** @type {any} */
   let liveFxCtrl = null;
   let a4PopoverOpen = false;
@@ -533,6 +537,10 @@ export function initStringAtlasBridge(deps) {
             ? t(lang, "toolMelographOnSub")
             : t(lang, "toolMelographOffSub")}</small>
         </button>
+        <button type="button" id="sa-btn-hub-pedal" class="sa-tool-row-btn">
+          <span class="sa-tool-row-head">${uiIcon("pedal", { size: 15 })} <strong>${toolT(lang, "hfHubTitle")}</strong></span>
+          <small>${toolT(lang, "hfHubSub")}</small>
+        </button>
         <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
           <span class="sa-tool-row-head">${uiIcon("export", { size: 15 })} <strong>${t(lang, "toolExportTitle")}</strong></span>
           <small>${t(lang, "toolExportSub")}</small>
@@ -559,6 +567,20 @@ export function initStringAtlasBridge(deps) {
           <label><span>Drone</span><input type="range" id="sa-mixer-drone" min="0" max="1.4" step="0.05" value="${Number(mixLevels.drone ?? 1).toFixed(2)}" /></label>
           <label><span>${t(lang, "lblRhythmShort")}</span><input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${Number(mixLevels.iqa ?? 1).toFixed(2)}" /></label>
           <label><span>${t(lang, "lblRoomShort")}</span><input type="range" id="sa-mixer-room" min="0" max="1.4" step="0.05" value="${Number(mixLevels.room ?? 0.7).toFixed(2)}" /></label>
+        </div>
+
+        <div class="sa-popover-studio-title" style="margin-top:4px;">
+          <span>${uiIcon("oud", { size: 14 })} ${toolT(lang, "dcTitle")}</span>
+        </div>
+        <div class="sa-dc-mode-row" role="group" aria-label="${toolT(lang, "dcTitle")}">
+          ${(() => {
+            const curDc = deps.getDoubleCourseMode?.() || "luthier";
+            return [
+              { id: "single", lbl: toolT(lang, "dcSingle") },
+              { id: "subtle", lbl: toolT(lang, "dcSubtle") },
+              { id: "luthier", lbl: toolT(lang, "dcLuthier") }
+            ].map((item) => `<button type="button" class="sa-mini-chip ${curDc === item.id ? "is-active" : ""}" data-sa-dc-mode="${item.id}">${item.lbl}</button>`).join("");
+          })()}
         </div>
 
         <div class="sa-popover-studio-title" style="margin-top:4px;">
@@ -676,6 +698,10 @@ export function initStringAtlasBridge(deps) {
     hubPop.querySelector("#sa-btn-hub-melo")?.addEventListener("click", () => {
       closeStudioHub();
       meloCtrl?.togglePanel ? meloCtrl.togglePanel() : meloCtrl?.toggleRecording?.();
+    });
+    hubPop.querySelector("#sa-btn-hub-pedal")?.addEventListener("click", () => {
+      closeStudioHub();
+      handsFreeModalCtrl?.openModal?.();
     });
     hubPop.querySelector("#sa-btn-hub-export")?.addEventListener("click", () => {
       closeStudioHub();
@@ -835,6 +861,18 @@ export function initStringAtlasBridge(deps) {
     bindMix("sa-mixer-drone", "drone");
     bindMix("sa-mixer-iqa", "iqa");
     bindMix("sa-mixer-room", "room");
+    document.querySelectorAll("[data-sa-dc-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.getAttribute("data-sa-dc-mode");
+        if (!nextMode) return;
+        const applied = deps.onSetDoubleCourseMode?.(nextMode) || nextMode;
+        document.querySelectorAll("[data-sa-dc-mode]").forEach((b) => {
+          b.classList.toggle("is-active", b.getAttribute("data-sa-dc-mode") === applied);
+        });
+        const lblKey = applied === "single" ? "dcSingle" : (applied === "subtle" ? "dcSubtle" : "dcLuthier");
+        showToast(toolT(getLang(), "dcSwitchedToast", { mode: toolT(getLang(), lblKey) }), { type: "info", icon: "oud", durationMs: 1700 });
+      });
+    });
 
     const btnDulab = document.getElementById("sa-btn-dulab-studio");
     if (btnDulab) {
@@ -1666,11 +1704,49 @@ export function initStringAtlasBridge(deps) {
     getActiveStructure: (st) => getActiveStructure(st),
     getA4Hz: () => currentA4,
     isPitchListening: () => Boolean(deps.isPitchListening?.()),
+    getInputMediaStream: () => deps.getInputMediaStream?.() || null,
     onOpenLivePitch: () => deps.onOpenLivePitch?.(),
     onPanelToggle: (isOpen) => {
       const btn = document.getElementById("sa-btn-hub-melo");
       if (btn) btn.classList.toggle("is-active", Boolean(isOpen));
     }
+  });
+
+  pedalCtrl = createHandsFreePedalController({
+    onTriggerAction: (actionId) => {
+      const actMeta = HANDS_FREE_ACTIONS.find((a) => a.id === actionId);
+      const actLabel = actMeta ? toolT(getLang(), actMeta.labelKey) : actionId;
+      switch (actionId) {
+        case "toggle_iqa": deps.onToggleIqa?.(); break;
+        case "toggle_drone": deps.onToggleDrone?.(); break;
+        case "play_active": deps.onPlayActive?.(); break;
+        case "melo_rec": meloCtrl?.toggleRecording?.(); break;
+        case "melo_replay": meloCtrl?.toggleAudioReplay?.(); break;
+        case "next_sayr": deps.onStepSayrPhrase?.(1); break;
+        case "prev_sayr": deps.onStepSayrPhrase?.(-1); break;
+        case "cycle_clarity": {
+          const modes = [NECK_CLARITY_MODES.POSITION, NECK_CLARITY_MODES.FIRST_OCTAVE, NECK_CLARITY_MODES.FULL_NECK];
+          const idx = modes.indexOf(currentClarity);
+          setClarityProgrammatically(modes[(idx + 1) % modes.length]);
+          break;
+        }
+        case "toggle_zen": deps.onToggleZen?.(); break;
+        case "panic_stop":
+          meloCtrl?.stopAudioReplay?.();
+          deps.onPanicStopAll?.();
+          break;
+        default: break;
+      }
+      showToast(toolT(getLang(), "hfTriggeredToast", { action: actLabel }), { type: "info", icon: "pedal", durationMs: 1400 });
+    },
+    onStateChange: () => {
+      handsFreeModalCtrl?.refresh?.();
+    }
+  });
+
+  handsFreeModalCtrl = createHandsFreeModalController({
+    getLang,
+    pedalCtrl
   });
 
   if (typeof window !== "undefined" && !/** @type {any} */ (window).__oudZahfaLiveBridgeBound) {
@@ -1709,6 +1785,7 @@ export function initStringAtlasBridge(deps) {
   });
 
   motifCtrl = createMotifStudioController({
+    onLoadScoreOnStaff: (payload) => deps.onLoadScoreOnStaff?.(payload),
     getState: deps.getState,
     DB: deps.DB,
     getPitchClasses24: deps.getPitchClasses24,
@@ -1819,6 +1896,22 @@ export function initStringAtlasBridge(deps) {
     onOpenChordBuilder: () => chordBuilderCtrl?.openModal(),
     onStartWarmup10Min: () => coachCtrl?.startWarmup10Min(),
     onToggleMelograph: () => meloCtrl?.toggleRecording(),
+    onOpenHandsFreePedal: () => handsFreeModalCtrl?.openModal?.(),
+    onOpenRepertoirePieces: () => motifCtrl?.openModal?.("repertoire"),
+    onOpenMusicXmlImport: () => motifCtrl?.openMusicXmlImport?.(),
+    onToggleOudTab: () => {
+      const enabled = deps.onToggleOudTab?.();
+      showToast(toolT(getLang(), enabled ? "oudTabOnToast" : "oudTabOffToast"), { type: "info", icon: "staff", durationMs: 1700 });
+    },
+    onCycleDoubleCourseMode: () => {
+      const order = ["single", "subtle", "luthier"];
+      const cur = deps.getDoubleCourseMode?.() || "luthier";
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      const applied = deps.onSetDoubleCourseMode?.(next) || next;
+      mountStageClarityBar();
+      const lblKey = applied === "single" ? "dcSingle" : (applied === "subtle" ? "dcSubtle" : "dcLuthier");
+      showToast(toolT(getLang(), "dcSwitchedToast", { mode: toolT(getLang(), lblKey) }), { type: "info", icon: "oud", durationMs: 1800 });
+    },
     onExportPng: triggerExportPng,
     onExportSvg: triggerExportSvg,
     onPanicStopAll: deps.onPanicStopAll,

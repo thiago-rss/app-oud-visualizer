@@ -50,6 +50,57 @@ export function formatMelographCsv(samplesList) {
  *   }>
  * }}
  */
+/**
+ * Escolhe o primeiro MIME de áudio suportado pelo MediaRecorder (Chrome, Firefox, Safari/iOS).
+ * @param {(mime: string) => boolean} [isTypeSupportedFn]
+ * @returns {{ mimeType: string, ext: string }}
+ */
+export function pickSupportedAudioMimeType(isTypeSupportedFn) {
+  const checker = typeof isTypeSupportedFn === "function"
+    ? isTypeSupportedFn
+    : (typeof MediaRecorder !== "undefined" && typeof MediaRecorder.isTypeSupported === "function"
+      ? (m) => MediaRecorder.isTypeSupported(m)
+      : () => false);
+  const candidates = [
+    { mimeType: "audio/webm;codecs=opus", ext: "webm" },
+    { mimeType: "audio/webm", ext: "webm" },
+    { mimeType: "audio/mp4;codecs=mp4a.40.2", ext: "m4a" },
+    { mimeType: "audio/mp4", ext: "m4a" },
+    { mimeType: "audio/ogg;codecs=opus", ext: "ogg" }
+  ];
+  for (const c of candidates) {
+    try {
+      if (checker(c.mimeType)) return c;
+    } catch {
+      // Ignora
+    }
+  }
+  return { mimeType: "", ext: "webm" };
+}
+
+/**
+ * Calcula a posição sincronizada da agulha (playhead) sobre as amostras do Melógrafo.
+ * @param {number} currentTimeSec
+ * @param {number} durationSec
+ * @param {Array<{ ts: number, label: string, cents: number, status?: string }>} samplesList
+ */
+export function computeMelographPlayhead(currentTimeSec, durationSec, samplesList) {
+  const dur = Number.isFinite(durationSec) && durationSec > 0 ? durationSec : 0;
+  const cur = Number.isFinite(currentTimeSec) && currentTimeSec >= 0 ? currentTimeSec : 0;
+  const ratio = dur > 0 ? Math.max(0, Math.min(1, cur / dur)) : 0;
+  const list = Array.isArray(samplesList) ? samplesList : [];
+  if (!list.length) {
+    return { ratio, elapsedMs: Math.round(cur * 1000), activeSampleIndex: -1, activeSample: null };
+  }
+  const idx = Math.min(list.length - 1, Math.max(0, Math.round(ratio * (list.length - 1))));
+  return {
+    ratio,
+    elapsedMs: Math.round(cur * 1000),
+    activeSampleIndex: idx,
+    activeSample: list[idx] || null
+  };
+}
+
 export function buildGuidedGhostTrack(activeStruct, pitchClasses24, sayrPhraseIndex = 0) {
   const pcs = Array.isArray(pitchClasses24) ? pitchClasses24 : [];
   if (!activeStruct || !Array.isArray(activeStruct.intervals) || activeStruct.intervals.length === 0) {
@@ -258,6 +309,264 @@ export function createMelographController(deps) {
   let showGhostTrack = true;
   let startedAt = 0;
   let lastRecordTs = 0;
+  /** @type {MediaRecorder | null} */
+  let mediaRecorder = null;
+  /** @type {Blob[]} */
+  let recordedChunks = [];
+  /** @type {Blob | null} */
+  let audioBlob = null;
+  let audioUrl = "";
+  let audioExt = "webm";
+  let audioDurationSec = 0;
+  let audioStartedAt = 0;
+  /** @type {HTMLAudioElement | null} */
+  let audioEl = null;
+  let isPlayingAudio = false;
+  let playbackRate = 1.0;
+  let playheadRatio = 0;
+  /** @type {number | null} */
+  let playheadRafId = null;
+  /** @type {number | null} */
+  let pendingStreamPollId = null;
+
+  function formatMmSs(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${String(r).padStart(2, "0")}`;
+  }
+
+  function stopPlayheadLoop() {
+    if (playheadRafId !== null && typeof window !== "undefined") {
+      window.cancelAnimationFrame(playheadRafId);
+      playheadRafId = null;
+    }
+  }
+
+  function clearPendingStreamPoll() {
+    if (pendingStreamPollId !== null && typeof window !== "undefined") {
+      window.clearInterval(pendingStreamPollId);
+      pendingStreamPollId = null;
+    }
+  }
+
+  function stopAudioReplay() {
+    stopPlayheadLoop();
+    if (audioEl) {
+      try {
+        audioEl.pause();
+      } catch {}
+    }
+    isPlayingAudio = false;
+  }
+
+  function disposeRecordedAudio() {
+    stopAudioReplay();
+    clearPendingStreamPoll();
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      try { mediaRecorder.stop(); } catch {}
+    }
+    mediaRecorder = null;
+    recordedChunks = [];
+    audioBlob = null;
+    audioDurationSec = 0;
+    playheadRatio = 0;
+    if (audioEl) {
+      try { audioEl.src = ""; } catch {}
+      audioEl = null;
+    }
+    if (audioUrl && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
+      try { URL.revokeObjectURL(audioUrl); } catch {}
+    }
+    audioUrl = "";
+  }
+
+  function updatePlayheadDomOnly() {
+    if (typeof document === "undefined") return;
+    const bar = document.getElementById("sa-melograph-bar");
+    if (!bar) return;
+    const w = 380;
+    const padX = 16;
+    const innerW = w - padX * 2;
+    const x = padX + Math.max(0, Math.min(1, playheadRatio)) * innerW;
+
+    const line = bar.querySelector('[data-melo-playhead="1"]');
+    if (line) {
+      line.setAttribute("x1", x.toFixed(1));
+      line.setAttribute("x2", x.toFixed(1));
+    }
+
+    const slice = samples.slice(-64);
+    const curSec = audioEl ? (audioEl.currentTime || 0) : (playheadRatio * audioDurationSec);
+    const durSec = (audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0) ? audioEl.duration : audioDurationSec;
+    const info = computeMelographPlayhead(curSec, durSec, slice);
+
+    const dot = bar.querySelector('[data-melo-playhead-dot="1"]');
+    if (dot && info.activeSample) {
+      const clampedC = Math.max(-50, Math.min(50, info.activeSample.cents));
+      const y = 34 - (clampedC / 50) * (68 * 0.42);
+      dot.setAttribute("cx", x.toFixed(1));
+      dot.setAttribute("cy", y.toFixed(1));
+      dot.setAttribute("opacity", "1");
+    }
+
+    const readout = bar.querySelector("#sa-melo-replay-readout");
+    if (readout) {
+      const sampleTxt = info.activeSample
+        ? ` · <strong>${info.activeSample.label}</strong> (${info.activeSample.cents > 0 ? "+" : ""}${info.activeSample.cents}¢)`
+        : "";
+      readout.innerHTML = `${formatMmSs(curSec)} / ${formatMmSs(durSec)}${sampleTxt}`;
+    }
+  }
+
+  function tickPlayheadLoop() {
+    if (!isPlayingAudio || !audioEl) {
+      stopPlayheadLoop();
+      return;
+    }
+    const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : audioDurationSec;
+    playheadRatio = dur > 0 ? Math.max(0, Math.min(1, (audioEl.currentTime || 0) / dur)) : 0;
+    updatePlayheadDomOnly();
+    playheadRafId = window.requestAnimationFrame(tickPlayheadLoop);
+  }
+
+  function startAudioCaptureFromStream(stream) {
+    if (!stream || typeof MediaRecorder === "undefined") return false;
+    if (mediaRecorder && mediaRecorder.state === "recording") return true;
+    try {
+      const picked = pickSupportedAudioMimeType();
+      audioExt = picked.ext || "webm";
+      const opts = picked.mimeType ? { mimeType: picked.mimeType } : undefined;
+      recordedChunks = [];
+      mediaRecorder = opts ? new MediaRecorder(stream, opts) : new MediaRecorder(stream);
+      audioStartedAt = Date.now();
+      mediaRecorder.ondataavailable = (ev) => {
+        if (ev?.data && ev.data.size > 0) recordedChunks.push(ev.data);
+      };
+      mediaRecorder.onstop = () => {
+        if (!recordedChunks.length) return;
+        const mime = (mediaRecorder && mediaRecorder.mimeType) || picked.mimeType || "audio/webm";
+        audioBlob = new Blob(recordedChunks, { type: mime });
+        audioDurationSec = Math.max(0.4, (Date.now() - audioStartedAt) / 1000);
+        if (audioUrl && typeof URL !== "undefined") {
+          try { URL.revokeObjectURL(audioUrl); } catch {}
+        }
+        audioUrl = typeof URL !== "undefined" ? URL.createObjectURL(audioBlob) : "";
+        if (typeof Audio !== "undefined" && audioUrl) {
+          audioEl = new Audio(audioUrl);
+          audioEl.playbackRate = playbackRate;
+          audioEl.addEventListener("loadedmetadata", () => {
+            if (audioEl && Number.isFinite(audioEl.duration) && audioEl.duration > 0 && audioEl.duration !== Infinity) {
+              audioDurationSec = audioEl.duration;
+            }
+            updatePlayheadDomOnly();
+          });
+          audioEl.addEventListener("ended", () => {
+            isPlayingAudio = false;
+            playheadRatio = 0;
+            stopPlayheadLoop();
+            renderMelographBar();
+          });
+        }
+        renderMelographBar();
+        showToast(toolT(getLang(), "meloReplayReadyToast"), { type: "info", icon: "melograph", durationMs: 2200 });
+      };
+      mediaRecorder.start(250);
+      return true;
+    } catch {
+      mediaRecorder = null;
+      return false;
+    }
+  }
+
+  function tryAttachAudioRecorder() {
+    clearPendingStreamPoll();
+    const direct = deps.getInputMediaStream?.();
+    if (direct && startAudioCaptureFromStream(direct)) return;
+    let attempts = 0;
+    if (typeof window !== "undefined") {
+      pendingStreamPollId = window.setInterval(() => {
+        attempts += 1;
+        if (!recording || attempts > 16) {
+          clearPendingStreamPoll();
+          return;
+        }
+        const st = deps.getInputMediaStream?.();
+        if (st && startAudioCaptureFromStream(st)) {
+          clearPendingStreamPoll();
+        }
+      }, 180);
+    }
+  }
+
+  function stopAudioCapture() {
+    clearPendingStreamPoll();
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      try { mediaRecorder.stop(); } catch {}
+    }
+  }
+
+  function toggleAudioReplay() {
+    if (!audioUrl || !audioEl) {
+      showToast(toolT(getLang(), "meloReplayNoAudioToast"), { type: "warn", durationMs: 2000 });
+      return;
+    }
+    if (isPlayingAudio) {
+      stopAudioReplay();
+      renderMelographBar();
+      return;
+    }
+    try {
+      audioEl.playbackRate = playbackRate;
+      const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : audioDurationSec;
+      if (playheadRatio > 0 && playheadRatio < 0.99 && dur > 0) {
+        audioEl.currentTime = playheadRatio * dur;
+      } else {
+        audioEl.currentTime = 0;
+      }
+      audioEl.play().then(() => {
+        isPlayingAudio = true;
+        renderMelographBar();
+        tickPlayheadLoop();
+      }).catch(() => {});
+    } catch {}
+  }
+
+  function setReplayRate(nextRate) {
+    const r = Number(nextRate);
+    if (!Number.isFinite(r) || r <= 0) return;
+    playbackRate = r;
+    if (audioEl) audioEl.playbackRate = playbackRate;
+    renderMelographBar();
+  }
+
+  function seekReplayToRatio(ratio) {
+    const clamped = Math.max(0, Math.min(1, Number(ratio) || 0));
+    playheadRatio = clamped;
+    if (audioEl) {
+      const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : audioDurationSec;
+      if (dur > 0) {
+        try { audioEl.currentTime = clamped * dur; } catch {}
+      }
+    }
+    updatePlayheadDomOnly();
+  }
+
+  function downloadRecordedAudio() {
+    if (!audioBlob || !audioUrl) {
+      showToast(toolT(getLang(), "meloReplayNoAudioToast"), { type: "warn", durationMs: 1800 });
+      return;
+    }
+    const stamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-");
+    const a = document.createElement("a");
+    a.href = audioUrl;
+    a.download = `oud-melograph-${stamp}.${audioExt || "webm"}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast(toolT(getLang(), "meloAudioDlToast"), { type: "success", icon: "melograph", durationMs: 1800 });
+  }
+
   /** @type {{ ts: number, pcq: number, label: string, cents: number, status: string, freqHz: number }[]} */
   let samples = [];
   /** @type {Map<number, { count: number, sumCents: number, inTuneCount: number, label: string, micro: boolean }>} */
@@ -306,13 +615,21 @@ export function createMelographController(deps) {
   }
   function closePanel() {
     panelVisible = false;
-    if (recording) recording = false;
+    if (recording) {
+      recording = false;
+      stopAudioCapture();
+    }
+    stopAudioReplay();
     renderMelographBar();
     deps.onPanelToggle?.(false);
   }
   function togglePanel() {
     panelVisible = !panelVisible;
-    if (!panelVisible && recording) recording = false;
+    if (!panelVisible && recording) {
+      recording = false;
+      stopAudioCapture();
+    }
+    if (!panelVisible) stopAudioReplay();
     renderMelographBar();
     if (panelVisible) {
       revealMelographBar();
@@ -332,12 +649,14 @@ export function createMelographController(deps) {
   function toggleRecording() {
     if (!recording) panelVisible = true;
     if (!recording) {
+      disposeRecordedAudio();
       recording = true;
       resetSession();
       const micOn = Boolean(deps.isPitchListening?.());
       if (!micOn && typeof deps.onOpenLivePitch === "function") {
         deps.onOpenLivePitch();
       }
+      tryAttachAudioRecorder();
       renderMelographBar();
       showToast(
         toolT(getLang(), "meloRecStartToast"),
@@ -345,6 +664,7 @@ export function createMelographController(deps) {
       );
     } else {
       recording = false;
+      stopAudioCapture();
       renderMelographBar();
       const total = samples.length;
       showToast(
@@ -404,6 +724,7 @@ export function createMelographController(deps) {
 
   function clearSession() {
     recording = false;
+    disposeRecordedAudio();
     resetSession();
     renderMelographBar();
     showToast(toolT(getLang(), "meloClearedToast"), { type: "info", durationMs: 1400 });
@@ -524,12 +845,22 @@ export function createMelographController(deps) {
       ? `<text x="${(w / 2).toFixed(1)}" y="${(h - 4).toFixed(1)}" text-anchor="middle" fill="rgba(239,230,216,0.58)" font-size="8.2" font-weight="600">${toolT(getLang(), "meloEmptySvgHint")}</text>`
       : "";
 
+    const hasAudio = Boolean(audioUrl && !recording);
+    const phX = padX + Math.max(0, Math.min(1, playheadRatio)) * innerW;
+    const playheadSvg = hasAudio
+      ? `
+        <line data-melo-playhead="1" x1="${phX.toFixed(1)}" y1="2" x2="${phX.toFixed(1)}" y2="${(h - 2).toFixed(1)}" stroke="#f6d57a" stroke-width="1.6" opacity="0.92" />
+        <circle data-melo-playhead-dot="1" cx="${phX.toFixed(1)}" cy="${midY.toFixed(1)}" r="3.4" fill="#f6d57a" stroke="#18120c" stroke-width="1" opacity="${samples.length ? "1" : "0"}" />
+      `
+      : "";
+
     return `
-      <svg class="sa-melo-svg" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+      <svg class="sa-melo-svg ${hasAudio ? "is-seekable" : ""}" data-melo-seekable="${hasAudio ? "1" : "0"}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
         <rect x="0" y="${(midY - bandHalfH).toFixed(1)}" width="${w}" height="${(bandHalfH * 2).toFixed(1)}" fill="rgba(92, 214, 154, 0.11)" />
         <line x1="0" y1="${midY}" x2="${w}" y2="${midY}" stroke="rgba(226,185,99,0.34)" stroke-dasharray="3,3" stroke-width="1" />
         ${ghostSvg}
         ${liveSvg}
+        ${playheadSvg}
         ${emptyHint}
       </svg>
     `;
@@ -658,6 +989,19 @@ export function createMelographController(deps) {
 
       <div class="sa-melo-body">
         ${buildSparklineSvg(ghostTrack)}
+        ${audioUrl && !recording ? `
+          <div class="sa-melo-replay-strip" id="sa-melo-replay-strip">
+            <button type="button" id="sa-btn-melo-play" class="sa-mini-chip ${isPlayingAudio ? "is-active" : ""}">
+              ${isPlayingAudio ? `${uiIcon("pause", { size: 12 })} ${toolT(lg, "meloReplayPause")}` : `${uiIcon("play", { size: 12 })} ${toolT(lg, "meloReplayPlay")}`}
+            </button>
+            <div class="sa-melo-rate-group" role="group" aria-label="Replay speed">
+              ${[0.5, 0.75, 1.0].map((r) => `<button type="button" class="sa-mini-chip ${Math.abs(playbackRate - r) < 0.01 ? "is-active" : ""}" data-melo-rate="${r}">${r}×</button>`).join("")}
+            </div>
+            <span id="sa-melo-replay-readout" class="sa-melo-replay-readout">${formatMmSs(playheadRatio * audioDurationSec)} / ${formatMmSs(audioDurationSec)}</span>
+            <span class="sa-melo-seek-hint">${toolT(lg, "meloReplaySeekHint")}</span>
+            <button type="button" id="sa-btn-melo-dl-audio" class="sa-mini-chip" title="${toolT(lg, "meloReplayAudioTitle")}">${uiIcon("download", { size: 13 })} ${toolT(lg, "meloReplayAudioBtn")}</button>
+          </div>
+        ` : ""}
         ${buildDiagnosisHtml(diagnosis)}
         <div class="sa-melo-heatmap">${buildHeatmapChipsHtml(diagnosis)}</div>
       </div>
@@ -670,6 +1014,23 @@ export function createMelographController(deps) {
     bar.querySelector("#sa-btn-melo-json")?.addEventListener("click", exportJson);
     bar.querySelector("#sa-btn-melo-clear")?.addEventListener("click", clearSession);
     bar.querySelector("#sa-btn-melo-hide")?.addEventListener("click", closePanel);
+    bar.querySelector("#sa-btn-melo-play")?.addEventListener("click", toggleAudioReplay);
+    bar.querySelector("#sa-btn-melo-dl-audio")?.addEventListener("click", downloadRecordedAudio);
+    bar.querySelectorAll("[data-melo-rate]").forEach((btn) => {
+      btn.addEventListener("click", () => setReplayRate(btn.getAttribute("data-melo-rate")));
+    });
+    const svgEl = bar.querySelector('svg[data-melo-seekable="1"]');
+    if (svgEl) {
+      svgEl.addEventListener("click", (ev) => {
+        const rect = svgEl.getBoundingClientRect();
+        if (!rect.width) return;
+        const relX = (/** @type {MouseEvent} */ (ev).clientX - rect.left) / rect.width;
+        // Compensa margem padX = 16 em viewBox 380
+        const ratio = (relX * 380 - 16) / (380 - 32);
+        seekReplayToRatio(ratio);
+      });
+    }
+    if (audioUrl && !recording) updatePlayheadDomOnly();
   }
 
   renderMelographBar();
@@ -683,6 +1044,9 @@ export function createMelographController(deps) {
     closePanel,
     togglePanel,
     isPanelVisible: () => panelVisible,
+    toggleAudioReplay,
+    stopAudioReplay,
+    hasRecordedAudio: () => Boolean(audioUrl),
     clearSession,
     exportCsv,
     exportJson

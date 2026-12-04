@@ -1,6 +1,6 @@
 import { t } from "../core/i18n.js";
 // @ts-check
-import { PITCH_CLASSES_24 } from "../core/database.js";
+import { DB, PITCH_CLASSES_24 } from "../core/database.js";
 import { getActiveStructure } from "../core/modalEngine.js";
 import { playPluckedNote } from "../audio/synthEngine.js";
 import { getActiveStudioTheme } from "../core/themes.js";
@@ -205,11 +205,77 @@ function drawLedgerLines(parent, cx, diatIndex, lineColor) {
  * @param {(selection: { absQ: number, pitchClassQ: number, freq: number } | null) => void} onStaffNoteSelect
  * @param {ReturnType<import("../core/modalEngine.js").computeAnchoredOctavePath>} [octavePathNodes=[]]
  */
-export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onStaffNoteSelect, octavePathNodes = []) {
+/**
+ * Resolve ergonomicamente a ordem (1ª..6ª) e posição microtonal (em semitons, com .5 para quarto de tom)
+ * de uma nota absQ na afinação ativa do Oud para renderização da Oud-Tab.
+ *
+ * @param {number} absQ
+ * @param {{ courses?: Array<{ course: number, label?: string, abs_q: number }> } | null} tuning
+ */
+export function resolveOudTabFingering(absQ, tuning) {
+  const courses = Array.isArray(tuning?.courses) && tuning.courses.length
+    ? tuning.courses
+    : (DB.tunings?.[0]?.courses || []);
+  const safeQ = Math.max(0, Math.round(Number(absQ) || 0));
+
+  /** @type {{ course: number, qFromNut: number, fretLabel: string, finger: number, score: number, clamped: boolean } | null} */
+  let best = null;
+
+  for (const c of courses) {
+    const qFromNut = safeQ - Number(c.abs_q || 0);
+    if (qFromNut < 0 || qFromNut > 24) continue;
+
+    // Pontuação ergonômica: corda solta > 1ª posição (1..10q) > 2ª (11..16q) > 3ª (17..24q)
+    let score = 100;
+    if (qFromNut === 0) score = 0;
+    else if (qFromNut <= 10) score = 6 + qFromNut * 0.9;
+    else if (qFromNut <= 16) score = 20 + (qFromNut - 10) * 1.4;
+    else score = 38 + (qFromNut - 16) * 2.0;
+
+    // Preferência leve por ordens centrais (2ª..4ª) em empates
+    if (c.course === 6 && qFromNut > 0) score += 3;
+
+    const finger = qFromNut === 0 ? 0 : (qFromNut <= 3 ? 1 : (qFromNut <= 6 ? 2 : (qFromNut <= 8 ? 3 : 4)));
+    const fretLabel = qFromNut === 0
+      ? "0"
+      : (qFromNut % 2 === 0 ? String(qFromNut / 2) : (qFromNut / 2).toFixed(1));
+
+    if (!best || score < best.score) {
+      best = { course: c.course, qFromNut, fretLabel, finger, score, clamped: false };
+    }
+  }
+
+  if (best) return best;
+
+  // Fallback seguro para notas fora da extensão da afinação: escolhe ordem mais próxima
+  let nearestCourse = courses[0] || { course: 1, abs_q: 48 };
+  let minDiff = Infinity;
+  for (const c of courses) {
+    const diff = Math.abs(safeQ - Number(c.abs_q || 0));
+    if (diff < minDiff) {
+      minDiff = diff;
+      nearestCourse = c;
+    }
+  }
+  const qClamped = Math.max(0, Math.min(24, safeQ - Number(nearestCourse.abs_q || 0)));
+  const fretLabel = qClamped === 0 ? "0" : (qClamped % 2 === 0 ? String(qClamped / 2) : (qClamped / 2).toFixed(1));
+  return {
+    course: nearestCourse.course,
+    qFromNut: qClamped,
+    fretLabel,
+    finger: qClamped === 0 ? 0 : 1,
+    score: 999,
+    clamped: true
+  };
+}
+
+export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onStaffNoteSelect, octavePathNodes = [], customScore = null) {
   const svg = /** @type {SVGElement | null} */ (/** @type {unknown} */ (document.getElementById("oud-staff")));
   if (!svg) return;
   svg.innerHTML = "";
-  svg.setAttribute("viewBox", "0 0 1120 158");
+  const showOudTab = Boolean(state.showOudTab);
+  const svgHeight = showOudTab ? 268 : 158;
+  svg.setAttribute("viewBox", `0 0 1120 ${svgHeight}`);
 
   const isLight = state.theme === "light";
   const isEn = state.lang !== "pt";
@@ -240,7 +306,7 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
   bgRect.setAttribute("x", "2");
   bgRect.setAttribute("y", "2");
   bgRect.setAttribute("width", "1116");
-  bgRect.setAttribute("height", "154");
+  bgRect.setAttribute("height", String(svgHeight - 4));
   bgRect.setAttribute("rx", "10");
   bgRect.setAttribute("fill", theme.bg);
   bgRect.setAttribute("stroke", theme.border);
@@ -304,11 +370,47 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
   /** @type {{ absQ: number, pcQ: number, degree: string, isRoot: boolean, isGhammaz: boolean, centsDev: number, stepIdx: number, showStepBadge: boolean }[]} */
   let notesToRender = [];
 
-  const isOctaveMode = state.octavePathOnly && state.anchorAbsQ !== null && octavePathNodes.length > 0;
+  const activeTuning = (DB.tunings || []).find((tn) => tn.id === state.tuningId) || (DB.tunings || [])[0];
+  const hasCustomScore = Boolean(customScore && Array.isArray(customScore.notes) && customScore.notes.length > 0);
+  const isOctaveMode = !hasCustomScore && state.octavePathOnly && state.anchorAbsQ !== null && octavePathNodes.length > 0;
   const entityAny = /** @type {any} */ (activeStruct.entity);
-  const isSayrMode = !isOctaveMode && state.mode === "MAQAM" && state.staffMode === "SAYR" && entityAny.sayr_phrases?.[state.sayrPhraseIndex];
+  const isSayrMode = !hasCustomScore && !isOctaveMode && state.mode === "MAQAM" && state.staffMode === "SAYR" && entityAny.sayr_phrases?.[state.sayrPhraseIndex];
 
-  if (isOctaveMode) {
+  if (hasCustomScore) {
+    const allScoreNotes = customScore.notes;
+    const maxVisible = 20;
+    const focusIdx = Number.isInteger(highlightedStep) && highlightedStep >= 0 ? highlightedStep : 0;
+    const windowStart = allScoreNotes.length > maxVisible
+      ? Math.max(0, Math.min(allScoreNotes.length - maxVisible, Math.floor(focusIdx / maxVisible) * maxVisible))
+      : 0;
+    const sliced = allScoreNotes.slice(windowStart, windowStart + maxVisible);
+    notesToRender = sliced.map((n, localIdx) => {
+      const absQ = Math.max(0, Math.round(Number(n.absQ) || 24));
+      const pcQ = ((absQ % 24) + 24) % 24;
+      const modOffset = ((pcQ - effRootQ) % 24 + 24) % 24;
+      return {
+        absQ,
+        pcQ,
+        degree: n.risha || "",
+        risha: n.risha || "",
+        isRoot: modOffset === 0,
+        isGhammaz: activeStruct.ghammazOffsets.includes(modOffset),
+        centsDev: Number(n.centsDev) || 0,
+        stepIdx: windowStart + localIdx,
+        showStepBadge: true
+      };
+    });
+
+    const scoreBanner = document.createElementNS(SVG_NS, "text");
+    scoreBanner.setAttribute("x", "84");
+    scoreBanner.setAttribute("y", "19");
+    scoreBanner.setAttribute("fill", theme.gold);
+    scoreBanner.setAttribute("font-size", "10.5");
+    scoreBanner.setAttribute("font-weight", "800");
+    const pageInfo = allScoreNotes.length > maxVisible ? ` · ${windowStart + 1}–${windowStart + sliced.length}/${allScoreNotes.length}` : "";
+    scoreBanner.textContent = `${String(customScore.title || "Score").slice(0, 56)}${pageInfo}`;
+    svg.appendChild(scoreBanner);
+  } else if (isOctaveMode) {
     notesToRender = octavePathNodes.map((n, idx) => {
       const modOffset = ((n.pitchClassQ - effRootQ) % 24 + 24) % 24;
       return {
@@ -371,7 +473,7 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
     const pcData = PITCH_CLASSES_24[nObj.pcQ] || PITCH_CLASSES_24[0];
     const freq = 65.40639 * Math.pow(2, (nObj.absQ * 50 + nObj.centsDev) / 1200);
 
-    const isPlaybackHit = (isSayrMode || isOctaveMode) && highlightedStep === nObj.stepIdx;
+    const isPlaybackHit = (hasCustomScore || isSayrMode || isOctaveMode) && highlightedStep === nObj.stepIdx;
     const isExactSelected = selectedPitch !== null && selectedPitch.absQ === nObj.absQ;
     const isClassSelected = selectedPitch !== null && !isExactSelected && selectedPitch.pitchClassQ === nObj.pcQ;
 
@@ -462,6 +564,132 @@ export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onS
 
     svg.appendChild(noteGroup);
   });
+
+  // =========================================================================
+  // OUD-TAB 24-TET SINCRONIZADA (6 ORDENS ADAPTADAS À AFINAÇÃO ATIVA)
+  // =========================================================================
+  if (showOudTab && activeTuning && Array.isArray(activeTuning.courses)) {
+    const tabTopY = 166;
+    const tabRowGap = 14;
+    const tabBottomY = tabTopY + 5 * tabRowGap;
+
+    const tabSep = document.createElementNS(SVG_NS, "line");
+    tabSep.setAttribute("x1", String(staffLeftX));
+    tabSep.setAttribute("y1", "152");
+    tabSep.setAttribute("x2", String(staffRightX));
+    tabSep.setAttribute("y2", "152");
+    tabSep.setAttribute("stroke", theme.border);
+    tabSep.setAttribute("stroke-dasharray", "3,3");
+    tabSep.setAttribute("stroke-width", "1");
+    svg.appendChild(tabSep);
+
+    // 6 linhas horizontais das ordens (1ª no topo -> 6ª embaixo)
+    const sortedCourses = activeTuning.courses.slice().sort((a, b) => a.course - b.course);
+    sortedCourses.forEach((cObj, rowIdx) => {
+      const ly = tabTopY + rowIdx * tabRowGap;
+      const ln = document.createElementNS(SVG_NS, "line");
+      ln.setAttribute("x1", String(staffLeftX + 44));
+      ln.setAttribute("y1", String(ly));
+      ln.setAttribute("x2", String(staffRightX));
+      ln.setAttribute("y2", String(ly));
+      ln.setAttribute("stroke", theme.staffLine);
+      ln.setAttribute("stroke-width", rowIdx >= 4 ? "1.35" : "1.0");
+      svg.appendChild(ln);
+
+      const cLbl = document.createElementNS(SVG_NS, "text");
+      cLbl.setAttribute("x", String(staffLeftX + 38));
+      cLbl.setAttribute("y", String(ly + 3.5));
+      cLbl.setAttribute("text-anchor", "end");
+      cLbl.setAttribute("fill", theme.textMuted);
+      cLbl.setAttribute("font-size", "9");
+      cLbl.setAttribute("font-weight", "700");
+      cLbl.textContent = String(cObj.label || `${cObj.course}`);
+      svg.appendChild(cLbl);
+    });
+
+    // Rótulo vertical TAB + barras laterais
+    ["T", "A", "B"].forEach((ch, idx) => {
+      const chEl = document.createElementNS(SVG_NS, "text");
+      chEl.setAttribute("x", String(staffLeftX + 6));
+      chEl.setAttribute("y", String(tabTopY + 18 + idx * 17));
+      chEl.setAttribute("text-anchor", "middle");
+      chEl.setAttribute("fill", theme.gold);
+      chEl.setAttribute("font-size", "11");
+      chEl.setAttribute("font-weight", "900");
+      chEl.textContent = ch;
+      svg.appendChild(chEl);
+    });
+
+    [staffLeftX + 44, staffRightX - 5, staffRightX].forEach((bx, idx) => {
+      const bar = document.createElementNS(SVG_NS, "line");
+      bar.setAttribute("x1", String(bx));
+      bar.setAttribute("y1", String(tabTopY));
+      bar.setAttribute("x2", String(bx));
+      bar.setAttribute("y2", String(tabBottomY));
+      bar.setAttribute("stroke", idx === 2 ? theme.gold : theme.staffLine);
+      bar.setAttribute("stroke-width", idx === 2 ? "2.4" : "1.2");
+      svg.appendChild(bar);
+    });
+
+    // Cápsulas numéricas 24-TET sincronizadas verticalmente com cada nota da pauta
+    notesToRender.forEach((nObj, idx) => {
+      const cx = count === 1 ? (usableStartX + usableEndX) / 2 : offsetStartX + idx * spacing;
+      const tabInfo = resolveOudTabFingering(nObj.absQ, activeTuning);
+      const rowIdx = Math.max(0, Math.min(5, tabInfo.course - 1));
+      const cy = tabTopY + rowIdx * tabRowGap;
+      const pcData = PITCH_CLASSES_24[nObj.pcQ] || PITCH_CLASSES_24[0];
+      const freq = 65.40639 * Math.pow(2, (nObj.absQ * 50 + nObj.centsDev) / 1200);
+      const isPlaybackHit = (hasCustomScore || isSayrMode || isOctaveMode) && highlightedStep === nObj.stepIdx;
+      const isExactSelected = selectedPitch !== null && selectedPitch.absQ === nObj.absQ;
+
+      const tabGroup = document.createElementNS(SVG_NS, "g");
+      tabGroup.setAttribute("data-oud-tab-note", "1");
+      tabGroup.style.cursor = "pointer";
+      tabGroup.addEventListener("click", () => {
+        playPluckedNote(freq, 1.35);
+        if (onStaffNoteSelect) {
+          onStaffNoteSelect(isExactSelected ? null : { absQ: nObj.absQ, pitchClassQ: nObj.pcQ, freq, course: tabInfo.course, qFromNut: tabInfo.qFromNut, finger: tabInfo.finger });
+        }
+      });
+
+      const pillW = tabInfo.fretLabel.length >= 3 ? 25 : 18;
+      const pill = document.createElementNS(SVG_NS, "rect");
+      pill.setAttribute("x", String(cx - pillW / 2));
+      pill.setAttribute("y", String(cy - 6.5));
+      pill.setAttribute("width", String(pillW));
+      pill.setAttribute("height", "13");
+      pill.setAttribute("rx", "4");
+      pill.setAttribute("fill", isPlaybackHit || isExactSelected ? theme.gold : theme.bg);
+      pill.setAttribute("stroke", nObj.isRoot ? theme.rootFill : (pcData.micro ? theme.microFill : theme.gold));
+      pill.setAttribute("stroke-width", isPlaybackHit || isExactSelected ? "1.6" : "1.1");
+      tabGroup.appendChild(pill);
+
+      const numTxt = document.createElementNS(SVG_NS, "text");
+      numTxt.setAttribute("x", String(cx));
+      numTxt.setAttribute("y", String(cy + 3.4));
+      numTxt.setAttribute("text-anchor", "middle");
+      numTxt.setAttribute("fill", isPlaybackHit || isExactSelected ? theme.bg : (pcData.micro ? theme.plum : theme.textMain));
+      numTxt.setAttribute("font-size", "9.4");
+      numTxt.setAttribute("font-weight", "800");
+      numTxt.textContent = tabInfo.fretLabel;
+      tabGroup.appendChild(numTxt);
+
+      const rishaVal = /** @type {any} */ (nObj).risha;
+      if (rishaVal === "↓" || rishaVal === "↑") {
+        const rTxt = document.createElementNS(SVG_NS, "text");
+        rTxt.setAttribute("x", String(cx));
+        rTxt.setAttribute("y", String(tabBottomY + 18));
+        rTxt.setAttribute("text-anchor", "middle");
+        rTxt.setAttribute("fill", rishaVal === "↓" ? theme.gold : theme.plum);
+        rTxt.setAttribute("font-size", "11");
+        rTxt.setAttribute("font-weight", "800");
+        rTxt.textContent = rishaVal;
+        tabGroup.appendChild(rTxt);
+      }
+
+      svg.appendChild(tabGroup);
+    });
+  }
 
   // =========================================================================
   // COMPASSO INSPETOR (Direita: x = 868..1106) — Paleta Ameixa & Latão

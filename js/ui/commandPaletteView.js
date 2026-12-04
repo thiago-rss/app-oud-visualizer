@@ -159,6 +159,51 @@ export function createCommandPaletteController(deps) {
         run: () => deps.onToggleMelograph?.()
       },
       {
+        id: "act_handsfree_pedal",
+        cat: "Tools",
+        icon: "pedal",
+        title: toolT(lg, "hfHubTitle"),
+        sub: toolT(lg, "hfHubSub"),
+        keywords: "pedal midi bluetooth hid maos livres hands free page turner airturn",
+        run: () => deps.onOpenHandsFreePedal?.()
+      },
+      {
+        id: "act_double_course_mode",
+        cat: "Tools",
+        icon: "oud",
+        title: toolT(lg, "dcTitle"),
+        sub: `${toolT(lg, "dcSingle")} · ${toolT(lg, "dcSubtle")} · ${toolT(lg, "dcLuthier")}`,
+        keywords: "ordens duplas double courses cordas fisicas karplus luthieria timbre",
+        run: () => deps.onCycleDoubleCourseMode?.()
+      },
+      {
+        id: "act_classical_repertoire",
+        cat: "Tools",
+        icon: "staff",
+        title: toolT(lg, "cmdRepertoireTitle"),
+        sub: toolT(lg, "cmdRepertoireSub"),
+        keywords: "repertorio pecas khana taslim samai rast bayati kurd longa nahawand",
+        run: () => deps.onOpenRepertoirePieces?.()
+      },
+      {
+        id: "act_toggle_oud_tab",
+        cat: "Tools",
+        icon: "staff",
+        title: toolT(lg, "cmdOudTabTitle"),
+        sub: toolT(lg, "cmdOudTabSub"),
+        keywords: "oud tab tablatura pauta cordas ordens leitura 24-tet",
+        run: () => deps.onToggleOudTab?.()
+      },
+      {
+        id: "act_import_musicxml",
+        cat: "Tools",
+        icon: "upload",
+        title: toolT(lg, "cmdImportXmlTitle"),
+        sub: toolT(lg, "cmdImportXmlSub"),
+        keywords: "importar import musicxml xml partitura musescore dorico sibelius microtonal",
+        run: () => deps.onOpenMusicXmlImport?.()
+      },
+      {
         id: "act_warmup_10m",
         category: catAct,
         icon: "timer",

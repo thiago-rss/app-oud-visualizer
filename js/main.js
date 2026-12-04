@@ -52,6 +52,8 @@ import { getAvailableEtudeKinds, generateTechnicalEtude } from "./core/technical
 import {
   setOudTimbreProfile,
   getOudTimbreProfile,
+  setDoubleCourseMode,
+  getDoubleCourseMode,
   clearSequenceTimers,
   playPluckedNote,
   playCountInClick,
@@ -69,6 +71,7 @@ import {
 import {
   startPitchListening,
   stopPitchListening,
+  getActiveInputMediaStream,
   isPitchListening,
   setPitchDetectionMode,
   getPitchDetectionMode,
@@ -190,6 +193,11 @@ if (typeof state.octavePathOnly !== "boolean") state.octavePathOnly = false;
 if (state.octavePathDir !== "ASC" && state.octavePathDir !== "DESC") state.octavePathDir = "ASC";
 if (typeof state.showStaff !== "boolean") state.showStaff = true;
 if (state.staffMode !== "SCALE" && state.staffMode !== "SAYR") state.staffMode = "SCALE";
+if (typeof state.showOudTab !== "boolean") {
+  state.showOudTab = safeStorageGet("oud_show_oud_tab_v1", "0") === "1";
+}
+/** @type {{ title: string, bpm?: number, notes: any[] } | null} */
+let activeCustomStaffScore = null;
 if (typeof state.showPositionsMap !== "boolean") state.showPositionsMap = true;
 
 /** @type {{ course: number, freq: number }[]} */
@@ -2251,6 +2259,10 @@ function syncControlsWithState() {
   }
   if (btnStaffScale) {
     btnStaffScale.classList.toggle("selected", state.mode !== "MAQAM" || state.staffMode === "SCALE");
+  const btnStaffTab = document.getElementById("btn-staff-toggle-tab");
+  if (btnStaffTab) btnStaffTab.classList.toggle("selected", Boolean(state.showOudTab));
+  const btnClearScore = document.getElementById("btn-clear-custom-score");
+  if (btnClearScore) btnClearScore.style.display = activeCustomStaffScore ? "inline-flex" : "none";
   }
 
   syncSelectionActionButtons();
@@ -2354,7 +2366,8 @@ function refreshAll() {
         clearShiftOverlay(false);
         refreshAll();
       },
-      octavePathNodes
+      octavePathNodes,
+      activeCustomStaffScore
     );
   }
 
@@ -3510,6 +3523,32 @@ function ensureStringAtlasBridge() {
     getActiveMotif: () => buildActiveCoachMotif(),
     onSuspendPitch: (ms) => suspendPitchDetection(ms),
     isPitchListening: () => isPitchListening(),
+    getInputMediaStream: () => getActiveInputMediaStream(),
+    getDoubleCourseMode: () => getDoubleCourseMode(),
+    onSetDoubleCourseMode: (mode) => setDoubleCourseMode(mode),
+    getShowOudTab: () => Boolean(state.showOudTab),
+    onToggleOudTab: () => {
+      const next = !state.showOudTab;
+      safeStorageSet("oud_show_oud_tab_v1", next ? "1" : "0");
+      commitStatePatch({ showOudTab: next, showStaff: true }, { syncControls: true, refresh: true });
+      return next;
+    },
+    onLoadScoreOnStaff: (scorePayload) => {
+      activeCustomStaffScore = scorePayload && Array.isArray(scorePayload.notes) && scorePayload.notes.length ? scorePayload : null;
+      if (activeCustomStaffScore) {
+        safeStorageSet("oud_show_oud_tab_v1", "1");
+        commitStatePatch({ showStaff: true, showOudTab: true }, { syncControls: true, refresh: true });
+      } else {
+        refreshAll();
+      }
+    },
+    onStepSayrPhrase: (delta = 1) => {
+      const entity = DB.maqamat?.find((m) => m.id === state.entityId);
+      const count = Array.isArray(entity?.sayr_phrases) && entity.sayr_phrases.length > 0 ? entity.sayr_phrases.length : 3;
+      const cur = Number(state.sayrPhraseIndex) || 0;
+      const next = ((cur + (Number(delta) || 1)) % count + count) % count;
+      commitStatePatch({ sayrPhraseIndex: next }, { syncControls: true, refresh: true });
+    },
     onOpenLivePitch: () => openLiveTunerBar("MAQAM_24TET", true),
     onOpenStudyTab: () => setActiveDeckTab("study"),
     getGlossaryEntries: () => (typeof GLOSSARY_ENTRIES !== "undefined" ? GLOSSARY_ENTRIES : []),
@@ -3675,4 +3714,32 @@ if (typeof document !== "undefined") {
   } else {
     window.setTimeout(ensureStringAtlasBridge, 0);
   }
+}
+
+if (typeof document !== "undefined" && !document.body?.dataset.oudTabBound) {
+  if (document.body) document.body.dataset.oudTabBound = "1";
+  document.getElementById("btn-staff-toggle-tab")?.addEventListener("click", () => {
+    const next = !state.showOudTab;
+    safeStorageSet("oud_show_oud_tab_v1", next ? "1" : "0");
+    commitStatePatch({ showOudTab: next, showStaff: true }, { syncControls: true, refresh: true });
+  });
+  document.getElementById("btn-clear-custom-score")?.addEventListener("click", () => {
+    activeCustomStaffScore = null;
+    syncControlsWithState();
+    refreshAll();
+  });
+  document.getElementById("btn-staff-mode-scale")?.addEventListener("click", () => {
+    if (activeCustomStaffScore) {
+      activeCustomStaffScore = null;
+      syncControlsWithState();
+      refreshAll();
+    }
+  });
+  document.getElementById("btn-staff-mode-sayr")?.addEventListener("click", () => {
+    if (activeCustomStaffScore) {
+      activeCustomStaffScore = null;
+      syncControlsWithState();
+      refreshAll();
+    }
+  });
 }

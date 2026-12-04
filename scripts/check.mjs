@@ -976,7 +976,114 @@ console.log("\n=== 10. Auditoria Zero-Emoji na Interface do Usuário (v4.8.1) ==
 }
 
 await runAestheticsAndContrastGuards();
+
+// 10b. Testes Unitários v5.2.0 — Mãos Livres & Áudio (Replay Melógrafo + Pedal MIDI/BT + Ordens Duplas)
+async function runHandsFreeAudioV520Tests() {
+  console.log("\n=== 11. Mãos Livres & Áudio (v5.2.0): Replay Melógrafo + Pedal MIDI/BT + Ordens Duplas ===");
+  const { pickSupportedAudioMimeType, computeMelographPlayhead } = await import(`file://${path.join(ROOT, "js/ui/melographView.js")}`);
+  const picked = pickSupportedAudioMimeType((m) => m === "audio/mp4");
+  const ph = computeMelographPlayhead(3.0, 6.0, [
+    { ts: 0, label: "C", cents: 0 },
+    { ts: 3000, label: "E-", cents: 9.5 },
+    { ts: 6000, label: "G", cents: -2 }
+  ]);
+  if (picked.ext !== "m4a" || Math.abs(ph.ratio - 0.5) > 0.001 || ph.activeSample?.label !== "E-") {
+    fail(`Replay do Melógrafo falhou: picked=${JSON.stringify(picked)}, ph=${JSON.stringify(ph)}`);
+  } else {
+    ok("melographView.js (Replay MIME fallback + playhead sincronizado) OK");
+  }
+
+  const { parseMidiMessage, normalizeHidKeyTrigger, buildDefaultPedalConfig, matchTriggerToAction } = await import(`file://${path.join(ROOT, "js/core/handsFreePedal.js")}`);
+  const ccPress = parseMidiMessage([0xb0, 64, 127]);
+  const ccRelease = parseMidiMessage([0xb0, 64, 0]);
+  const pcMsg = parseMidiMessage([0xc1, 2]);
+  const hidMsg = normalizeHidKeyTrigger("PageDown");
+  const defCfg = buildDefaultPedalConfig();
+  const matchedMidi = ccPress ? matchTriggerToAction(defCfg, ccPress.triggerKey, ccPress.anyChannelKey) : null;
+  const matchedHid = hidMsg ? matchTriggerToAction(defCfg, hidMsg.triggerKey) : null;
+  if (!ccPress || ccRelease !== null || pcMsg?.kind !== "PC" || matchedMidi !== "toggle_iqa" || matchedHid !== "toggle_iqa") {
+    fail(`handsFreePedal.js falhou: cc=${JSON.stringify(ccPress)}, rel=${ccRelease}, midi=${matchedMidi}, hid=${matchedHid}`);
+  } else {
+    ok("handsFreePedal.js (Web MIDI CC/PC/Note + filtro release + Bluetooth HID) OK");
+  }
+
+  const { getDoubleCourseProfileSpec, setDoubleCourseMode, getDoubleCourseMode } = await import(`file://${path.join(ROOT, "js/audio/synthEngine.js")}`);
+  const specSingle = getDoubleCourseProfileSpec("single", 220, "DOWN");
+  const specDown = getDoubleCourseProfileSpec("luthier", 220, "DOWN");
+  const specUp = getDoubleCourseProfileSpec("luthier", 220, "UP");
+  setDoubleCourseMode("subtle");
+  const modeAfter = getDoubleCourseMode();
+  setDoubleCourseMode("luthier");
+  if (specSingle.pairCount !== 1 || specDown.pairCount !== 2 || specDown.leadString !== "UPPER" || specUp.leadString !== "LOWER" || modeAfter !== "subtle") {
+    fail(`Ordens Duplas (synthEngine.js) falhou: single=${JSON.stringify(specSingle)}, down=${JSON.stringify(specDown)}, up=${JSON.stringify(specUp)}`);
+  } else {
+    ok("synthEngine.js (Ordens Duplas físicas single/subtle/luthier + ataque Risha ↓/↑) OK");
+  }
+}
+
 await runZeroEmojiUiAudit();
+
+// 12. Testes Unitários v5.3.0 — Repertório & Leitura (Khana 1–4 + Oud-Tab 24-TET + Import MusicXML)
+async function runRepertoireReadingV530Tests() {
+  console.log("\n=== 12. Repertório & Leitura (v5.3.0): Khana 1–4 + Oud-Tab 24-TET + Import MusicXML ===");
+  const { CLASSICAL_REPERTOIRE_PIECES, buildClassicalPieceSectionDulab } =
+    await import(`file://${path.join(ROOT, "js/core/dulabRepertoire.js")}`);
+  const { resolveOudTabFingering } =
+    await import(`file://${path.join(ROOT, "js/ui/staffRenderer.js")}`);
+  const { DB, PITCH_CLASSES_24 } =
+    await import(`file://${path.join(ROOT, "js/core/database.js")}`);
+  const { buildMicrotonalMusicXml } =
+    await import(`file://${path.join(ROOT, "js/core/musicXmlExporter.js")}`);
+  const { parseMicrotonalMusicXml, musicXmlPitchToAbsQ } =
+    await import(`file://${path.join(ROOT, "js/core/musicXmlImporter.js")}`);
+
+  const requiredSecIds = ["khana1", "taslim", "khana2", "khana3", "khana4"];
+  const allPiecesHaveKhana4 = CLASSICAL_REPERTOIRE_PIECES.length >= 4 && CLASSICAL_REPERTOIRE_PIECES.every((pc) => {
+    const ids = (pc.sections || []).map((s) => s.id);
+    return requiredSecIds.every((req) => ids.includes(req));
+  });
+  const rastFull = buildClassicalPieceSectionDulab(CLASSICAL_REPERTOIRE_PIECES.find((p) => p.id === "piece_samai_rast"), "ALL");
+  const rastK4 = buildClassicalPieceSectionDulab(CLASSICAL_REPERTOIRE_PIECES.find((p) => p.id === "piece_samai_rast"), "khana4");
+  if (!allPiecesHaveKhana4 || rastFull.steps.length < 40 || rastK4.iqaId !== "iqa_chaabi_68") {
+    fail(`Peças completas Khana 1–4 falharam: count=${CLASSICAL_REPERTOIRE_PIECES.length}, rastFull=${rastFull.steps.length}, k4Iqa=${rastK4.iqaId}`);
+  } else {
+    ok(`dulabRepertoire.js (${CLASSICAL_REPERTOIRE_PIECES.length} peças completas Khana 1–4 + Taslim + troca 6/8 na Khana 4) OK`);
+  }
+
+  const syrian = DB.tunings[0];
+  const tabOpenD = resolveOudTabFingering(28, syrian);
+  const tabMicroEHalfFlat = resolveOudTabFingering(31, syrian);
+  if (tabOpenD.course !== 3 || tabOpenD.fretLabel !== "0" || tabMicroEHalfFlat.course !== 3 || tabMicroEHalfFlat.fretLabel !== "1.5") {
+    fail(`Oud-Tab 24-TET falhou: openD=${JSON.stringify(tabOpenD)}, E-=${JSON.stringify(tabMicroEHalfFlat)}`);
+  } else {
+    ok("staffRenderer.js (Oud-Tab 24-TET adaptada à afinação ativa: cordas soltas + quartos de tom .5) OK");
+  }
+
+  const sampleNotes = [
+    { absQ: 24, beats: 1 },
+    { absQ: 28, beats: 0.5 },
+    { absQ: 31, beats: 0.5 },
+    { absQ: 34, beats: 1.5 },
+    { absQ: 38, beats: 2 }
+  ];
+  const exportedXml = buildMicrotonalMusicXml(sampleNotes, { title: "RoundTrip Rast 24-TET", bpm: 108 });
+  const imported = parseMicrotonalMusicXml(exportedXml, PITCH_CLASSES_24);
+  const roundTripExact = imported.ok
+    && imported.title.includes("RoundTrip Rast")
+    && imported.bpm === 108
+    && imported.notes.length === sampleNotes.length
+    && imported.notes.every((n, i) => n.absQ === sampleNotes[i].absQ);
+  const qCheck = musicXmlPitchToAbsQ("E", -0.5, 3);
+  const hugeReject = parseMicrotonalMusicXml("x".repeat(600 * 1024));
+  if (!roundTripExact || qCheck.absQ !== 31 || hugeReject.ok || hugeReject.error !== "FILE_TOO_LARGE") {
+    fail(`musicXmlImporter.js falhou: imported=${JSON.stringify(imported)}, qCheck=${JSON.stringify(qCheck)}`);
+  } else {
+    ok("musicXmlImporter.js (Round-trip MusicXML 24-TET <alter> ±0.5 + guarda anti-payload) OK");
+  }
+}
+
+await runHandsFreeAudioV520Tests();
+await runRepertoireReadingV530Tests();
 
 console.log("");
 if (failures > 0) {

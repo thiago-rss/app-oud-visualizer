@@ -21,6 +21,7 @@ import {
 import { showToast } from "./toastView.js";
 import { buildMicrotonalMidiBytes, downloadMidiFile } from "../core/midiExporter.js";
 import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlExporter.js";
+import { parseMicrotonalMusicXml } from "../core/musicXmlImporter.js";
 
 const DULAB_SPEEDS = [0.5, 0.65, 0.85, 1.0];
 
@@ -456,7 +457,7 @@ export function createMotifStudioController(deps) {
       deps.onCopyMotifLink?.(encodeMotifParam(recordedSteps));
       showToast(toolT(lg, "msLinkCopied"), { type: "success", icon: "link", durationMs: 2000 });
     });
-    dock.querySelector("#sa-mot-open-studio")?.addEventListener("click", () => openModal("dulab"));
+    dock.querySelector("#sa-mot-open-studio")?.addEventListener("click", () => openModal("repertoire"));
     dock.querySelector("#sa-mot-close")?.addEventListener("click", () => {
       isRecording = false;
       stopPlayback(true);
@@ -465,12 +466,60 @@ export function createMotifStudioController(deps) {
     });
   }
 
+  function handleImportedMusicXmlText(xmlText) {
+    const lg = getLang();
+    const pcs = deps.getPitchClasses24?.() || [];
+    const parsed = parseMicrotonalMusicXml(xmlText, pcs);
+    if (!parsed.ok) {
+      showToast(toolT(lg, "msImportXmlErrToast", { reason: parsed.error || "PARSE" }), { type: "warn", durationMs: 2400 });
+      return false;
+    }
+    motifName = parsed.title;
+    recordedSteps = parsed.notes.map((n) => ({
+      absQ: n.absQ,
+      pcQ: n.pcQ,
+      centsDev: n.centsDev || 0,
+      beats: n.beats || 1,
+      risha: n.risha || "↓",
+      label: n.label || ""
+    }));
+    dockVisible = true;
+    isRecording = false;
+    closeModal();
+    renderMotifDock();
+    deps.onLoadScoreOnStaff?.({
+      title: parsed.title,
+      bpm: parsed.bpm,
+      notes: recordedSteps
+    });
+    showToast(
+      toolT(lg, "msImportXmlOkToast", { title: parsed.title, count: recordedSteps.length }),
+      { type: "success", icon: "file", durationMs: 2600 }
+    );
+    return true;
+  }
+
+  function triggerMusicXmlFilePicker() {
+    if (typeof document === "undefined") return;
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".musicxml,.xml,application/vnd.recordare.musicxml+xml,text/xml";
+    input.addEventListener("change", () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => handleImportedMusicXmlText(String(reader.result || ""));
+      reader.readAsText(file, "utf-8");
+    });
+    input.click();
+  }
+
   function openModal(initialTab = "dulab") {
     if (typeof document === "undefined" || !document.body) return;
     document.getElementById("sa-dulab-modal")?.remove();
     bindNeckCaptureOnce();
 
-    let tab = initialTab === "motifs" ? "motifs" : "dulab";
+    let tab = initialTab === "motifs" ? "motifs" : (initialTab === "repertoire" ? "repertoire" : "dulab");
 
     const modal = document.createElement("div");
     modal.id = "sa-dulab-modal";
@@ -629,7 +678,7 @@ export function createMotifStudioController(deps) {
           <div class="sa-lab-preview-box">
             <div class="sa-lab-subhead" style="margin-top:0;">
               <strong>${locRepertoireText(lg, curPieceSecDulab.titlePt, curPieceSecDulab.titleEn)}</strong>
-              <span>${toolT(lg, "msRishaLegend")} · ${pieceTimeline.bpm} BPM (${playbackSpeed}×)</span>
+              <span>${locRepertoireText(lg, curPieceSecDulab.modulationPt || "", curPieceSecDulab.modulationEn || "")} · ${pieceTimeline.bpm} BPM (${playbackSpeed}×)</span>
             </div>
             <div class="sa-risha-strip" style="margin-top:8px;">${pStepsHtml}</div>
           </div>
@@ -643,6 +692,8 @@ export function createMotifStudioController(deps) {
               <button type="button" id="sa-piece-speed-trainer" class="sa-mini-chip ${deps.getSpeedTrainer?.()?.enabled ? "is-active" : ""}">${uiIcon("bolt", { size: 14 })} ${toolT(lg, "msSpeedTrainerTitle")}</button>
             </div>
             <div class="sa-cr-speeds">
+              <button type="button" id="sa-piece-import-xml" class="sa-pill-btn">${uiIcon("upload", { size: 14 })} ${toolT(lg, "msImportXmlBtn")}</button>
+              <button type="button" id="sa-piece-send-staff" class="sa-pill-btn">${uiIcon("staff", { size: 14 })} ${toolT(lg, "msSendToStaff")}</button>
               <button type="button" id="sa-piece-midi-btn" class="sa-pill-btn">${uiIcon("chords", { size: 14 })} .mid</button>
               <button type="button" id="sa-piece-xml-btn" class="sa-pill-btn">${uiIcon("file", { size: 14 })} .musicxml</button>
               <button type="button" id="sa-piece-apply-neck" class="sa-pill-btn">${uiIcon("oud", { size: 14 })} ${toolT(lg, "msApplyScale")}</button>
@@ -811,6 +862,26 @@ export function createMotifStudioController(deps) {
           });
           render();
         });
+        modal.querySelector("#sa-piece-import-xml")?.addEventListener("click", () => {
+          triggerMusicXmlFilePicker();
+        });
+        modal.querySelector("#sa-piece-send-staff")?.addEventListener("click", () => {
+          deps.onApplyDulabContext?.(curPieceSecDulab);
+          const titleLoc = locRepertoireText(lg, curPieceSecDulab.titlePt, curPieceSecDulab.titleEn);
+          deps.onLoadScoreOnStaff?.({
+            title: titleLoc,
+            bpm: pieceTimeline.bpm,
+            notes: pieceTimeline.events.map((ev) => ({
+              absQ: ev.absQ,
+              pcQ: ev.pcQ,
+              beats: ev.beats,
+              risha: ev.risha,
+              label: ev.label
+            }))
+          });
+          showToast(toolT(lg, "msSentToStaffToast", { title: titleLoc }), { type: "success", icon: "staff", durationMs: 2000 });
+          closeModal();
+        });
         modal.querySelector("#sa-piece-midi-btn")?.addEventListener("click", () => {
           const bytes = buildMicrotonalMidiBytes(
             pieceTimeline.events.map((ev) => ({ absQ: ev.absQ, beats: ev.beats, velocity: ev.accent ? 112 : 90 })),
@@ -903,6 +974,7 @@ export function createMotifStudioController(deps) {
 
   return {
     openModal,
+    openMusicXmlImport: triggerMusicXmlFilePicker,
     openRecorderDock,
     loadMotifFromHashParam,
     closeModal,

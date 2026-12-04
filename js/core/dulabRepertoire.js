@@ -269,10 +269,10 @@ export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
   Object.freeze({
     id: "piece_longa_nahawand",
     form: "Longa (2/4)",
-    titlePt: "Longa Nahawand",
-    titleEn: "Longa Nahawand",
-    summaryPt: "Peça clássica vibrante em 2/4 (estilo Riyad Al-Sunbati / Yorgo Bacanos). Estude separadamente a Khana 1 (tema ascendente) e o refrão Taslim com palhetada alternada ↓/↑.",
-    summaryEn: "Vibrant classic 2/4 instrumental piece. Practice Khana 1 (ascending theme) and the Taslim refrain separately with alternating ↓/↑ Risha picking.",
+    titlePt: "Longa Nahawand (Forma Completa)",
+    titleEn: "Longa Nahawand (Full Form)",
+    summaryPt: "Peça clássica vibrante em 2/4 (Khana 1–4 + Taslim). Percorre o tema principal em Nahawand, modula ao Ghammaz com cor de Hijaz, explora saltos de Risha na Khana 3 e fecha em coda virtuosa.",
+    summaryEn: "Vibrant classic 2/4 instrumental piece (Khana 1–4 + Taslim). Moves from the main Nahawand theme to Hijaz color on the Ghammaz, agile Risha leaps in Khana 3, and a spirited finale.",
     maqamId: "maqam_nahawand",
     rootQ: 0,
     defaultRootQ: 0,
@@ -284,6 +284,8 @@ export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
         id: "khana1",
         labelPt: "Khana 1 (Tema)",
         labelEn: "Khana 1 (Theme)",
+        modulationPt: "Nahawand (C) · 2/4",
+        modulationEn: "Nahawand (C) · 2/4",
         steps: [
           { relQ: 0, beats: 0.5, risha: "↓", accent: true },
           { relQ: 4, beats: 0.5, risha: "↑" },
@@ -299,6 +301,8 @@ export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
         id: "taslim",
         labelPt: "Taslim (Refrão)",
         labelEn: "Taslim (Refrain)",
+        modulationPt: "Retorno ao Qarar C",
+        modulationEn: "Return to Qarar C",
         steps: [
           { relQ: 14, beats: 0.5, risha: "↓", accent: true },
           { relQ: 10, beats: 0.5, risha: "↑" },
@@ -308,33 +312,69 @@ export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
           { relQ: 4, beats: 0.5, risha: "↑" },
           { relQ: 0, beats: 1.5, risha: "↓", accent: true }
         ]
+      }),
+      Object.freeze({
+        id: "khana2",
+        labelPt: "Khana 2 (Hijaz no G)",
+        labelEn: "Khana 2 (Hijaz on G)",
+        modulationPt: "Modulação Jins Hijaz em G",
+        modulationEn: "Jins Hijaz modulation on G",
+        steps: [
+          { relQ: 14, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 16, beats: 0.5, risha: "↑" },
+          { relQ: 22, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 24, beats: 0.5, risha: "↑" },
+          { relQ: 22, beats: 0.5, risha: "↓" },
+          { relQ: 16, beats: 0.5, risha: "↑" },
+          { relQ: 14, beats: 1.0, risha: "↓", accent: true }
+        ]
+      }),
+      Object.freeze({
+        id: "khana3",
+        labelPt: "Khana 3 (Jawab & Saltos)",
+        labelEn: "Khana 3 (Jawab & Leaps)",
+        modulationPt: "Registro Agudo (Jawab C)",
+        modulationEn: "Upper Register (Jawab C)",
+        steps: [
+          { relQ: 24, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 20, beats: 0.5, risha: "↑" },
+          { relQ: 18, beats: 0.5, risha: "↓" },
+          { relQ: 20, beats: 0.5, risha: "↑" },
+          { relQ: 24, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 22, beats: 0.5, risha: "↑" },
+          { relQ: 20, beats: 0.5, risha: "↓" },
+          { relQ: 14, beats: 1.0, risha: "↓", accent: true }
+        ]
+      }),
+      Object.freeze({
+        id: "khana4",
+        labelPt: "Khana 4 (Coda Rápida)",
+        labelEn: "Khana 4 (Virtuosic Finale)",
+        modulationPt: "Arpejos & Palhetada Alternada",
+        modulationEn: "Arpeggios & Alternate Picking",
+        steps: [
+          { relQ: 0, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 6, beats: 0.5, risha: "↑" },
+          { relQ: 14, beats: 0.5, risha: "↓" },
+          { relQ: 24, beats: 0.5, risha: "↑", accent: true },
+          { relQ: 20, beats: 0.5, risha: "↓" },
+          { relQ: 14, beats: 0.5, risha: "↑" },
+          { relQ: 10, beats: 0.5, risha: "↓" },
+          { relQ: 6, beats: 0.5, risha: "↑" },
+          { relQ: 4, beats: 0.5, risha: "↓" },
+          { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+        ]
       })
     ]),
-    steps: [
-      { relQ: 0, beats: 0.5, risha: "↓", accent: true },
-      { relQ: 4, beats: 0.5, risha: "↑" },
-      { relQ: 6, beats: 0.5, risha: "↓" },
-      { relQ: 10, beats: 0.5, risha: "↑", accent: true },
-      { relQ: 14, beats: 1.0, risha: "↓", accent: true },
-      { relQ: 16, beats: 0.5, risha: "↑" },
-      { relQ: 14, beats: 0.5, risha: "↓" },
-      { relQ: 10, beats: 1.0, risha: "↓", accent: true },
-      { relQ: 14, beats: 0.5, risha: "↓", accent: true },
-      { relQ: 10, beats: 0.5, risha: "↑" },
-      { relQ: 6, beats: 0.5, risha: "↓" },
-      { relQ: 4, beats: 0.5, risha: "↑" },
-      { relQ: 6, beats: 0.5, risha: "↓" },
-      { relQ: 4, beats: 0.5, risha: "↑" },
-      { relQ: 0, beats: 1.5, risha: "↓", accent: true }
-    ]
+    steps: []
   }),
   Object.freeze({
     id: "piece_samai_bayati",
-    form: "Sama'i (10/8)",
-    titlePt: "Sama'i Bayati",
-    titleEn: "Sama'i Bayati",
-    summaryPt: "Forma clássica em 10/8 (Sama'i Thaqil) destacando a 2ª neutra (2-) de Maqam Bayati em Ré. Pratique a Khana 1 e o refrão Taslim com respiro no final de cada ciclo.",
-    summaryEn: "Classic 10/8 Sama'i Thaqil showcasing Maqam Bayati's neutral 2nd (2-) on D. Practice Khana 1 and the Taslim refrain with clear breathing.",
+    form: "Sama'i (10/8 → 6/8)",
+    titlePt: "Sama'i Bayati (Forma Completa)",
+    titleEn: "Sama'i Bayati (Full Form)",
+    summaryPt: "Sama'i clássico em 10/8 (Sama'i Thaqil) com todas as 4 Khanas e Taslim: exposição em Bayati (D), visita ao Rast em G (Khana 2), clímax no Jawab (Khana 3) e mudança de compasso para 6/8 na Khana 4.",
+    summaryEn: "Classic 10/8 Sama'i Thaqil with all 4 Khanas and Taslim: Bayati exposition on D, Rast color on G (Khana 2), Jawab climax (Khana 3), and 6/8 Sama'i Darij meter shift in Khana 4.",
     maqamId: "maqam_bayati",
     rootQ: 4,
     defaultRootQ: 4,
@@ -346,6 +386,8 @@ export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
         id: "khana1",
         labelPt: "Khana 1 (Exposição)",
         labelEn: "Khana 1 (Exposition)",
+        modulationPt: "Bayati (D) · 10/8",
+        modulationEn: "Bayati (D) · 10/8",
         steps: [
           { relQ: 0, beats: 1.0, risha: "↓", accent: true },
           { relQ: 3, beats: 0.5, risha: "↑" },
@@ -359,6 +401,8 @@ export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
         id: "taslim",
         labelPt: "Taslim (Refrão)",
         labelEn: "Taslim (Refrain)",
+        modulationPt: "Qafla em Bayati (D)",
+        modulationEn: "Bayati Qafla on D",
         steps: [
           { relQ: 10, beats: 0.5, risha: "↓", accent: true },
           { relQ: 6, beats: 0.5, risha: "↑" },
@@ -367,30 +411,70 @@ export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
           { relQ: 3, beats: 1.0, risha: "↓", accent: true },
           { relQ: 0, beats: 1.5, risha: "↓", accent: true }
         ]
+      }),
+      Object.freeze({
+        id: "khana2",
+        labelPt: "Khana 2 (Rast em G)",
+        labelEn: "Khana 2 (Rast on G)",
+        modulationPt: "Ghammaz G · Jins Rast (3-)",
+        modulationEn: "Ghammaz G · Jins Rast (3-)",
+        steps: [
+          { relQ: 10, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 14, beats: 0.5, risha: "↑" },
+          { relQ: 17, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 20, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 17, beats: 0.5, risha: "↑" },
+          { relQ: 14, beats: 0.5, risha: "↓" },
+          { relQ: 10, beats: 1.0, risha: "↓", accent: true }
+        ]
+      }),
+      Object.freeze({
+        id: "khana3",
+        labelPt: "Khana 3 (Jawab & Clímax)",
+        labelEn: "Khana 3 (Jawab Climax)",
+        modulationPt: "Oitava Superior (Jawab D)",
+        modulationEn: "Upper Octave (Jawab D)",
+        steps: [
+          { relQ: 20, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 24, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 20, beats: 0.5, risha: "↑" },
+          { relQ: 17, beats: 0.5, risha: "↓" },
+          { relQ: 14, beats: 0.5, risha: "↑" },
+          { relQ: 16, beats: 0.5, risha: "↓" },
+          { relQ: 14, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 10, beats: 0.5, risha: "↑" }
+        ]
+      }),
+      Object.freeze({
+        id: "khana4",
+        labelPt: "Khana 4 (Sama'i Darij 6/8)",
+        labelEn: "Khana 4 (Sama'i Darij 6/8)",
+        modulationPt: "Troca de Compasso · 6/8 Fluido",
+        modulationEn: "Meter Shift · Flowing 6/8",
+        iqaId: "iqa_chaabi_68",
+        steps: [
+          { relQ: 10, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 14, beats: 0.5, risha: "↑" },
+          { relQ: 10, beats: 0.5, risha: "↓" },
+          { relQ: 6, beats: 0.5, risha: "↑", accent: true },
+          { relQ: 10, beats: 0.5, risha: "↓" },
+          { relQ: 6, beats: 0.5, risha: "↑" },
+          { relQ: 3, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 6, beats: 0.5, risha: "↑" },
+          { relQ: 3, beats: 0.5, risha: "↓" },
+          { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+        ]
       })
     ]),
-    steps: [
-      { relQ: 0, beats: 1.0, risha: "↓", accent: true },
-      { relQ: 3, beats: 0.5, risha: "↑" },
-      { relQ: 6, beats: 0.5, risha: "↓", accent: true },
-      { relQ: 10, beats: 1.0, risha: "↓", accent: true },
-      { relQ: 14, beats: 1.0, risha: "↓", accent: true },
-      { relQ: 10, beats: 1.0, risha: "↑" },
-      { relQ: 10, beats: 0.5, risha: "↓", accent: true },
-      { relQ: 6, beats: 0.5, risha: "↑" },
-      { relQ: 3, beats: 0.5, risha: "↓" },
-      { relQ: 6, beats: 0.5, risha: "↑" },
-      { relQ: 3, beats: 1.0, risha: "↓", accent: true },
-      { relQ: 0, beats: 1.5, risha: "↓", accent: true }
-    ]
+    steps: []
   }),
   Object.freeze({
     id: "piece_samai_kurd",
-    form: "Sama'i (10/8)",
-    titlePt: "Sama'i Kurd",
-    titleEn: "Sama'i Kurd",
-    summaryPt: "Sama'i lírico em Maqam Kurd (Ré) explorando a tensão expressiva do b2 (Eb) sobre o Qarar e a resolução no Ghammaz (G).",
-    summaryEn: "Lyrical Sama'i in Maqam Kurd (D) exploring the expressive b2 (Eb) pull into Qarar and resolution onto Ghammaz (G).",
+    form: "Sama'i (10/8 → 6/8)",
+    titlePt: "Sama'i Kurd (Forma Completa)",
+    titleEn: "Sama'i Kurd (Full Form)",
+    summaryPt: "Sama'i lírico completo em Maqam Kurd (D): tensão expressiva do b2 (Eb) na Khana 1, Nahawand no Ghammaz G na Khana 2, voo agudo com sabor de Hijaz na Khana 3 e dança 6/8 na Khana 4.",
+    summaryEn: "Full lyrical Sama'i in Maqam Kurd (D): expressive b2 (Eb) pull in Khana 1, Nahawand on Ghammaz G in Khana 2, high Hijaz flight in Khana 3, and 6/8 dance in Khana 4.",
     maqamId: "maqam_kurd",
     rootQ: 4,
     defaultRootQ: 4,
@@ -402,6 +486,8 @@ export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
         id: "khana1",
         labelPt: "Khana 1 (Lírica)",
         labelEn: "Khana 1 (Lyrical)",
+        modulationPt: "Kurd (D) · 10/8",
+        modulationEn: "Kurd (D) · 10/8",
         steps: [
           { relQ: 0, beats: 1.0, risha: "↓", accent: true },
           { relQ: 2, beats: 0.5, risha: "↑" },
@@ -415,6 +501,8 @@ export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
         id: "taslim",
         labelPt: "Taslim (Qafla)",
         labelEn: "Taslim (Qafla)",
+        modulationPt: "Resolução b2 → Qarar D",
+        modulationEn: "b2 → Qarar D resolution",
         steps: [
           { relQ: 10, beats: 0.5, risha: "↓", accent: true },
           { relQ: 6, beats: 0.5, risha: "↑" },
@@ -423,22 +511,161 @@ export const CLASSICAL_REPERTOIRE_PIECES = Object.freeze([
           { relQ: 2, beats: 0.5, risha: "↓" },
           { relQ: 0, beats: 1.5, risha: "↓", accent: true }
         ]
+      }),
+      Object.freeze({
+        id: "khana2",
+        labelPt: "Khana 2 (Nahawand em G)",
+        labelEn: "Khana 2 (Nahawand on G)",
+        modulationPt: "Jins Nahawand sobre G",
+        modulationEn: "Jins Nahawand over G",
+        steps: [
+          { relQ: 10, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 14, beats: 0.5, risha: "↑" },
+          { relQ: 16, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 20, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 16, beats: 0.5, risha: "↑" },
+          { relQ: 14, beats: 0.5, risha: "↓" },
+          { relQ: 10, beats: 1.0, risha: "↓", accent: true }
+        ]
+      }),
+      Object.freeze({
+        id: "khana3",
+        labelPt: "Khana 3 (Jawab & Ajam)",
+        labelEn: "Khana 3 (Jawab & Ajam)",
+        modulationPt: "Brilho Maior (Ajam em Bb) + Jawab D",
+        modulationEn: "Bright Ajam on Bb + Jawab D",
+        steps: [
+          { relQ: 16, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 20, beats: 0.5, risha: "↑" },
+          { relQ: 24, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 20, beats: 0.5, risha: "↑" },
+          { relQ: 16, beats: 0.5, risha: "↓" },
+          { relQ: 14, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 10, beats: 1.0, risha: "↑" }
+        ]
+      }),
+      Object.freeze({
+        id: "khana4",
+        labelPt: "Khana 4 (Sama'i Darij 6/8)",
+        labelEn: "Khana 4 (Sama'i Darij 6/8)",
+        modulationPt: "Troca de Compasso · 6/8 Vivo",
+        modulationEn: "Meter Shift · Lively 6/8",
+        iqaId: "iqa_chaabi_68",
+        steps: [
+          { relQ: 14, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 10, beats: 0.5, risha: "↑" },
+          { relQ: 6, beats: 0.5, risha: "↓" },
+          { relQ: 10, beats: 0.5, risha: "↑", accent: true },
+          { relQ: 6, beats: 0.5, risha: "↓" },
+          { relQ: 2, beats: 0.5, risha: "↑" },
+          { relQ: 6, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 2, beats: 0.5, risha: "↑" },
+          { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+        ]
       })
     ]),
-    steps: [
-      { relQ: 0, beats: 1.0, risha: "↓", accent: true },
-      { relQ: 2, beats: 0.5, risha: "↑" },
-      { relQ: 6, beats: 0.5, risha: "↓" },
-      { relQ: 10, beats: 1.0, risha: "↓", accent: true },
-      { relQ: 14, beats: 1.0, risha: "↓", accent: true },
-      { relQ: 10, beats: 1.0, risha: "↑" },
-      { relQ: 10, beats: 0.5, risha: "↓", accent: true },
-      { relQ: 6, beats: 0.5, risha: "↑" },
-      { relQ: 2, beats: 0.5, risha: "↓" },
-      { relQ: 6, beats: 0.5, risha: "↑" },
-      { relQ: 2, beats: 0.5, risha: "↓" },
-      { relQ: 0, beats: 1.5, risha: "↓", accent: true }
-    ]
+    steps: []
+  }),
+  Object.freeze({
+    id: "piece_samai_rast",
+    form: "Sama'i (10/8 → 6/8)",
+    titlePt: "Sama'i Rast (Forma Completa)",
+    titleEn: "Sama'i Rast (Full Form)",
+    summaryPt: "Pilar do repertório clássico em Maqam Rast (C): afirma a terça neutra E- (3-) na Khana 1, modula para Suznak (Hijaz em G) na Khana 2, contrasta B- ascendente e Bb descendente na Khana 3 e conclui em 6/8.",
+    summaryEn: "Cornerstone classical repertoire in Maqam Rast (C): establishes neutral 3rd E- (3-) in Khana 1, modulates to Suznak (Hijaz on G) in Khana 2, contrasts ascending B- vs descending Bb in Khana 3, and closes in 6/8.",
+    maqamId: "maqam_rast",
+    rootQ: 0,
+    defaultRootQ: 0,
+    defaultBpm: 102,
+    bpm: 102,
+    iqaId: "iqa_samai_thaqil",
+    sections: Object.freeze([
+      Object.freeze({
+        id: "khana1",
+        labelPt: "Khana 1 (Rast em C)",
+        labelEn: "Khana 1 (Rast on C)",
+        modulationPt: "Rast (C) · Terça Neutra E- · 10/8",
+        modulationEn: "Rast (C) · Neutral 3rd E- · 10/8",
+        steps: [
+          { relQ: 0, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 4, beats: 0.5, risha: "↑" },
+          { relQ: 7, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 10, beats: 1.0, risha: "↓" },
+          { relQ: 14, beats: 1.5, risha: "↓", accent: true },
+          { relQ: 10, beats: 0.5, risha: "↑" }
+        ]
+      }),
+      Object.freeze({
+        id: "taslim",
+        labelPt: "Taslim (Refrão)",
+        labelEn: "Taslim (Refrain)",
+        modulationPt: "Descida Clássica ao Qarar C",
+        modulationEn: "Classic Descent to Qarar C",
+        steps: [
+          { relQ: 14, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 10, beats: 0.5, risha: "↑" },
+          { relQ: 7, beats: 0.5, risha: "↓" },
+          { relQ: 4, beats: 0.5, risha: "↑" },
+          { relQ: 7, beats: 0.5, risha: "↓" },
+          { relQ: 4, beats: 0.5, risha: "↑" },
+          { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+        ]
+      }),
+      Object.freeze({
+        id: "khana2",
+        labelPt: "Khana 2 (Suznak em G)",
+        labelEn: "Khana 2 (Suznak on G)",
+        modulationPt: "Modulação Hijaz sobre Ghammaz G",
+        modulationEn: "Hijaz modulation on Ghammaz G",
+        steps: [
+          { relQ: 14, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 16, beats: 0.5, risha: "↑" },
+          { relQ: 22, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 24, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 22, beats: 0.5, risha: "↑" },
+          { relQ: 16, beats: 0.5, risha: "↓" },
+          { relQ: 14, beats: 1.0, risha: "↓", accent: true }
+        ]
+      }),
+      Object.freeze({
+        id: "khana3",
+        labelPt: "Khana 3 (Jawab B- ↑ / Bb ↓)",
+        labelEn: "Khana 3 (Jawab B- ↑ / Bb ↓)",
+        modulationPt: "Awj (B-) na subida · Nahawand (Bb) na descida",
+        modulationEn: "Ascending Awj (B-) · Descending Bb",
+        steps: [
+          { relQ: 14, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 18, beats: 0.5, risha: "↑" },
+          { relQ: 21, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 24, beats: 1.0, risha: "↓", accent: true },
+          { relQ: 20, beats: 0.5, risha: "↑" },
+          { relQ: 18, beats: 0.5, risha: "↓" },
+          { relQ: 14, beats: 1.5, risha: "↓", accent: true }
+        ]
+      }),
+      Object.freeze({
+        id: "khana4",
+        labelPt: "Khana 4 (Sama'i Darij 6/8)",
+        labelEn: "Khana 4 (Sama'i Darij 6/8)",
+        modulationPt: "Troca de Compasso · 6/8 Dançante",
+        modulationEn: "Meter Shift · Dancing 6/8",
+        iqaId: "iqa_chaabi_68",
+        steps: [
+          { relQ: 14, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 18, beats: 0.5, risha: "↑" },
+          { relQ: 14, beats: 0.5, risha: "↓" },
+          { relQ: 10, beats: 0.5, risha: "↑", accent: true },
+          { relQ: 14, beats: 0.5, risha: "↓" },
+          { relQ: 10, beats: 0.5, risha: "↑" },
+          { relQ: 7, beats: 0.5, risha: "↓", accent: true },
+          { relQ: 10, beats: 0.5, risha: "↑" },
+          { relQ: 7, beats: 0.5, risha: "↓" },
+          { relQ: 4, beats: 0.5, risha: "↑" },
+          { relQ: 0, beats: 1.5, risha: "↓", accent: true }
+        ]
+      })
+    ]),
+    steps: []
   })
 ]);
 
@@ -450,12 +677,7 @@ export function getClassicalPieceById(id) {
   return CLASSICAL_REPERTOIRE_PIECES.find((p) => p.id === id) || CLASSICAL_REPERTOIRE_PIECES[0];
 }
 
-/**
- * Converte uma peça clássica e seção ("ALL" | "khana1" | "taslim") em um objeto compatível com computeDulabTimeline.
- * @param {any} piece
- * @param {string} [sectionId="ALL"]
- */
-function normalizePieceSteps(steps) {
+function normalizePieceSteps(steps, sectionMeta = null) {
   if (!Array.isArray(steps)) return [];
   return steps.map((s) => {
     const rawQ = Number(s?.relQ ?? s?.interval_q ?? s?.q ?? s?.offset_q ?? 0);
@@ -466,26 +688,61 @@ function normalizePieceSteps(steps) {
       interval_q: q,
       beats: Number.isFinite(Number(s?.beats)) ? Number(s.beats) : 1,
       risha: s?.risha === "↑" ? "↑" : "↓",
-      accent: Boolean(s?.accent)
+      accent: Boolean(s?.accent),
+      sectionId: sectionMeta?.id || s?.sectionId || "",
+      sectionLabelPt: sectionMeta?.labelPt || s?.sectionLabelPt || "",
+      sectionLabelEn: sectionMeta?.labelEn || s?.sectionLabelEn || ""
     };
   });
 }
 
+/**
+ * Monta a forma Rondó clássica integral: Khana 1 → Taslim → Khana 2 → Taslim → Khana 3 → Taslim → Khana 4 → Taslim.
+ * @param {any} piece
+ */
+export function buildFullPieceRondoSteps(piece) {
+  const base = piece || CLASSICAL_REPERTOIRE_PIECES[0];
+  const sections = Array.isArray(base.sections) ? base.sections : [];
+  const taslim = sections.find((s) => s.id === "taslim");
+  const khanas = sections.filter((s) => s.id !== "taslim");
+  if (!khanas.length) {
+    return normalizePieceSteps(base.steps || []);
+  }
+  const out = [];
+  for (const kh of khanas) {
+    out.push(...normalizePieceSteps(kh.steps, kh));
+    if (taslim) {
+      out.push(...normalizePieceSteps(taslim.steps, taslim));
+    }
+  }
+  return out;
+}
+
+/**
+ * Converte uma peça clássica e seção ("ALL" | "khana1".."khana4" | "taslim") em objeto compatível com computeDulabTimeline.
+ * @param {any} piece
+ * @param {string} [sectionId="ALL"]
+ */
 export function buildClassicalPieceSectionDulab(piece, sectionId = "ALL") {
   const base = piece || CLASSICAL_REPERTOIRE_PIECES[0];
   const sec = sectionId && sectionId !== "ALL"
     ? (base.sections || []).find((s) => s.id === sectionId)
     : null;
+  const resolvedSteps = sec
+    ? normalizePieceSteps(sec.steps, sec)
+    : buildFullPieceRondoSteps(base);
   return {
     id: sec ? `${base.id}_${sec.id}` : base.id,
     maqamId: base.maqamId,
     rootQ: base.rootQ ?? base.defaultRootQ ?? 0,
     defaultBpm: base.defaultBpm ?? base.bpm ?? 100,
-    iqaId: base.iqaId || "iqa_maqsum",
+    iqaId: sec?.iqaId || base.iqaId || "iqa_maqsum",
     titlePt: sec ? `${base.titlePt} — ${sec.labelPt}` : `${base.titlePt} (${base.form})`,
     titleEn: sec ? `${base.titleEn} — ${sec.labelEn}` : `${base.titleEn} (${base.form})`,
+    modulationPt: sec?.modulationPt || `${base.form} · Khana 1–4 + Taslim`,
+    modulationEn: sec?.modulationEn || `${base.form} · Khana 1–4 + Taslim`,
     summaryPt: base.summaryPt,
     summaryEn: base.summaryEn,
-    steps: normalizePieceSteps(sec ? sec.steps : base.steps)
+    steps: resolvedSteps
   };
 }

@@ -991,6 +991,15 @@ export function stopPitchListening() {
   }
 }
 
+/**
+ * Retorna o MediaStream ativo do microfone/interface (somente leitura) para
+ * gravação paralela no Melógrafo sem abrir um segundo fluxo de entrada.
+ * @returns {MediaStream | null}
+ */
+export function getActiveInputMediaStream() {
+  return listening && micStream ? micStream : null;
+}
+
 export function isPitchListening() {
   return listening;
 }
