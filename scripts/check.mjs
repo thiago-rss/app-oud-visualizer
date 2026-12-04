@@ -1343,6 +1343,104 @@ async function runTaqsimSetlistV540Tests() {
 
 await runTaqsimSetlistV540Tests();
 
+// 10e. Testes Unitários v5.6.0 — Motor de Áudio & Expressividade do Oud (Fase 6)
+async function runAudioExpressivityV560Tests() {
+  console.log("\n=== 15. Motor de Áudio & Expressividade do Oud v5.6.0 (Fase 6) ===");
+  const synth = await import(pathToFileURL(path.join(ROOT, "js/audio/synthEngine.js")).href);
+
+  // 1) 3 Escolas Acústicas (Damasco / Cairo / Istambul) + mapeamento de tradição
+  const profiles = synth.OUD_TIMBRE_PROFILES;
+  const specSy = synth.getOudTimbreProfileSpec("syrian");
+  const specEg = synth.getOudTimbreProfileSpec("egyptian");
+  const specTr = synth.getOudTimbreProfileSpec("turkish");
+  const mappedOk =
+    synth.mapTraditionToTimbreProfile("damascus") === "syrian" &&
+    synth.mapTraditionToTimbreProfile("cairo") === "egyptian" &&
+    synth.mapTraditionToTimbreProfile("istanbul") === "turkish" &&
+    synth.mapTraditionToTimbreProfile("obsidian") === null;
+
+  synth.setOudTimbreProfile("turkish");
+  const appliedTr = synth.getOudTimbreProfile();
+  synth.setOudTimbreProfile("syrian");
+
+  const acousticContrastOk =
+    profiles.length === 3 &&
+    specTr.irDurationSec < specSy.irDurationSec &&
+    specSy.irDurationSec < specEg.irDurationSec &&
+    specEg.lowWarmthGain > specSy.lowWarmthGain &&
+    specSy.lowWarmthGain > specTr.lowWarmthGain &&
+    specTr.harshTrimHz > specSy.harshTrimHz &&
+    specSy.harshTrimHz > specEg.harshTrimHz &&
+    appliedTr === "turkish" &&
+    mappedOk;
+
+  if (!acousticContrastOk) {
+    fail(`Perfis acústicos das 3 escolas falharam: sy=${JSON.stringify(specSy)} eg=${JSON.stringify(specEg)} tr=${JSON.stringify(specTr)}`);
+  } else {
+    ok("Motor de Áudio v5.6.0 (3 escolas acústicas reais: Damasco, Cairo e Istambul + mapeamento) OK");
+  }
+
+  // 2) Ressonância Simpática de Cordas Soltas
+  const arabCourses = [65.40639, 82.40689, 110.0, 146.83238, 195.99772, 261.62557];
+  synth.setSympatheticOpenCourses(arabCourses);
+  const sympEg = synth.computeSympatheticCouplings(220.0, arabCourses, "egyptian", true);
+  const sympTr = synth.computeSympatheticCouplings(220.0, arabCourses, "turkish", true);
+  const sympOff = synth.computeSympatheticCouplings(220.0, arabCourses, "egyptian", false);
+  const sympDissonant = synth.computeSympatheticCouplings(241.5, arabCourses, "egyptian", true);
+  const sympOk =
+    sympEg.length >= 1 &&
+    sympEg[0].harmonicKind === "octave_above" &&
+    sympEg[0].gain > sympTr[0].gain &&
+    sympOff.length === 0 &&
+    sympDissonant.length === 0;
+
+  if (!sympOk) {
+    fail(`Ressonância simpática falhou: eg=${JSON.stringify(sympEg)} tr=${JSON.stringify(sympTr)} dis=${JSON.stringify(sympDissonant)}`);
+  } else {
+    ok("Ressonância Simpática de Cordas Soltas (acoplamento harmônico, contraste por escola e toggle) OK");
+  }
+
+  // 3) Ataque Orgânico de Risha em 2 Camadas + Round-Robin
+  const rDownBass = synth.computeRishaAttackSpec(82.41, "DOWN", "syrian", 0, false);
+  const rUpBass = synth.computeRishaAttackSpec(82.41, "UP", "syrian", 0, false);
+  const rDownHigh = synth.computeRishaAttackSpec(329.63, "DOWN", "turkish", 1, false);
+  const rRR0 = synth.computeRishaAttackSpec(220, "DOWN", "syrian", 0, false);
+  const rRR1 = synth.computeRishaAttackSpec(220, "DOWN", "syrian", 1, false);
+  const rishaOk =
+    rDownBass.isWoundBass === true &&
+    rDownBass.bridgeGain > rUpBass.bridgeGain &&
+    rDownBass.pitchOvershoot > rUpBass.pitchOvershoot &&
+    rUpBass.scrapeFreqHz > rDownBass.scrapeFreqHz &&
+    rDownHigh.isTreble === true &&
+    rRR0.playbackRate !== rRR1.playbackRate;
+
+  if (!rishaOk) {
+    fail(`Modelo orgânico de Risha falhou: down=${JSON.stringify(rDownBass)} up=${JSON.stringify(rUpBass)}`);
+  } else {
+    ok("Ataque Orgânico de Risha (2 camadas raspe+cavalete, ↓ Sadda vs ↑ Radda, bordões vs agudas e round-robin) OK");
+  }
+
+  // 4) Articulação de Trêmolo (Rash)
+  const rashEg = synth.buildRashSchedule(1.4, { profile: "egyptian", contour: "swell" });
+  const rashTr = synth.buildRashSchedule(1.4, { profile: "turkish", contour: "swell" });
+  const altOk = rashTr.every((st, i) => st.dir === (i % 2 === 0 ? "DOWN" : "UP") && (i === 0 || st.timeSec > rashTr[i - 1].timeSec));
+  const diag = synth.getAudioEngineDiagnostics();
+  const rashOk =
+    rashEg.length >= 10 &&
+    rashTr.length > rashEg.length &&
+    altOk &&
+    typeof diag.sympatheticResonance === "boolean" &&
+    diag.sympatheticCoursesCount === 6;
+
+  if (!rashOk) {
+    fail(`Articulação Rash / Diagnóstico falhou: egLen=${rashEg.length} trLen=${rashTr.length} alt=${altOk} diag=${JSON.stringify(diag)}`);
+  } else {
+    ok(`Articulação de Trêmolo Rash (Cairo ${rashEg.length} golpes vs Istambul ${rashTr.length} golpes, alternância ↓/↑ e telemetria) OK`);
+  }
+}
+
+await runAudioExpressivityV560Tests();
+
 
 console.log("");
 if (failures > 0) {

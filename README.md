@@ -1,4 +1,4 @@
-# Sayr Audio Labs · Oud Visualizer — v5.5.0
+# Sayr Audio Labs · Oud Visualizer — v5.6.0
 
 - **Expansão Curricular & Repertório Clássico/Jazz (v5.5.0):** **24 capítulos, 72 lições e 72 dossiês teóricos** nos 6 idiomas; **10 Dulabs**, **9 peças clássicas integrais** (*Longa, Sama'i e Bashraf* com *Khana 1–4 + Taslim* e *Risha* `↓`/`↑`) e **8 Jazz Standards / Estudos** com cifras, *grooves* (*Swing 4/4* e *Bossa Nova 4/4*) e filtros por dificuldade, *Iqa'* e forma.
 - **Taqsim & Setlist (v5.4.0):** Coach de Arco de Taqsim ao vivo em 4 atos (*Istihlal → Intiqal → Dhirwa → Qafla*) com leitura híbrida (Mic/DI 24-TET + braço virtual), Setlist de Palco com HUD no *Zen Stage*, alerta de troca física de afinação, suporte a pedal Bluetooth (`PageDown`/`PageUp`) e pacotes portáteis `.oudpack` (`oudpack/v1`) com pré-visualização e merge seguro.

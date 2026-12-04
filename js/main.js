@@ -52,6 +52,12 @@ import { getAvailableEtudeKinds, generateTechnicalEtude } from "./core/technical
 import {
   setOudTimbreProfile,
   getOudTimbreProfile,
+  OUD_TIMBRE_PROFILES,
+  mapTraditionToTimbreProfile,
+  setSympatheticOpenCourses,
+  setSympatheticResonanceEnabled,
+  getSympatheticResonanceEnabled,
+  playRashTremolo,
   setDoubleCourseMode,
   getDoubleCourseMode,
   clearSequenceTimers,
@@ -131,7 +137,7 @@ try {
 
 try {
   const savedTimbre = localStorage.getItem("oud_timbre_pref");
-  if (savedTimbre === "syrian" || savedTimbre === "egyptian") {
+  if (savedTimbre === "syrian" || savedTimbre === "egyptian" || savedTimbre === "turkish") {
     setOudTimbreProfile(savedTimbre);
   }
 } catch {
@@ -766,8 +772,21 @@ function resolveStudyEntityId(mode, preferredId, keywords) {
   return resolveStudyEntityIdFromDb(DB, mode, preferredId, keywords);
 }
 
+function syncSympatheticOpenCoursesFromState() {
+  try {
+    const tuning = DB.tunings.find((item) => item.id === state.tuningId) || DB.tunings[0];
+    if (tuning && Array.isArray(tuning.courses)) {
+      setSympatheticOpenCourses(tuning.courses.map((c) => c.freq_hz));
+    }
+  } catch {
+    // Ignora
+  }
+}
+
 function toggleOudTimbreProfileWithPreview() {
-  const nextProfile = getOudTimbreProfile() === "syrian" ? "egyptian" : "syrian";
+  const cur = getOudTimbreProfile();
+  const curIdx = OUD_TIMBRE_PROFILES.indexOf(cur);
+  const nextProfile = OUD_TIMBRE_PROFILES[(curIdx + 1) % OUD_TIMBRE_PROFILES.length] || "syrian";
   setOudTimbreProfile(nextProfile);
   try {
     localStorage.setItem("oud_timbre_pref", nextProfile);
@@ -778,7 +797,27 @@ function toggleOudTimbreProfileWithPreview() {
   renderStudyGuidePane();
   suspendPitchDetection(750);
   const previewFreq = 130.81278 * Math.pow(2, ((state.rootQ % 24) + 24) % 24 / 24);
-  playPluckedNote(previewFreq, 1.35, 0.36);
+  playPluckedNote(previewFreq, 1.35, 0.36, { risha: "DOWN" });
+}
+
+function toggleSympatheticResonanceWithPreview() {
+  const nextEnabled = !getSympatheticResonanceEnabled();
+  setSympatheticResonanceEnabled(nextEnabled);
+  syncSympatheticOpenCoursesFromState();
+  syncControlsWithState();
+  suspendPitchDetection(750);
+  const previewFreq = 261.62557 * Math.pow(2, ((state.rootQ % 24) + 24) % 24 / 24);
+  playPluckedNote(previewFreq, 1.45, 0.34, { risha: "DOWN" });
+}
+
+function handlePlayRashPreview() {
+  setActiveHeaderMenu(null);
+  clearAllActivePlayback();
+  syncSympatheticOpenCoursesFromState();
+  const baseFreq = selectedStaffOrNeckPitch?.freq
+    || (130.81278 * Math.pow(2, ((state.rootQ % 24) + 24) % 24 / 24));
+  suspendPitchDetection(1900);
+  playRashTremolo(baseFreq, 1.65, 0.36, { contour: "swell" });
 }
 
 /**
@@ -2187,9 +2226,20 @@ function syncControlsWithState() {
 
   const btnTimbre = document.getElementById("btn-timbre-profile");
   if (btnTimbre) {
-    const isEgyptian = getOudTimbreProfile() === "egyptian";
-    const timbreTxt = isEgyptian ? t(state.lang, "btnTimbreEgyptian") : t(state.lang, "btnTimbreSyrian");
+    const profile = getOudTimbreProfile();
+    const timbreKey = profile === "egyptian"
+      ? "btnTimbreEgyptian"
+      : (profile === "turkish" ? "btnTimbreTurkish" : "btnTimbreSyrian");
+    const timbreTxt = t(state.lang, timbreKey);
     setIconButtonContent(btnTimbre, "oud", " " + timbreTxt.trim(), 14);
+  }
+
+  const btnSymp = document.getElementById("btn-sympathetic-resonance");
+  if (btnSymp) {
+    const sympOn = getSympatheticResonanceEnabled();
+    const sympTxt = t(state.lang, sympOn ? "btnSympatheticOn" : "btnSympatheticOff");
+    setIconButtonContent(btnSymp, "volume", " " + sympTxt.trim(), 14);
+    btnSymp.classList.toggle("active-toggle", sympOn);
   }
 
   const btnZen = document.getElementById("btn-zen-mode");
@@ -2317,8 +2367,10 @@ function syncControlsWithState() {
     }
 
     if (btnAudioCaret) btnAudioCaret.style.display = hasSecondaryAudio ? "inline-flex" : "none";
-    if (audioCapsule) audioCapsule.classList.toggle("is-single-action", !hasSecondaryAudio);
-    if (!hasSecondaryAudio && activeHeaderMenu === "audio") {
+    const hasRashOption = Boolean(document.getElementById("btn-play-rash"));
+    const anySecondaryAudio = hasSecondaryAudio || hasRashOption;
+    if (audioCapsule) audioCapsule.classList.toggle("is-single-action", !anySecondaryAudio);
+    if (!anySecondaryAudio && activeHeaderMenu === "audio") {
       setActiveHeaderMenu(null);
     }
   }
@@ -2349,6 +2401,7 @@ function refreshAll() {
     document.body.setAttribute("data-orientation", "VERTICAL");
   }
 
+  syncSympatheticOpenCoursesFromState();
   renderCadenceBar();
   renderIqaBeatGrid();
   syncSelectionActionButtons();
@@ -2655,6 +2708,11 @@ function initApp() {
       toggleOudTimbreProfileWithPreview();
       return;
     }
+    if (target.closest("#btn-sympathetic-resonance")) {
+      setActiveHeaderMenu(null);
+      toggleSympatheticResonanceWithPreview();
+      return;
+    }
 
     if (target.closest("#btn-zen-mode")) {
       e.preventDefault();
@@ -2840,8 +2898,15 @@ function initApp() {
 
   const selTradition = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-tradition"));
   selTradition?.addEventListener("change", (e) => {
-    commitStatePatch({ tradition: /** @type {HTMLSelectElement} */ (e.target).value }, { syncControls: false, refresh: false });
+    const nextTrad = /** @type {HTMLSelectElement} */ (e.target).value;
+    commitStatePatch({ tradition: nextTrad }, { syncControls: false, refresh: false });
     document.body.setAttribute("data-tradition", state.tradition);
+    const mappedProfile = mapTraditionToTimbreProfile(nextTrad);
+    if (mappedProfile) {
+      setOudTimbreProfile(mappedProfile);
+      try { localStorage.setItem("oud_timbre_pref", mappedProfile); } catch { /* Ignora */ }
+      syncControlsWithState();
+    }
     refreshAll();
   });
 
@@ -3181,6 +3246,7 @@ function initApp() {
 
   document.getElementById("btn-play-scale")?.addEventListener("click", handlePrimaryAudioAction);
   document.getElementById("btn-play-taqsim")?.addEventListener("click", handlePlayTaqsim);
+  document.getElementById("btn-play-rash")?.addEventListener("click", handlePlayRashPreview);
   document.getElementById("btn-arp-chord")?.addEventListener("click", () => {
     setActiveHeaderMenu(null);
     suspendPitchDetection(currentChordVoicingFreqs.length * 210 + 500);

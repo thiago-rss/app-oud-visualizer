@@ -3,13 +3,16 @@ import { clampA4Hz, scaleFreqToA4, loadSavedA4Hz } from "../core/pitchStabilizer
 import { PITCH_CLASSES_24 } from "../core/database.js";
 import { computeHumanizedIqaStep } from "../core/rhythmTransport.js";
 
-/** @typedef {"syrian"|"egyptian"} OudTimbreProfile */
+/** @typedef {"syrian"|"egyptian"|"turkish"} OudTimbreProfile */
+
+export const OUD_TIMBRE_PROFILES = Object.freeze(["syrian", "egyptian", "turkish"]);
 
 /** @type {OudTimbreProfile} */
 let activeTimbreProfile = "syrian";
 
 const TIMBRE_PROFILES = {
   syrian: {
+    school: "damascus",
     pluckPosMin: 0.118,
     pluckPosRange: 0.024,
     pluckPairOffset: 0.011,
@@ -19,6 +22,8 @@ const TIMBRE_PROFILES = {
     triWeight: { bass: 0.36, other: 0.26 },
     decayMult: 0.96,
     rishaLevel: 0.32,
+    rishaScrapeLevel: 0.29,
+    rishaBridgeLevel: 0.24,
     rishaFreqMult: 6.2,
     rishaFreqMin: 1500,
     rishaFreqMax: 2850,
@@ -32,9 +37,17 @@ const TIMBRE_PROFILES = {
     nasalHz: 920,
     nasalQ: 1.7,
     nasalGain: 3.2,
-    harshTrimHz: 5200
+    harshTrimHz: 5200,
+    irDurationSec: 0.155,
+    sympatheticGain: 0.24,
+    rashRateHz: 10.6,
+    roomWet: 0.16,
+    roomCutoffHz: 2600,
+    roomDurSec: 1.15,
+    roomDecayRate: 4.8
   },
   egyptian: {
+    school: "cairo",
     pluckPosMin: 0.205,
     pluckPosRange: 0.035,
     pluckPairOffset: 0.015,
@@ -44,6 +57,8 @@ const TIMBRE_PROFILES = {
     triWeight: { bass: 0.48, other: 0.36 },
     decayMult: 1.12,
     rishaLevel: 0.24,
+    rishaScrapeLevel: 0.20,
+    rishaBridgeLevel: 0.19,
     rishaFreqMult: 4.8,
     rishaFreqMin: 1050,
     rishaFreqMax: 2150,
@@ -57,9 +72,120 @@ const TIMBRE_PROFILES = {
     nasalHz: 780,
     nasalQ: 1.2,
     nasalGain: 0.4,
-    harshTrimHz: 4100
+    harshTrimHz: 4100,
+    irDurationSec: 0.198,
+    sympatheticGain: 0.34,
+    rashRateHz: 9.2,
+    roomWet: 0.26,
+    roomCutoffHz: 1950,
+    roomDurSec: 1.65,
+    roomDecayRate: 3.2
+  },
+  turkish: {
+    school: "istanbul",
+    pluckPosMin: 0.134,
+    pluckPosRange: 0.022,
+    pluckPairOffset: 0.009,
+    combDepth: 0.72,
+    lpG: { bass: 0.22, mid: 0.27, high: 0.31 },
+    smoothCoeff: { bass: 0.46, mid: 0.40, high: 0.34 },
+    triWeight: { bass: 0.30, other: 0.22 },
+    decayMult: 0.86,
+    rishaLevel: 0.29,
+    rishaScrapeLevel: 0.33,
+    rishaBridgeLevel: 0.16,
+    rishaFreqMult: 7.0,
+    rishaFreqMin: 1750,
+    rishaFreqMax: 3350,
+    rishaQ: 1.5,
+    dryGain: 0.56,
+    wetGain: 0.54,
+    highpassHz: 72,
+    lowWarmthHz: 245,
+    lowWarmthQ: 1.35,
+    lowWarmthGain: 0.35,
+    nasalHz: 1260,
+    nasalQ: 1.45,
+    nasalGain: 2.3,
+    harshTrimHz: 6400,
+    irDurationSec: 0.132,
+    sympatheticGain: 0.18,
+    rashRateHz: 12.2,
+    roomWet: 0.14,
+    roomCutoffHz: 3250,
+    roomDurSec: 0.98,
+    roomDecayRate: 5.4
   }
 };
+
+/**
+ * Normaliza qualquer entrada de perfil para uma das 3 escolas acústicas.
+ * @param {string | null | undefined} profile
+ * @returns {OudTimbreProfile}
+ */
+function normalizeTimbreProfile(profile) {
+  if (profile === "egyptian" || profile === "turkish" || profile === "syrian") return profile;
+  return "syrian";
+}
+
+/**
+ * Mapeia a escola visual de luthieria do instrumento para o perfil acústico correspondente.
+ * @param {string | null | undefined} tradition
+ * @returns {OudTimbreProfile | null}
+ */
+export function mapTraditionToTimbreProfile(tradition) {
+  const key = String(tradition || "").toLowerCase();
+  if (key === "cairo") return "egyptian";
+  if (key === "istanbul") return "turkish";
+  if (key === "damascus") return "syrian";
+  return null;
+}
+
+/**
+ * Retorna uma cópia somente-leitura das especificações acústicas da escola solicitada.
+ * @param {OudTimbreProfile} [profile=activeTimbreProfile]
+ */
+export function getOudTimbreProfileSpec(profile = activeTimbreProfile) {
+  const norm = normalizeTimbreProfile(profile);
+  const cfg = TIMBRE_PROFILES[norm];
+  return {
+    profile: norm,
+    school: cfg.school,
+    irDurationSec: cfg.irDurationSec,
+    decayMult: cfg.decayMult,
+    highpassHz: cfg.highpassHz,
+    lowWarmthGain: cfg.lowWarmthGain,
+    nasalHz: cfg.nasalHz,
+    nasalGain: cfg.nasalGain,
+    harshTrimHz: cfg.harshTrimHz,
+    sympatheticGain: cfg.sympatheticGain,
+    rashRateHz: cfg.rashRateHz,
+    rishaScrapeLevel: cfg.rishaScrapeLevel,
+    rishaBridgeLevel: cfg.rishaBridgeLevel
+  };
+}
+
+const SYMPATHETIC_STORAGE_KEY = "oud_sympathetic_res_v1";
+/** @type {boolean} */
+let sympatheticResonanceEnabled = (() => {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      const saved = window.localStorage.getItem(SYMPATHETIC_STORAGE_KEY);
+      if (saved === "0") return false;
+      if (saved === "1") return true;
+    }
+  } catch {
+    // Ignora
+  }
+  return true;
+})();
+
+/** @type {number[]} Frequências das cordas soltas ativas (em A4 = 440 Hz) */
+let sympatheticOpenCoursesHz = [65.40639, 82.40689, 110.0, 146.83238, 195.99772, 261.62557];
+/** @type {number} */
+let rishaRoundRobinCursor = 0;
+/** @type {(() => void)[]} */
+let activeRashStoppers = [];
 
 /** @type {AudioContext | null} */
 let audioCtx = null;
@@ -69,15 +195,19 @@ let masterGain = null;
 let oudBodyInput = null;
 /** @type {AudioBuffer | null} */
 let rishaThumpBuffer = null;
+/** @type {AudioBuffer | null} */
+let rishaScrapeBuffer = null;
 
 /**
- * Referências do barramento de corpo para chavear instantaneamente entre Sírio e Egípcio.
+ * Referências do barramento de corpo para chavear instantaneamente entre Sírio (Damasco),
+ * Egípcio (Cairo) e Turco (Istambul).
  * @type {{
  *   input: GainNode,
  *   dryGain: GainNode,
  *   wetGain: GainNode,
  *   convolverSyrian: ConvolverNode,
  *   convolverEgyptian: ConvolverNode,
+ *   convolverTurkish: ConvolverNode,
  *   connectedConvolver: ConvolverNode,
  *   highpass: BiquadFilterNode,
  *   lowWarmth: BiquadFilterNode,
@@ -216,54 +346,75 @@ export function setMicSessionActive(active) {
  * @returns {AudioBuffer}
  */
 function createAcousticOudBodyIR(ctx, profile) {
+  const normProfile = normalizeTimbreProfile(profile);
   const sampleRate = ctx.sampleRate || 44100;
-  const isSyrian = profile === "syrian";
-  const durationSec = isSyrian ? 0.155 : 0.195;
+  const cfg = TIMBRE_PROFILES[normProfile] || TIMBRE_PROFILES.syrian;
+  const isSyrian = normProfile === "syrian";
+  const isTurkish = normProfile === "turkish";
+  const durationSec = cfg.irDurationSec;
   const length = Math.floor(sampleRate * durationSec);
   const irBuffer = ctx.createBuffer(1, length, sampleRate);
   const data = irBuffer.getChannelData(0);
 
-  data[0] = isSyrian ? 0.44 : 0.34;
-  data[1] = isSyrian ? 0.22 : 0.25;
-  data[2] = isSyrian ? 0.08 : 0.13;
+  data[0] = isTurkish ? 0.48 : (isSyrian ? 0.44 : 0.34);
+  data[1] = isTurkish ? 0.20 : (isSyrian ? 0.22 : 0.25);
+  data[2] = isTurkish ? 0.06 : (isSyrian ? 0.08 : 0.13);
 
-  const modes = isSyrian
+  const modes = isTurkish
     ? [
-        { freq: 102,  decay: 0.068, amp: 0.21, phase: 0.20 },
-        { freq: 122,  decay: 0.058, amp: 0.16, phase: 1.45 },
-        { freq: 205,  decay: 0.082, amp: 0.30, phase: 0.65 },
-        { freq: 262,  decay: 0.078, amp: 0.31, phase: 2.10 },
-        { freq: 345,  decay: 0.070, amp: 0.28, phase: 3.80 },
-        { freq: 448,  decay: 0.066, amp: 0.34, phase: 1.15 },
-        { freq: 560,  decay: 0.062, amp: 0.44, phase: 4.50 },
-        { freq: 710,  decay: 0.058, amp: 0.42, phase: 2.75 },
-        { freq: 910,  decay: 0.054, amp: 0.46, phase: 0.90 },
-        { freq: 1140, decay: 0.048, amp: 0.38, phase: 5.10 },
-        { freq: 1420, decay: 0.041, amp: 0.28, phase: 1.95 },
-        { freq: 1780, decay: 0.034, amp: 0.20, phase: 3.30 },
-        { freq: 2240, decay: 0.027, amp: 0.13, phase: 0.40 },
-        { freq: 2820, decay: 0.021, amp: 0.08, phase: 2.55 },
-        { freq: 3520, decay: 0.015, amp: 0.05, phase: 4.20 }
+        { freq: 118,  decay: 0.048, amp: 0.15, phase: 0.35 },
+        { freq: 146,  decay: 0.045, amp: 0.14, phase: 1.70 },
+        { freq: 236,  decay: 0.062, amp: 0.27, phase: 0.85 },
+        { freq: 304,  decay: 0.058, amp: 0.30, phase: 2.30 },
+        { freq: 398,  decay: 0.054, amp: 0.31, phase: 3.95 },
+        { freq: 520,  decay: 0.051, amp: 0.36, phase: 1.25 },
+        { freq: 655,  decay: 0.047, amp: 0.42, phase: 4.40 },
+        { freq: 830,  decay: 0.043, amp: 0.44, phase: 2.60 },
+        { freq: 1060, decay: 0.039, amp: 0.47, phase: 1.05 },
+        { freq: 1340, decay: 0.035, amp: 0.43, phase: 5.00 },
+        { freq: 1690, decay: 0.031, amp: 0.35, phase: 2.15 },
+        { freq: 2150, decay: 0.026, amp: 0.26, phase: 3.45 },
+        { freq: 2740, decay: 0.021, amp: 0.19, phase: 0.55 },
+        { freq: 3420, decay: 0.017, amp: 0.13, phase: 2.75 },
+        { freq: 4220, decay: 0.013, amp: 0.08, phase: 4.35 }
       ]
-    : [
-        { freq: 94,   decay: 0.110, amp: 0.36, phase: 0.20 },
-        { freq: 112,  decay: 0.095, amp: 0.26, phase: 1.45 },
-        { freq: 192,  decay: 0.128, amp: 0.48, phase: 0.65 },
-        { freq: 238,  decay: 0.118, amp: 0.45, phase: 2.10 },
-        { freq: 312,  decay: 0.102, amp: 0.34, phase: 3.80 },
-        { freq: 408,  decay: 0.090, amp: 0.34, phase: 1.15 },
-        { freq: 525,  decay: 0.078, amp: 0.33, phase: 4.50 },
-        { freq: 660,  decay: 0.068, amp: 0.25, phase: 2.75 },
-        { freq: 825,  decay: 0.058, amp: 0.20, phase: 0.90 },
-        { freq: 1030, decay: 0.050, amp: 0.17, phase: 5.10 },
-        { freq: 1290, decay: 0.042, amp: 0.13, phase: 1.95 },
-        { freq: 1610, decay: 0.035, amp: 0.10, phase: 3.30 },
-        { freq: 2020, decay: 0.028, amp: 0.07, phase: 0.40 },
-        { freq: 2560, decay: 0.022, amp: 0.04, phase: 2.55 },
-        { freq: 3200, decay: 0.016, amp: 0.03, phase: 4.20 }
-      ];
+    : (isSyrian
+      ? [
+          { freq: 102,  decay: 0.068, amp: 0.21, phase: 0.20 },
+          { freq: 122,  decay: 0.058, amp: 0.16, phase: 1.45 },
+          { freq: 205,  decay: 0.082, amp: 0.30, phase: 0.65 },
+          { freq: 262,  decay: 0.078, amp: 0.31, phase: 2.10 },
+          { freq: 345,  decay: 0.070, amp: 0.28, phase: 3.80 },
+          { freq: 448,  decay: 0.066, amp: 0.34, phase: 1.15 },
+          { freq: 560,  decay: 0.062, amp: 0.44, phase: 4.50 },
+          { freq: 710,  decay: 0.058, amp: 0.42, phase: 2.75 },
+          { freq: 910,  decay: 0.054, amp: 0.46, phase: 0.90 },
+          { freq: 1140, decay: 0.048, amp: 0.38, phase: 5.10 },
+          { freq: 1420, decay: 0.041, amp: 0.28, phase: 1.95 },
+          { freq: 1780, decay: 0.034, amp: 0.20, phase: 3.30 },
+          { freq: 2240, decay: 0.027, amp: 0.13, phase: 0.40 },
+          { freq: 2820, decay: 0.021, amp: 0.08, phase: 2.55 },
+          { freq: 3520, decay: 0.015, amp: 0.05, phase: 4.20 }
+        ]
+      : [
+          { freq: 94,   decay: 0.110, amp: 0.36, phase: 0.20 },
+          { freq: 112,  decay: 0.095, amp: 0.26, phase: 1.45 },
+          { freq: 192,  decay: 0.128, amp: 0.48, phase: 0.65 },
+          { freq: 238,  decay: 0.118, amp: 0.45, phase: 2.10 },
+          { freq: 312,  decay: 0.102, amp: 0.34, phase: 3.80 },
+          { freq: 408,  decay: 0.090, amp: 0.34, phase: 1.15 },
+          { freq: 525,  decay: 0.078, amp: 0.33, phase: 4.50 },
+          { freq: 660,  decay: 0.068, amp: 0.25, phase: 2.75 },
+          { freq: 825,  decay: 0.058, amp: 0.20, phase: 0.90 },
+          { freq: 1030, decay: 0.050, amp: 0.17, phase: 5.10 },
+          { freq: 1290, decay: 0.042, amp: 0.13, phase: 1.95 },
+          { freq: 1610, decay: 0.035, amp: 0.10, phase: 3.30 },
+          { freq: 2020, decay: 0.028, amp: 0.07, phase: 0.40 },
+          { freq: 2560, decay: 0.022, amp: 0.04, phase: 2.55 },
+          { freq: 3200, decay: 0.016, amp: 0.03, phase: 4.20 }
+        ]);
 
-  let seed = isSyrian ? 133791 : 271828;
+  let seed = isTurkish ? 419431 : (isSyrian ? 133791 : 271828);
   const nextRand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed / 1073741823.5) - 1;
@@ -271,9 +422,9 @@ function createAcousticOudBodyIR(ctx, profile) {
 
   let woodNoiseLP = 0;
   const twoPi = Math.PI * 2;
-  const noiseAlpha = isSyrian ? 0.26 : 0.18;
-  const noiseLevel = isSyrian ? 0.065 : 0.090;
-  const noiseDecay = isSyrian ? 0.022 : 0.032;
+  const noiseAlpha = isTurkish ? 0.32 : (isSyrian ? 0.26 : 0.18);
+  const noiseLevel = isTurkish ? 0.055 : (isSyrian ? 0.065 : 0.090);
+  const noiseDecay = isTurkish ? 0.017 : (isSyrian ? 0.022 : 0.032);
 
   for (let i = 0; i < length; i++) {
     const t = i / sampleRate;
@@ -297,7 +448,7 @@ function createAcousticOudBodyIR(ctx, profile) {
     sumSq += data[i] * data[i];
   }
   const rms = Math.sqrt(sumSq / length) || 1;
-  const normGain = (isSyrian ? 0.052 : 0.056) / rms;
+  const normGain = (isTurkish ? 0.050 : (isSyrian ? 0.052 : 0.056)) / rms;
   for (let i = 0; i < length; i++) {
     data[i] *= normGain;
   }
@@ -329,7 +480,9 @@ function applyTimbreProfileToBodyBus() {
 
   const desiredConvolver = activeTimbreProfile === "egyptian"
     ? bodyBusNodes.convolverEgyptian
-    : bodyBusNodes.convolverSyrian;
+    : (activeTimbreProfile === "turkish"
+      ? bodyBusNodes.convolverTurkish
+      : bodyBusNodes.convolverSyrian);
 
   if (bodyBusNodes.connectedConvolver !== desiredConvolver) {
     try {
@@ -343,19 +496,22 @@ function applyTimbreProfileToBodyBus() {
 }
 
 /**
- * Define o caráter sonoro do Oud ("syrian" = seco/anasaldo, "egyptian" = redondo/encorpado).
+ * Define o caráter sonoro do Oud:
+ * - "syrian" (Damasco: seco, anasalado e articulado)
+ * - "egyptian" (Cairo: redondo, quente e encorpado)
+ * - "turkish" (Istambul: brilhante, compacto e cristalino)
  * @param {OudTimbreProfile} profile
  * @returns {OudTimbreProfile}
  */
 export function setOudTimbreProfile(profile) {
-  activeTimbreProfile = profile === "egyptian" ? "egyptian" : "syrian";
+  activeTimbreProfile = normalizeTimbreProfile(profile);
   applyTimbreProfileToBodyBus();
   syncRoomReverbToProfile();
   return activeTimbreProfile;
 }
 
 /**
- * Retorna o caráter sonoro ativo ("syrian" | "egyptian").
+ * Retorna o caráter sonoro ativo ("syrian" | "egyptian" | "turkish").
  * @returns {OudTimbreProfile}
  */
 export function getOudTimbreProfile() {
@@ -394,26 +550,26 @@ function buildProceduralRoomIR(ctx, durationSec, decayRate, dampingHz) {
 }
 
 function getEffectiveRoomWetGain() {
-  const baseWet = activeTimbreProfile === "syrian" ? 0.16 : 0.26;
-  return Math.max(0.0001, baseWet * studioRoomMixGain);
+  const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
+  return Math.max(0.0001, cfg.roomWet * studioRoomMixGain);
 }
 
 function createProceduralRoomBus(ctx, masterNode, limiterNode) {
   const now = ctx.currentTime;
-  const isSyrian = activeTimbreProfile === "syrian";
+  const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
 
   const convolver = ctx.createConvolver();
   convolver.normalize = false;
   convolver.buffer = buildProceduralRoomIR(
     ctx,
-    isSyrian ? 1.15 : 1.65,
-    isSyrian ? 4.8 : 3.2,
-    isSyrian ? 2800 : 2150
+    cfg.roomDurSec,
+    cfg.roomDecayRate,
+    cfg.roomCutoffHz + 200
   );
 
   const toneFilter = ctx.createBiquadFilter();
   toneFilter.type = "lowpass";
-  toneFilter.frequency.setValueAtTime(isSyrian ? 2600 : 1950, now);
+  toneFilter.frequency.setValueAtTime(cfg.roomCutoffHz, now);
   toneFilter.Q.setValueAtTime(0.7, now);
 
   const wetGain = ctx.createGain();
@@ -430,9 +586,9 @@ function createProceduralRoomBus(ctx, masterNode, limiterNode) {
 function syncRoomReverbToProfile() {
   if (!audioCtx || !roomReverbBus) return;
   const now = audioCtx.currentTime;
-  const isSyrian = activeTimbreProfile === "syrian";
+  const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
   roomReverbBus.wetGain.gain.setTargetAtTime(getEffectiveRoomWetGain(), now, 0.04);
-  roomReverbBus.toneFilter.frequency.setTargetAtTime(isSyrian ? 2600 : 1950, now, 0.04);
+  roomReverbBus.toneFilter.frequency.setTargetAtTime(cfg.roomCutoffHz, now, 0.04);
 }
 
 function createOudAcousticBodyBus(ctx, dest) {
@@ -486,14 +642,21 @@ function createOudAcousticBodyBus(ctx, dest) {
   convolverEgyptian.normalize = false;
   convolverEgyptian.buffer = createAcousticOudBodyIR(ctx, "egyptian");
 
+  const convolverTurkish = ctx.createConvolver();
+  convolverTurkish.normalize = false;
+  convolverTurkish.buffer = createAcousticOudBodyIR(ctx, "turkish");
+
   const wetGain = ctx.createGain();
   wetGain.gain.setValueAtTime(cfg.wetGain, now);
 
   convolverSyrian.connect(wetGain);
   convolverEgyptian.connect(wetGain);
+  convolverTurkish.connect(wetGain);
   wetGain.connect(busOut);
 
-  const initialConvolver = activeTimbreProfile === "egyptian" ? convolverEgyptian : convolverSyrian;
+  const initialConvolver = activeTimbreProfile === "egyptian"
+    ? convolverEgyptian
+    : (activeTimbreProfile === "turkish" ? convolverTurkish : convolverSyrian);
   input.connect(initialConvolver);
 
   bodyBusNodes = {
@@ -502,6 +665,7 @@ function createOudAcousticBodyBus(ctx, dest) {
     wetGain,
     convolverSyrian,
     convolverEgyptian,
+    convolverTurkish,
     connectedConvolver: initialConvolver,
     highpass,
     lowWarmth,
@@ -513,7 +677,7 @@ function createOudAcousticBodyBus(ctx, dest) {
 }
 
 /**
- * Pré-gera o golpe percussivo curto da risha de celuloide (~17 ms).
+ * Pré-gera a camada de estalo de cavalete e tampo da risha (~17 ms).
  * @param {AudioContext} ctx
  * @returns {AudioBuffer}
  */
@@ -531,8 +695,39 @@ function createRishaThumpBuffer(ctx) {
     const crisp = white - 0.25 * prev;
     prev = white;
     const click = crisp * Math.pow(1 - norm, 3.0);
-    const bridgeTap = Math.sin(2 * Math.PI * 290 * t) * Math.exp(-t / 0.0042) * 0.25;
-    data[i] = click * 0.78 + bridgeTap;
+    const bridgeTap = Math.sin(2 * Math.PI * 290 * t) * Math.exp(-t / 0.0042) * 0.28;
+    const woodKnock = Math.sin(2 * Math.PI * 640 * t) * Math.exp(-t / 0.0024) * 0.14;
+    data[i] = click * 0.72 + bridgeTap + woodKnock;
+  }
+
+  return buf;
+}
+
+/**
+ * Pré-gera a camada orgânica de raspe/flexão da palheta (risha) na corda (~21 ms),
+ * capturando o atrito inicial da ponta de chifre/celuloide antes do desprendimento.
+ * @param {AudioContext} ctx
+ * @returns {AudioBuffer}
+ */
+function createRishaScrapeBuffer(ctx) {
+  const sampleRate = ctx.sampleRate || 44100;
+  const len = Math.max(256, Math.floor(sampleRate * 0.021));
+  const buf = ctx.createBuffer(1, len, sampleRate);
+  const data = buf.getChannelData(0);
+
+  let prev1 = 0;
+  let prev2 = 0;
+  for (let i = 0; i < len; i++) {
+    const t = i / sampleRate;
+    const norm = i / len;
+    const white = Math.random() * 2 - 1;
+    const hp = white - 0.52 * prev1 + 0.18 * prev2;
+    prev2 = prev1;
+    prev1 = white;
+    const attackRise = Math.min(1, t / 0.0022);
+    const releaseEnv = Math.pow(1 - norm, 2.4);
+    const windRidges = 0.85 + 0.15 * Math.sin(2 * Math.PI * 1120 * t);
+    data[i] = hp * attackRise * releaseEnv * windRidges * 0.86;
   }
 
   return buf;
@@ -579,6 +774,7 @@ function rebuildAudioContext() {
   bodyBusNodes = null;
   roomReverbBus = null;
   rishaThumpBuffer = null;
+  rishaScrapeBuffer = null;
   needsContextRebuild = false;
 
   if (oldCtx) {
@@ -611,6 +807,7 @@ function ensureAudioContext() {
     oudBodyInput = null;
     bodyBusNodes = null;
     rishaThumpBuffer = null;
+    rishaScrapeBuffer = null;
   }
 
   if (!audioCtx) {
@@ -650,6 +847,7 @@ function ensureAudioContext() {
 
     oudBodyInput = createOudAcousticBodyBus(ctx, masterGain);
     rishaThumpBuffer = createRishaThumpBuffer(ctx);
+    rishaScrapeBuffer = createRishaScrapeBuffer(ctx);
   }
 
   return audioCtx;
@@ -853,6 +1051,13 @@ if (typeof window !== "undefined") {
 export function clearSequenceTimers() {
   sequenceTimers.forEach(id => window.clearTimeout(id));
   sequenceTimers = [];
+  if (activeRashStoppers.length) {
+    const stoppers = activeRashStoppers.slice();
+    activeRashStoppers = [];
+    stoppers.forEach((fn) => {
+      try { fn(); } catch { /* Ignora */ }
+    });
+  }
   scheduleIdleSuspend();
 }
 
@@ -1171,18 +1376,317 @@ function synthesizeDoubleCourseOudBuffer(ctx, freq, durationSec, rishaDir = null
 }
 
 /**
- * Toca uma nota dedilhada no motor físico de Oud (Ordem Dupla + Risha + Caixa Convoluída).
+ * Atualiza as frequências das cordas soltas da afinação ativa (em referência A4 = 440 Hz)
+ * usadas pelo motor de ressonância simpática do Oud.
+ * @param {number[]} courseFreqsHz
+ * @returns {number[]}
+ */
+export function setSympatheticOpenCourses(courseFreqsHz) {
+  if (!Array.isArray(courseFreqsHz)) return sympatheticOpenCoursesHz.slice();
+  const clean = courseFreqsHz
+    .map((f) => Number(f))
+    .filter((f) => Number.isFinite(f) && f >= 35 && f <= 900)
+    .slice(0, 8);
+  if (clean.length > 0) {
+    sympatheticOpenCoursesHz = clean;
+  }
+  return sympatheticOpenCoursesHz.slice();
+}
+
+/**
+ * @returns {number[]}
+ */
+export function getSympatheticOpenCourses() {
+  return sympatheticOpenCoursesHz.slice();
+}
+
+/**
+ * Liga ou desliga a ressonância simpática das cordas soltas.
+ * @param {boolean} enabled
+ * @returns {boolean}
+ */
+export function setSympatheticResonanceEnabled(enabled) {
+  sympatheticResonanceEnabled = Boolean(enabled);
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(SYMPATHETIC_STORAGE_KEY, sympatheticResonanceEnabled ? "1" : "0");
+    }
+  } catch {
+    // Ignora
+  }
+  return sympatheticResonanceEnabled;
+}
+
+/**
+ * @returns {boolean}
+ */
+export function getSympatheticResonanceEnabled() {
+  return sympatheticResonanceEnabled;
+}
+
+const SYMPATHETIC_HARMONIC_TARGETS = Object.freeze([
+  { ratio: 1.0, weight: 0.82, kind: "unison" },
+  { ratio: 2.0, weight: 1.0, kind: "octave_above" },
+  { ratio: 0.5, weight: 0.70, kind: "octave_below" },
+  { ratio: 4.0, weight: 0.50, kind: "two_octaves" },
+  { ratio: 1.5, weight: 0.58, kind: "fifth" },
+  { ratio: 3.0, weight: 0.44, kind: "twelfth" },
+  { ratio: 4 / 3, weight: 0.34, kind: "fourth" }
+]);
+
+/**
+ * Calcula de forma pura quais cordas soltas ressoam por simpatia para uma nota tocada.
+ * Considera uníssono, oitavas, 5ª justa, 12ª e 4ª justa com largura de banda realista (~28 cents)
+ * e ganho acústico calibrado pela escola de luthieria.
+ *
+ * @param {number} noteFreqHz
+ * @param {number[]} [openCoursesHz=sympatheticOpenCoursesHz]
+ * @param {OudTimbreProfile} [profile=activeTimbreProfile]
+ * @param {boolean} [enabled=sympatheticResonanceEnabled]
+ * @returns {{ courseIndex: number, openFreqHz: number, harmonicKind: string, centsError: number, gain: number }[]}
+ */
+export function computeSympatheticCouplings(
+  noteFreqHz,
+  openCoursesHz = sympatheticOpenCoursesHz,
+  profile = activeTimbreProfile,
+  enabled = sympatheticResonanceEnabled
+) {
+  if (!enabled || !Number.isFinite(noteFreqHz) || noteFreqHz < 35 || !Array.isArray(openCoursesHz) || !openCoursesHz.length) {
+    return [];
+  }
+  const cfg = TIMBRE_PROFILES[normalizeTimbreProfile(profile)] || TIMBRE_PROFILES.syrian;
+  /** @type {{ courseIndex: number, openFreqHz: number, harmonicKind: string, centsError: number, gain: number }[]} */
+  const matches = [];
+
+  for (let i = 0; i < openCoursesHz.length; i++) {
+    const openHz = Number(openCoursesHz[i]);
+    if (!Number.isFinite(openHz) || openHz < 35) continue;
+    const ratio = noteFreqHz / openHz;
+    let best = null;
+
+    for (let t = 0; t < SYMPATHETIC_HARMONIC_TARGETS.length; t++) {
+      const target = SYMPATHETIC_HARMONIC_TARGETS[t];
+      const centsError = Math.abs(1200 * Math.log2(ratio / target.ratio));
+      if (centsError > 28) continue;
+      const proximity = Math.exp(-0.5 * Math.pow(centsError / 11.5, 2));
+      const gain = target.weight * proximity * cfg.sympatheticGain;
+      if (!best || gain > best.gain) {
+        best = {
+          courseIndex: i,
+          openFreqHz: openHz,
+          harmonicKind: target.kind,
+          centsError: Number(centsError.toFixed(1)),
+          gain: Number(gain.toFixed(4))
+        };
+      }
+    }
+
+    if (best && best.gain >= 0.04) {
+      matches.push(best);
+    }
+  }
+
+  matches.sort((a, b) => b.gain - a.gain);
+  return matches.slice(0, 2);
+}
+
+/**
+ * Excita o halo simpático das cordas soltas acopladas através da caixa acústica do Oud.
+ * @param {AudioContext} ctx
+ * @param {AudioNode} bodyDest
+ * @param {number} scaledNoteFreq
+ * @param {number} baseVol
+ * @param {number} startAt
+ * @param {typeof TIMBRE_PROFILES.syrian} cfg
+ */
+function triggerSympatheticResonance(ctx, bodyDest, scaledNoteFreq, baseVol, startAt, cfg) {
+  if (!sympatheticResonanceEnabled || activeOudVoiceCount >= MAX_ACTIVE_OUD_VOICES - 1) return;
+  const scaledOpen = sympatheticOpenCoursesHz.map((f) => scaleFreqToA4(f, currentReferenceA4Hz));
+  const couplings = computeSympatheticCouplings(scaledNoteFreq, scaledOpen, activeTimbreProfile, true);
+  if (!couplings.length) return;
+
+  couplings.forEach((c, idx) => {
+    const onset = startAt + 0.020 + idx * 0.008;
+    const resDur = Math.min(2.35, (c.openFreqHz < 120 ? 1.80 : 1.32) * cfg.decayMult);
+    const peakGain = Math.min(0.085, Math.max(0.002, baseVol * c.gain * 0.24));
+
+    const oscFund = ctx.createOscillator();
+    oscFund.type = "triangle";
+    oscFund.frequency.setValueAtTime(c.openFreqHz * (1 - 0.0005), onset);
+
+    const oscOct = ctx.createOscillator();
+    oscOct.type = "sine";
+    oscOct.frequency.setValueAtTime(c.openFreqHz * 2 * (1 + 0.0006), onset);
+
+    const octGain = ctx.createGain();
+    octGain.gain.setValueAtTime(0.30, onset);
+
+    const resFilter = ctx.createBiquadFilter();
+    resFilter.type = "lowpass";
+    resFilter.frequency.setValueAtTime(Math.min(1850, Math.max(320, c.openFreqHz * 3.1)), onset);
+    resFilter.Q.setValueAtTime(1.8, onset);
+
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.0001, onset);
+    env.gain.linearRampToValueAtTime(peakGain, onset + 0.055);
+    env.gain.exponentialRampToValueAtTime(0.0001, onset + resDur);
+
+    oscFund.connect(resFilter);
+    oscOct.connect(octGain);
+    octGain.connect(resFilter);
+    resFilter.connect(env);
+    env.connect(bodyDest);
+
+    oscFund.start(onset);
+    oscOct.start(onset);
+    oscFund.stop(onset + resDur + 0.03);
+    oscOct.stop(onset + resDur + 0.03);
+  });
+}
+
+const RISHA_RR_OFFSETS = Object.freeze([
+  { rateShift: -0.035, brightShift: 0.96, gainShift: 1.02 },
+  { rateShift: 0.028,  brightShift: 1.05, gainShift: 0.97 },
+  { rateShift: -0.012, brightShift: 1.01, gainShift: 1.00 },
+  { rateShift: 0.042,  brightShift: 0.94, gainShift: 0.98 }
+]);
+
+/**
+ * Calcula de forma pura o modelo de ataque orgânico de 2 camadas da Risha
+ * (raspe/flexão de palheta na corda + estalo de cavalete), sensível à direção ↓/↑,
+ * calibre da corda (bordão enrolado vs. aguda), escola de luthieria e variação round-robin.
+ *
+ * @param {number} freqHz
+ * @param {"DOWN" | "UP" | null} [rishaDir=null]
+ * @param {OudTimbreProfile} [profile=activeTimbreProfile]
+ * @param {number} [rrIndex=0]
+ * @param {boolean} [isRashStroke=false]
+ */
+export function computeRishaAttackSpec(
+  freqHz,
+  rishaDir = null,
+  profile = activeTimbreProfile,
+  rrIndex = 0,
+  isRashStroke = false
+) {
+  const normProfile = normalizeTimbreProfile(profile);
+  const cfg = TIMBRE_PROFILES[normProfile] || TIMBRE_PROFILES.syrian;
+  const dir = rishaDir === "UP" ? "UP" : (rishaDir === "DOWN" ? "DOWN" : "NEUTRAL");
+  const isUp = dir === "UP";
+  const isDown = dir === "DOWN";
+  const isWoundBass = Number(freqHz) < 130;
+  const isTreble = Number(freqHz) > 265;
+  const rr = RISHA_RR_OFFSETS[((Math.trunc(rrIndex) % RISHA_RR_OFFSETS.length) + RISHA_RR_OFFSETS.length) % RISHA_RR_OFFSETS.length];
+
+  const baseRishaFreq = Math.min(cfg.rishaFreqMax, Math.max(cfg.rishaFreqMin, Number(freqHz || 220) * cfg.rishaFreqMult));
+  const dirBright = isUp ? 1.18 : (isDown ? 0.93 : 1.0);
+  const woundBright = isWoundBass ? 0.84 : (isTreble ? 1.12 : 1.0);
+  const rashScale = isRashStroke ? 0.72 : 1.0;
+
+  const scrapeGain = cfg.rishaScrapeLevel * (isWoundBass ? 1.18 : (isTreble ? 0.92 : 1.0)) * (isUp ? 0.84 : (isDown ? 1.08 : 1.0)) * rr.gainShift * rashScale;
+  const bridgeGain = cfg.rishaBridgeLevel * (isWoundBass ? 1.14 : (isTreble ? 0.86 : 1.0)) * (isUp ? 0.66 : (isDown ? 1.16 : 1.0)) * rr.gainShift * (isRashStroke ? 0.62 : 1.0);
+  const scrapeFreqHz = Math.min(3900, Math.max(820, baseRishaFreq * dirBright * woundBright * rr.brightShift));
+  const bridgeFreqHz = Math.min(2600, Math.max(540, (isWoundBass ? 760 : 1080) * (isUp ? 1.12 : 0.95)));
+  const scrapeQ = Number(((isUp ? cfg.rishaQ * 1.15 : cfg.rishaQ) * (isWoundBass ? 0.92 : 1.04)).toFixed(2));
+  const decaySec = isRashStroke
+    ? (isUp ? 0.011 : 0.014)
+    : (isUp ? 0.013 : (isDown ? 0.019 : 0.017));
+
+  const baseOvershoot = isWoundBass ? 0.0068 : (isTreble ? 0.0044 : 0.0054);
+  const dirOvershootMult = isUp ? 0.64 : (isDown ? 1.12 : 1.0);
+  const pitchOvershoot = Number((1 + baseOvershoot * dirOvershootMult * (isRashStroke ? 0.72 : 1.0)).toFixed(5));
+  const overshootSec = isUp ? 0.022 : (isDown ? 0.031 : 0.028);
+  const playbackRate = Number(((isUp ? 1.05 : (isDown ? 0.89 : 0.94)) + rr.rateShift).toFixed(4));
+  const bodyGainMult = isUp ? 1.02 : (isDown ? 1.16 : 1.11);
+
+  return {
+    profile: normProfile,
+    direction: dir,
+    isWoundBass,
+    isTreble,
+    scrapeGain: Number(scrapeGain.toFixed(4)),
+    bridgeGain: Number(bridgeGain.toFixed(4)),
+    scrapeFreqHz: Math.round(scrapeFreqHz),
+    bridgeFreqHz: Math.round(bridgeFreqHz),
+    scrapeQ,
+    decaySec,
+    pitchOvershoot,
+    overshootSec,
+    playbackRate,
+    bodyGainMult
+  };
+}
+
+/**
+ * Agenda as duas micro-camadas orgânicas do ataque da Risha (raspe + estalo de cavalete).
+ * @param {AudioContext} ctx
+ * @param {AudioNode} bodyDest
+ * @param {number} safeVol
+ * @param {number} startAt
+ * @param {ReturnType<typeof computeRishaAttackSpec>} spec
+ */
+function scheduleOrganicRishaTransient(ctx, bodyDest, safeVol, startAt, spec) {
+  if (rishaScrapeBuffer && spec.scrapeGain > 0.001) {
+    const scrapeSrc = ctx.createBufferSource();
+    scrapeSrc.buffer = rishaScrapeBuffer;
+    scrapeSrc.playbackRate.setValueAtTime(spec.playbackRate + (Math.random() - 0.5) * 0.05, startAt);
+
+    const scrapeBP = ctx.createBiquadFilter();
+    scrapeBP.type = "bandpass";
+    scrapeBP.frequency.setValueAtTime(spec.scrapeFreqHz, startAt);
+    scrapeBP.Q.setValueAtTime(spec.scrapeQ, startAt);
+
+    const scrapeGain = ctx.createGain();
+    scrapeGain.gain.setValueAtTime(Math.max(0.0001, safeVol * spec.scrapeGain), startAt);
+    scrapeGain.gain.exponentialRampToValueAtTime(0.0001, startAt + spec.decaySec + 0.004);
+
+    scrapeSrc.connect(scrapeBP);
+    scrapeBP.connect(scrapeGain);
+    scrapeGain.connect(bodyDest);
+
+    scrapeSrc.start(startAt);
+    scrapeSrc.stop(startAt + 0.025);
+  }
+
+  if (rishaThumpBuffer && spec.bridgeGain > 0.001) {
+    const thumpAt = startAt + 0.0012;
+    const rishaSrc = ctx.createBufferSource();
+    rishaSrc.buffer = rishaThumpBuffer;
+    rishaSrc.playbackRate.setValueAtTime(Math.max(0.72, spec.playbackRate * 0.94 + (Math.random() - 0.5) * 0.06), thumpAt);
+
+    const rishaBP = ctx.createBiquadFilter();
+    rishaBP.type = "bandpass";
+    rishaBP.frequency.setValueAtTime(spec.bridgeFreqHz, thumpAt);
+    rishaBP.Q.setValueAtTime(1.15, thumpAt);
+
+    const rishaGain = ctx.createGain();
+    rishaGain.gain.setValueAtTime(Math.max(0.0001, safeVol * spec.bridgeGain), thumpAt);
+    rishaGain.gain.exponentialRampToValueAtTime(0.0001, thumpAt + spec.decaySec);
+
+    rishaSrc.connect(rishaBP);
+    rishaBP.connect(rishaGain);
+    rishaGain.connect(bodyDest);
+
+    rishaSrc.start(thumpAt);
+    rishaSrc.stop(thumpAt + 0.023);
+  }
+}
+
+/**
+ * Toca uma nota dedilhada no motor físico de Oud
+ * (Ordem Dupla + Risha Orgânica 2 Camadas + Caixa Convoluída + Ressonância Simpática).
  *
  * @param {number} freq
  * @param {number} [duration=1.45]
  * @param {number} [volume=0.38]
- * @param {{ risha?: "DOWN" | "UP" | null }} [opts]
+ * @param {{ risha?: "DOWN" | "UP" | null, skipSympathetic?: boolean }} [opts]
  */
 export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {}) {
   freq = scaleFreqToA4(freq, currentReferenceA4Hz);
   if (!Number.isFinite(freq) || freq <= 20) return;
 
   const rishaDir = opts && (opts.risha === "UP" || opts.risha === "DOWN") ? opts.risha : null;
+  const rrIdx = rishaRoundRobinCursor++;
 
   withReadyAudio((ctx, _masterDest, bodyDest) => {
     const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
@@ -1191,13 +1695,7 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {})
     const volJitter = 0.95 + Math.random() * 0.10;
     const safeVol = Math.max(0.02, volume * volJitter);
 
-    // Dinâmica de ataque da Risha: ↓ Sadda (mais firme/encorpada) vs ↑ Radda (mais leve/ágil)
-    const isUp = rishaDir === "UP";
-    const isDown = rishaDir === "DOWN";
-    const bodyMult = isUp ? 1.03 : (isDown ? 1.16 : 1.12);
-    const rishaLevelMult = isUp ? 0.76 : (isDown ? 1.10 : 1.0);
-    const rishaBrightMult = isUp ? 1.18 : (isDown ? 0.94 : 1.0);
-    const rishaDecaySec = isUp ? 0.013 : (isDown ? 0.018 : 0.017);
+    const rishaSpec = computeRishaAttackSpec(freq, rishaDir, activeTimbreProfile, rrIdx, false);
 
     // 1. Corda física dupla (Extended Karplus-Strong)
     const stringBuf = synthesizeDoubleCourseOudBuffer(ctx, freq, safeDur, rishaDir);
@@ -1205,16 +1703,11 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {})
     stringSrc.buffer = stringBuf;
 
     // Micro-queda de tensão no ataque (corda de baixa tensão puxada pela Risha)
-    const tensionOvershoot = isUp
-      ? (freq < 115 ? 1.0044 : 1.0032)
-      : (isDown
-        ? (freq < 115 ? 1.0072 : 1.0056)
-        : (freq < 115 ? 1.0065 : 1.0050));
-    stringSrc.playbackRate.setValueAtTime(tensionOvershoot, now);
-    stringSrc.playbackRate.exponentialRampToValueAtTime(1.0, now + (isUp ? 0.024 : 0.030));
+    stringSrc.playbackRate.setValueAtTime(rishaSpec.pitchOvershoot, now);
+    stringSrc.playbackRate.exponentialRampToValueAtTime(1.0, now + rishaSpec.overshootSec);
 
     const noteGain = ctx.createGain();
-    noteGain.gain.setValueAtTime(safeVol * bodyMult, now);
+    noteGain.gain.setValueAtTime(safeVol * rishaSpec.bodyGainMult, now);
 
     stringSrc.connect(noteGain);
     noteGain.connect(bodyDest);
@@ -1226,34 +1719,236 @@ export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {})
     stringSrc.start(now);
     stringSrc.stop(now + safeDur + 0.02);
 
-    // 2. Golpe da Risha no ataque
-    if (rishaThumpBuffer) {
-      const rishaSrc = ctx.createBufferSource();
-      rishaSrc.buffer = rishaThumpBuffer;
-      const rateBase = isUp ? 1.04 : (isDown ? 0.88 : 0.92);
-      rishaSrc.playbackRate.setValueAtTime(rateBase + Math.random() * 0.16, now);
+    // 2. Ataque orgânico da Risha em 2 camadas (raspe de palheta + estalo de cavalete)
+    scheduleOrganicRishaTransient(ctx, bodyDest, safeVol, now, rishaSpec);
 
-      const rishaBP = ctx.createBiquadFilter();
-      rishaBP.type = "bandpass";
-      const baseRishaFreq = Math.min(cfg.rishaFreqMax, Math.max(cfg.rishaFreqMin, freq * cfg.rishaFreqMult));
-      rishaBP.frequency.setValueAtTime(
-        Math.min(3400, Math.max(850, baseRishaFreq * rishaBrightMult)),
-        now
-      );
-      rishaBP.Q.setValueAtTime(isUp ? cfg.rishaQ * 1.15 : cfg.rishaQ, now);
-
-      const rishaGain = ctx.createGain();
-      rishaGain.gain.setValueAtTime(safeVol * cfg.rishaLevel * rishaLevelMult, now);
-      rishaGain.gain.exponentialRampToValueAtTime(0.0001, now + rishaDecaySec);
-
-      rishaSrc.connect(rishaBP);
-      rishaBP.connect(rishaGain);
-      rishaGain.connect(bodyDest);
-
-      rishaSrc.start(now);
-      rishaSrc.stop(now + 0.024);
+    // 3. Ressonância simpática das cordas soltas da afinação ativa
+    if (!opts || opts.skipSympathetic !== true) {
+      triggerSympatheticResonance(ctx, bodyDest, freq, safeVol, now, cfg);
     }
   });
+}
+
+/**
+ * Constrói de forma pura o cronograma humanizado de golpes alternados (↓ Sadda / ↑ Radda)
+ * para a articulação de trêmolo do Oud (Rash).
+ *
+ * @param {number} durationSec
+ * @param {{
+ *   rateHz?: number,
+ *   profile?: OudTimbreProfile,
+ *   contour?: "swell" | "decrescendo" | "crescendo" | "flat",
+ *   startDir?: "DOWN" | "UP"
+ * }} [opts]
+ * @returns {{ index: number, timeSec: number, dir: "DOWN" | "UP", gainMult: number, strokeDurSec: number }[]}
+ */
+export function buildRashSchedule(durationSec, opts = {}) {
+  const safeDur = Math.max(0.24, Math.min(5.0, Number(durationSec) || 1.2));
+  const normProfile = normalizeTimbreProfile(opts.profile || activeTimbreProfile);
+  const cfg = TIMBRE_PROFILES[normProfile] || TIMBRE_PROFILES.syrian;
+  const rateHz = Math.max(6, Math.min(15, Number(opts.rateHz) || cfg.rashRateHz));
+  const contour = opts.contour || "swell";
+  const startDown = opts.startDir !== "UP";
+  const baseStep = 1 / rateHz;
+
+  /** @type {{ index: number, timeSec: number, dir: "DOWN" | "UP", gainMult: number, strokeDurSec: number }[]} */
+  const strokes = [];
+  let cursor = 0;
+  let idx = 0;
+
+  while (cursor < safeDur - baseStep * 0.35 && idx < 96) {
+    const dir = (idx % 2 === 0 ? startDown : !startDown) ? "DOWN" : "UP";
+    const progress = Math.min(1, cursor / safeDur);
+
+    let contourGain = 1.0;
+    if (contour === "swell") {
+      contourGain = 0.66 + 0.36 * Math.sin(Math.PI * Math.min(1, progress * 0.94 + 0.06));
+    } else if (contour === "decrescendo") {
+      contourGain = 1.02 - 0.44 * progress;
+    } else if (contour === "crescendo") {
+      contourGain = 0.62 + 0.40 * progress;
+    }
+
+    const dirWeight = dir === "DOWN" ? 1.06 : 0.85;
+    const microExpress = 1 + 0.03 * Math.sin(idx * 1.7);
+    const wristFactor = (dir === "DOWN" ? 1.05 : 0.95) * (1 + 0.025 * Math.sin(idx * 1.3));
+    const stepSec = Math.max(0.052, baseStep * wristFactor);
+
+    strokes.push({
+      index: idx,
+      timeSec: Number(cursor.toFixed(4)),
+      dir,
+      gainMult: Number((contourGain * dirWeight * microExpress).toFixed(4)),
+      strokeDurSec: Number(Math.min(0.46, stepSec * 3.1).toFixed(4))
+    });
+
+    cursor += stepSec;
+    idx += 1;
+  }
+
+  return strokes;
+}
+
+/**
+ * Executa a articulação de trêmolo tradicional do Oud (Rash) alternando ↓ Sadda e ↑ Radda
+ * diretamente no relógio de alta precisão do Web Audio.
+ *
+ * @param {number} freq
+ * @param {number} [duration=1.55]
+ * @param {number} [volume=0.36]
+ * @param {{
+ *   rateHz?: number,
+ *   contour?: "swell" | "decrescendo" | "crescendo" | "flat",
+ *   startDir?: "DOWN" | "UP"
+ * }} [opts]
+ * @returns {{ stop: () => void }}
+ */
+export function playRashTremolo(freq, duration = 1.55, volume = 0.36, opts = {}) {
+  const scaledFreq = scaleFreqToA4(freq, currentReferenceA4Hz);
+  if (!Number.isFinite(scaledFreq) || scaledFreq <= 20) {
+    return { stop: () => {} };
+  }
+
+  let stopped = false;
+  /** @type {AudioNode[]} */
+  const scheduledSources = [];
+  /** @type {GainNode | null} */
+  let rashMasterGain = null;
+  /** @type {AudioContext | null} */
+  let rashCtx = null;
+
+  const stopFn = () => {
+    if (stopped) return;
+    stopped = true;
+    activeRashStoppers = activeRashStoppers.filter((fn) => fn !== stopFn);
+    if (rashCtx && rashMasterGain) {
+      const now = rashCtx.currentTime;
+      try {
+        rashMasterGain.gain.cancelScheduledValues(now);
+        rashMasterGain.gain.setTargetAtTime(0.0001, now, 0.035);
+      } catch {
+        // Ignora
+      }
+      scheduledSources.forEach((node) => {
+        try {
+          if (typeof /** @type {any} */ (node).stop === "function") {
+            /** @type {any} */ (node).stop(now + 0.14);
+          }
+        } catch {
+          // Ignora
+        }
+      });
+    }
+  };
+
+  activeRashStoppers.push(stopFn);
+
+  withReadyAudio((ctx, _masterDest, bodyDest) => {
+    if (stopped) return;
+    rashCtx = ctx;
+    const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
+    const baseTime = ctx.currentTime + 0.015;
+    const safeDur = Math.max(0.28, Math.min(4.2, duration));
+    const safeVol = Math.max(0.03, Math.min(0.85, volume));
+    const schedule = buildRashSchedule(safeDur, { ...opts, profile: activeTimbreProfile });
+    if (!schedule.length) return;
+
+    const bus = ctx.createGain();
+    bus.gain.setValueAtTime(1.0, baseTime);
+    bus.connect(bodyDest);
+    rashMasterGain = bus;
+
+    // Pré-renderiza apenas 2 buffers (↓ e ↑) + cauda final para baixíssimo custo de CPU
+    const bufDown = synthesizeDoubleCourseOudBuffer(ctx, scaledFreq, 0.52, "DOWN");
+    const bufUp = synthesizeDoubleCourseOudBuffer(ctx, scaledFreq, 0.48, "UP");
+    const bufTail = synthesizeDoubleCourseOudBuffer(ctx, scaledFreq, 1.15, "DOWN");
+
+    schedule.forEach((stroke, sIdx) => {
+      const isLast = sIdx === schedule.length - 1;
+      const strokeAt = baseTime + stroke.timeSec;
+      const rishaSpec = computeRishaAttackSpec(
+        scaledFreq,
+        stroke.dir,
+        activeTimbreProfile,
+        rishaRoundRobinCursor++,
+        !isLast
+      );
+
+      const src = ctx.createBufferSource();
+      src.buffer = isLast ? bufTail : (stroke.dir === "UP" ? bufUp : bufDown);
+      src.playbackRate.setValueAtTime(rishaSpec.pitchOvershoot, strokeAt);
+      src.playbackRate.exponentialRampToValueAtTime(1.0, strokeAt + rishaSpec.overshootSec);
+
+      const env = ctx.createGain();
+      const peak = safeVol * stroke.gainMult * (isLast ? 0.96 : 0.72);
+      const decayTime = isLast ? 1.10 : stroke.strokeDurSec;
+      env.gain.setValueAtTime(0.0001, strokeAt);
+      env.gain.linearRampToValueAtTime(peak, strokeAt + 0.003);
+      env.gain.exponentialRampToValueAtTime(0.0001, strokeAt + decayTime);
+
+      src.connect(env);
+      env.connect(bus);
+
+      src.start(strokeAt);
+      src.stop(strokeAt + decayTime + 0.03);
+      scheduledSources.push(src);
+
+      scheduleOrganicRishaTransient(ctx, bus, safeVol * stroke.gainMult * 0.85, strokeAt, rishaSpec);
+
+      if (sIdx === 0 || (schedule.length > 6 && sIdx === Math.floor(schedule.length / 2))) {
+        triggerSympatheticResonance(ctx, bus, scaledFreq, safeVol * 0.75, strokeAt, cfg);
+      }
+    });
+
+    const cleanupTimer = window.setTimeout(() => {
+      activeRashStoppers = activeRashStoppers.filter((fn) => fn !== stopFn);
+    }, Math.round((safeDur + 1.25) * 1000));
+    sequenceTimers.push(cleanupTimer);
+  });
+
+  return { stop: stopFn };
+}
+
+/**
+ * Inicia um trêmolo Rash contínuo/interativo em uma nota até que stop() seja chamado.
+ * @param {number} freq
+ * @param {number} [volume=0.35]
+ * @param {{ rateHz?: number }} [opts]
+ * @returns {{ stop: () => void }}
+ */
+export function startStringRash(freq, volume = 0.35, opts = {}) {
+  let stopped = false;
+  /** @type {{ stop: () => void } | null} */
+  let currentHandle = null;
+  /** @type {number | null} */
+  let loopTimer = null;
+  const chunkDur = 1.45;
+
+  const scheduleChunk = (isFirst) => {
+    if (stopped) return;
+    currentHandle = playRashTremolo(freq, chunkDur, volume, {
+      rateHz: opts.rateHz,
+      contour: isFirst ? "crescendo" : "flat"
+    });
+    loopTimer = window.setTimeout(() => scheduleChunk(false), Math.round((chunkDur - 0.08) * 1000));
+  };
+
+  scheduleChunk(true);
+
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    if (loopTimer !== null) {
+      window.clearTimeout(loopTimer);
+      loopTimer = null;
+    }
+    if (currentHandle) {
+      currentHandle.stop();
+      currentHandle = null;
+    }
+  };
+  activeRashStoppers.push(stop);
+  return { stop };
 }
 
 /**
@@ -1565,7 +2260,23 @@ export function playTaqsimPhrase(rootQ, steps, centsMap = {}, onStepHighlight) {
 
     const id = window.setTimeout(() => {
       if (onStepHighlight) onStepHighlight(idx);
-      playPluckedNote(freq, Math.max(0.75, (durMs / 1000) * 1.9), step.accent ? 0.40 : 0.33);
+      const isLast = idx === steps.length - 1;
+      const shouldRash = Boolean(/** @type {any} */ (step).rash) || (durMs >= 640 && (Boolean(step.accent) || isLast));
+      if (shouldRash) {
+        playRashTremolo(
+          freq,
+          Math.max(0.55, Math.min(1.65, (durMs / 1000) * 1.05)),
+          step.accent ? 0.37 : 0.32,
+          { contour: isLast ? "decrescendo" : "swell" }
+        );
+      } else {
+        playPluckedNote(
+          freq,
+          Math.max(0.75, (durMs / 1000) * 1.9),
+          step.accent ? 0.40 : 0.33,
+          { risha: idx % 2 === 0 ? "DOWN" : "UP" }
+        );
+      }
     }, elapsedMs);
     sequenceTimers.push(id);
     elapsedMs += durMs;
@@ -1898,6 +2609,8 @@ export function getAudioEngineDiagnostics() {
     outputLatencyMs: outLat,
     timbreProfile: activeTimbreProfile,
     doubleCourseMode: activeDoubleCourseMode,
+    sympatheticResonance: sympatheticResonanceEnabled,
+    sympatheticCoursesCount: sympatheticOpenCoursesHz.length,
     a4Hz: typeof getReferenceA4Hz === "function" ? getReferenceA4Hz() : 440,
     droneActive: droneNodes !== null,
     iqaActive: iqaIntervalId !== null,
