@@ -940,6 +940,26 @@ async function runZeroEmojiUiAudit() {
     }
   }
 
+  // Trava anti-vazamento de inglês na prosa nativa das 63 lições & 63 dossiês (ES/FR/AR/TR)
+  const { STUDY_CONTENT_LOCALES: sclAudit } = await import("../js/core/i18nStudyContentLocales.js");
+  const enLeakRe = /\b(the|with|your|from|without|before|while|using|avoid|keep|play|listen|squeezing|corresponds|mapped|stacked|fretless|between|instead|allowing|during|notice|creates|moving|shifting|alternating|choosing|combining|practice|sustaining|connects|whereas)\b/i;
+  let studyProseLeaks = 0;
+  for (const lg of ["es", "fr", "ar", "tr"]) {
+    const pack = sclAudit[lg] || {};
+    for (const [lid, l] of Object.entries(pack.lessons || {})) {
+      const d = pack.dossiers?.[lid] || {};
+      const chunks = [l.title, l.summary, l.task, l.earTip, d.structure, d.temperament, d.pitfall, ...(d.tags || []), ...(d.repertoireListenFor || [])];
+      for (const c of chunks) {
+        if (typeof c === "string" && enLeakRe.test(c)) studyProseLeaks++;
+      }
+    }
+  }
+  if (studyProseLeaks === 0) {
+    ok("Auditoria prosa nativa 6-idiomas: 0 vazamentos de inglês nas 63 lições e 63 dossiês (ES/FR/AR/TR)");
+  } else {
+    fail(`Auditoria prosa nativa falhou: ${studyProseLeaks} vazamento(s) de inglês em i18nStudyContentLocales.js`);
+  }
+
 console.log("\n=== 10. Auditoria Zero-Emoji na Interface do Usuário (v4.8.1) ===");
   const emojiRe = /[\u{1F1E6}-\u{1F1FF}\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2300}-\u{23FF}\u{2190}-\u{21FF}\u{06DE}]\uFE0F?/gu;
   const notationAllow = new Set(["↑", "↓", "←", "→", "↔", "⇄", "▾", "▸", "▴", "◂", "●", "○", "♭", "♯", "♮", "✓", "✕", "▶"]);

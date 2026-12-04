@@ -428,93 +428,93 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_49_timbre_textural_role_by_style": {
         "title": "Rol Textural y Timbre en Ensambles Multi-Estilo",
-        "summary": "In classical Arabic ensembles, the Oud often moves in heterophony around a shared melody. Alongside chording instruments, winds, or western percussion, it must balance open drones/voicings with clear singing lines without crowding the midrange.",
-        "task": "Aplica the preset and alternate between singing lines on upper courses and rhythmic/bordón support on lower courses. Notice how register and articulation shift when sharing space with other instruments.",
-        "earTip": "When chording instruments already carry the harmony, favor concise motifs, open drones, and clean rests over dense strums."
+        "summary": "En la música árabe clásica el Oud suele caminar junto a la melodía (heterofonía). En formaciones con armonía cifrada, vientos, cuerdas o percusión occidental, decide cuándo sostener bordones abiertos o cantar frases ligeras sin saturar el centro.",
+        "task": "Aplica el escenario y alterna entre melodía cantada en las órdenes 2ª y 1ª y apoyo rítmico con cuerdas al aire y bordones, observando cómo cambian registro y articulación al compartir espacio.",
+        "earTip": "Cuando otros instrumentos ya cubren la armonía, elige motivos breves, bordones y pausas limpias en vez de acordes densos."
       },
       "les_50_microtones_vs_tempered_contexts": {
         "title": "Microtonalidad vs. Contextos Temperados",
-        "summary": "Integrating the Oud across styles requires navigating between 24-TET/Maqam inflections and tempered afinación (such as 12-TET or comma systems). Knowing when to keep neutral cuartos de tono (3-, 2-) and when to align with tempered harmony prevents clashes.",
-        "task": "With Live Afinación and Bordón active, compare the tercera neutra (3-) against adjacent semitone points (b3 / 3). Practica moving into and out of microtonal color with deliberate intention rather than wavering.",
-        "earTip": "Microtonality sounds expressive when intentional and steady — wavering between pitches is easily heard as being out of tune."
+        "summary": "Integrar el Oud en estilos diversos exige conciencia de la relación entre el 24-TET del Maqam y la afinación temperada (12-TET o sistemas de comas), sabiendo cuándo mantener el cuarto de tono (3-, 2-) y cuándo alinearse a la armonía.",
+        "task": "Con la Escucha 24-TET y el Drone activos, compara la tercera neutra (3-) con las referencias de semitono (b3 / 3) y practica entrar y salir del color microtonal con intención firme.",
+        "earTip": "La microtonalidad emociona cuando tiene dirección y estabilidad; la duda entre alturas suena a desafinación."
       },
       "les_51_bridging_maqam_and_world_grooves": {
         "title": "Puentes entre Maqam, Modos y Grooves Globales",
-        "summary": "Mature fusion between Oud and global styles happens when you preserve melodic phrasing (Sayr), tonal gravity, and cadential resolution (Qafla) even over Western modes, pentatonics/Lydian b7, or rhythmic cycles from other traditions.",
-        "task": "Aplica the preset and improvise phrases uniting modal arc (calm opening, tension point, and clear tónica resolution) with the active rhythmic pulse across positions on the mástil.",
-        "earTip": "Even outside strict Arabic repertoire, shaping a clear beginning, peak, and arrival gives narrative coherence to any Oud improvisation."
+        "summary": "La fusión madura ocurre al conservar el fraseo (Sayr), el centro de gravedad y el reposo (Qafla) del Oud incluso al tocar sobre modos occidentales, pentatónicas, Lidio b7 o ciclos rítmicos de otras culturas.",
+        "task": "Aplica el escenario e improvisa frases que unan el arco modal (apertura, tensión y resolución en la tónica) con el pulso activo, explorando distintas posiciones del mástil.",
+        "earTip": "Incluso fuera del repertorio árabe estricto, pensar en inicio, desarrollo y llegada otorga coherencia narrativa a cualquier solo."
       },
       "les_52_suznak_hijaz_kar_mirror": {
         "title": "Suznak y Hijaz Kar: Brillo Hijaz sobre Ghammaz",
-        "summary": "Maqam Suznak marries the noble lower Jins Rast on C with upper Jins Hijaz on the 5th (G). Hijaz Kar mirrors Jins Hijaz in both halves, creating symmetrical augmented seconds.",
-        "task": "Aplica the Suznak (C) preset, play the Sayr phrase, and open Modal Lab → Visual Diff to compare Suznak vs. Rast and Suznak vs. Hijaz Kar on the same tónica.",
-        "earTip": "Hear how the b6–7 leap (Ab–B) above Ghammaz G transforms the calm lower Jins Rast without weakening the C resolution."
+        "summary": "Maqam Suznak une la nobleza solar de Jins Rast en la base (C) con el drama de Jins Hijaz sobre la 5ª justa (G), mientras Hijaz Kar espeja Jins Hijaz en ambos pisos con doble segunda aumentada.",
+        "task": "Aplica el escenario en Suznak (C), toca la frase de Sayr y abre Lab Modal → Comparador Diff para contrastar Suznak × Rast y Suznak × Hijaz Kar sobre la misma tónica.",
+        "earTip": "Escucha cómo el salto b6–7 (Ab–B) sobre el Ghammaz G transforma el clima sereno de Rast sin perder el reposo en C."
       },
       "les_53_bayati_shuri_nahawand_murassah": {
         "title": "Bayati Shuri y Nahawand Murassah: Tensión b5",
-        "summary": "By placing Jins Hijaz on the 4th degree (Ghammaz on the perfect 4th), both Bayati Shuri and Nahawand Murassah replace the perfect 5th with a poignant b5–6 leap.",
-        "task": "Toca the Bayati Shuri Sayr on D, feel the dramatic pull above the 4th (G → Ab → B), then rebuild it in Modal Lab → Jins + Jins Builder (Bayati + Hijaz at pivot 10q).",
-        "earTip": "Treat the b5 as an expressive upper neighbor pulling down toward the 4th degree — that release onto the 4th gives Shuri its soul."
+        "summary": "Al encajar un Jins Hijaz sobre el 4º grado (Ghammaz en la 4ª justa), tanto Bayati Shuri como Nahawand Murassah sustituyen la 5ª justa por un b5 punzante seguido de 6ª mayor, creando magnetismo inmediato.",
+        "task": "Ejecuta el Sayr de Bayati Shuri en D, siente la contracción sobre el 4º grado (G → Ab → B) y reconstruye la fórmula en Lab Modal → Constructor Jins + Jins (Bayati + Hijaz en 10q).",
+        "earTip": "Trata el b5 como nota de paso expresiva que cae hacia el 4º grado: esa relajación sobre la cuarta define el alma del Shuri."
       },
       "les_54_athar_kurd_jiharkah_saba_zamzam": {
         "title": "Athar Kurd, Jiharkah y Saba Zamzam: Puentes 12/24-TET",
-        "summary": "Not every classic Maqam relies on lower cuartos de tono: Athar Kurd and Saba Zamzam use expressive semitones (12-TET) with pure Eastern syntax, while Jiharkah shades a major base (F) with a neutral 7- ascendente.",
-        "task": "Explore the cinematic b2–b3–#4–5 contour of Athar Kurd (C), then switch to Saba Zamzam (D) and Jiharkah (F) to contrast 12-TET vs. microtonal coloring.",
-        "earTip": "In Athar Kurd, let #4 (F#) lean sharply into the open G (5th) before descendente through b3 and b2 to Qarar C."
+        "summary": "No todo Maqam clásico emplea cuartos de tono en su base: Athar Kurd y Saba Zamzam usan semitonos en 12-TET con sintaxis puramente oriental, mientras Jiharkah tiñe una base mayor (F) con 7- microtonal al subir.",
+        "task": "Explora el salto cinematográfico b2–b3–#4–5 de Athar Kurd (C) y alterna en el selector a Saba Zamzam (D) y Jiharkah (F) para observar qué grados piden ajuste microtonal.",
+        "earTip": "En Athar Kurd, deja resonar #4 (F#) frente a la cuerda al aire G (5ª) antes de descender por b3 y b2 hacia el Qarar C."
       },
       "les_55_baghdad_jurjina_10_8": {
         "title": "Bagdad e Irak: Iqa' Jurjina (10/8) y Fraseo Suspendido",
-        "summary": "Iqa' Jurjina (10/8, D·TD·T·T··) is the heartbeat of the Iraqi Oud school (Munir Bashir, Naseer Shamma). Its trailing rests invite floating phrases with generous space.",
-        "task": "Start Iqa' Jurjina (10/8) at 108 BPM, lock onto the two Dums on beats 1 and 4, and improvise in Maqam Bayati (D) leaving intentional space on beats 9–10.",
-        "earTip": "Feel '1-2-3 · 1-2 · 1-2 · 1-2-3' and avoid overcrowding every eighth note; Jurjina's charm lives in its lopsided sway."
+        "summary": "El ciclo Jurjina (10/8, 3+2+2+3 o D·TD·T·T··) es el pulso emblemático de la escuela iraquí de Oud (Munir Bashir, Naseer Shamma); sus pausas finales invitan a frases suspendidas con amplio respiro.",
+        "task": "Inicia el Iqa' Jurjina (10/8) a 108 BPM, siente los dos Dums en los tiempos 1 y 4 e improvisa en Maqam Bayati (D) dejando silencio deliberado en los tiempos 9 y 10.",
+        "earTip": "Cuenta mentalmente «1-2-3 · 1-2 · 1-2 · 1-2-3» sin rellenar cada subdivisión: el encanto de Jurjina vive en su balanceo asimétrico."
       },
       "les_56_istanbul_aqsaq_9_8_53tet": {
         "title": "Estambul y 53-TET: Iqa' Aqsaq (9/8) y Segâh en Komas",
-        "summary": "In the Ottoman school (53-TET Arel-Ezgi-Uzdilek komas of 22.64¢), Segâh (3-) sits brighter (~385¢, 17 komas) than Arabic Sikah (~342–350¢). Paired with limping Aqsaq (9/8 = 2+2+2+3), it defines Istanbul's sound.",
-        "task": "Open Modal Lab → 53-TET / Scala.scl tab, activate 'Ottoman 53-TET', start Iqa' Aqsaq (9/8), and compare Maqam Rast (C) in Arabic 24-TET vs. Ottoman 53-TET with the YIN tuner.",
-        "earTip": "Focus on the 3rd degree (E-): in Ottoman 53-TET it rises ~+35¢ above neutral 24-TET, sitting just one koma below a Western major 3rd."
+        "summary": "En la escuela otomana (53 comas de 22,64¢), el grado Segâh (3-) suena más alto (~385¢, 17 comas) que el Sikah árabe (~342–350¢). Unido al ritmo cojo Aqsaq (9/8 = 2+2+2+3), define el acento de Estambul.",
+        "task": "Abre Lab Modal → 53-TET / Scala.scl, activa «53-TET Otomano», inicia Aqsaq (9/8) y escucha Maqam Rast (C) alternando entre 24-TET Árabe y 53-TET Otomano mientras tocas con el afinador.",
+        "earTip": "Fíjate en el 3º grado (E-): en 53-TET Otomano sube unos +35¢ respecto al 24-TET neutro, situándose a apenas una coma bajo la tercera mayor."
       },
       "les_57_cairo_masmudi_kabir_zalzal": {
         "title": "El Cairo Majestuoso: Masmudi Kabir (8/4) y Zalzal (11/9)",
-        "summary": "The grand Masmudi Kabir cycle (8/4 over 16 subdivisions) anchors Egyptian Tarab classics and stately Muwashahat. Activating Just / Zalzal afinación (Al-Farabi: 11/9 = 347.4¢ and pure 3/2 fifth) reveals historic acoustic resonance.",
-        "task": "Enable 'Just / Zalzal' in Modal Lab → 53-TET /.scl, start Masmudi Kabir (8/4), and play broad phrases in Maqam Jiharkah (F) or Rast (C) anchoring each arc on the twin opening Dums.",
-        "earTip": "Compare the Egyptian timbre (warm, percussive) with Syrian (bright, open) while sustaining the pure 3/2 fifth against the Bordón."
+        "summary": "El gran ciclo Masmudi Kabir (8/4 en 16 pulsos) sostiene los clásicos del Tarab egipcio y muwashahat solemnes. Al activar la entonación Justa / Zalzal (11/9 = 347,4¢ y quinta pura 3/2), el Oud revela su resonancia histórica.",
+        "task": "Activa el perfil «Justo / Zalzal» en Lab Modal → 53-TET /.scl, inicia Masmudi Kabir (8/4) y toca frases amplias en Jiharkah (F) o Rast (C) apoyando cada arco en los dos Dums iniciales.",
+        "earTip": "Compara el timbre Egipcio (cálido y percusivo) con el Sirio (brillante y abierto) sosteniendo la quinta justa pura (3/2) contra el Drone."
       },
       "les_58_persian_dastgah_shur_koron": {
         "title": "Persia y Barbat: Dastgah Shur y el Microtono Koron (2-)",
-        "summary": "The Persian Barbat is a direct ancestor of the Arabic Oud. In Dastgah Shur, the koron 2nd degree (2-) acts as an intimate, contemplative pivot closely related to Maqam Bayati.",
-        "task": "Aplica the Dastgah Shur (D) preset, listen to the microtonal escala over the Bordón, and craft slow phrases spotlighting 2- (E-) and the 4th degree (G) with delicate ornaments.",
-        "earTip": "Contrast Shur with Bayati: Shur's minor 6th (b6 = Bb) and compact descendente cells (Gusheh) give it a deeply introspective contour."
+        "summary": "El Barbat persa es el ancestro directo del Oud árabe. En Dastgah Shur, el 2º grado koron (2-, levemente más bajo que el natural) actúa como nota testigo (Shahed) cargada de intimidad contemplativa.",
+        "task": "Aplica el escenario en Dastgah Shur (D), escucha la escala microtonal sobre el Drone y construye frases pausadas destacando el 2- (E-) y el salto al 4º grado (G) con ornamentos sutiles.",
+        "earTip": "Compara mentalmente Shur con Bayati: la 6ª menor (b6 = Bb) y las células descendentes (Gusheh) otorgan al Shur un clima aún más introspectivo."
       },
       "les_59_maghreb_gnawa_chaabi_6_8": {
         "title": "Magreb y Gnawa: Riffs Pentatónicos en Chaabi (6/8)",
-        "summary": "From Morocco to Tunisia, the Oud converses with the Gnawa Guembri and Chaabi grooves in 6/8 ternary cycles. Anchoring pentatonic ostinatos on the bass courses creates a hypnotic trance.",
-        "task": "Start Chaabi / Gnawa (6/8) at 114 BPM and loop a 2-bar Minor Pentatonic (D) bass riff on the lower courses answered by crisp phrases on the upper strings.",
-        "earTip": "Feel the 2-against-3 cross-ritmo inside 6/8: lean on beats 1 and 4 for ternary lilt, or accent every 2 eighth notes for North African drive."
+        "summary": "De Marruecos a Túnez, el Oud dialoga con el Guembri Gnawa y el repertorio Chaabi en ciclos ternarios de 6/8. Tocar ostinatos pentatónicos en los bordones graves (C, F, A) genera un trance rítmico envolvente.",
+        "task": "Inicia Chaabi / Gnawa (6/8) a 114 BPM y crea un riff de 2 compases en Pentatónica Menor (D) alternando bordones graves con respuestas cortas en las órdenes agudas.",
+        "earTip": "Siente la polirritmia 2 contra 3 del 6/8: apóyate en los pulsos 1 y 4 para balanceo ternario o cruza acentos cada 2 corcheas para tensión africana."
       },
       "les_60_indian_raga_bhairav_drone_meend": {
         "title": "Diálogo con India: Raga Bhairav sobre Bordón y Meend/Zahfa",
-        "summary": "Raga Bhairav (the majestic dawn Raga) shares the exact afinación set of Maqam Hijaz Kar and Persian Chahargah (1–b2–3–4–5–b6–7), unfolding via slow glides (Meend/Zahfa) over a continuous Bordón.",
-        "task": "Turn on the C Bordón without percussion, optionally enable Zen Mode, and shape a slow Alap/Taqsim gliding b2 → 1 and b6 → 5 on a single string (Zahfa/Meend).",
-        "earTip": "In Raga Bhairav aesthetics, b2 (Db) and b6 (Ab) carry a slow meditative oscillation (Andolan) — let each tone breathe 3–4 seconds against the Bordón."
+        "summary": "Raga Bhairav (el gran raga del amanecer) comparte el esqueleto de Maqam Hijaz Kar y Dastgah Chahargah (1–b2–3–4–5–b6–7), pero florece mediante glissandos lentos (Meend/Zahfa) sobre un Drone continuo.",
+        "task": "Activa el Drone en C (Qarar) sin percusión, pasa al Modo Zen si deseas máxima concentración y desarrolla un Alap/Taqsim lento enlazando b2 → 1 y b6 → 5 por deslizamiento en la misma cuerda.",
+        "earTip": "En Raga Bhairav, b2 (Db) y b6 (Ab) llevan una oscilación lenta y grave (Andolan): deja respirar cada nota 3 o 4 segundos contra el Drone."
       },
       "les_61_dulab_loop_risha_mastery": {
         "title": "Maestría en Dulab y Risha de Mano Derecha (↓/↑ Loop)",
-        "summary": "The Dulab is the classic instrumental prelude introducing a Maqam before a song or Taqsim. Looping it progressively (0.5× → 0.85× → 1.0×) locks in golpe hacia abajo Sadda (↓) on strong beats and golpe hacia arriba Radda (↑) on off-beats.",
-        "task": "Click the Dulab button on the top stage bar, choose 'Dulab Rast' or 'Dulab Bayati', start at 0.65× following the ↓/↑ arrows, and climb to 1.0× over Iqa' Maqsum.",
-        "earTip": "Keep your right wrist loose: every golpe hacia arriba Radda (↑) should match the warmth of a golpe hacia abajo Sadda (↓) without rushing eighth-note links."
+        "summary": "El Dulab es la obertura instrumental clásica que presenta el Maqam antes de la canción o el Taqsim. Estudiarlo en bucle progresivo (0.5× → 0.85× → 1.0×) consolida Sadda (↓) en tiempos fuertes y Radda (↑) en contratiempos.",
+        "task": "Abre Dulab en la barra superior, elige «Dulab Rast» o «Dulab Bayati», empieza en 0.65× siguiendo las flechas ↓/↑ y sube poco a poco hasta 1.0× junto al Iqa' Maqsum.",
+        "earTip": "Mantén relajada la muñeca derecha: cada Radda (↑) debe sonar casi tan plena como la Sadda (↓), sin acelerar en los pasajes de corcheas."
       },
       "les_62_motif_recorder_melograph_xray": {
         "title": "Grabador de Motivos, Rayos-X (Melógrafo) y Entrenador YIN",
-        "summary": "The fastest growth loop on Oud pairs creation with objective feedback: record a 4–8 note motif on the mástil, play it live into the Melograph X-Ray, and test your intervals in the Oído Trainer via YIN.",
-        "task": "Open Dulab → Motif Recorder, capture a phrase in Maqam Hijaz (D), then enable the YIN tuner + ● Record X-Ray to inspect your mean |¢| accuracy and export CSV/JSON.",
-        "earTip": "Use the Melograph heatmap to spot whether you drift sharp on b2 (Eb) or flat on the major 3rd (F#) under tempo."
+        "summary": "El ciclo más eficaz de progreso une creación y diagnóstico objetivo: graba un motivo de 4 a 8 notas en el mástil, tócalo en vivo registrando el Melógrafo y valida tus intervalos en el Entrenador Auditivo tocando tu propio Oud.",
+        "task": "Abre Dulab → Grabador de Motivos, registra una frase en Maqam Hijaz (D), activa luego el afinador + ● Grabar Rayos-X para medir tu media |¢| y exporta los datos en CSV o JSON.",
+        "earTip": "Observa el mapa de calor del Melógrafo para detectar si tiendes a subir demasiado el b2 (Eb) o a bajar el 3º grado (F#) al acelerar."
       },
       "les_63_daw_midi_24tet_scala_workflow": {
         "title": "Producción Microtonal: MIDI 24-TET (.mid) y Scala (.scl)",
-        "summary": "Bring Oud vocabulary into your DAW or notation editor without losing cuartos de tono: export scales, Sayr phrases, Dulabs, or recorded motifs as 14-bit Afinación-Bend .mid files and share presets via URL.",
-        "task": "With Maqam Suznak (C) active, open Export & Sessions (or K → Export Microtonal 24-TET MIDI), download the Sayr.mid file, and test importing a custom escala in 53-TET / Scala.scl.",
-        "earTip": "When opening the .mid in your DAW, keep your synth's Afinación Bend Range at ±2 semitones (standard GM/RPN 0,0) so every cuarto de tono plays back accurately."
+        "summary": "Lleva el vocabulario del Oud a tu DAW o editor de partituras sin perder cuartos de tono: exporta escalas, frases Sayr, Dulabs o motivos en .mid con Pitch Bend de 14 bits (±50¢) y comparte recetas completas por URL.",
+        "task": "Con Maqam Suznak (C) activo, abre Exportar y Sesiones (o ⌘K → Exportar MIDI 24-TET), descarga el archivo .mid de la frase Sayr y prueba importar una escala en 53-TET / Scala.scl.",
+        "earTip": "Al abrir el .mid en tu DAW, configura el rango de Pitch Bend del sintetizador virtual en ±2 semitonos (estándar GM/RPN 0,0) para conservar cada cuarto de tono exacto."
       }
     },
     "dossiers": {
@@ -1191,44 +1191,44 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_49_timbre_textural_role_by_style": {
         "tags": [
-          "Heterophony vs. Ensemble",
-          "Harmonic Space",
-          "Drones & Articulation",
-          "Multi-Style Dynamics"
+          "Heterofonía vs. Ensamble",
+          "Espacio Armónico",
+          "Bordones y Articulación",
+          "Dinámica Multiestilo"
         ],
-        "structure": "In traditional Middle Eastern settings, heterophony lets voices ornament a shared melodic path with microtonal freedom. In global fusion, jazz, folk, or Brazilian ensembles alongside chording or bass instruments, choosing a clear textural role — lead line, light counterpoint, bordón, or open voicing — prevents frequency crowding and lets the Oud's wood speak.",
-        "temperament": "The Oud pairs a crisp Risha transient with sustained tapa resonance. In denser arrangements, plucking slightly closer to the bridge aids rhythmic and melodic clarity; in open or intimate settings, moving toward the rosette deepens warmth and legato.",
-        "pitfall": "Trying to out-volume the ensemble or filling every bar with busy notes and chords over an already full accompaniment. Fix: listen to the group and use space, sustained notes, or sparse drones to create lift.",
+        "structure": "En las tradiciones de Oriente Medio, la heterofonía permite que varias voces ornamenten la misma línea con libertad microtonal. Cuando el Oud se suma a jazz, folk o música brasileña junto a piano, guitarra o bajo, definir su papel textural — melodía principal, contrapunto ligero, bordón o acorde abierto — evita solapamientos y realza la madera.",
+        "temperament": "La acústica del Oud combina ataque percusivo de Risha con resonancia continua de la caja. En arreglos densos, acercar el ataque al puente mejora la definición; en espacios abiertos o íntimos, pulsar junto a la roseta amplía el cuerpo grave y el legato.",
+        "pitfall": "Competir en volumen o saturar cada compás sobre un acompañamiento ya completo. Solución: escucha al grupo y emplea silencios, notas largas o bordones puntuales para dar aire.",
         "repertoireListenFor": [
-          "Notice how the Oud alternates melodic leadership with attentive listening and understated support while other voices speak."
+          "Observa cómo el Oud alterna protagonismo melódico con escucha atenta y apoyo discreto mientras otros solistas hablan."
         ]
       },
       "les_50_microtones_vs_tempered_contexts": {
         "tags": [
-          "24-TET & Traditional Inflections",
-          "Dialogue with 12-TET",
-          "Microtonal Intent",
-          "Clear Resolution"
+          "24-TET y Matices Tradicionales",
+          "Diálogo con 12-TET",
+          "Intención Microtonal",
+          "Resolución Clara"
         ],
-        "structure": "A fretless mástil lets you move between neutral degrees (like 2- and 3-) and 12-TET pitches. When blending the Oud into tempered styles, harmonic clarity comes from knowing when microtonality serves as deliberate color and when tempered afinación best supports the group harmony.",
-        "temperament": "In fusion contexts, the player's oído bridges afinación systems: cadential and resting pitches need firm afinación placement, while expressive inflections shine when framed against clear tonal anchors.",
-        "pitfall": "Letting neutral pitches sound vague or unsteady for lack of an inner reference against the tónica or surrounding harmony. Fix: hear the target afinación inwardly before placing the finger down.",
+        "structure": "El mástil sin trastes permite moverse entre grados neutros (2-, 3-) y alturas temperadas de 12-TET. En estilos temperados, la claridad armónica depende de distinguir cuándo la microtonalidad aporta color expresivo intencional y cuándo la afinación temperada sostiene mejor al conjunto.",
+        "temperament": "En contextos de fusión, el oído es el puente entre sistemas: las notas de reposo o cadencia deben afirmarse con precisión, mientras las inflexiones microtonales cobran sentido al contrastar con puntos de apoyo estables.",
+        "pitfall": "Dejar que los grados neutros oscilen sin referencia contra la tónica o la armonía. Solución: canta mentalmente la altura objetivo antes de apoyar el dedo en el diapasón.",
         "repertoireListenFor": [
-          "Hear how afinación intent stays clear even as phrasing crosses between modal traditions and modern harmony."
+          "Observa cómo la intención de afinación permanece cristalina incluso al cruzar fronteras entre tradiciones modales y armonía moderna."
         ]
       },
       "les_51_bridging_maqam_and_world_grooves": {
         "tags": [
-          "Sayr & Qafla in New Styles",
-          "Global Rhythmic Cycles",
-          "Oud Identity",
-          "Mindful Improvisation"
+          "Sayr y Qafla en Nuevos Estilos",
+          "Ciclos Rítmicos Globales",
+          "Identidad del Oud",
+          "Improvisación Consciente"
         ],
-        "structure": "Integrating the Oud across styles does not mean dropping its expressive grammar: gradual motif development (akin to Sayr), register and tonal gravity, and purposeful phrase closure (Qafla) bring depth to Mediterranean, Brazilian, modal, or contemporary grooves.",
-        "temperament": "The Oud's sound comes from posture, Risha angle and weight, open vs. stopped course choices, and listening to natural decay. Keeping those core habits keeps the instrument unmistakably itself in any setting.",
-        "pitfall": "Superficially copying another instrument's clichés (playing like a guitar or lute) and losing the Oud's own voice and breath. Fix: absorb the style's groove and harmony, yet phrase and breathe like an Oud.",
+        "structure": "Integrar el Oud en múltiples géneros no implica renunciar a su gramática: el desarrollo gradual de un motivo (como el Sayr), el juego de gravedades y el cierre intencional (Qafla) enriquecen desde ritmos mediterráneos y brasileños hasta grooves contemporáneos.",
+        "temperament": "La voz propia del Oud nace de la suma de postura, ángulo de la Risha, elección entre cuerdas al aire y pisadas y escucha del decaimiento natural; conservar esos cimientos mantiene vivo al instrumento en cualquier estilo.",
+        "pitfall": "Imitar clichés superficiales de guitarra o bajo renunciando a la respiración del Oud. Solución: absorbe el ritmo y la armonía del género, pero frasea y respira como Oud.",
         "repertoireListenFor": [
-          "Notice how each player preserves a personal sonic signature across varied tempos, harmonies, and ensemble formats."
+          "Nota cómo cada intérprete conserva su sello sonoro propio al transitar por distintos tempos, armonías y formaciones."
         ]
       },
       "les_52_suznak_hijaz_kar_mirror": {
@@ -1236,29 +1236,29 @@ export const STUDY_CONTENT_LOCALES = {
           "Maqam Suznak",
           "Hijaz Kar",
           "Jins Rast + Hijaz",
-          "Visual Diff"
+          "Comparador Diff"
         ],
-        "structure": "Suznak pairs lower Jins Rast (C–D–E-–F–G) with upper Jins Hijaz (G–Ab–B–C) on the 5th (Ghammaz). Hijaz Kar mirrors Jins Hijaz in both halves (C–Db–E–F and G–Ab–B–C).",
-        "temperament": "In Suznak, 3- (E-) keeps Rast's microtonal shade (-8¢), while b6 (Ab) leans low (-10¢) and leading-tone 7 (B) rises (+8¢) to sweeten the augmented 2nd.",
-        "pitfall": "Treating Suznak like Hijaz Kar right away, losing the stately opening of lower Jins Rast before unveiling upper Jins Hijaz.",
+        "structure": "Suznak combina Jins Rast (C–D–E-–F–G) en el piso inferior con Jins Hijaz (G–Ab–B–C) a partir de la 5ª (Ghammaz). Hijaz Kar espeja Jins Hijaz en ambos registros (C–Db–E–F y G–Ab–B–C).",
+        "temperament": "En Suznak, el 3- (E-) mantiene la afinación microtonal de Rast (-8¢), mientras b6 (Ab) tira suavemente hacia abajo (-10¢) y la sensible 7 (B) sube (+8¢) para suavizar la segunda aumentada.",
+        "pitfall": "Tocar Suznak como si fuera Hijaz Kar desde el primer compás, borrando la serenidad inicial del pentacordio Rast antes de desplegar el Hijaz superior.",
         "repertoireListenFor": [
-          "The calm Rast opening and the sudden dramatic flash upon crossing Ghammaz G.",
-          "The symmetry of both Hijaz leaps (Db–E and Ab–B) echoing across registers."
+          "La entrada serena en Rast y el súbito destello dramático al cruzar el Ghammaz G.",
+          "La simetría de los dos saltos Hijaz (Db–E y Ab–B) resonando entre grave y agudo."
         ]
       },
       "les_53_bayati_shuri_nahawand_murassah": {
         "tags": [
           "Bayati Shuri",
           "Nahawand Murassah",
-          "Diminished 5th (b5)",
+          "5ª Disminuida (b5)",
           "Jins + Jins"
         ],
-        "structure": "Bayati Shuri unites lower Jins Bayati (D–E-–F–G) with upper Jins Hijaz on the 4th (G–Ab–B–C). Nahawand Murassah applies the same principle over minor (C–D–Eb–F + F–Gb–A–Bb).",
-        "temperament": "Keep Bayati's segunda neutra (E-, -12¢) distinct from Eb (Kurd); in the upper Hijaz, shade b5 slightly low (-10¢) to heighten its pull back to the 4th.",
-        "pitfall": "Resting too long on the diminished 5th (b5) instead of resolving its tension down to the 4th-degree Ghammaz.",
+        "structure": "Bayati Shuri enlaza Jins Bayati (D–E-–F–G) con Jins Hijaz sobre la 4ª justa (G–Ab–B–C). Nahawand Murassah aplica la misma arquitectura sobre una base menor (C–D–Eb–F + F–Gb–A–Bb).",
+        "temperament": "En la 2ª neutra de Bayati (E-, -12¢) evita caer hasta Eb (Kurd); en el Jins Hijaz superior, comprime ligeramente b5 (-10¢) para intensificar su atracción hacia el 4º grado.",
+        "pitfall": "Reposar demasiado sobre la 5ª disminuida (b5) como si fuera estable en vez de resolverla sobre el Ghammaz (4º grado).",
         "repertoireListenFor": [
-          "The emotional contrast between tender D–E-–F and fiery G–Ab–B.",
-          "The jewel-like Gb–A color crowning the minor tetracordio."
+          "El contraste emotivo entre la ternura de D–E-–F y el estallido G–Ab–B.",
+          "El color «engastado en joyas» de Gb–A sobre el tetracordio menor."
         ]
       },
       "les_54_athar_kurd_jiharkah_saba_zamzam": {
@@ -1268,138 +1268,138 @@ export const STUDY_CONTENT_LOCALES = {
           "Saba Zamzam",
           "12-TET vs 24-TET"
         ],
-        "structure": "Athar Kurd (1–b2–b3–#4–5–b6–7–8) and Saba Zamzam (1–b2–b3–b4–5–b6–b7–8) run on 12-TET pitches with Arabic modal syntax; Jiharkah (F) pairs a major base with ascendente 7- (E-).",
-        "temperament": "Even without lower cuartos de tono, Athar Kurd thrives on expressive leading-tone inflection on #4 and 7, while Jiharkah shades its ascendente neutral 7th by -8¢.",
-        "pitfall": "Playing Saba Zamzam like plain Phrygian without spotlighting the diminished 4th (b4 = Gb) and the Ghammaz on b3 (F).",
+        "structure": "Athar Kurd (1–b2–b3–#4–5–b6–7–8) y Saba Zamzam (1–b2–b3–b4–5–b6–b7–8) operan en 12-TET con fraseo árabe; Jiharkah (F) une una base mayor con 7- (E-) ascendente.",
+        "temperament": "Aun sin cuartos de tono en la base, Athar Kurd gana intensidad elevando sutilmente #4 y 7 como sensibles, mientras Jiharkah aplica el matiz de -8¢ en el 7º grado neutro.",
+        "pitfall": "Tocar Saba Zamzam como un frigio común sin destacar la cuarta disminuida (b4 = Gb) ni el Ghammaz en la tercera menor (F).",
         "repertoireListenFor": [
-          "The modern cinematic pull of the b3–#4–5 leap from golden-age Cairo.",
-          "The brightness of F major softened by the ascendente neutral 7-."
+          "El dramatismo moderno del salto b3–#4–5 típico del repertorio cinematográfico de El Cairo.",
+          "La luminosidad de Fa mayor suavizada por el 7- microtonal al ascender."
         ]
       },
       "les_55_baghdad_jurjina_10_8": {
         "tags": [
           "Iqa' Jurjina",
           "10/8",
-          "Baghdad School",
-          "Space & Silence"
+          "Escuela de Bagdad",
+          "Espacio y Silencio"
         ],
-        "structure": "Jurjina divides 10 eighth notes into asymmetric pulses (D·T D·T ·T··), central to Iraqi songs, folk dances, and modern solo Oud.",
-        "temperament": "In Maqam Bayati over Jurjina, linger on the segunda neutra (2-) across beats 8–10, letting the wood resonance fill the cycle's final rests.",
-        "pitfall": "Rushing through the final two rest beats (9 and 10), accidentally collapsing 10/8 into 8/8.",
+        "structure": "Jurjina divide 10 corcheas en pulsos asimétricos (D·T D·T ·T··), muy habitual en canciones iraquíes, pesrevs y solos modernos de Oud.",
+        "temperament": "En Maqam Bayati sobre Jurjina, respira en la 2ª neutra (2-) durante los tiempos 8–10 dejando que la madera llene las pausas finales del ciclo.",
+        "pitfall": "Apresurar los dos últimos tiempos de silencio (9 y 10), recortando el ciclo a un 8/8 por inercia binaria.",
         "repertoireListenFor": [
-          "The economy of notes and surgical right-hand clarity over the 10/8 sway."
+          "La economía de notas y la precisión quirúrgica de la mano derecha sobre el vaivén del 10/8."
         ]
       },
       "les_56_istanbul_aqsaq_9_8_53tet": {
         "tags": [
-          "Ottoman 53-TET",
-          "Komas (22.64¢)",
+          "53-TET Otomano",
+          "Comas (22,64¢)",
           "Iqa' Aqsaq (9/8)",
           "Segâh"
         ],
-        "structure": "Ottoman theory divides the octave into 53 komas (22.64¢ each): whole tone = 9 komas (~204¢), bakiye semitone = 4 komas (~91¢), Segâh (3-) = 17 komas (~385¢). Aqsaq groups 9/8 as 2+2+2+3.",
-        "temperament": "Toggling Arabic 24-TET ↔ Ottoman 53-TET in Modal Lab instantly reveals why Istanbul Rast sounds brighter on the 3rd than Cairo or Aleppo Rast.",
-        "pitfall": "Adjusting finger placement for Turkish Segâh while forgetting that Aqsaq's closing beat (7–8–9) is three eighth notes long.",
+        "structure": "La teoría otomana divide la octava en 53 comas (22,64¢ cada una): un tono equivale a 9 comas (~204¢), el semitono bakiye a 4 comas (~91¢) y Segâh (3-) a 17 comas (~385¢). Aqsaq agrupa 9/8 como 2+2+2+3.",
+        "temperament": "Alternar 24-TET Árabe ↔ 53-TET Otomano en Lab Modal muestra al instante por qué el Rast de Estambul suena más brillante en la tercera que el de El Cairo o Alepo.",
+        "pitfall": "Subir el dedo para el Segâh turco pero olvidar que el último grupo de Aqsaq (tiempos 7–8–9) dura 3 corcheas y no 2.",
         "repertoireListenFor": [
-          "The bright, crystalline Segâh entonación and the 2+2+2+3 Aksak lilt."
+          "La afinación alta y cristalina del Segâh y el balanceo 2+2+2+3 del Aksak."
         ]
       },
       "les_57_cairo_masmudi_kabir_zalzal": {
         "tags": [
           "Masmudi Kabir (8/4)",
           "Wahda (4/4)",
-          "Zalzal Afinación (11/9)",
+          "Entonación Zalzal (11/9)",
           "Tarab"
         ],
-        "structure": "Masmudi Kabir expands the cycle to 8/4 (16 subdivisions) with twin stately opening Dums, creating majestic room for long vocal and instrumental arcs.",
-        "temperament": "In the Just / Zalzal profile (Al-Farabi, 10th c.), the 5th sits at +2¢ (3/2 = 702¢), the 4th at -2¢ (4/3 = 498¢), and the tercera neutra at 11/9 (347.4¢), eliminating beating against the Bordón.",
-        "pitfall": "Losing the internal pulse halfway through Masmudi Kabir's 16 subdivisions and entering early before beat 1.",
+        "structure": "Masmudi Kabir extiende el compás a 8/4 (16 subdivisiones) con dos Dums solemnes al abrir, ofreciendo amplio horizonte a frases vocales e instrumentales de largo aliento.",
+        "temperament": "En el perfil Justo / Zalzal (Al-Farabi, s. X), la 5ª justa sube +2¢ (3/2 = 702¢), la 4ª baja -2¢ (4/3 = 498¢) y la tercera neutra se asienta en 11/9 (347,4¢), reduciendo batimientos contra el Drone.",
+        "pitfall": "Perder la cuenta interna en mitad de los 16 pulsos de Masmudi Kabir y adelantar la entrada del primer Dum.",
         "repertoireListenFor": [
-          "The grandeur of the twin open Dums supporting slow, ornate phrases."
+          "La majestuosidad de los dos Dums abiertos sosteniendo frases pausadas y ornamentadas."
         ]
       },
       "les_58_persian_dastgah_shur_koron": {
         "tags": [
           "Dastgah Shur",
-          "Persian Barbat",
+          "Barbat Persa",
           "Koron (2-)",
           "Gusheh"
         ],
-        "structure": "Dastgah Shur spans 1–2-–b3–4–5–b6–b7–8, sharing its lower tetracordio with Maqam Bayati while unfolding through traditional melodic cells (Radif / Gusheh) around a witness tone (Shahed).",
-        "temperament": "The Persian koron places the 2nd degree around 130–150¢ (akin to Bayati's 2-); keep the 4th pure and allow gentle downward inflection on b6.",
-        "pitfall": "Running up and down the escala mechanically instead of weaving 3–4 note cells that repeatedly resolve to the tónica.",
+        "structure": "Dastgah Shur se articula sobre 1–2-–b3–4–5–b6–b7–8, compartiendo el tetracordio inferior con Maqam Bayati pero desarrollándose en células tradicionales (Radif / Gusheh) alrededor de la nota testigo (Shahed).",
+        "temperament": "El koron persa sitúa el 2º grado entre 130¢ y 150¢ (cercano al 2- de Bayati); mantén pura la 4ª justa y permite leve flexibilidad descendente en b6.",
+        "pitfall": "Recorrer la escala de arriba abajo en línea recta en lugar de tejer células breves de 3–4 notas que regresan siempre al Qarar.",
         "repertoireListenFor": [
-          "The gentle Persian Risha touch and meditative returns to the koron 2nd."
+          "El ataque suave de la Risha persa y los retornos meditativos sobre el 2º grado koron."
         ]
       },
       "les_59_maghreb_gnawa_chaabi_6_8": {
         "tags": [
-          "Maghreb",
+          "Magreb",
           "Chaabi / Gnawa (6/8)",
-          "Bass Pentatonics",
-          "Polyrhythm"
+          "Pentatónica en Bordones",
+          "Polirritmia"
         ],
-        "structure": "The Chaabi/Gnawa 6/8 groove supports pentatonic ostinatos (1–b3–4–5–b7) on the Oud's bass courses, evoking the North African Guembri with percussive upper-register answers.",
-        "temperament": "Clean 12-TET pentatonic entonación, plucking closer to the bridge for punchy low-end definition in 6/8.",
-        "pitfall": "Letting bass strings ring muddily over one another — lightly damp between riff attacks with your fretting hand.",
+        "structure": "El groove Chaabi/Gnawa (6/8) sostiene ostinatos pentatónicos (1–b3–4–5–b7) en los bordones graves del Oud, evocando el Guembri norteafricano con respuestas percusivas en el registro medio.",
+        "temperament": "Afinación 12-TET limpia en las pentatónicas, con ataque firme cerca del puente para definir los graves sobre el pulso 6/8.",
+        "pitfall": "Dejar que los bordones graves se mezclen unos con otros: apaga sutilmente con la mano izquierda entre los ataques del riff.",
         "repertoireListenFor": [
-          "The fusion of Moroccan Oud with hypnotic 6/8 bass ostinatos."
+          "La fusión del Oud marroquí con ostinatos hipnóticos en 6/8."
         ]
       },
       "les_60_indian_raga_bhairav_drone_meend": {
         "tags": [
           "Raga Bhairav",
           "Dastgah Chahargah",
-          "Bordón / Alap",
+          "Drone / Alap",
           "Meend / Zahfa"
         ],
-        "structure": "Raga Bhairav (Sa–re–Ga–Ma–Pa–dha–Ni–Sa = 1–b2–3–4–5–b6–7–8) contrasts grave b2/b6 against bright 3/7, unfolding in a meterless Alap over a Bordón.",
-        "temperament": "Try enabling Just / Zalzal in Modal Lab: the pure 5th (3/2) and 4th (4/3) lock almost beatlessly against the C Bordón.",
-        "pitfall": "Playing hastily without single-string glides (Zahfa/Meend) — in Raga Bhairav fluid connection matters far more than speed.",
+        "structure": "Raga Bhairav (Sa–re–Ga–Ma–Pa–dha–Ni–Sa = 1–b2–3–4–5–b6–7–8) contrasta la gravedad de b2/b6 con la claridad de 3/7 en un Alap libre sobre Drone.",
+        "temperament": "Prueba el perfil Justo / Zalzal en Lab Modal: la quinta pura (3/2) y la cuarta pura (4/3) se funden casi sin batimiento con el Drone en C.",
+        "pitfall": "Tocar con prisa y sin deslizamientos (Zahfa): en Raga Bhairav la unión fluida sobre la misma cuerda vale más que la velocidad.",
         "repertoireListenFor": [
-          "The patient oscillation (Andolan) on b2 and b6 resting on the continuous Bordón."
+          "La oscilación paciente (Andolan) en b2 y b6 sostenida sobre el Drone continuo."
         ]
       },
       "les_61_dulab_loop_risha_mastery": {
         "tags": [
-          "Dulab Studio",
+          "Estudio de Dulab",
           "Risha (↓/↑)",
-          "Progressive Loop",
-          "Classic Repertorio"
+          "Bucle Progresivo",
+          "Repertorio Clásico"
         ],
-        "structure": "The app's 6 classic Dulabs (Rast, Bayati, Hijaz, Nahawand, Kurd, Huzam) condense each Maqam's signature into 10–12 steps with exact Risha picking (↓ Sadda / ↑ Radda).",
-        "temperament": "Each Dulab automatically inherits the active A4 afinación standard and microtonal offsets (24-TET, 53-TET, or .scl) of its Maqam.",
-        "pitfall": "Jumping to 1.0× before internalizing the ↑ (Radda) upstrokes on half-beat off-beats (½).",
+        "structure": "Los 6 Dulabs clásicos de la app (Rast, Bayati, Hijaz, Nahawand, Kurd y Huzam) condensan la firma de cada Maqam en 10–12 pasos con indicación exacta de Risha (↓ Sadda / ↑ Radda).",
+        "temperament": "Cada Dulab hereda automáticamente el Diapasón A4 activo y las desviaciones microtonales (24-TET, 53-TET o .scl) del Maqam seleccionado.",
+        "pitfall": "Subir la velocidad a 1.0× antes de interiorizar las flechas ↑ (Radda) en los contratiempos de medio pulso (½).",
         "repertoireListenFor": [
-          "The unison precision of the ensemble introducing the Maqam before the soloist enters."
+          "La precisión al unísono del conjunto abriendo el Maqam antes de la entrada del solista."
         ]
       },
       "les_62_motif_recorder_melograph_xray": {
         "tags": [
-          "Motif Recorder",
-          "Melograph (CSV/JSON)",
-          "YIN Oído Trainer",
-          "Self-Assessment"
+          "Grabador de Motivos",
+          "Melógrafo (CSV/JSON)",
+          "Entrenador Auditivo",
+          "Autoevaluación"
         ],
-        "structure": "Closed deliberate-practice loop: 1) record a phrase on the mástil (#mot=...), 2) loop it over an Iqa', 3) capture your take in the Melograph X-Ray, and 4) answer intervals on your Oud in the YIN Oído Trainer.",
-        "temperament": "Track your mean absolute cents (|¢|) across weeks via Melograph CSV export; holding |¢| < 12¢ on microtonal degrees signals strong left-hand control.",
-        "pitfall": "Keeping loud synth speakers bleeding into the mic during YIN detection — use headphones or Line/DI for crystal-clear tracking.",
+        "structure": "Ciclo cerrado de práctica deliberada: 1) graba una frase en el mástil (#mot=...), 2) practícala en bucle sobre el Iqa', 3) registra tu ejecución en Rayos-X (Melógrafo) y 4) valida terceras y Ajnas tocando tu Oud en el Entrenador Auditivo.",
+        "temperament": "Compara tu desviación media absoluta (|¢|) entre sesiones exportando el CSV del Melógrafo; bajar de 12¢ en grados microtonales indica excelente dominio de mano izquierda.",
+        "pitfall": "Dejar el audio sintetizado demasiado alto en la sala durante la detección por micrófono: usa auriculares o línea DI para una lectura limpia.",
         "repertoireListenFor": [
-          "The rock-solid stability of Qarar and Ghammaz contrasting with expressive b2 inflection."
+          "La estabilidad de las notas pilar (Qarar y Ghammaz) frente a la expresividad del b2."
         ]
       },
       "les_63_daw_midi_24tet_scala_workflow": {
         "tags": [
-          "24-TET MIDI (.mid)",
-          "14-bit Afinación Bend",
+          "MIDI 24-TET (.mid)",
+          "Pitch Bend 14-bit",
           "Scala (.scl)",
-          "DAW Production"
+          "Producción DAW"
         ],
-        "structure": "The SMF exporter writes Type-0 .mid files with RPN 0,0 (±2 semitones) and per-note Afinación Bend events, letting you arrange strings, keys, or synths in 24-TET and 53-TET.",
-        "temperament": "Any Scala (.scl) file imported in Modal Lab maps into exact cent offsets applied both to the built-in synth and to exported .mid files.",
-        "pitfall": "Loading a microtonal .mid into a soft-synth set to ±12 semitone Afinación Bend instead of ±2 — set the synth to ±2 for exact cuartos de tono.",
+        "structure": "El exportador SMF genera archivos .mid Tipo 0 con mensaje RPN 0,0 (±2 semitonos) y eventos de Pitch Bend antes de cada nota microtonal, permitiendo arreglar cuerdas, pianos o sintetizadores en 24-TET y 53-TET.",
+        "temperament": "Cualquier archivo Scala (.scl) importado en Lab Modal se traduce en desviaciones exactas en cents válidas tanto para el sintetizador interno como para los archivos .mid exportados.",
+        "pitfall": "Cargar un .mid microtonal en un instrumento virtual configurado a ±12 semitonos en vez de ±2: ajústalo a ±2 para conservar la afinación exacta.",
         "repertoireListenFor": [
-          "How microtonal Oud phrasing blends organically with modern arrangements and studio production."
+          "Cómo el fraseo microtonal del Oud dialoga con naturalidad en arreglos modernos y producción de estudio."
         ]
       }
     }
@@ -1782,93 +1782,93 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_49_timbre_textural_role_by_style": {
         "title": "Rôle Textural & Timbre en Ensembles Multi-Styles",
-        "summary": "In classical Arabic ensembles, the Oud often moves in heterophony around a shared melody. Alongside chording instruments, winds, or western percussion, it must balance open drones/voicings with clear singing lines without crowding the midrange.",
-        "task": "Appliquez the preset and alternate between singing lines on upper courses and rhythmic/bourdon support on lower courses. Notice how register and articulation shift when sharing space with other instruments.",
-        "earTip": "When chording instruments already carry the harmony, favor concise motifs, open drones, and clean rests over dense strums."
+        "summary": "Dans la musique arabe classique, le Oud chemine avec la mélodie (hétérophonie). En ensemble avec harmonie chiffrée, vents, cordes ou percussions occidentales, il choisit entre bourdons ouverts et phrases aérées sans encombrer le médium.",
+        "task": "Appliquez le scénario et alternez chant sur les 2e et 1er chœurs avec un soutien rythmique aux bourdons à vide, en observant l'adaptation du registre et de l'articulation.",
+        "earTip": "Quand d'autres instruments assurent déjà l'harmonie, privilégiez motifs brefs, bourdons et silences nets plutôt que des accords pleins."
       },
       "les_50_microtones_vs_tempered_contexts": {
         "title": "Microtonalité vs. Contextes Tempérés",
-        "summary": "Integrating the Oud across styles requires navigating between 24-TET/Maqam inflections and tempered accordage (such as 12-TET or comma systems). Knowing when to keep neutral quarts de ton (3-, 2-) and when to align with tempered harmony prevents clashes.",
-        "task": "With Live Justesse and Bourdon active, compare the tierce neutre (3-) against adjacent semitone points (b3 / 3). Pratiquez moving into and out of microtonal color with deliberate intention rather than wavering.",
-        "earTip": "Microtonality sounds expressive when intentional and steady — wavering between pitches is easily heard as being out of tune."
+        "summary": "Intégrer le Oud à plusieurs esthétiques demande de maîtriser le lien entre 24-TET du Maqam et tempérament égal (12-TET ou commas), en sachant quand affirmer le quart de ton (3-, 2-) et quand s'aligner sur l'harmonie.",
+        "task": "Avec l'Écoute 24-TET et le Drone actifs, comparez la tierce neutre (3-) aux repères de demi-tons (b3 / 3) et entrez ou sortez de la couleur microtonale avec assurance.",
+        "earTip": "La microtonalité convainc lorsqu'elle est dirigée et stable ; l'hésitation entre deux hauteurs s'entend comme une fausse note."
       },
       "les_51_bridging_maqam_and_world_grooves": {
         "title": "Ponts entre Maqam, Modes & Grooves Mondiaux",
-        "summary": "Mature fusion between Oud and global styles happens when you preserve melodic phrasing (Sayr), tonal gravity, and cadential resolution (Qafla) even over Western modes, pentatonics/Lydian b7, or rhythmic cycles from other traditions.",
-        "task": "Appliquez the preset and improvise phrases uniting modal arc (calm opening, tension point, and clear tonique resolution) with the active rhythmic pulse across positions on the manche.",
-        "earTip": "Even outside strict Arabic repertoire, shaping a clear beginning, peak, and arrival gives narrative coherence to any Oud improvisation."
+        "summary": "Une fusion aboutie préserve le phrasé (Sayr), le centre de gravité et le repos (Qafla) du Oud même sur des modes occidentaux, pentatoniques, Lydien b7 ou cycles rythmiques venus d'autres cultures.",
+        "task": "Appliquez le scénario et improvisez des phrases unissant arc modal (ouverture, tension, résolution sur la tonique) et pulsation active à travers différentes positions du manche.",
+        "earTip": "Même hors du répertoire arabe strict, penser en début, milieu et conclusion donne une véritable cohérence narrative à tout solo."
       },
       "les_52_suznak_hijaz_kar_mirror": {
         "title": "Suznak & Hijaz Kar : Éclat Hijaz sur Ghammaz",
-        "summary": "Maqam Suznak marries the noble lower Jins Rast on C with upper Jins Hijaz on the 5th (G). Hijaz Kar mirrors Jins Hijaz in both halves, creating symmetrical augmented seconds.",
-        "task": "Appliquez the Suznak (C) preset, play the Sayr phrase, and open Modal Lab → Visual Diff to compare Suznak vs. Rast and Suznak vs. Hijaz Kar on the same tonique.",
-        "earTip": "Hear how the b6–7 leap (Ab–B) above Ghammaz G transforms the calm lower Jins Rast without weakening the C resolution."
+        "summary": "Le Maqam Suznak marie la noblesse solaire du Jins Rast à la base (C) au relief du Jins Hijaz sur la 5te juste (G), tandis que Hijaz Kar reflète Jins Hijaz aux deux étages par une double seconde augmentée.",
+        "task": "Appliquez Suznak (C), jouez la phrase de Sayr puis ouvrez Lab Modal → Comparateur Diff pour comparer Suznak × Rast et Suznak × Hijaz Kar sur la même tonique.",
+        "earTip": "Écoutez comment le saut b6–7 (Ab–B) au-dessus du Ghammaz G métamorphose la sérénité de Rast sans perdre le repos en C."
       },
       "les_53_bayati_shuri_nahawand_murassah": {
         "title": "Bayati Shuri & Nahawand Murassah : Tension b5",
-        "summary": "By placing Jins Hijaz on the 4th degree (Ghammaz on the perfect 4th), both Bayati Shuri and Nahawand Murassah replace the perfect 5th with a poignant b5–6 leap.",
-        "task": "Jouez the Bayati Shuri Sayr on D, feel the dramatic pull above the 4th (G → Ab → B), then rebuild it in Modal Lab → Jins + Jins Builder (Bayati + Hijaz at pivot 10q).",
-        "earTip": "Treat the b5 as an expressive upper neighbor pulling down toward the 4th degree — that release onto the 4th gives Shuri its soul."
+        "summary": "En greffant un Jins Hijaz dès le 4e degré (Ghammaz à la quarte), Bayati Shuri et Nahawand Murassah remplacent la quinte juste par une quinte diminuée b5 suivie de la 6te majeure, créant un magnétisme immédiat.",
+        "task": "Jouez le Sayr de Bayati Shuri en D, ressentez la tension sur le 4e degré (G → Ab → B) puis reconstruisez la formule dans Lab Modal → Constructeur Jins + Jins (Bayati + Hijaz à 10q).",
+        "earTip": "Considérez le b5 comme une note de passage expressive attirée vers le 4e degré : c'est cette détente sur la quarte qui donne son âme au Shuri."
       },
       "les_54_athar_kurd_jiharkah_saba_zamzam": {
         "title": "Athar Kurd, Jiharkah & Saba Zamzam : Ponts 12/24-TET",
-        "summary": "Not every classic Maqam relies on lower quarts de ton: Athar Kurd and Saba Zamzam use expressive semitones (12-TET) with pure Eastern syntax, while Jiharkah shades a major base (F) with a neutral 7- ascendant.",
-        "task": "Explore the cinematic b2–b3–#4–5 contour of Athar Kurd (C), then switch to Saba Zamzam (D) and Jiharkah (F) to contrast 12-TET vs. microtonal coloring.",
-        "earTip": "In Athar Kurd, let #4 (F#) lean sharply into the open G (5th) before descendant through b3 and b2 to Qarar C."
+        "summary": "Tout Maqam classique ne requiert pas de quarts de ton à la base : Athar Kurd et Saba Zamzam emploient des demi-tons (12-TET) avec une syntaxe orientale, tandis que Jiharkah colore une base majeure (F) d'un 7- microtonal en montant.",
+        "task": "Parcourez le saut cinématographique b2–b3–#4–5 d'Athar Kurd (C) puis basculez vers Saba Zamzam (D) et Jiharkah (F) pour repérer les degrés demandant un ajustement microtonal.",
+        "earTip": "Dans Athar Kurd, laissez vibrer #4 (F#) contre le chœur à vide G (5te) avant de redescendre par b3 et b2 vers le Qarar C."
       },
       "les_55_baghdad_jurjina_10_8": {
         "title": "Bagdad & Irak : Iqa' Jurjina (10/8) & Phrasé Suspendu",
-        "summary": "Iqa' Jurjina (10/8, D·TD·T·T··) is the heartbeat of the Iraqi Oud school (Munir Bashir, Naseer Shamma). Its trailing rests invite floating phrases with generous space.",
-        "task": "Start Iqa' Jurjina (10/8) at 108 BPM, lock onto the two Dums on beats 1 and 4, and improvise in Maqam Bayati (D) leaving intentional space on beats 9–10.",
-        "earTip": "Feel '1-2-3 · 1-2 · 1-2 · 1-2-3' and avoid overcrowding every eighth note; Jurjina's charm lives in its lopsided sway."
+        "summary": "Le cycle Jurjina (10/8, 3+2+2+3 ou D·TD·T·T··) incarne le cœur de l'école irakienne (Munir Bashir, Naseer Shamma) ; ses silences finaux invitent à des phrases suspendues et aérées.",
+        "task": "Lancez l'Iqa' Jurjina (10/8) à 108 BPM, ressentez les deux Dums sur les temps 1 et 4 et improvisez en Maqam Bayati (D) en ménageant un silence net sur les temps 9 et 10.",
+        "earTip": "Comptez intérieurement « 1-2-3 · 1-2 · 1-2 · 1-2-3 » sans meubler chaque croche : tout le charme du Jurjina tient à son balancement asymétrique."
       },
       "les_56_istanbul_aqsaq_9_8_53tet": {
         "title": "Istanbul & 53-TET : Iqa' Aqsaq (9/8) & Segâh en Komas",
-        "summary": "In the Ottoman school (53-TET Arel-Ezgi-Uzdilek komas of 22.64¢), Segâh (3-) sits brighter (~385¢, 17 komas) than Arabic Sikah (~342–350¢). Paired with limping Aqsaq (9/8 = 2+2+2+3), it defines Istanbul's sound.",
-        "task": "Open Modal Lab → 53-TET / Scala.scl tab, activate 'Ottoman 53-TET', start Iqa' Aqsaq (9/8), and compare Maqam Rast (C) in Arabic 24-TET vs. Ottoman 53-TET with the YIN tuner.",
-        "earTip": "Focus on the 3rd degree (E-): in Ottoman 53-TET it rises ~+35¢ above neutral 24-TET, sitting just one koma below a Western major 3rd."
+        "summary": "Dans l'école ottomane (53 commas de 22,64¢), le degré Segâh (3-) sonne plus haut (~385¢, 17 commas) que le Sikah arabe (~342–350¢). Associé au rythme boiteux Aqsaq (9/8 = 2+2+2+3), il signe la couleur d'Istanbul.",
+        "task": "Ouvrez Lab Modal → 53-TET / Scala.scl, activez « 53-TET Ottoman », lancez Aqsaq (9/8) et comparez Maqam Rast (C) entre 24-TET Arabe et 53-TET Ottoman avec l'accordeur.",
+        "earTip": "Observez le 3e degré (E-) : en 53-TET Ottoman il grimpe d'environ +35¢ par rapport au 24-TET neutre, à peine un comma sous la tierce majeure."
       },
       "les_57_cairo_masmudi_kabir_zalzal": {
         "title": "Le Caire Majestueux : Masmudi Kabir (8/4) & Zalzal (11/9)",
-        "summary": "The grand Masmudi Kabir cycle (8/4 over 16 subdivisions) anchors Egyptian Tarab classics and stately Muwashahat. Activating Just / Zalzal accordage (Al-Farabi: 11/9 = 347.4¢ and pure 3/2 fifth) reveals historic acoustic resonance.",
-        "task": "Enable 'Just / Zalzal' in Modal Lab → 53-TET /.scl, start Masmudi Kabir (8/4), and play broad phrases in Maqam Jiharkah (F) or Rast (C) anchoring each arc on the twin opening Dums.",
-        "earTip": "Compare the Egyptian timbre (warm, percussive) with Syrian (bright, open) while sustaining the pure 3/2 fifth against the Bourdon."
+        "summary": "Le grand cycle Masmudi Kabir (8/4 sur 16 temps) porte les chefs-d'œuvre du Tarab égyptien et les muwashahat solennels. Avec l'intonation Juste / Zalzal (11/9 = 347,4¢ et quinte pure 3/2), le Oud révèle sa résonance historique.",
+        "task": "Activez le profil « Juste / Zalzal » dans Lab Modal → 53-TET /.scl, lancez Masmudi Kabir (8/4) et déployez de longues phrases en Jiharkah (F) ou Rast (C) ancrées sur les deux Dums initiaux.",
+        "earTip": "Comparez le timbre Égyptien (chaud et percussif) au Syrien (clair et ouvert) en tenant la quinte pure (3/2) contre le Drone."
       },
       "les_58_persian_dastgah_shur_koron": {
         "title": "Perse & Barbat : Dastgah Shur & Microton Koron (2-)",
-        "summary": "The Persian Barbat is a direct ancestor of the Arabic Oud. In Dastgah Shur, the koron 2nd degree (2-) acts as an intimate, contemplative pivot closely related to Maqam Bayati.",
-        "task": "Appliquez the Dastgah Shur (D) preset, listen to the microtonal gamme over the Bourdon, and craft slow phrases spotlighting 2- (E-) and the 4th degree (G) with delicate ornaments.",
-        "earTip": "Contrast Shur with Bayati: Shur's minor 6th (b6 = Bb) and compact descendant cells (Gusheh) give it a deeply introspective contour."
+        "summary": "Le Barbat persan est l'ancêtre direct du Oud arabe. Dans Dastgah Shur, le 2e degré koron (2-, légèrement abaissé) sert de note témoin (Shahed) empreinte d'intériorité.",
+        "task": "Appliquez Dastgah Shur (D), écoutez l'échelle microtonale sur le Drone et façonnez des phrases lentes mettant en valeur le 2- (E-) et le saut au 4e degré (G) par de fins ornements.",
+        "earTip": "Comparez Shur et Bayati : la 6te mineure (b6 = Bb) et les petites cellules descendantes (Gusheh) donnent au Shur un climat encore plus contemplatif."
       },
       "les_59_maghreb_gnawa_chaabi_6_8": {
         "title": "Maghreb & Gnawa : Riffs Pentatoniques en Chaabi (6/8)",
-        "summary": "From Morocco to Tunisia, the Oud converses with the Gnawa Guembri and Chaabi grooves in 6/8 ternary cycles. Anchoring pentatonic ostinatos on the bass courses creates a hypnotic trance.",
-        "task": "Start Chaabi / Gnawa (6/8) at 114 BPM and loop a 2-bar Minor Pentatonic (D) bass riff on the lower courses answered by crisp phrases on the upper strings.",
-        "earTip": "Feel the 2-against-3 cross-rythme inside 6/8: lean on beats 1 and 4 for ternary lilt, or accent every 2 eighth notes for North African drive."
+        "summary": "Du Maroc à la Tunisie, le Oud dialogue avec le Guembri Gnawa et le Chaabi sur des cycles ternaires en 6/8. Confier des ostinatos pentatoniques aux bourdons graves (C, F, A) installe une transe irrésistible.",
+        "task": "Lancez Chaabi / Gnawa (6/8) à 114 BPM et bâtissez un riff de 2 mesures en Pentatonique Mineure (D) alternant bourdons graves et réponses brèves dans les aigus.",
+        "earTip": "Sentez la polyrythmie 2 contre 3 du 6/8 : appuyez les temps 1 et 4 pour le balancement ternaire ou croisez les accents toutes les 2 croches pour la tension africaine."
       },
       "les_60_indian_raga_bhairav_drone_meend": {
         "title": "Dialogue avec l'Inde : Raga Bhairav sur Bourdon & Meend/Zahfa",
-        "summary": "Raga Bhairav (the majestic dawn Raga) shares the exact justesse set of Maqam Hijaz Kar and Persian Chahargah (1–b2–3–4–5–b6–7), unfolding via slow glides (Meend/Zahfa) over a continuous Bourdon.",
-        "task": "Turn on the C Bourdon without percussion, optionally enable Zen Mode, and shape a slow Alap/Taqsim gliding b2 → 1 and b6 → 5 on a single string (Zahfa/Meend).",
-        "earTip": "In Raga Bhairav aesthetics, b2 (Db) and b6 (Ab) carry a slow meditative oscillation (Andolan) — let each tone breathe 3–4 seconds against the Bourdon."
+        "summary": "Raga Bhairav (grand raga de l'aube) partage la charpente de Maqam Hijaz Kar et Dastgah Chahargah (1–b2–3–4–5–b6–7), mais s'épanouit par de lents glissés (Meend/Zahfa) au-dessus d'un Drone continu.",
+        "task": "Activez le Drone en C (Qarar) sans percussion, passez en Mode Zen si souhaité et développez un Alap/Taqsim lent reliant b2 → 1 et b6 → 5 en glissant sur la même corde.",
+        "earTip": "Dans Raga Bhairav, b2 (Db) et b6 (Ab) reçoivent une oscillation lente (Andolan) : laissez respirer chaque hauteur 3 ou 4 secondes contre le Drone."
       },
       "les_61_dulab_loop_risha_mastery": {
         "title": "Maîtrise du Dulab & Risha Main Droite (↓/↑ Boucle)",
-        "summary": "The Dulab is the classic instrumental prelude introducing a Maqam before a song or Taqsim. Looping it progressively (0.5× → 0.85× → 1.0×) locks in coup vers le bas Sadda (↓) on strong beats and coup vers le haut Radda (↑) on off-beats.",
-        "task": "Click the Dulab button on the top stage bar, choose 'Dulab Rast' or 'Dulab Bayati', start at 0.65× following the ↓/↑ arrows, and climb to 1.0× over Iqa' Maqsum.",
-        "earTip": "Keep your right wrist loose: every coup vers le haut Radda (↑) should match the warmth of a coup vers le bas Sadda (↓) without rushing eighth-note links."
+        "summary": "Le Dulab est l'ouverture instrumentale classique qui installe le Maqam avant le chant ou le Taqsim. Le travailler en boucle progressive (0.5× → 0.85× → 1.0×) ancre Sadda (↓) sur les temps forts et Radda (↑) sur les contretemps.",
+        "task": "Cliquez sur Dulab dans la barre supérieure, choisissez « Dulab Rast » ou « Dulab Bayati », démarrez à 0.65× en suivant les flèches ↓/↑ puis montez peu à peu jusqu'à 1.0× avec Maqsum.",
+        "earTip": "Gardez le poignet droit souple : chaque Radda (↑) doit sonner presque aussi pleine que la Sadda (↓), sans précipiter les croches."
       },
       "les_62_motif_recorder_melograph_xray": {
         "title": "Enregistreur de Motifs, Rayons-X (Mélographe) & YIN",
-        "summary": "The fastest growth loop on Oud pairs creation with objective feedback: record a 4–8 note motif on the manche, play it live into the Melograph X-Ray, and test your intervals in the Oreille Trainer via YIN.",
-        "task": "Open Dulab → Motif Recorder, capture a phrase in Maqam Hijaz (D), then enable the YIN tuner + ● Record X-Ray to inspect your mean |¢| accuracy and export CSV/JSON.",
-        "earTip": "Use the Melograph heatmap to spot whether you drift sharp on b2 (Eb) or flat on the major 3rd (F#) under tempo."
+        "summary": "Le cycle de progression le plus rapide réunit création et mesure objective : enregistrez un motif de 4 à 8 notes sur le manche, jouez-le en captant le Mélographe puis validez vos intervalles dans l'Entraîneur Auditif directement au Oud.",
+        "task": "Ouvrez Dulab → Enregistreur de Motifs, gravez une phrase en Maqam Hijaz (D), puis activez l'accordeur + ● Enregistrer Rayons-X pour vérifier votre moyenne |¢| et exporter en CSV ou JSON.",
+        "earTip": "Servez-vous de la carte thermique du Mélographe pour repérer si vous avez tendance à monter b2 (Eb) ou baisser 3 (F#) sous vitesse."
       },
       "les_63_daw_midi_24tet_scala_workflow": {
         "title": "Production Microtonale : MIDI 24-TET (.mid) & Scala (.scl)",
-        "summary": "Bring Oud vocabulary into your DAW or notation editor without losing quarts de ton: export scales, Sayr phrases, Dulabs, or recorded motifs as 14-bit Justesse-Bend .mid files and share presets via URL.",
-        "task": "With Maqam Suznak (C) active, open Export & Sessions (or K → Export Microtonal 24-TET MIDI), download the Sayr.mid file, and test importing a custom gamme in 53-TET / Scala.scl.",
-        "earTip": "When opening the .mid in your DAW, keep your synth's Justesse Bend Range at ±2 semitones (standard GM/RPN 0,0) so every quart de ton plays back accurately."
+        "summary": "Emmenez le vocabulaire du Oud dans votre DAW ou éditeur de partitions sans perdre les quarts de ton : exportez gammes, Sayr, Dulabs ou motifs en .mid avec Pitch Bend 14 bits (±50¢) et partagez vos configurations par URL.",
+        "task": "Avec Maqam Suznak (C) actif, ouvrez Exporter & Sessions (ou ⌘K → Exporter MIDI 24-TET), téléchargez le fichier .mid du Sayr et testez l'import d'une échelle dans 53-TET / Scala.scl.",
+        "earTip": "Dans votre DAW, réglez la plage de Pitch Bend de l'instrument virtuel sur ±2 demi-tons (norme GM/RPN 0,0) afin de restituer fidèlement chaque quart de ton."
       }
     },
     "dossiers": {
@@ -2545,44 +2545,44 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_49_timbre_textural_role_by_style": {
         "tags": [
-          "Heterophony vs. Ensemble",
-          "Harmonic Space",
-          "Drones & Articulation",
-          "Multi-Style Dynamics"
+          "Hétérophonie vs Ensemble",
+          "Espace Harmonique",
+          "Bourdons & Articulation",
+          "Dynamique Multi-Styles"
         ],
-        "structure": "In traditional Middle Eastern settings, heterophony lets voices ornament a shared melodic path with microtonal freedom. In global fusion, jazz, folk, or Brazilian ensembles alongside chording or bass instruments, choosing a clear textural role — lead line, light counterpoint, bourdon, or open voicing — prevents frequency crowding and lets the Oud's wood speak.",
-        "temperament": "The Oud pairs a crisp Risha transient with sustained table resonance. In denser arrangements, plucking slightly closer to the bridge aids rhythmic and melodic clarity; in open or intimate settings, moving toward the rosette deepens warmth and legato.",
-        "pitfall": "Trying to out-volume the ensemble or filling every bar with busy notes and chords over an already full accompaniment. Fix: listen to the group and use space, sustained notes, or sparse drones to create lift.",
+        "structure": "Dans les traditions moyen-orientales, l'hétérophonie permet à plusieurs voix d'orner la même ligne en liberté microtonale. En jazz, folk ou musique brésilienne aux côtés de piano, guitare ou basse, définir le rôle du Oud — mélodie, contrepoint léger, bourdon ou accord ouvert — évite tout encombrement et met le bois en valeur.",
+        "temperament": "L'acoustique du Oud allie attaque percussive de la Risha et résonance chaude de la caisse. Dans un arrangement dense, rapprocher l'attaque du chevalet gagne en définition ; dans un cadre intime, jouer près de la rosace enrichit le grave et le legato.",
+        "pitfall": "Rivaliser en volume ou saturer chaque mesure au-dessus d'un accompagnement déjà complet. Solution : écoutez l'ensemble et placez silences, notes tenues ou bourdons choisis.",
         "repertoireListenFor": [
-          "Notice how the Oud alternates melodic leadership with attentive listening and understated support while other voices speak."
+          "Observez comment le Oud alterne présence mélodique, écoute active et soutien discret lorsque d'autres solistes s'expriment."
         ]
       },
       "les_50_microtones_vs_tempered_contexts": {
         "tags": [
-          "24-TET & Traditional Inflections",
-          "Dialogue with 12-TET",
-          "Microtonal Intent",
-          "Clear Resolution"
+          "24-TET & Nuances Traditionnelles",
+          "Dialogue 12-TET",
+          "Intention Microtonale",
+          "Résolution Claire"
         ],
-        "structure": "A fretless manche lets you move between neutral degrees (like 2- and 3-) and 12-TET pitches. When blending the Oud into tempered styles, harmonic clarity comes from knowing when microtonality serves as deliberate color and when tempered accordage best supports the group harmony.",
-        "temperament": "In fusion contexts, the player's oreille bridges accordage systems: cadential and resting pitches need firm justesse placement, while expressive inflections shine when framed against clear tonal anchors.",
-        "pitfall": "Letting neutral pitches sound vague or unsteady for lack of an inner reference against the tonique or surrounding harmony. Fix: hear the target justesse inwardly before placing the finger down.",
+        "structure": "Le manche sans frettes permet d'évoluer entre degrés neutres (2-, 3-) et hauteurs tempérées 12-TET. En contexte tempéré, la lisibilité harmonique dépend du choix clair entre couleur microtonale assumée et alignement tempéré.",
+        "temperament": "En fusion, l'oreille fait le pont entre systèmes : les notes de repos ou de cadence réclament une justesse ferme, tandis que les inflexions microtonales rayonnent par contraste avec des appuis stables.",
+        "pitfall": "Laisser flotter les degrés neutres sans repère auditif face à la tonique ou à l'harmonie. Solution : chantez mentalement la note cible avant de poser le doigt.",
         "repertoireListenFor": [
-          "Hear how justesse intent stays clear even as phrasing crosses between modal traditions and modern harmony."
+          "Remarquez la constance de l'intention de justesse lorsque le discours franchit les frontières entre modalité et harmonie moderne."
         ]
       },
       "les_51_bridging_maqam_and_world_grooves": {
         "tags": [
-          "Sayr & Qafla in New Styles",
-          "Global Rhythmic Cycles",
-          "Oud Identity",
-          "Mindful Improvisation"
+          "Sayr & Qafla Hors Tradition",
+          "Cycles Rythmiques Mondiaux",
+          "Identité du Oud",
+          "Improvisation Consciente"
         ],
-        "structure": "Integrating the Oud across styles does not mean dropping its expressive grammar: gradual motif development (akin to Sayr), register and tonal gravity, and purposeful phrase closure (Qafla) bring depth to Mediterranean, Brazilian, modal, or contemporary grooves.",
-        "temperament": "The Oud's sound comes from posture, Risha angle and weight, open vs. stopped course choices, and listening to natural decay. Keeping those core habits keeps the instrument unmistakably itself in any setting.",
-        "pitfall": "Superficially copying another instrument's clichés (playing like a guitar or lute) and losing the Oud's own voice and breath. Fix: absorb the style's groove and harmony, yet phrase and breathe like an Oud.",
+        "structure": "Intégrer le Oud à d'autres esthétiques ne signifie pas renier sa grammaire : développement graduel du motif (Sayr), jeu des pôles modaux et conclusion claire (Qafla) donnent de la profondeur aux rythmes méditerranéens, brésiliens ou contemporains.",
+        "temperament": "La signature du Oud tient à la posture, à l'angle de la Risha, au choix entre cordes à vide et doigtées et à l'écoute de la résonance ; préserver ces fondations garde l'instrument reconnaissable partout.",
+        "pitfall": "Imiter superficiellement les tics d'une guitare au détriment du souffle propre au Oud. Solution : assimilez rythme et harmonie du style tout en phrasant en oudiste.",
         "repertoireListenFor": [
-          "Notice how each player preserves a personal sonic signature across varied tempos, harmonies, and ensemble formats."
+          "Notez comment chaque artiste préserve sa signature sonore à travers tempos, harmonies et formations variés."
         ]
       },
       "les_52_suznak_hijaz_kar_mirror": {
@@ -2590,29 +2590,29 @@ export const STUDY_CONTENT_LOCALES = {
           "Maqam Suznak",
           "Hijaz Kar",
           "Jins Rast + Hijaz",
-          "Visual Diff"
+          "Comparateur Diff"
         ],
-        "structure": "Suznak pairs lower Jins Rast (C–D–E-–F–G) with upper Jins Hijaz (G–Ab–B–C) on the 5th (Ghammaz). Hijaz Kar mirrors Jins Hijaz in both halves (C–Db–E–F and G–Ab–B–C).",
-        "temperament": "In Suznak, 3- (E-) keeps Rast's microtonal shade (-8¢), while b6 (Ab) leans low (-10¢) and leading-tone 7 (B) rises (+8¢) to sweeten the augmented 2nd.",
-        "pitfall": "Treating Suznak like Hijaz Kar right away, losing the stately opening of lower Jins Rast before unveiling upper Jins Hijaz.",
+        "structure": "Suznak réunit Jins Rast (C–D–E-–F–G) à l'étage inférieur et Jins Hijaz (G–Ab–B–C) sur la 5te (Ghammaz). Hijaz Kar reflète Jins Hijaz aux deux étages (C–Db–E–F et G–Ab–B–C).",
+        "temperament": "Dans Suznak, le 3- (E-) conserve le recul microtonal de Rast (-8¢), tandis que b6 (Ab) descend légèrement (-10¢) et la sensible 7 (B) monte (+8¢) pour adoucir la seconde augmentée.",
+        "pitfall": "Jouer Suznak comme Hijaz Kar dès le départ en gommant la sérénité initiale du pentacorde Rast avant de dévoiler le Hijaz supérieur.",
         "repertoireListenFor": [
-          "The calm Rast opening and the sudden dramatic flash upon crossing Ghammaz G.",
-          "The symmetry of both Hijaz leaps (Db–E and Ab–B) echoing across registers."
+          "L'ouverture posée en Rast puis l'éclat dramatique soudain au franchissement du Ghammaz G.",
+          "La symétrie des deux sauts Hijaz (Db–E et Ab–B) en écho entre grave et aigu."
         ]
       },
       "les_53_bayati_shuri_nahawand_murassah": {
         "tags": [
           "Bayati Shuri",
           "Nahawand Murassah",
-          "Diminished 5th (b5)",
+          "5te Diminuée (b5)",
           "Jins + Jins"
         ],
-        "structure": "Bayati Shuri unites lower Jins Bayati (D–E-–F–G) with upper Jins Hijaz on the 4th (G–Ab–B–C). Nahawand Murassah applies the same principle over minor (C–D–Eb–F + F–Gb–A–Bb).",
-        "temperament": "Keep Bayati's seconde neutre (E-, -12¢) distinct from Eb (Kurd); in the upper Hijaz, shade b5 slightly low (-10¢) to heighten its pull back to the 4th.",
-        "pitfall": "Resting too long on the diminished 5th (b5) instead of resolving its tension down to the 4th-degree Ghammaz.",
+        "structure": "Bayati Shuri unit Jins Bayati (D–E-–F–G) et Jins Hijaz sur la 4te juste (G–Ab–B–C). Nahawand Murassah applique la même formule sur une base mineure (C–D–Eb–F + F–Gb–A–Bb).",
+        "temperament": "Sur la 2de neutre de Bayati (E-, -12¢), évitez de glisser vers Eb (Kurd) ; dans le Jins Hijaz supérieur, resserrez b5 (-10¢) pour renforcer son attraction vers le 4e degré.",
+        "pitfall": "S'attarder sur la quinte diminuée (b5) comme sur un appui stable au lieu de la résoudre sur le Ghammaz (4e degré).",
         "repertoireListenFor": [
-          "The emotional contrast between tender D–E-–F and fiery G–Ab–B.",
-          "The jewel-like Gb–A color crowning the minor tétracorde."
+          "Le contraste saisissant entre la douceur de D–E-–F et l'embrasement G–Ab–B.",
+          "La teinte « sertie de joyaux » de Gb–A au-dessus du tétracorde mineur."
         ]
       },
       "les_54_athar_kurd_jiharkah_saba_zamzam": {
@@ -2622,138 +2622,138 @@ export const STUDY_CONTENT_LOCALES = {
           "Saba Zamzam",
           "12-TET vs 24-TET"
         ],
-        "structure": "Athar Kurd (1–b2–b3–#4–5–b6–7–8) and Saba Zamzam (1–b2–b3–b4–5–b6–b7–8) run on 12-TET pitches with Arabic modal syntax; Jiharkah (F) pairs a major base with ascendant 7- (E-).",
-        "temperament": "Even without lower quarts de ton, Athar Kurd thrives on expressive leading-tone inflection on #4 and 7, while Jiharkah shades its ascendant neutral 7th by -8¢.",
-        "pitfall": "Playing Saba Zamzam like plain Phrygian without spotlighting the diminished 4th (b4 = Gb) and the Ghammaz on b3 (F).",
+        "structure": "Athar Kurd (1–b2–b3–#4–5–b6–7–8) et Saba Zamzam (1–b2–b3–b4–5–b6–b7–8) évoluent en 12-TET avec un phrasé arabe authentique ; Jiharkah (F) mêle base majeure et 7- (E-) ascendant.",
+        "temperament": "Même sans quarts de ton à la base, Athar Kurd gagne en relief en haussant légèrement #4 et 7 comme sensibles, tandis que Jiharkah applique -8¢ sur le 7e degré neutre.",
+        "pitfall": "Jouer Saba Zamzam comme un phrygien ordinaire sans souligner la quarte diminuée (b4 = Gb) ni le Ghammaz sur la tierce mineure (F).",
         "repertoireListenFor": [
-          "The modern cinematic pull of the b3–#4–5 leap from golden-age Cairo.",
-          "The brightness of F major softened by the ascendant neutral 7-."
+          "Le souffle cinématographique du saut b3–#4–5 typique du répertoire cairote.",
+          "La clarté de Fa majeur adoucie par le 7- microtonal à la montée."
         ]
       },
       "les_55_baghdad_jurjina_10_8": {
         "tags": [
           "Iqa' Jurjina",
           "10/8",
-          "Baghdad School",
-          "Space & Silence"
+          "École de Bagdad",
+          "Espace & Silence"
         ],
-        "structure": "Jurjina divides 10 eighth notes into asymmetric pulses (D·T D·T ·T··), central to Iraqi songs, folk dances, and modern solo Oud.",
-        "temperament": "In Maqam Bayati over Jurjina, linger on the seconde neutre (2-) across beats 8–10, letting the wood resonance fill the cycle's final rests.",
-        "pitfall": "Rushing through the final two rest beats (9 and 10), accidentally collapsing 10/8 into 8/8.",
+        "structure": "Jurjina partage 10 croches en appuis asymétriques (D·T D·T ·T··), pilier des chants irakiens, pesrevs et solos de Oud contemporains.",
+        "temperament": "En Maqam Bayati sur Jurjina, respirez sur la 2de neutre (2-) aux temps 8–10 en laissant la résonance du bois habiter les silences finaux.",
+        "pitfall": "Précipiter les deux derniers temps de pause (9 et 10) au point de raccourcir le cycle en 8/8 par réflexe binaire.",
         "repertoireListenFor": [
-          "The economy of notes and surgical right-hand clarity over the 10/8 sway."
+          "L'économie de notes et la précision chirurgicale de la main droite sur le balancement 10/8."
         ]
       },
       "les_56_istanbul_aqsaq_9_8_53tet": {
         "tags": [
-          "Ottoman 53-TET",
-          "Komas (22.64¢)",
+          "53-TET Ottoman",
+          "Commas (22,64¢)",
           "Iqa' Aqsaq (9/8)",
           "Segâh"
         ],
-        "structure": "Ottoman theory divides the octave into 53 komas (22.64¢ each): whole tone = 9 komas (~204¢), bakiye semitone = 4 komas (~91¢), Segâh (3-) = 17 komas (~385¢). Aqsaq groups 9/8 as 2+2+2+3.",
-        "temperament": "Toggling Arabic 24-TET ↔ Ottoman 53-TET in Modal Lab instantly reveals why Istanbul Rast sounds brighter on the 3rd than Cairo or Aleppo Rast.",
-        "pitfall": "Adjusting finger placement for Turkish Segâh while forgetting that Aqsaq's closing beat (7–8–9) is three eighth notes long.",
+        "structure": "La théorie ottomane divise l'octave en 53 commas (22,64¢ chacun) : un ton vaut 9 commas (~204¢), le demi-ton bakiye 4 commas (~91¢) et Segâh (3-) 17 commas (~385¢). Aqsaq groupe 9/8 en 2+2+2+3.",
+        "temperament": "Basculer 24-TET Arabe ↔ 53-TET Ottoman dans le Lab Modal révèle aussitôt pourquoi le Rast d'Istanbul brille davantage sur sa tierce que celui du Caire ou d'Alep.",
+        "pitfall": "Monter le doigt pour le Segâh turc tout en oubliant que le dernier groupe d'Aqsaq (temps 7–8–9) compte 3 croches et non 2.",
         "repertoireListenFor": [
-          "The bright, crystalline Segâh intonation and the 2+2+2+3 Aksak lilt."
+          "L'intonation haute et cristalline du Segâh associée au rebond 2+2+2+3 de l'Aksak."
         ]
       },
       "les_57_cairo_masmudi_kabir_zalzal": {
         "tags": [
           "Masmudi Kabir (8/4)",
           "Wahda (4/4)",
-          "Zalzal Accordage (11/9)",
+          "Intonation Zalzal (11/9)",
           "Tarab"
         ],
-        "structure": "Masmudi Kabir expands the cycle to 8/4 (16 subdivisions) with twin stately opening Dums, creating majestic room for long vocal and instrumental arcs.",
-        "temperament": "In the Just / Zalzal profile (Al-Farabi, 10th c.), the 5th sits at +2¢ (3/2 = 702¢), the 4th at -2¢ (4/3 = 498¢), and the tierce neutre at 11/9 (347.4¢), eliminating beating against the Bourdon.",
-        "pitfall": "Losing the internal pulse halfway through Masmudi Kabir's 16 subdivisions and entering early before beat 1.",
+        "structure": "Masmudi Kabir déploie la mesure sur 8/4 (16 temps) avec deux Dums solennels en ouverture, offrant un cadre majestueux aux phrases de long souffle.",
+        "temperament": "Dans le profil Juste / Zalzal (Al-Farabi, Xe s.), la quinte juste monte de +2¢ (3/2 = 702¢), la quarte descend de -2¢ (4/3 = 498¢) et la tierce neutre se cale sur 11/9 (347,4¢), limitant les battements contre le Drone.",
+        "pitfall": "Perdre le compte interne au milieu des 16 pulsations de Masmudi Kabir et anticiper le retour du 1er Dum.",
         "repertoireListenFor": [
-          "The grandeur of the twin open Dums supporting slow, ornate phrases."
+          "La noblesse des deux Dums ouverts portant des phrases lentes et ornementées."
         ]
       },
       "les_58_persian_dastgah_shur_koron": {
         "tags": [
           "Dastgah Shur",
-          "Persian Barbat",
+          "Barbat Persan",
           "Koron (2-)",
           "Gusheh"
         ],
-        "structure": "Dastgah Shur spans 1–2-–b3–4–5–b6–b7–8, sharing its lower tétracorde with Maqam Bayati while unfolding through traditional melodic cells (Radif / Gusheh) around a witness tone (Shahed).",
-        "temperament": "The Persian koron places the 2nd degree around 130–150¢ (akin to Bayati's 2-); keep the 4th pure and allow gentle downward inflection on b6.",
-        "pitfall": "Running up and down the gamme mechanically instead of weaving 3–4 note cells that repeatedly resolve to the tonique.",
+        "structure": "Dastgah Shur s'organise sur 1–2-–b3–4–5–b6–b7–8, partageant son tétracorde inférieur avec Bayati tout en se déployant par cellules traditionnelles (Radif / Gusheh) centrées sur la note témoin (Shahed).",
+        "temperament": "Le koron persan situe le 2e degré entre 130¢ et 150¢ (proche du 2- de Bayati) ; gardez une quarte juste pure et une légère souplesse descendante sur b6.",
+        "pitfall": "Parcourir la gamme de haut en bas au lieu de broder de petites cellules de 3–4 notes revenant régulièrement au Qarar.",
         "repertoireListenFor": [
-          "The gentle Persian Risha touch and meditative returns to the koron 2nd."
+          "L'attaque veloutée de la Risha persane et les retours méditatifs sur le 2e degré koron."
         ]
       },
       "les_59_maghreb_gnawa_chaabi_6_8": {
         "tags": [
           "Maghreb",
           "Chaabi / Gnawa (6/8)",
-          "Bass Pentatonics",
-          "Polyrhythm"
+          "Pentatonique aux Bourdons",
+          "Polyrythmie"
         ],
-        "structure": "The Chaabi/Gnawa 6/8 groove supports pentatonic ostinatos (1–b3–4–5–b7) on the Oud's bass courses, evoking the North African Guembri with percussive upper-register answers.",
-        "temperament": "Clean 12-TET pentatonic intonation, plucking closer to the bridge for punchy low-end definition in 6/8.",
-        "pitfall": "Letting bass strings ring muddily over one another — lightly damp between riff attacks with your fretting hand.",
+        "structure": "Le groove Chaabi/Gnawa (6/8) confie des ostinatos pentatoniques (1–b3–4–5–b7) aux bourdons graves du Oud, évoquant le Guembri nord-africain avec des réponses percussives dans le médium.",
+        "temperament": "Justesse 12-TET nette sur les pentatoniques, avec une attaque franche près du chevalet pour détacher les graves dans le 6/8.",
+        "pitfall": "Laisser les bourdons graves se superposer en brouillard sonore : étouffez légèrement de la main gauche entre les attaques du riff.",
         "repertoireListenFor": [
-          "The fusion of Moroccan Oud with hypnotic 6/8 bass ostinatos."
+          "La rencontre du Oud marocain et des ostinatos hypnotiques en 6/8."
         ]
       },
       "les_60_indian_raga_bhairav_drone_meend": {
         "tags": [
           "Raga Bhairav",
           "Dastgah Chahargah",
-          "Bourdon / Alap",
+          "Drone / Alap",
           "Meend / Zahfa"
         ],
-        "structure": "Raga Bhairav (Sa–re–Ga–Ma–Pa–dha–Ni–Sa = 1–b2–3–4–5–b6–7–8) contrasts grave b2/b6 against bright 3/7, unfolding in a meterless Alap over a Bourdon.",
-        "temperament": "Try enabling Just / Zalzal in Modal Lab: the pure 5th (3/2) and 4th (4/3) lock almost beatlessly against the C Bourdon.",
-        "pitfall": "Playing hastily without single-string glides (Zahfa/Meend) — in Raga Bhairav fluid connection matters far more than speed.",
+        "structure": "Raga Bhairav (Sa–re–Ga–Ma–Pa–dha–Ni–Sa = 1–b2–3–4–5–b6–7–8) oppose la gravité de b2/b6 à l'éclat de 3/7 dans un Alap libre sur Drone.",
+        "temperament": "Essayez le profil Juste / Zalzal dans le Lab Modal : la quinte pure (3/2) et la quarte pure (4/3) se fondent presque sans battement dans le Drone en C.",
+        "pitfall": "Jouer trop vite et sans glissés (Zahfa) : dans Raga Bhairav, la liaison fluide sur une même corde prime sur la vélocité.",
         "repertoireListenFor": [
-          "The patient oscillation (Andolan) on b2 and b6 resting on the continuous Bourdon."
+          "L'oscillation patiente (Andolan) sur b2 et b6 portée par le Drone continu."
         ]
       },
       "les_61_dulab_loop_risha_mastery": {
         "tags": [
-          "Dulab Studio",
+          "Studio de Dulab",
           "Risha (↓/↑)",
-          "Progressive Loop",
-          "Classic Répertoire"
+          "Boucle Progressive",
+          "Répertoire Classique"
         ],
-        "structure": "The app's 6 classic Dulabs (Rast, Bayati, Hijaz, Nahawand, Kurd, Huzam) condense each Maqam's signature into 10–12 steps with exact Risha picking (↓ Sadda / ↑ Radda).",
-        "temperament": "Each Dulab automatically inherits the active A4 justesse standard and microtonal offsets (24-TET, 53-TET, or .scl) of its Maqam.",
-        "pitfall": "Jumping to 1.0× before internalizing the ↑ (Radda) upstrokes on half-beat off-beats (½).",
+        "structure": "Les 6 Dulabs classiques de l'application (Rast, Bayati, Hijaz, Nahawand, Kurd et Huzam) condensent l'identité de chaque Maqam en 10–12 pas avec sens exact de Risha (↓ Sadda / ↑ Radda).",
+        "temperament": "Chaque Dulab hérite automatiquement du diapason A4 actif et des déviations microtonales (24-TET, 53-TET ou .scl) du Maqam sélectionné.",
+        "pitfall": "Passer à 1.0× avant d'avoir intégré les coups remontants ↑ (Radda) sur les contretemps de demi-temps (½).",
         "repertoireListenFor": [
-          "The unison precision of the ensemble introducing the Maqam before the soloist enters."
+          "La cohésion à l'unisson de l'ensemble ouvrant le Maqam avant l'entrée du soliste."
         ]
       },
       "les_62_motif_recorder_melograph_xray": {
         "tags": [
-          "Motif Recorder",
-          "Melograph (CSV/JSON)",
-          "YIN Oreille Trainer",
-          "Self-Assessment"
+          "Enregistreur de Motifs",
+          "Mélographe (CSV/JSON)",
+          "Entraîneur Auditif",
+          "Auto-évaluation"
         ],
-        "structure": "Closed deliberate-practice loop: 1) record a phrase on the manche (#mot=...), 2) loop it over an Iqa', 3) capture your take in the Melograph X-Ray, and 4) answer intervals on your Oud in the YIN Oreille Trainer.",
-        "temperament": "Track your mean absolute cents (|¢|) across weeks via Melograph CSV export; holding |¢| < 12¢ on microtonal degrees signals strong left-hand control.",
-        "pitfall": "Keeping loud synth speakers bleeding into the mic during YIN detection — use headphones or Line/DI for crystal-clear tracking.",
+        "structure": "Boucle complète de pratique délibérée : 1) enregistrez un motif sur le manche (#mot=...), 2) travaillez-le en boucle sur l'Iqa', 3) mesurez votre jeu au Rayons-X (Mélographe) et 4) validez tierces et Ajnas au Oud dans l'Entraîneur Auditif.",
+        "temperament": "Suivez votre écart moyen absolu (|¢|) d'une séance à l'autre via l'export CSV du Mélographe ; rester sous 12¢ sur les quarts de ton témoigne d'une excellente maîtrise.",
+        "pitfall": "Laisser le synthétiseur trop fort dans la pièce pendant la détection au micro : utilisez un casque ou une ligne DI pour une lecture fiable.",
         "repertoireListenFor": [
-          "The rock-solid stability of Qarar and Ghammaz contrasting with expressive b2 inflection."
+          "La stabilité des degrés piliers (Qarar et Ghammaz) face à l'expressivité du b2."
         ]
       },
       "les_63_daw_midi_24tet_scala_workflow": {
         "tags": [
-          "24-TET MIDI (.mid)",
-          "14-bit Justesse Bend",
+          "MIDI 24-TET (.mid)",
+          "Pitch Bend 14 bits",
           "Scala (.scl)",
-          "DAW Production"
+          "Production DAW"
         ],
-        "structure": "The SMF exporter writes Type-0 .mid files with RPN 0,0 (±2 semitones) and per-note Justesse Bend events, letting you arrange strings, keys, or synths in 24-TET and 53-TET.",
-        "temperament": "Any Scala (.scl) file imported in Modal Lab maps into exact cent offsets applied both to the built-in synth and to exported .mid files.",
-        "pitfall": "Loading a microtonal .mid into a soft-synth set to ±12 semitone Justesse Bend instead of ±2 — set the synth to ±2 for exact quarts de ton.",
+        "structure": "L'exportateur SMF produit des fichiers .mid Type 0 avec message RPN 0,0 (±2 demi-tons) et événements Pitch Bend avant chaque hauteur microtonale, permettant d'arranger cordes, pianos ou synthétiseurs en 24-TET et 53-TET.",
+        "temperament": "Tout fichier Scala (.scl) importé dans le Lab Modal est converti en déviations précises en cents valables tant pour le synthétiseur interne que pour les exports .mid.",
+        "pitfall": "Importer un .mid microtonal dans un synthétiseur réglé sur ±12 demi-tons au lieu de ±2 : réglez-le sur ±2 pour une justesse exacte.",
         "repertoireListenFor": [
-          "How microtonal Oud phrasing blends organically with modern arrangements and studio production."
+          "La manière dont le phrasé microtonal du Oud s'intègre organiquement aux arrangements modernes et au studio."
         ]
       }
     }
@@ -3136,93 +3136,93 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_49_timbre_textural_role_by_style": {
         "title": "الدور النسيجي والنبرة في الفرق متعددة الأنماط",
-        "summary": "In classical Arabic ensembles, the Oud often moves in heterophony around a shared melody. Alongside chording instruments, winds, or western percussion, it must balance open drones/voicings with clear singing lines without crowding the midrange.",
-        "task": "Apply the preset and alternate between singing lines on upper courses and rhythmic/القرار المستمر support on lower courses. Notice how register and articulation shift when sharing space with other instruments.",
-        "earTip": "When chording instruments already carry the harmony, favor concise motifs, open drones, and clean rests over dense strums."
+        "summary": "في الموسيقى العربية الكلاسيكية يساير العود الخط اللحني (هيتيروفونيا). أما في الفرق التي تضم هارموني وتوزيعاً غربياً فيختار بين إسناد أوتار الارتكاز والتآلفات المفتوحة أو غناء جمل رشيقة دون مزاحمة الوسط.",
+        "task": "طبّق الإعداد وجرّب التناوب بين الغناء اللحني على الوترين الثاني والأول والدعم الإيقاعي بالأوتار المطلقة، متأملاً تغيّر الطبقة والنطق عند مشاركة المساحة.",
+        "earTip": "حين تملأ آلات أخرى الهارموني، آثر الموتيفات القصيرة والارتكازات والسكتات النظيفة على التآلفات الكثيفة."
       },
       "les_50_microtones_vs_tempered_contexts": {
         "title": "الميكروتون مقابل السياقات المعدّلة",
-        "summary": "Integrating the Oud across styles requires navigating between 24-TET/Maqam inflections and tempered الدوزان (such as 12-TET or comma systems). Knowing when to keep neutral أرباع التون (3-, 2-) and when to align with tempered harmony prevents clashes.",
-        "task": "With Live Pitch and القرار المستمر active, compare the الثالثة المحايدة (3-) against adjacent semitone points (b3 / 3). Practice moving into and out of microtonal color with deliberate intention rather than wavering.",
-        "earTip": "Microtonality sounds expressive when intentional and steady — wavering between pitches is easily heard as being out of tune."
+        "summary": "دمج العود في أساليب متعددة يتطلب وعياً بالعلاقة بين 24-TET في المقام والتعديل المتساوي (12-TET أو الكوما)، ومعرفة متى نُبقي ربع التون (3-، 2-) ومتى ننسجم مع الهارموني المعدّل.",
+        "task": "مع تشغيل أداة الاستماع 24-TET والارتكاز، قارن الثالثة المحايدة (3-) بمرجعي نصف التون (b3 / 3) وتدرّب على الدخول إلى اللون الربع توني والخروج منه بقصد حازم.",
+        "earTip": "يبدو ربع التون معبّراً حين يكون موجّهاً وثابتاً، أما التردد بين الدرجات فيُسمع نشازاً."
       },
       "les_51_bridging_maqam_and_world_grooves": {
         "title": "جسور بين المقام والأنماط والإيقاعات العالمية",
-        "summary": "Mature fusion between Oud and global styles happens when you preserve melodic phrasing (Sayr), tonal gravity, and cadential resolution (Qafla) even over Western modes, pentatonics/Lydian b7, or rhythmic cycles from other traditions.",
-        "task": "Apply the preset and improvise phrases uniting modal arc (calm opening, tension point, and clear القرار resolution) with the active rhythmic pulse across positions on the الزند.",
-        "earTip": "Even outside strict Arabic repertoire, shaping a clear beginning, peak, and arrival gives narrative coherence to any Oud improvisation."
+        "summary": "ينضج الاندماج بين العود والأنماط العالمية حين تحفظ صياغة السير ومركز الجاذبية وروح القفلة حتى أثناء العزف على سلالم غربية أو خماسية أو ليديان b7 وإيقاعات ثقافات أخرى.",
+        "task": "طبّق الإعداد وارتجل جملاً تجمع بين القوس المقامي (استهلال وتوتر وقرار واضح) والنبض الإيقاعي النشط عبر وضعيات مختلفة على الزند.",
+        "earTip": "حتى خارج التراث العربي الصرف، يمنح التفكير في بداية ووسط وخاتمة الجملة تماسكاً سردياً لأي ارتجال."
       },
       "les_52_suznak_hijaz_kar_mirror": {
         "title": "سوزناك وحجاز كار: إشراقة الحجاز على الغماز",
-        "summary": "Maqam Suznak marries the noble lower Jins Rast on C with upper Jins Hijaz on the 5th (G). Hijaz Kar mirrors Jins Hijaz in both halves, creating symmetrical augmented seconds.",
-        "task": "Apply the Suznak (C) preset, play the Sayr phrase, and open Modal Lab → Visual Diff to compare Suznak vs. Rast and Suznak vs. Hijaz Kar on the same القرار.",
-        "earTip": "Hear how the b6–7 leap (Ab–B) above Ghammaz G transforms the calm lower Jins Rast without weakening the C resolution."
+        "summary": "يجمع مقام السوزناك بين نبل جنس الراست في الأسفل (C) ودرامية جنس الحجاز على الخامسة التامة (G)، بينما يعكس الحجاز كار جنس الحجاز في الطبقتين بتماثل مزدوج للثانية الزائدة.",
+        "task": "طبّق السوزناك على C واعزف جملة السير، ثم افتح المختبر المقامي ← المقارن Diff لمقارنة سوزناك × راست وسوزناك × حجاز كار على القرار نفسه.",
+        "earTip": "اصغِ كيف تحوّل قفزة b6–7 (Ab–B) فوق الغمّاز G هدوء الراست السفلي إلى وهج درامي دون فقدان الاستقرار على C."
       },
       "les_53_bayati_shuri_nahawand_murassah": {
         "title": "بياتي شوري ونهاوند مرصع: توتر الخامسة الناقصة",
-        "summary": "By placing Jins Hijaz on the 4th degree (Ghammaz on the perfect 4th), both Bayati Shuri and Nahawand Murassah replace the perfect 5th with a poignant b5–6 leap.",
-        "task": "Play the Bayati Shuri Sayr on D, feel the dramatic pull above the 4th (G → Ab → B), then rebuild it in Modal Lab → Jins + Jins Builder (Bayati + Hijaz at pivot 10q).",
-        "earTip": "Treat the b5 as an expressive upper neighbor pulling down toward the 4th degree — that release onto the 4th gives Shuri its soul."
+        "summary": "عند تركيب جنس الحجاز على الدرجة الرابعة (الغمّاز)، يستبدل كل من البياتي شوري والنهاوند المرصّع الخامسة التامة بخامسة ناقصة مؤثرة (b5) تليها سادسة كبيرة، مما يولّد جاذبية فورية.",
+        "task": "اعزف سير البياتي شوري على D واستشعر التقلّص فوق الرابعة (G → Ab → B)، ثم أعد بناء الوصفة في المختبر المقامي ← منشئ جنس + جنس (بياتي + حجاز عند 10q).",
+        "earTip": "عامل b5 كنغمة عابرة معبّرة تنجذب هبوطاً إلى الرابعة؛ فهذا الارتخاء على الرابعة هو روح الشوري."
       },
       "les_54_athar_kurd_jiharkah_saba_zamzam": {
         "title": "أثر كرد وجهاركاه وصبا زمزم: جسور 12/24-TET",
-        "summary": "Not every classic Maqam relies on lower أرباع التون: Athar Kurd and Saba Zamzam use expressive semitones (12-TET) with pure Eastern syntax, while Jiharkah shades a major base (F) with a neutral 7- صعوداً.",
-        "task": "Explore the cinematic b2–b3–#4–5 contour of Athar Kurd (C), then switch to Saba Zamzam (D) and Jiharkah (F) to contrast 12-TET vs. microtonal coloring.",
-        "earTip": "In Athar Kurd, let #4 (F#) lean sharply into the open G (5th) before هبوطاً through b3 and b2 to Qarar C."
+        "summary": "لا يعتمد كل مقام كلاسيكي على أرباع الأتون في قاعدته: فأثر كرد وصبا زمزم يعملان في 12-TET بصياغة شرقية أصيلة، بينما يلوّن الجهـاركاه قاعدة كبيرة (F) بسابعة محايدة (7-) في الصعود.",
+        "task": "استكشف القفزة السينمائية b2–b3–#4–5 في أثر كرد (C) ثم بدّل إلى صبا زمزم (D) وجهاركاه (F) لتمييز النغمات التي تحتاج ضبطاً ربع تونياً.",
+        "earTip": "في أثر كرد، اترك #4 (F#) ترنّ مقابل الوتر المطلق G (الخامسة) قبل الهبوط عبر b3 وb2 نحو قرار C."
       },
       "les_55_baghdad_jurjina_10_8": {
         "title": "بغداد والعراق: إيقاع الجرجينة (10/8) والصياغة المعلّقة",
-        "summary": "Iqa' Jurjina (10/8, D·TD·T·T··) is the heartbeat of the Iraqi Oud school (Munir Bashir, Naseer Shamma). Its trailing rests invite floating phrases with generous space.",
-        "task": "Start Iqa' Jurjina (10/8) at 108 BPM, lock onto the two Dums on beats 1 and 4, and improvise in Maqam Bayati (D) leaving intentional space on beats 9–10.",
-        "earTip": "Feel '1-2-3 · 1-2 · 1-2 · 1-2-3' and avoid overcrowding every eighth note; Jurjina's charm lives in its lopsided sway."
+        "summary": "يشكّل إيقاع الجورجينا (10/8 بتقسيم 3+2+2+3 أو D·TD·T·T··) قلب المدرسة العراقية في العود (منير بشير ونصير شمّة)، وتدعو سكتاته الختامية إلى جمل معلّقة رحبة النفس.",
+        "task": "شغّل إيقاع الجورجينا (10/8) بسرعة 108 BPM واستشعر ضربتَي الدم في الزمنين 1 و4، ثم ارتجل في مقام البياتي (D) مع ترك صمت واعٍ في الزمنين 9 و10.",
+        "earTip": "عدّ ذهنياً «1-2-3 · 1-2 · 1-2 · 1-2-3» دون حشو كل تقسيم؛ فسحر الجورجينا يكمن في تأرجحه غير المتماثل."
       },
       "les_56_istanbul_aqsaq_9_8_53tet": {
         "title": "إسطنبول و 53-TET: إيقاع الأقصاق (9/8) والسيكاه بالكوما",
-        "summary": "In the Ottoman school (53-TET Arel-Ezgi-Uzdilek komas of 22.64¢), Segâh (3-) sits brighter (~385¢, 17 komas) than Arabic Sikah (~342–350¢). Paired with limping Aqsaq (9/8 = 2+2+2+3), it defines Istanbul's sound.",
-        "task": "Open Modal Lab → 53-TET / Scala.scl tab, activate 'Ottoman 53-TET', start Iqa' Aqsaq (9/8), and compare Maqam Rast (C) in Arabic 24-TET vs. Ottoman 53-TET with the YIN tuner.",
-        "earTip": "Focus on the 3rd degree (E-): in Ottoman 53-TET it rises ~+35¢ above neutral 24-TET, sitting just one koma below a Western major 3rd."
+        "summary": "في المدرسة العثمانية (53 كوما بـ 22.64¢) ترتفع درجة السيكاه (3-) إلى نحو 385¢ (17 كوما) مقارنة بالسيكاه العربية (~342–350¢)، وتشكّل مع إيقاع الأقصاق (9/8 = 2+2+2+3) لون إسطنبول.",
+        "task": "افتح المختبر المقامي ← 53-TET / Scala.scl وفعّل «53-TET العثماني»، وشغّل الأقصاق (9/8) واستمع لمقام الراست (C) بالتبديل بين 24-TET العربي و53-TET العثماني مع الموالف.",
+        "earTip": "انتبه للدرجة الثالثة (E-): في 53-TET العثماني ترتفع بنحو +35¢ عن 24-TET المحايد لتقترب بنحو كوما واحدة من الثالثة الكبيرة."
       },
       "les_57_cairo_masmudi_kabir_zalzal": {
         "title": "القاهرة المهيبة: المصمودي الكبير (8/4) ودوزان زلزل (11/9)",
-        "summary": "The grand Masmudi Kabir cycle (8/4 over 16 subdivisions) anchors Egyptian Tarab classics and stately Muwashahat. Activating Just / Zalzal الدوزان (Al-Farabi: 11/9 = 347.4¢ and pure 3/2 fifth) reveals historic acoustic resonance.",
-        "task": "Enable 'Just / Zalzal' in Modal Lab → 53-TET /.scl, start Masmudi Kabir (8/4), and play broad phrases in Maqam Jiharkah (F) or Rast (C) anchoring each arc on the twin opening Dums.",
-        "earTip": "Compare the Egyptian timbre (warm, percussive) with Syrian (bright, open) while sustaining the pure 3/2 fifth against the القرار المستمر."
+        "summary": "يحمل إيقاع المصمودي الكبير (8/4 في 16 نبضة) روائع الطرب المصري والموشحات الجليلة، ومع تفعيل تضبيط زلزل الخالص (11/9 = 347.4¢ وخامسة خالصة 3/2) يُسمع العود برنينه التاريخي الأصيل.",
+        "task": "فعّل ملف «خالص / زلزل» في المختبر المقامي ← 53-TET /.scl، وشغّل المصمودي الكبير (8/4) واعزف جملاً ممتدة في الجهـاركاه (F) أو الراست (C) مستنداً إلى ضربتَي الدم في الافتتاح.",
+        "earTip": "قارن بين الجرس المصري (الدافئ الإيقاعي) والشامي (المشرق المفتوح) أثناء إطالة الخامسة الخالصة (3/2) فوق الارتكاز."
       },
       "les_58_persian_dastgah_shur_koron": {
         "title": "فارس والبربط: دستكاه شور وربع التون الكورون (2-)",
-        "summary": "The Persian Barbat is a direct ancestor of the Arabic Oud. In Dastgah Shur, the koron 2nd degree (2-) acts as an intimate, contemplative pivot closely related to Maqam Bayati.",
-        "task": "Apply the Dastgah Shur (D) preset, listen to the microtonal سلم over the القرار المستمر, and craft slow phrases spotlighting 2- (E-) and the 4th degree (G) with delicate ornaments.",
-        "earTip": "Contrast Shur with Bayati: Shur's minor 6th (b6 = Bb) and compact هبوطاً cells (Gusheh) give it a deeply introspective contour."
+        "summary": "البربط الفارسي هو السلف المباشر للعود العربي. وفي دستكاه شور تعمل الدرجة الثانية كورون (2- الأخفض قليلاً من الطبيعية) كنغمة شاهد مفعمة بالحميمية والتأمل.",
+        "task": "طبّق الإعداد على دستكاه شور (D)، واستمع إلى السلم الربع توني فوق الارتكاز، وصُغ جملاً متأنية تُبرز 2- (E-) والقفزة إلى الرابعة (G) بزخارف رقيقة.",
+        "earTip": "قارن ذهنياً بين شور والبياتي: فالسادسة الصغيرة (b6 = Bb) والخلايا الهابطة (كوشه) تمنح شور طابعاً أعمق تأملاً."
       },
       "les_59_maghreb_gnawa_chaabi_6_8": {
         "title": "المغرب العربي وكناوة: جمل خماسية في الشعبي (6/8)",
-        "summary": "From Morocco to Tunisia, the Oud converses with the Gnawa Guembri and Chaabi grooves in 6/8 ternary cycles. Anchoring pentatonic ostinatos on the bass courses creates a hypnotic trance.",
-        "task": "Start Chaabi / Gnawa (6/8) at 114 BPM and loop a 2-bar Minor Pentatonic (D) bass riff on the lower courses answered by crisp phrases on the upper strings.",
-        "earTip": "Feel the 2-against-3 cross-إيقاع inside 6/8: lean on beats 1 and 4 for ternary lilt, or accent every 2 eighth notes for North African drive."
+        "summary": "من المغرب إلى تونس يتحاور العود مع الكمبري الكناوي والريبرتوار الشعبي في دورات ثلاثية 6/8؛ ويصنع عزف أوستيناتو خماسي على أوتار القرار (C، F، A) نشوة إيقاعية آسرة.",
+        "task": "شغّل إيقاع الشعبي/كناوة (6/8) بسرعة 114 BPM وابتكر جملة متكررة من مازورتين في الخماسية الصغيرة (D) بالمناوبة بين القرارات الغليظة وإجابات وجيزة على الأوتار الحادة.",
+        "earTip": "استشعر تعدد الإيقاع 2 مقابل 3 في 6/8: ارتكز على 1 و4 للتأرجح الثلاثي أو قاطع النبرات كل كروشتين لتوتر إفريقي حي."
       },
       "les_60_indian_raga_bhairav_drone_meend": {
         "title": "حوار مع الهند: راغا بهايراف فوق القرار والزحفة/Meend",
-        "summary": "Raga Bhairav (the majestic dawn Raga) shares the exact pitch set of Maqam Hijaz Kar and Persian Chahargah (1–b2–3–4–5–b6–7), unfolding via slow glides (Meend/Zahfa) over a continuous القرار المستمر.",
-        "task": "Turn on the C القرار المستمر without percussion, optionally enable Zen Mode, and shape a slow Alap/Taqsim gliding b2 → 1 and b6 → 5 on a single string (Zahfa/Meend).",
-        "earTip": "In Raga Bhairav aesthetics, b2 (Db) and b6 (Ab) carry a slow meditative oscillation (Andolan) — let each tone breathe 3–4 seconds against the القرار المستمر."
+        "summary": "يشترك راغا بايراف (راغا الفجر العظيم) في الهيكل نفسه مع مقام الحجاز كار ودستكاه جهاركاه (1–b2–3–4–5–b6–7)، لكنه يزدهر عبر الانزلاقات البطيئة (ميند/زحفة) فوق ارتكاز مستمر.",
+        "task": "شغّل الارتكاز على C دون إيقاع وفعّل وضع زِن للتركيز الكامل، ثم طوّر تقسيماً/ألاب بطيئاً يصل b2 → 1 وb6 → 5 بانزلاق الإصبع على الوتر نفسه.",
+        "earTip": "في راغا بايراف تتلقى b2 (Db) وb6 (Ab) تذبذباً بطيئاً وقوراً (أندولان) — اترك كل نغمة تتنفّس 3 أو 4 ثوانٍ فوق الارتكاز."
       },
       "les_61_dulab_loop_risha_mastery": {
         "title": "إتقان الدولاب وريشة اليد اليمنى (تكرار ↓/↑)",
-        "summary": "The Dulab is the classic instrumental prelude introducing a Maqam before a song or Taqsim. Looping it progressively (0.5× → 0.85× → 1.0×) locks in downstroke Sadda (↓) on strong beats and upstroke Radda (↑) on off-beats.",
-        "task": "Click the Dulab button on the top stage bar, choose 'Dulab Rast' or 'Dulab Bayati', start at 0.65× following the ↓/↑ arrows, and climb to 1.0× over Iqa' Maqsum.",
-        "earTip": "Keep your right wrist loose: every upstroke Radda (↑) should match the warmth of a downstroke Sadda (↓) without rushing eighth-note links."
+        "summary": "الدولاب هو المقدمة الآلية الكلاسيكية التي تعلن المقام قبل الأغنية أو التقسيم؛ ودراسته في تكرار متدرّج (0.5× ← 0.85× ← 1.0×) ترسّخ الصدّ (↓) على النبرات القوية والردّ (↑) على الضعيفة.",
+        "task": "افتح الدولاب من الشريط العلوي واختر «دولاب راست» أو «دولاب بياتي»، وابدأ بسرعة 0.65× متابعاً أسهم ↓/↑ ثم تدرّج حتى 1.0× مع إيقاع المقسوم.",
+        "earTip": "أرخِ معصم اليد اليمنى بحيث يرنّ كل ردّ (↑) بامتلاء يقارب الصدّ (↓) دون تسريع في مقاطع الكروش."
       },
       "les_62_motif_recorder_melograph_xray": {
         "title": "مسجل الجمل، مسح التقاسيم (الميلوغراف) ومدرب الأذن YIN",
-        "summary": "The fastest growth loop on Oud pairs creation with objective feedback: record a 4–8 note motif on the الزند, play it live into the Melograph X-Ray, and test your intervals in the Ear Trainer via YIN.",
-        "task": "Open Dulab → Motif Recorder, capture a phrase in Maqam Hijaz (D), then enable the YIN tuner + ● Record X-Ray to inspect your mean |¢| accuracy and export CSV/JSON.",
-        "earTip": "Use the Melograph heatmap to spot whether you drift sharp on b2 (Eb) or flat on the major 3rd (F#) under tempo."
+        "summary": "أسرع دورة تطور على العود تجمع بين الإبداع والقياس الموضوعي: سجّل موتيفاً من 4 إلى 8 نغمات على الزند، واعزفه مباشرةً مع تسجيل الميلوغراف ثم اختبر أبعادك في مدرب الأذن بالعود نفسه.",
+        "task": "افتح الدولاب ← مسجّل الموتيفات وسجّل جملة في حجاز (D)، ثم فعّل الموالف + ● تسجيل الأشعة السينية لمراجعة متوسط |¢| وتصدير البيانات بصيغة CSV أو JSON.",
+        "earTip": "استخدم خريطة الحرارة في الميلوغراف لاكتشاف ما إذا كنت تميل لرفع b2 (Eb) أو خفض الثالثة (F#) عند التسريع."
       },
       "les_63_daw_midi_24tet_scala_workflow": {
         "title": "الإنتاج الميكروتوني: تصدير MIDI 24-TET وملفات Scala (.scl)",
-        "summary": "Bring Oud vocabulary into your DAW or notation editor without losing أرباع التون: export scales, Sayr phrases, Dulabs, or recorded motifs as 14-bit Pitch-Bend .mid files and share presets via URL.",
-        "task": "With Maqam Suznak (C) active, open Export & Sessions (or K → Export Microtonal 24-TET MIDI), download the Sayr.mid file, and test importing a custom سلم in 53-TET / Scala.scl.",
-        "earTip": "When opening the .mid in your DAW, keep your synth's Pitch Bend Range at ±2 semitones (standard GM/RPN 0,0) so every ربع تون plays back accurately."
+        "summary": "انقل معجم العود إلى برنامج التوزيع (DAW) دون فقدان أرباع الأتون: صدّر السلالم وجمل السير والدواليب أو الموتيفات بصيغة .mid مع انحناء طبقة 14 بت (±50¢) وشارك وصفاتك الكاملة عبر الرابط.",
+        "task": "مع تفعيل مقام السوزناك (C)، افتح التصدير والجلسات (أو ⌘K ← تصدير MIDI 24-TET)، ونزّل ملف .mid لجملة السير وجرّب استيراد سلم مخصص في تبويب 53-TET / Scala.scl.",
+        "earTip": "عند فتح ملف .mid في الـ DAW اضبط مدى Pitch Bend في الآلة الافتراضية على ±2 نصف تون (معيار GM/RPN 0,0) لحفظ دقة كل ربع تون."
       }
     },
     "dossiers": {
@@ -3899,215 +3899,215 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_49_timbre_textural_role_by_style": {
         "tags": [
-          "Heterophony vs. Ensemble",
-          "Harmonic Space",
-          "Drones & Articulation",
-          "Multi-Style Dynamics"
+          "الهيتيروفونيا مقابل الفرقة",
+          "المساحة الهارمونية",
+          "الأوتار الغليظة والنطق",
+          "ديناميك متعدد الأساليب"
         ],
-        "structure": "In traditional Middle Eastern settings, heterophony lets voices ornament a shared melodic path with microtonal freedom. In global fusion, jazz, folk, or Brazilian ensembles alongside chording or bass instruments, choosing a clear textural role — lead line, light counterpoint, القرار المستمر, or open voicing — prevents frequency crowding and lets the Oud's wood speak.",
-        "temperament": "The Oud pairs a crisp Risha transient with sustained الصدر resonance. In denser arrangements, plucking slightly closer to the bridge aids rhythmic and melodic clarity; in open or intimate settings, moving toward the rosette deepens warmth and legato.",
-        "pitfall": "Trying to out-volume the ensemble or filling every bar with busy notes and chords over an already full accompaniment. Fix: listen to the group and use space, sustained notes, or sparse drones to create lift.",
+        "structure": "في التراث الشرقي تتيح الهيتيروفونيا لعدة أصوات زخرفة اللحن نفسه بحرية ربع تونية. أما عند انضمام العود إلى الجاز أو الفولكلور أو الموسيقى البرازيلية بجانب البيانو أو الغيتار أو الباص، فإن تحديد دوره النسيجي — لحن رئيسي أو كونترابوينت خفيف أو ارتكاز أو تآلف مفتوح — يمنع تداخل الترددات ويُبرز جمال الخشب.",
+        "temperament": "تجمع صوتيات العود بين نقرة الريشة الإيقاعية والرنين المتصل للصندوق؛ ففي التوزيعات الكثيفة يمنح الاقتراب من الفرس وضوحاً أعلى، بينما يوسّع العزف قرب الشمسية دفء القرار والليغاتو.",
+        "pitfall": "منافسة الفرقة في الجهارة أو ملء كل مازورة بالتآلفات فوق مرافقة مكتملة. الحل: أنصت للفرقة واستخدم السكتات والنغمات الطويلة والارتكازات المنتقاة.",
         "repertoireListenFor": [
-          "Notice how the Oud alternates melodic leadership with attentive listening and understated support while other voices speak."
+          "راقب كيف يوازن العود بين الحضور اللحني والإنصات المتأني والإسناد الهادئ أثناء عزف بقية المنفردين."
         ]
       },
       "les_50_microtones_vs_tempered_contexts": {
         "tags": [
-          "24-TET & Traditional Inflections",
-          "Dialogue with 12-TET",
-          "Microtonal Intent",
-          "Clear Resolution"
+          "24-TET والفروق التقليدية",
+          "الحوار مع 12-TET",
+          "القصد الربع توني",
+          "حلّ واضح"
         ],
-        "structure": "A fretless الزند lets you move between neutral degrees (like 2- and 3-) and 12-TET pitches. When blending the Oud into tempered styles, harmonic clarity comes from knowing when microtonality serves as deliberate color and when tempered الدوزان best supports the group harmony.",
-        "temperament": "In fusion contexts, the player's ear bridges الدوزان systems: cadential and resting pitches need firm pitch placement, while expressive inflections shine when framed against clear tonal anchors.",
-        "pitfall": "Letting neutral pitches sound vague or unsteady for lack of an inner reference against the القرار or surrounding harmony. Fix: hear the target pitch inwardly before placing the finger down.",
+        "structure": "يتيح الزند بلا دساتين التنقل بين الدرجات المحايدة (2- و3-) ونغمات 12-TET المعدّلة. وفي الأساليب المعدّلة يتوقف الوضوح الهارموني على التمييز الواعي بين لحظة التلوين الربع توني المقصود ولحظة الانسجام مع التآلف المعدّل.",
+        "temperament": "في سياقات الاندماج تكون أذن العازف هي الجسر بين النظامين: إذ تتطلب نغمات الاستقرار والقفلة ضبطاً ثابتاً، بينما تلمع الانعطافات الدقيقة حين تتباين مع نقاط ارتكاز راسخة.",
+        "pitfall": "ترك الدرجات المحايدة متذبذبة بلا مرجع أمام القرار أو الهارموني المحيط. الحل: غنِّ النغمة الهدف في ذهنك قبل وضع الإصبع على الزند.",
         "repertoireListenFor": [
-          "Hear how pitch intent stays clear even as phrasing crosses between modal traditions and modern harmony."
+          "لاحظ كيف يظل قصد الضبط ناصعاً حتى عندما يعبر اللحن الحدود بين التقاليد المقامية والهارموني الحديث."
         ]
       },
       "les_51_bridging_maqam_and_world_grooves": {
         "tags": [
-          "Sayr & Qafla in New Styles",
-          "Global Rhythmic Cycles",
-          "Oud Identity",
-          "Mindful Improvisation"
+          "السير والقفلة في أساليب جديدة",
+          "دورات إيقاعية عالمية",
+          "هوية العود",
+          "ارتجال واعٍ"
         ],
-        "structure": "Integrating the Oud across styles does not mean dropping its expressive grammar: gradual motif development (akin to Sayr), register and tonal gravity, and purposeful phrase closure (Qafla) bring depth to Mediterranean, Brazilian, modal, or contemporary grooves.",
-        "temperament": "The Oud's sound comes from posture, Risha angle and weight, open vs. stopped course choices, and listening to natural decay. Keeping those core habits keeps the instrument unmistakably itself in any setting.",
-        "pitfall": "Superficially copying another instrument's clichés (playing like a guitar or lute) and losing the Oud's own voice and breath. Fix: absorb the style's groove and harmony, yet phrase and breathe like an Oud.",
+        "structure": "دمج صوت العود في أساليب متعددة لا يعني التخلي عن قواعده التعبيرية: فالتطوير التدريجي للموتيف (السير)، والحوار بين مراكز الجاذبية، والإغلاق الواعي للجملة (القفلة) تمنح عمقاً لأي أسلوب من المتوسطي والبرازيلي إلى الإيقاعات المعاصرة.",
+        "temperament": "تنبثق هوية العود من تكامل الجلسة وزاوية الريشة واختيار الأوتار المطلقة والمغموزة والإصغاء لخمود الرنين؛ وحفظ هذه الركائز يُبقي الآلة واضحة الشخصية في أي قالب.",
+        "pitfall": "تقليد حركات سطحية لآلات أخرى كالغيتار على حساب تنفّس العود. الحل: تشبّع بإيقاع الأسلوب وهارمونيته، لكن صُغ الجمل وتنفّس بروح العود.",
         "repertoireListenFor": [
-          "Notice how each player preserves a personal sonic signature across varied tempos, harmonies, and ensemble formats."
+          "تأمّل كيف يحافظ كل فنان على بصمته الصوتية الخاصة أثناء تنقله بين السرعات والهارمونيات والتشكيلات المختلفة."
         ]
       },
       "les_52_suznak_hijaz_kar_mirror": {
         "tags": [
-          "Maqam Suznak",
-          "Hijaz Kar",
-          "Jins Rast + Hijaz",
-          "Visual Diff"
+          "مقام السوزناك",
+          "الحجاز كار",
+          "جنس راست + حجاز",
+          "المقارن Diff"
         ],
-        "structure": "Suznak pairs lower Jins Rast (C–D–E-–F–G) with upper Jins Hijaz (G–Ab–B–C) on the 5th (Ghammaz). Hijaz Kar mirrors Jins Hijaz in both halves (C–Db–E–F and G–Ab–B–C).",
-        "temperament": "In Suznak, 3- (E-) keeps Rast's microtonal shade (-8¢), while b6 (Ab) leans low (-10¢) and leading-tone 7 (B) rises (+8¢) to sweeten the augmented 2nd.",
-        "pitfall": "Treating Suznak like Hijaz Kar right away, losing the stately opening of lower Jins Rast before unveiling upper Jins Hijaz.",
+        "structure": "يجمع السوزناك بين جنس الراست (C–D–E-–F–G) في الطابق السفلي وجنس الحجاز (G–Ab–B–C) على الخامسة (الغمّاز)، بينما يعكس الحجاز كار جنس الحجاز في الطبقتين (C–Db–E–F وG–Ab–B–C).",
+        "temperament": "في السوزناك تحافظ 3- (E-) على انخفاض الراست الدقيق (-8¢)، بينما تنجذب b6 (Ab) قليلاً للأسفل (-10¢) وترتفع الحسّاسة 7 (B) بنحو (+8¢) لتنعيم الثانية الزائدة.",
+        "pitfall": "عزف السوزناك وكأنه حجاز كار منذ البداية مما يُضيع وقار خماسي الراست قبل كشف الحجاز العلوي.",
         "repertoireListenFor": [
-          "The calm Rast opening and the sudden dramatic flash upon crossing Ghammaz G.",
-          "The symmetry of both Hijaz leaps (Db–E and Ab–B) echoing across registers."
+          "المدخل الهادئ في الراست ثم الوهج الدرامي المفاجئ عند عبور الغمّاز G.",
+          "تماثل قفزتَي الحجاز (Db–E وAb–B) وهما تترددان بين القرار والجواب."
         ]
       },
       "les_53_bayati_shuri_nahawand_murassah": {
         "tags": [
-          "Bayati Shuri",
-          "Nahawand Murassah",
-          "Diminished 5th (b5)",
-          "Jins + Jins"
+          "البياتي شوري",
+          "النهاوند المرصّع",
+          "الخامسة الناقصة (b5)",
+          "جنس + جنس"
         ],
-        "structure": "Bayati Shuri unites lower Jins Bayati (D–E-–F–G) with upper Jins Hijaz on the 4th (G–Ab–B–C). Nahawand Murassah applies the same principle over minor (C–D–Eb–F + F–Gb–A–Bb).",
-        "temperament": "Keep Bayati's الثانية المحايدة (E-, -12¢) distinct from Eb (Kurd); in the upper Hijaz, shade b5 slightly low (-10¢) to heighten its pull back to the 4th.",
-        "pitfall": "Resting too long on the diminished 5th (b5) instead of resolving its tension down to the 4th-degree Ghammaz.",
+        "structure": "يصل البياتي شوري بين جنس البياتي (D–E-–F–G) وجنس الحجاز على الرابعة التامة (G–Ab–B–C)، ويطبّق النهاوند المرصّع المبدأ نفسه على قاعدة صغيرة (C–D–Eb–F + F–Gb–A–Bb).",
+        "temperament": "في ثانية البياتي المحايدة (E-، -12¢) تجنب السقوط نحو Eb (الكرد)؛ وفي جنس الحجاز العلوي اضغط b5 قليلاً (-10¢) لتعزيز انجذابها نحو الرابعة.",
+        "pitfall": "الإطالة في الاستقرار على الخامسة الناقصة (b5) وكأنها نغمة قرار بدلاً من حلّها على الغمّاز (الدرجة الرابعة).",
         "repertoireListenFor": [
-          "The emotional contrast between tender D–E-–F and fiery G–Ab–B.",
-          "The jewel-like Gb–A color crowning the minor جنس رباعي."
+          "التباين العاطفي بين رقة D–E-–F واندفاع G–Ab–B.",
+          "اللون المرصّع المشرق لبُعد Gb–A فوق الرباعي الصغير."
         ]
       },
       "les_54_athar_kurd_jiharkah_saba_zamzam": {
         "tags": [
-          "Athar Kurd",
-          "Jiharkah",
-          "Saba Zamzam",
-          "12-TET vs 24-TET"
+          "أثر كرد",
+          "الجهاركاه",
+          "صبا زمزم",
+          "12-TET مقابل 24-TET"
         ],
-        "structure": "Athar Kurd (1–b2–b3–#4–5–b6–7–8) and Saba Zamzam (1–b2–b3–b4–5–b6–b7–8) run on 12-TET pitches with Arabic modal syntax; Jiharkah (F) pairs a major base with صعوداً 7- (E-).",
-        "temperament": "Even without lower أرباع التون, Athar Kurd thrives on expressive leading-tone inflection on #4 and 7, while Jiharkah shades its صعوداً neutral 7th by -8¢.",
-        "pitfall": "Playing Saba Zamzam like plain Phrygian without spotlighting the diminished 4th (b4 = Gb) and the Ghammaz on b3 (F).",
+        "structure": "يعمل أثر كرد (1–b2–b3–#4–5–b6–7–8) وصبا زمزم (1–b2–b3–b4–5–b6–b7–8) ضمن 12-TET بصياغة عربية أصيلة، بينما يجمع الجهاركاه (F) قاعدة كبيرة مع 7- (E-) في الصعود.",
+        "temperament": "حتى بلا أرباع أتون في القاعدة يكتسب أثر كرد تعبيراً أعمق برفع طفيف لـ #4 و7 كحسّاستين، بينما يعتمد الجهاركاه انزياح -8¢ على السابعة المحايدة.",
+        "pitfall": "عزف صبا زمزم كسلم فريجي عادي دون إبراز الرابعة الناقصة (b4 = Gb) والغمّاز على الثالثة الصغيرة (F).",
         "repertoireListenFor": [
-          "The modern cinematic pull of the b3–#4–5 leap from golden-age Cairo.",
-          "The brightness of F major softened by the صعوداً neutral 7-."
+          "الطابع السينمائي الحديث لقفزة b3–#4–5 المميّزة لريبرتوار القاهرة.",
+          "إشراقة فا الكبير التي تلطّفها السابعة المحايدة 7- أثناء الصعود."
         ]
       },
       "les_55_baghdad_jurjina_10_8": {
         "tags": [
-          "Iqa' Jurjina",
+          "إيقاع الجورجينا",
           "10/8",
-          "Baghdad School",
-          "Space & Silence"
+          "مدرسة بغداد",
+          "الفراغ والصمت"
         ],
-        "structure": "Jurjina divides 10 eighth notes into asymmetric pulses (D·T D·T ·T··), central to Iraqi songs, folk dances, and modern solo Oud.",
-        "temperament": "In Maqam Bayati over Jurjina, linger on the الثانية المحايدة (2-) across beats 8–10, letting the wood resonance fill the cycle's final rests.",
-        "pitfall": "Rushing through the final two rest beats (9 and 10), accidentally collapsing 10/8 into 8/8.",
+        "structure": "يقسم الجورجينا 10 كروشات إلى نبضات غير متماثلة (D·T D·T ·T··)، ويشيع في الأغاني العراقية والبشارف والارتجالات المعاصرة على العود.",
+        "temperament": "في مقام البياتي فوق الجورجينا تنفّس على الثانية المحايدة (2-) في الأزمنة 8–10 ليملأ رنين الخشب سكتات نهاية الدورة.",
+        "pitfall": "استعجال سكتتَي الزمنين الأخيرين (9 و10) مما يقلّص الدورة إلى 8/8 بفعل العادة الثنائية.",
         "repertoireListenFor": [
-          "The economy of notes and surgical right-hand clarity over the 10/8 sway."
+          "الاقتصاد في النغمات والدقة الجراحية لليد اليمنى فوق تأرجح 10/8."
         ]
       },
       "les_56_istanbul_aqsaq_9_8_53tet": {
         "tags": [
-          "Ottoman 53-TET",
-          "Komas (22.64¢)",
-          "Iqa' Aqsaq (9/8)",
-          "Segâh"
+          "53-TET العثماني",
+          "الكوما (22.64¢)",
+          "إيقاع الأقصاق (9/8)",
+          "السيكاه"
         ],
-        "structure": "Ottoman theory divides the octave into 53 komas (22.64¢ each): whole tone = 9 komas (~204¢), bakiye semitone = 4 komas (~91¢), Segâh (3-) = 17 komas (~385¢). Aqsaq groups 9/8 as 2+2+2+3.",
-        "temperament": "Toggling Arabic 24-TET ↔ Ottoman 53-TET in Modal Lab instantly reveals why Istanbul Rast sounds brighter on the 3rd than Cairo or Aleppo Rast.",
-        "pitfall": "Adjusting finger placement for Turkish Segâh while forgetting that Aqsaq's closing beat (7–8–9) is three eighth notes long.",
+        "structure": "تقسم النظرية العثمانية الديوان إلى 53 كوما (22.64¢ لكل كوما): التون الكامل 9 كوما (~204¢)، ونصف التون البقية 4 كوما (~91¢)، والسيكاه (3-) 17 كوما (~385¢)، فيما يقسم الأقصاق 9/8 إلى 2+2+2+3.",
+        "temperament": "يُظهر التبديل بين 24-TET العربي و53-TET العثماني في المختبر المقامي فوراً سبب إشراق ثالثة راست إسطنبول مقارنة براست القاهرة أو حلب.",
+        "pitfall": "رفع الإصبع لسيكاه إسطنبول مع نسيان أن المجموعة الأخيرة في الأقصاق (الأزمنة 7–8–9) تتألف من 3 كروشات لا اثنتين.",
         "repertoireListenFor": [
-          "The bright, crystalline Segâh الدوزان and the 2+2+2+3 Aksak lilt."
+          "الطبقة العالية البلورية للسيكاه مع التأرجح 2+2+2+3 لإيقاع الأقصاق."
         ]
       },
       "les_57_cairo_masmudi_kabir_zalzal": {
         "tags": [
-          "Masmudi Kabir (8/4)",
-          "Wahda (4/4)",
-          "Zalzal الدوزان (11/9)",
-          "Tarab"
+          "المصمودي الكبير (8/4)",
+          "الوحدة (4/4)",
+          "تضبيط زلزل (11/9)",
+          "الطرب"
         ],
-        "structure": "Masmudi Kabir expands the cycle to 8/4 (16 subdivisions) with twin stately opening Dums, creating majestic room for long vocal and instrumental arcs.",
-        "temperament": "In the Just / Zalzal profile (Al-Farabi, 10th c.), the 5th sits at +2¢ (3/2 = 702¢), the 4th at -2¢ (4/3 = 498¢), and the الثالثة المحايدة at 11/9 (347.4¢), eliminating beating against the القرار المستمر.",
-        "pitfall": "Losing the internal pulse halfway through Masmudi Kabir's 16 subdivisions and entering early before beat 1.",
+        "structure": "يوسّع المصمودي الكبير المازورة إلى 8/4 (16 تقسيماً) مع ضربتَي دم مهيبتين في البداية، موفّراً مدى رحباً للجمل الغنائية والآلية الطويلة.",
+        "temperament": "في ملف زلزل الخالص (الفارابي، ق. 10) ترتفع الخامسة التامة +2¢ (3/2 = 702¢)، وتنخفض الرابعة -2¢ (4/3 = 498¢)، وتستقر الثالثة المحايدة عند 11/9 (347.4¢) مما يقلّص الاهتزاز مع الارتكاز.",
+        "pitfall": "فقدان العدّ الداخلي وسط النبضات الـ16 للمصمودي الكبير واستباق عودة الدم الأول.",
         "repertoireListenFor": [
-          "The grandeur of the twin open Dums supporting slow, ornate phrases."
+          "فخامة ضربتَي الدم المفتوحتين وهما تحملان جملاً متأنية مزخرفة."
         ]
       },
       "les_58_persian_dastgah_shur_koron": {
         "tags": [
-          "Dastgah Shur",
-          "Persian Barbat",
-          "Koron (2-)",
-          "Gusheh"
+          "دستكاه شور",
+          "البربط الفارسي",
+          "الكورون (2-)",
+          "الكوشه (Gusheh)"
         ],
-        "structure": "Dastgah Shur spans 1–2-–b3–4–5–b6–b7–8, sharing its lower جنس رباعي with Maqam Bayati while unfolding through traditional melodic cells (Radif / Gusheh) around a witness tone (Shahed).",
-        "temperament": "The Persian koron places the 2nd degree around 130–150¢ (akin to Bayati's 2-); keep the 4th pure and allow gentle downward inflection on b6.",
-        "pitfall": "Running up and down the سلم mechanically instead of weaving 3–4 note cells that repeatedly resolve to the القرار.",
+        "structure": "يقوم دستكاه شور على 1–2-–b3–4–5–b6–b7–8، مشتركاً مع البياتي في الرباعي السفلي لكنه يتطوّر عبر وحدات تقليدية (الرديف والكوشه) تتمحور حول نغمة الشاهد.",
+        "temperament": "يضع الكورون الفارسي الدرجة الثانية بين 130¢ و150¢ (قريباً من 2- البياتي)؛ حافظ على نقاء الرابعة التامة واسمح بمرونة هابطة لطيفة في b6.",
+        "pitfall": "عزف السلم خطياً من الأعلى إلى الأسفل بدلاً من بناء خلايا صغيرة من 3–4 نغمات تعود دوماً إلى القرار.",
         "repertoireListenFor": [
-          "The gentle Persian Risha touch and meditative returns to the koron 2nd."
+          "اللمسة الناعمة للريشة الفارسية والعودات التأملية إلى الدرجة الثانية كورون."
         ]
       },
       "les_59_maghreb_gnawa_chaabi_6_8": {
         "tags": [
-          "Maghreb",
-          "Chaabi / Gnawa (6/8)",
-          "Bass Pentatonics",
-          "Polyrhythm"
+          "المغرب العربي",
+          "الشعبي / كناوة (6/8)",
+          "الخماسية على القرارات",
+          "تعدد الإيقاع"
         ],
-        "structure": "The Chaabi/Gnawa 6/8 groove supports pentatonic ostinatos (1–b3–4–5–b7) on the Oud's bass courses, evoking the North African Guembri with percussive upper-register answers.",
-        "temperament": "Clean 12-TET pentatonic الدوزان, plucking closer to the bridge for punchy low-end definition in 6/8.",
-        "pitfall": "Letting bass strings ring muddily over one another — lightly damp between riff attacks with your fretting hand.",
+        "structure": "يسند إيقاع الشعبي/كناوة (6/8) أوستيناتو خماسياً (1–b3–4–5–b7) على الأوتار الغليظة للعود، مستحضراً روح الكمبري المغاربي مع إجابات إيقاعية في الطبقة الوسطى.",
+        "temperament": "ضبط 12-TET نقي في الخماسيات مع ضربة ثابتة قرب الفرس لإبراز وضوح القرارات فوق نبض 6/8.",
+        "pitfall": "ترك الأوتار الغليظة تتداخل عشوائياً — اكتم بخفة باليد اليسرى بين ضربات الجملة المتكررة.",
         "repertoireListenFor": [
-          "The fusion of Moroccan Oud with hypnotic 6/8 bass ostinatos."
+          "اندماج العود المغربي مع أوستيناتو آسر في ميزان 6/8."
         ]
       },
       "les_60_indian_raga_bhairav_drone_meend": {
         "tags": [
-          "Raga Bhairav",
-          "Dastgah Chahargah",
-          "القرار المستمر / Alap",
-          "Meend / Zahfa"
+          "راغا بايراف",
+          "دستكاه جهاركاه",
+          "ارتكاز / ألاب",
+          "ميند / زحفة"
         ],
-        "structure": "Raga Bhairav (Sa–re–Ga–Ma–Pa–dha–Ni–Sa = 1–b2–3–4–5–b6–7–8) contrasts grave b2/b6 against bright 3/7, unfolding in a meterless Alap over a القرار المستمر.",
-        "temperament": "Try enabling Just / Zalzal in Modal Lab: the pure 5th (3/2) and 4th (4/3) lock almost beatlessly against the C القرار المستمر.",
-        "pitfall": "Playing hastily without single-string glides (Zahfa/Meend) — in Raga Bhairav fluid connection matters far more than speed.",
+        "structure": "يُبرز راغا بايراف (Sa–re–Ga–Ma–Pa–dha–Ni–Sa = 1–b2–3–4–5–b6–7–8) التباين بين وقار b2/b6 وإشراق 3/7 ضمن ألاب حر فوق وتر ارتكاز.",
+        "temperament": "جرّب تفعيل ملف خالص / زلزل في المختبر المقامي: إذ تندمج الخامسة الخالصة (3/2) والرابعة الخالصة (4/3) بلا اهتزاز تقريباً مع الارتكاز على C.",
+        "pitfall": "العزف على عجل ودون زحفات — في راغا بايراف يتقدم الوصل السلس على الوتر نفسه على السرعة.",
         "repertoireListenFor": [
-          "The patient oscillation (Andolan) on b2 and b6 resting on the continuous القرار المستمر."
+          "التذبذب المتأني (أندولان) على b2 وb6 مستنداً إلى الارتكاز المستمر."
         ]
       },
       "les_61_dulab_loop_risha_mastery": {
         "tags": [
-          "Dulab Studio",
-          "Risha (↓/↑)",
-          "Progressive Loop",
-          "Classic الريبرتوار"
+          "أستوديو الدولاب",
+          "الريشة (↓/↑)",
+          "تكرار متدرّج",
+          "الريبرتوار الكلاسيكي"
         ],
-        "structure": "The app's 6 classic Dulabs (Rast, Bayati, Hijaz, Nahawand, Kurd, Huzam) condense each Maqam's signature into 10–12 steps with exact Risha picking (↓ Sadda / ↑ Radda).",
-        "temperament": "Each Dulab automatically inherits the active A4 pitch standard and microtonal offsets (24-TET, 53-TET, or .scl) of its Maqam.",
-        "pitfall": "Jumping to 1.0× before internalizing the ↑ (Radda) upstrokes on half-beat off-beats (½).",
+        "structure": "تلخّص الدواليب الستة الكلاسيكية في التطبيق (راست وبياتي وحجاز ونهاوند وكرد وهزام) هوية كل مقام في 10–12 خطوة مع اتجاه الريشة الدقيق (↓ صدّ / ↑ ردّ).",
+        "temperament": "يرث كل دولاب تلقائياً تردد الدوزان A4 النشط والانزياحات الربع تونية (24-TET أو 53-TET أو .scl) للمقام المختار.",
+        "pitfall": "رفع السرعة إلى 1.0× قبل استيعاب أسهم ↑ (الردّ) على أنصاف الأزمنة (½).",
         "repertoireListenFor": [
-          "The unison precision of the ensemble introducing the Maqam before the soloist enters."
+          "الدقة الموحدة للتخت وهو يفتتح المقام قبل دخول العازف المنفرد."
         ]
       },
       "les_62_motif_recorder_melograph_xray": {
         "tags": [
-          "Motif Recorder",
-          "Melograph (CSV/JSON)",
-          "YIN Ear Trainer",
-          "Self-Assessment"
+          "مسجّل الموتيفات",
+          "الميلوغراف (CSV/JSON)",
+          "مدرب الأذن",
+          "التقييم الذاتي"
         ],
-        "structure": "Closed deliberate-practice loop: 1) record a phrase on the الزند (#mot=...), 2) loop it over an Iqa', 3) capture your take in the Melograph X-Ray, and 4) answer intervals on your Oud in the YIN Ear Trainer.",
-        "temperament": "Track your mean absolute cents (|¢|) across weeks via Melograph CSV export; holding |¢| < 12¢ on microtonal degrees signals strong left-hand control.",
-        "pitfall": "Keeping loud synth speakers bleeding into the mic during YIN detection — use headphones or Line/DI for crystal-clear tracking.",
+        "structure": "مسار متكامل للتدريب الواعي: 1) سجّل جملة على الزند (#mot=...)، 2) تدرّب عليها في تكرار فوق الإيقاع، 3) قِس أداءك بالأشعة السينية (الميلوغراف)، و4) تحقّق من الثالثات والأجناس بالعزف المباشر في مدرب الأذن.",
+        "temperament": "قارن متوسط الانحراف المطلق بالسنتات (|¢|) بين الجلسات عبر تصدير CSV؛ فالبقاء دون 12¢ في النغمات الربع تونية دليل على تحكم ممتاز باليد اليسرى.",
+        "pitfall": "ترك صوت المركّب مرتفعاً جداً في الغرفة أثناء الالتقاط بالميكروفون — استخدم سماعات أو خط DI لقراءة صافية.",
         "repertoireListenFor": [
-          "The rock-solid stability of Qarar and Ghammaz contrasting with expressive b2 inflection."
+          "ثبات نغمات الارتكاز (القرار والغمّاز) في مقابل تعبيرية b2."
         ]
       },
       "les_63_daw_midi_24tet_scala_workflow": {
         "tags": [
-          "24-TET MIDI (.mid)",
-          "14-bit Pitch Bend",
+          "MIDI 24-TET (.mid)",
+          "Pitch Bend 14-bit",
           "Scala (.scl)",
-          "DAW Production"
+          "إنتاج DAW"
         ],
-        "structure": "The SMF exporter writes Type-0 .mid files with RPN 0,0 (±2 semitones) and per-note Pitch Bend events, letting you arrange strings, keys, or synths in 24-TET and 53-TET.",
-        "temperament": "Any Scala (.scl) file imported in Modal Lab maps into exact cent offsets applied both to the built-in synth and to exported .mid files.",
-        "pitfall": "Loading a microtonal .mid into a soft-synth set to ±12 semitone Pitch Bend instead of ±2 — set the synth to ±2 for exact أرباع التون.",
+        "structure": "يولّد مصدّر SMF ملفات .mid من النوع 0 برسالة RPN 0,0 (±2 نصف تون) وأحداث Pitch Bend قبل كل نغمة ربع تونية، مما يتيح توزيع الوتريات والبيانو والسنث في 24-TET و53-TET.",
+        "temperament": "يُترجم أي ملف Scala (.scl) مستورد في المختبر المقامي إلى انزياحات دقيقة بالسنتات تسري على صوت التطبيق وملفات .mid المصدّرة معاً.",
+        "pitfall": "استيراد ملف .mid ربع توني إلى آلة افتراضية مضبوطة على ±12 نصف تون بدلاً من ±2 — اضبطها على ±2 لضمان دقة الضبط.",
         "repertoireListenFor": [
-          "How microtonal Oud phrasing blends organically with modern arrangements and studio production."
+          "كيف تتحاور الصياغة الربع تونية للعود بسلاسة مع التوزيعات الحديثة وإنتاج الأستوديو."
         ]
       }
     }
@@ -4490,93 +4490,93 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_49_timbre_textural_role_by_style": {
         "title": "Çok Stilli Topluluklarda Doku Rolü ve Tını",
-        "summary": "In classical Arabic ensembles, the Oud often moves in heterophony around a shared melody. Alongside chording instruments, winds, or western percussion, it must balance open drones/voicings with clear singing lines without crowding the midrange.",
-        "task": "Apply the preset and alternate between singing lines on upper courses and rhythmic/dem sesi support on lower courses. Notice how register and articulation shift when sharing space with other instruments.",
-        "earTip": "When chording instruments already carry the harmony, favor concise motifs, open drones, and clean rests over dense strums."
+        "summary": "Klasik Arap müziğinde Ud genellikle ezgiyle birlikte yürür (heterofoni). Akorlu, nefesli, yaylı veya Batı vurmalılı topluluklarda ise orta bölgeyi tıkamadan açık demler ya da hafif cümleler arasında rol seçer.",
+        "task": "Ön ayarı uygulayın; 2. ve 1. tellerde şarkılı ezgi ile açık tellerde ritmik destek arasında geçiş yaparak paylaşım hâlinde bölge ve artikülasyonun nasıl değiştiğini gözlemleyin.",
+        "earTip": "Armoniyi başka çalgılar dolduruyorsa yoğun akorlar yerine kısa motifler, dem sesleri ve temiz suslar seçin."
       },
       "les_50_microtones_vs_tempered_contexts": {
         "title": "Mikrotonalite ve Eşit Temperaman Bağlamları",
-        "summary": "Integrating the Oud across styles requires navigating between 24-TET/Maqam inflections and tempered akort (such as 12-TET or comma systems). Knowing when to keep neutral çeyrek sesler (3-, 2-) and when to align with tempered harmony prevents clashes.",
-        "task": "With Live Pitch and Dem sesi active, compare the nötr üçlü (3-) against adjacent semitone points (b3 / 3). Practice moving into and out of microtonal color with deliberate intention rather than wavering.",
-        "earTip": "Microtonality sounds expressive when intentional and steady — wavering between pitches is easily heard as being out of tune."
+        "summary": "Udu farklı tarzlara uyarlamak, makamların 24-TET nüansları ile tampere akort (12-TET veya koma sistemleri) arasındaki ilişkiyi bilmeyi; çeyrek sesi (3-, 2-) ne zaman koruyup ne zaman armoniye yaslanacağını seçmeyi gerektirir.",
+        "task": "24-TET Dinleme ve Drone açıkken nötr üçlü (3-) ile yarım ses referanslarını (b3 / 3) karşılaştırın; mikrotonal renge tereddütsüz girip çıkmayı çalışın.",
+        "earTip": "Mikrotonalite yönlü ve kararlı olduğunda etkileyicidir; perdeler arasındaki tereddüt detone gibi duyulur."
       },
       "les_51_bridging_maqam_and_world_grooves": {
         "title": "Makam, Modlar ve Dünya Ritimleri Arasında Köprü",
-        "summary": "Mature fusion between Oud and global styles happens when you preserve melodic phrasing (Sayr), tonal gravity, and cadential resolution (Qafla) even over Western modes, pentatonics/Lydian b7, or rhythmic cycles from other traditions.",
-        "task": "Apply the preset and improvise phrases uniting modal arc (calm opening, tension point, and clear karar resolution) with the active rhythmic pulse across positions on the sap/klavye.",
-        "earTip": "Even outside strict Arabic repertoire, shaping a clear beginning, peak, and arrival gives narrative coherence to any Oud improvisation."
+        "summary": "Olgun bir füzyon, Batı modları, pentatonikler, Lidyen b7 veya farklı kültürlerin ritimleri üzerinde çalarken bile Udun cümleleme mantığını (Seyir), çekim merkezini ve kalışını (Kafle) korumasıyla doğar.",
+        "task": "Ön ayarı uygulayın ve modal yayı (açılış, gerilim, karara çözülüş) aktif ritmik nabızla birleştiren cümleleri sapın farklı pozisyonlarında doğaçlayın.",
+        "earTip": "Dar Arap repertuvarı dışında bile başlangıç, gelişme ve varış düşünmek her Ud solosuna anlatı bütünlüğü verir."
       },
       "les_52_suznak_hijaz_kar_mirror": {
         "title": "Suznak ve Hicazkâr: Güçlü Üzerinde Hicaz Parıltısı",
-        "summary": "Maqam Suznak marries the noble lower Jins Rast on C with upper Jins Hijaz on the 5th (G). Hijaz Kar mirrors Jins Hijaz in both halves, creating symmetrical augmented seconds.",
-        "task": "Apply the Suznak (C) preset, play the Sayr phrase, and open Modal Lab → Visual Diff to compare Suznak vs. Rast and Suznak vs. Hijaz Kar on the same karar.",
-        "earTip": "Hear how the b6–7 leap (Ab–B) above Ghammaz G transforms the calm lower Jins Rast without weakening the C resolution."
+        "summary": "Suzinak makamı tabandaki güneşli Rast beşlisini (C) tam 5'li (G) üzerindeki dramatik Hicaz cinsiyle birleştirir; Hicazkâr ise her iki katta da Hicaz cinsini aynalayarak çift artık ikili simetrisi kurar.",
+        "task": "Suzinak (C) ön ayarını uygulayın, Seyir cümlesini çalın ve Modal Lab → Diff Karşılaştırıcı ile aynı kararda Suzinak × Rast ve Suzinak × Hicazkâr farklarını inceleyin.",
+        "earTip": "Gammaz G üzerindeki b6–7 (Ab–B) atlamasının C kararını yitirmeden alt Rast'ın dinginliğini nasıl dönüştürdüğünü dinleyin."
       },
       "les_53_bayati_shuri_nahawand_murassah": {
         "title": "Bayati Şuri ve Nihavend Murassa: Eksik 5'li Gerilimi",
-        "summary": "By placing Jins Hijaz on the 4th degree (Ghammaz on the perfect 4th), both Bayati Shuri and Nahawand Murassah replace the perfect 5th with a poignant b5–6 leap.",
-        "task": "Play the Bayati Shuri Sayr on D, feel the dramatic pull above the 4th (G → Ab → B), then rebuild it in Modal Lab → Jins + Jins Builder (Bayati + Hijaz at pivot 10q).",
-        "earTip": "Treat the b5 as an expressive upper neighbor pulling down toward the 4th degree — that release onto the 4th gives Shuri its soul."
+        "summary": "4. dereceye (Gammaz) Hicaz cinsi yerleştirildiğinde hem Beyati Şuri hem Nihavend Murassa tam 5'li yerine yakıcı bir b5 ve ardından büyük 6'lı getirerek anında çekim yaratır.",
+        "task": "D üzerinde Beyati Şuri seyrini çalın, 4. derece üzerindeki gerilimi (G → Ab → B) hissedin ve aynı tarifi Modal Lab → Cins + Cins Kurucu'da (10q pivotta Beyati + Hicaz) yeniden kurun.",
+        "earTip": "b5'i 4. dereceye doğru çekilen ifadeli bir geçit sesi olarak kullanın; dörtlüye bu gevşeme Şuri'nin ruhudur."
       },
       "les_54_athar_kurd_jiharkah_saba_zamzam": {
         "title": "Eser Kürdi, Çargâh ve Saba Zemzem: 12/24-TET Köprüleri",
-        "summary": "Not every classic Maqam relies on lower çeyrek sesler: Athar Kurd and Saba Zamzam use expressive semitones (12-TET) with pure Eastern syntax, while Jiharkah shades a major base (F) with a neutral 7- çıkıcı.",
-        "task": "Explore the cinematic b2–b3–#4–5 contour of Athar Kurd (C), then switch to Saba Zamzam (D) and Jiharkah (F) to contrast 12-TET vs. microtonal coloring.",
-        "earTip": "In Athar Kurd, let #4 (F#) lean sharply into the open G (5th) before inici through b3 and b2 to Qarar C."
+        "summary": "Her klasik makam tabanda çeyrek ses kullanmaz: Eser Kürdî ve Saba Zemzem %100 Doğu sözdizimiyle 12-TET çalışırken, Çargâh/Ciharkâh majör tabanı (F) çıkışta mikrotonal 7- ile renklendirir.",
+        "task": "Eser Kürdî'nin (C) sinematik b2–b3–#4–5 sıçramasını keşfedin; seçiciden Saba Zemzem (D) ve Ciharkâh'a (F) geçerek hangi perdelerin mikrotonal ayar istediğini karşılaştırın.",
+        "earTip": "Eser Kürdî'de b3 ve b2 üzerinden C kararına inmeden önce #4 (F#) sesini açık G teline (5'li) karşı tınlatın."
       },
       "les_55_baghdad_jurjina_10_8": {
         "title": "Bağdat ve Irak: Curcuna Usulü (10/8) ve Asılı Cümleler",
-        "summary": "Iqa' Jurjina (10/8, D·TD·T·T··) is the heartbeat of the Iraqi Oud school (Munir Bashir, Naseer Shamma). Its trailing rests invite floating phrases with generous space.",
-        "task": "Start Iqa' Jurjina (10/8) at 108 BPM, lock onto the two Dums on beats 1 and 4, and improvise in Maqam Bayati (D) leaving intentional space on beats 9–10.",
-        "earTip": "Feel '1-2-3 · 1-2 · 1-2 · 1-2-3' and avoid overcrowding every eighth note; Jurjina's charm lives in its lopsided sway."
+        "summary": "Curcuna/Corcina usulü (10/8, 3+2+2+3 veya D·TD·T·T··) Irak Ud ekolünün (Münir Beşir, Nasır Şamma) kalbidir; döngü sonundaki suslar geniş nefesli, asılı cümlelere davet eder.",
+        "task": "Curcuna (10/8) usulünü 108 BPM'de başlatın, 1. ve 4. zamanlardaki iki DÜM'ü hissedin ve 9–10. zamanlarda bilinçli sessizlik bırakarak Beyati (D) doğaçlayın.",
+        "earTip": "İçinizden «1-2-3 · 1-2 · 1-2 · 1-2-3» sayın ve her bölmeyi doldurmayın; Curcuna'nın büyüsü aksak salınımındadır."
       },
       "les_56_istanbul_aqsaq_9_8_53tet": {
         "title": "İstanbul ve 53-TET: Aksak Usul (9/8) ve Komalarla Segâh",
-        "summary": "In the Ottoman school (53-TET Arel-Ezgi-Uzdilek komas of 22.64¢), Segâh (3-) sits brighter (~385¢, 17 komas) than Arabic Sikah (~342–350¢). Paired with limping Aqsaq (9/8 = 2+2+2+3), it defines Istanbul's sound.",
-        "task": "Open Modal Lab → 53-TET / Scala.scl tab, activate 'Ottoman 53-TET', start Iqa' Aqsaq (9/8), and compare Maqam Rast (C) in Arabic 24-TET vs. Ottoman 53-TET with the YIN tuner.",
-        "earTip": "Focus on the 3rd degree (E-): in Ottoman 53-TET it rises ~+35¢ above neutral 24-TET, sitting just one koma below a Western major 3rd."
+        "summary": "Osmanlı ekolünde (22,64¢'lik 53 koma sistemi) Segâh (3-) perdesi (~385¢, 17 koma) Arap Sikah'ından (~342–350¢) daha diktir; 9/8 Aksak usulüyle (2+2+2+3) birleşerek İstanbul rengini tanımlar.",
+        "task": "Modal Lab → 53-TET / Scala.scl sekmesinden «Osmanlı 53-TET» profilini açın, Aksak (9/8) ritmini başlatın ve akort cihazı açıkken Rast (C) makamını 24-TET ile 53-TET arasında kıyaslayın.",
+        "earTip": "3. dereceye (E-) dikkat edin: Osmanlı 53-TET'te nötr 24-TET'e göre yaklaşık +35¢ yükselerek Batı büyük üçlüsünün neredeyse bir koma altına oturur."
       },
       "les_57_cairo_masmudi_kabir_zalzal": {
         "title": "Görkemli Kahire: Masmudi Kebir (8/4) ve Zalzal (11/9)",
-        "summary": "The grand Masmudi Kabir cycle (8/4 over 16 subdivisions) anchors Egyptian Tarab classics and stately Muwashahat. Activating Just / Zalzal akort (Al-Farabi: 11/9 = 347.4¢ and pure 3/2 fifth) reveals historic acoustic resonance.",
-        "task": "Enable 'Just / Zalzal' in Modal Lab → 53-TET /.scl, start Masmudi Kabir (8/4), and play broad phrases in Maqam Jiharkah (F) or Rast (C) anchoring each arc on the twin opening Dums.",
-        "earTip": "Compare the Egyptian timbre (warm, percussive) with Syrian (bright, open) while sustaining the pure 3/2 fifth against the Dem sesi."
+        "summary": "Görkemli Masmudi Kebir (16 darplı 8/4) Mısır Tarab klasiklerini ve ağır muvaşşahları taşır. Saf / Zelzel entonasyonunu (11/9 = 347,4¢ ve saf 3/2 beşli) açtığınızda Udun tarihsel rezonansını duyarsınız.",
+        "task": "Modal Lab → 53-TET /.scl içinden «Saf / Zelzel» profilini etkinleştirin, Masmudi Kebir'i (8/4) açın ve açılıştaki iki DÜM'e yaslanarak Ciharkâh (F) veya Rast (C) üzerinde geniş ezgiler çalın.",
+        "earTip": "Saf beşliyi (3/2) dem sesine karşı uzatırken Mısır (sıcak, vurmalı) ve Suriye (parlak, açık) tınılarını karşılaştırın."
       },
       "les_58_persian_dastgah_shur_koron": {
         "title": "İran ve Barbat: Şur Destgâhı ve Koron Mikrotonu (2-)",
-        "summary": "The Persian Barbat is a direct ancestor of the Arabic Oud. In Dastgah Shur, the koron 2nd degree (2-) acts as an intimate, contemplative pivot closely related to Maqam Bayati.",
-        "task": "Apply the Dastgah Shur (D) preset, listen to the microtonal dizi over the Dem sesi, and craft slow phrases spotlighting 2- (E-) and the 4th degree (G) with delicate ornaments.",
-        "earTip": "Contrast Shur with Bayati: Shur's minor 6th (b6 = Bb) and compact inici cells (Gusheh) give it a deeply introspective contour."
+        "summary": "İran Barbatı, Arap Udunun doğrudan atasıdır. Dastgah Şur'da koron 2. derece (2-, natürelden hafifçe pes) içten ve dingin bir tanık ses (Şahid) işlevi görür.",
+        "task": "Dastgah Şur (D) ön ayarını uygulayın, dem sesi üzerinde mikrotonal diziyi dinleyin ve zarif süslemelerle 2- (E-) ile 4. derece (G) sıçramasını öne çıkaran ağır cümleler kurun.",
+        "earTip": "Şur'u Beyati ile kıyaslayın: küçük 6'lı (b6 = Bb) ve küçük inici hücreler (Guşe) Şur'a daha içe dönük bir hava verir."
       },
       "les_59_maghreb_gnawa_chaabi_6_8": {
         "title": "Mağrip ve Gnawa: Şaabi (6/8) İçinde Pentatonik Rifler",
-        "summary": "From Morocco to Tunisia, the Oud converses with the Gnawa Guembri and Chaabi grooves in 6/8 ternary cycles. Anchoring pentatonic ostinatos on the bass courses creates a hypnotic trance.",
-        "task": "Start Chaabi / Gnawa (6/8) at 114 BPM and loop a 2-bar Minor Pentatonic (D) bass riff on the lower courses answered by crisp phrases on the upper strings.",
-        "earTip": "Feel the 2-against-3 cross-usul inside 6/8: lean on beats 1 and 4 for ternary lilt, or accent every 2 eighth notes for North African drive."
+        "summary": "Fas'tan Tunus'a Ud, 6/8'lik üçlü döngülerde Gnawa Guembri'si ve Şaabi repertuvarıyla söyleşir. Pes dem tellerinde (C, F, A) pentatonik ostinatolar çalmak hipnotik bir ritmik trans doğurur.",
+        "task": "Şaabi / Gnawa (6/8) ritmini 114 BPM'de başlatın ve Minör Pentatonik (D) üzerinde pes dem telleriyle tiz yanıtları nöbetleştiren 2 ölçülük bir riff kurun.",
+        "earTip": "6/8 içindeki 2'ye karşı 3 poliritmini hissedin: üçlü salınım için 1 ve 4. vuruşlara, Afrika gerilimi için her 2 sekizlikte bir çapraz vurgulara yaslanın."
       },
       "les_60_indian_raga_bhairav_drone_meend": {
         "title": "Hindistan ile Diyalog: Dem Üzerinde Raga Bhairav ve Meend/Zahfa",
-        "summary": "Raga Bhairav (the majestic dawn Raga) shares the exact pitch set of Maqam Hijaz Kar and Persian Chahargah (1–b2–3–4–5–b6–7), unfolding via slow glides (Meend/Zahfa) over a continuous Dem sesi.",
-        "task": "Turn on the C Dem sesi without percussion, optionally enable Zen Mode, and shape a slow Alap/Taqsim gliding b2 → 1 and b6 → 5 on a single string (Zahfa/Meend).",
-        "earTip": "In Raga Bhairav aesthetics, b2 (Db) and b6 (Ab) carry a slow meditative oscillation (Andolan) — let each tone breathe 3–4 seconds against the Dem sesi."
+        "summary": "Raga Bhairav (şafağın büyük ragası), Hicazkâr ve Çehargâh ile aynı iskeleti (1–b2–3–4–5–b6–7) paylaşır; ancak sürekli dem sesi üzerinde ağır kaydırmalarla (Meend/Zahfa) çiçek açar.",
+        "task": "Perküsyonsuz C dem sesini açın, tam odak için Zen Moduna geçin ve aynı telde parmağı kaydırarak b2 → 1 ile b6 → 5 bağlantılarını kuran ağır bir Alap/Taksim geliştirin.",
+        "earTip": "Raga Bhairav'da b2 (Db) ve b6 (Ab) ağır ve derin bir salınım (Andolan) taşır — her notanın dem sesine karşı 3–4 saniye nefes almasına izin verin."
       },
       "les_61_dulab_loop_risha_mastery": {
         "title": "Dolap Ustalığı ve Sağ El Mızrabı (↓/↑ Döngü)",
-        "summary": "The Dulab is the classic instrumental prelude introducing a Maqam before a song or Taqsim. Looping it progressively (0.5× → 0.85× → 1.0×) locks in üstten vuruş Sadda (↓) on strong beats and alttan vuruş Radda (↑) on off-beats.",
-        "task": "Click the Dulab button on the top stage bar, choose 'Dulab Rast' or 'Dulab Bayati', start at 0.65× following the ↓/↑ arrows, and climb to 1.0× over Iqa' Maqsum.",
-        "earTip": "Keep your right wrist loose: every alttan vuruş Radda (↑) should match the warmth of a üstten vuruş Sadda (↓) without rushing eighth-note links."
+        "summary": "Dulab, şarkı veya taksim öncesi makamı ilan eden klasik saz açılışıdır. Aşamalı döngüde (0.5× → 0.85× → 1.0×) çalışmak güçlü zamanlarda Sadde (↓) ve zayıf zamanlarda Radde (↑) dengesini oturtur.",
+        "task": "Üst çubuktan Dulab'ı açıp «Dulab Rast» veya «Dulab Beyati» seçin; ↓/↑ oklarını izleyerek 0.65× hızda başlayın ve Maksum eşliğinde 1.0× hızına çıkın.",
+        "earTip": "Sağ bileği gevşek tutun: her Radde (↑) neredeyse Sadde (↓) kadar dolgun tınlamalı ve sekizliklerde tempo kaçmamalıdır."
       },
       "les_62_motif_recorder_melograph_xray": {
         "title": "Motif Kaydedici, Taksim Röntgeni (Melograf) ve YIN",
-        "summary": "The fastest growth loop on Oud pairs creation with objective feedback: record a 4–8 note motif on the sap/klavye, play it live into the Melograph X-Ray, and test your intervals in the Ear Trainer via YIN.",
-        "task": "Open Dulab → Motif Recorder, capture a phrase in Maqam Hijaz (D), then enable the YIN tuner + ● Record X-Ray to inspect your mean |¢| accuracy and export CSV/JSON.",
-        "earTip": "Use the Melograph heatmap to spot whether you drift sharp on b2 (Eb) or flat on the major 3rd (F#) under tempo."
+        "summary": "Udda en hızlı gelişim döngüsü üretim ile nesnel ölçümü birleştirir: klavyede 4–8 notalık bir motif kaydedin, Melograf ile canlı çalın ve Kulak Eğiticisinde aralıkları doğrudan Udla doğrulayın.",
+        "task": "Dulab → Motif Kaydediciyi açıp Hicaz (D) cümlesi kaydedin; ardından akort cihazı + ● Röntgen Kaydı ile |¢| ortalamanızı inceleyip CSV veya JSON olarak dışa aktarın.",
+        "earTip": "Hızlandığınızda b2 (Eb) sesini dikleştirme veya 3. dereceyi (F#) pesleştirme eğiliminizi görmek için Melograf ısı haritasını kullanın."
       },
       "les_63_daw_midi_24tet_scala_workflow": {
         "title": "Mikrotonal Prodüksiyon: 24-TET MIDI (.mid) ve Scala (.scl)",
-        "summary": "Bring Oud vocabulary into your DAW or notation editor without losing çeyrek sesler: export scales, Sayr phrases, Dulabs, or recorded motifs as 14-bit Pitch-Bend .mid files and share presets via URL.",
-        "task": "With Maqam Suznak (C) active, open Export & Sessions (or K → Export Microtonal 24-TET MIDI), download the Sayr.mid file, and test importing a custom dizi in 53-TET / Scala.scl.",
-        "earTip": "When opening the .mid in your DAW, keep your synth's Pitch Bend Range at ±2 semitones (standard GM/RPN 0,0) so every çeyrek ses plays back accurately."
+        "summary": "Ud sözlüğünü çeyrek sesleri kaybetmeden DAW veya nota editörünüze taşıyın: dizileri, Seyir cümlelerini, Dulabları veya motifleri 14-bit Pitch Bend (±50¢) içeren .mid olarak dışa aktarın ve tam reçeteleri URL ile paylaşın.",
+        "task": "Suzinak (C) etkinken Dışa Aktar & Oturumlar'ı (veya ⌘K → MIDI 24-TET Dışa Aktar) açın, Seyir .mid dosyasını indirin ve 53-TET / Scala.scl sekmesinde özel bir dizi içe aktarmayı deneyin.",
+        "earTip": "DAW'da .mid dosyasını açtığınızda her çeyrek sesin tam korunması için sanal enstrümanın Pitch Bend aralığını ±2 yarım sese (GM/RPN 0,0) ayarlayın."
       }
     },
     "dossiers": {
@@ -5253,215 +5253,215 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_49_timbre_textural_role_by_style": {
         "tags": [
-          "Heterophony vs. Ensemble",
-          "Harmonic Space",
-          "Drones & Articulation",
-          "Multi-Style Dynamics"
+          "Heterofoni vs. Topluluk",
+          "Armonik Alan",
+          "Demler & Artikülasyon",
+          "Çok Tarzlı Dinamik"
         ],
-        "structure": "In traditional Middle Eastern settings, heterophony lets voices ornament a shared melodic path with microtonal freedom. In global fusion, jazz, folk, or Brazilian ensembles alongside chording or bass instruments, choosing a clear textural role — lead line, light counterpoint, dem sesi, or open voicing — prevents frequency crowding and lets the Oud's wood speak.",
-        "temperament": "The Oud pairs a crisp Risha transient with sustained göğüs resonance. In denser arrangements, plucking slightly closer to the bridge aids rhythmic and melodic clarity; in open or intimate settings, moving toward the rosette deepens warmth and legato.",
-        "pitfall": "Trying to out-volume the ensemble or filling every bar with busy notes and chords over an already full accompaniment. Fix: listen to the group and use space, sustained notes, or sparse drones to create lift.",
+        "structure": "Orta Doğu geleneklerinde heterofoni, birden fazla sesin aynı ezgiyi mikrotonal özgürlükle süslemesine olanak tanır. Ud; piyano, gitar veya bas içeren caz, folk ya da Brezilya topluluklarına katıldığında ana ezgi, hafif kontrpuan, dem veya açık akor rolünü netleştirmek frekans çakışmasını önler ve ahşabı parlatır.",
+        "temperament": "Ud akustiği vurmalı mızrap atağını teknenin sürekli tınlamasıyla birleştirir. Yoğun düzenlemelerde köprüye yaklaşmak netliği artırır; sakin ve açık alanlarda kafes yanı gövde baslarını ve legatoyu büyütür.",
+        "pitfall": "Zaten dolu bir eşliğin üzerinde gürlük yarışı yapmak ya da her ölçüyü akorlarla doldurmak. Çözüm: topluluğu dinleyin; suslar, uzun sesler ve yerli yerinde demlerle nefes açın.",
         "repertoireListenFor": [
-          "Notice how the Oud alternates melodic leadership with attentive listening and understated support while other voices speak."
+          "Diğer solistler konuşurken Udun melodik öne çıkış ile dikkatli dinleyiş ve ölçülü destek arasında nasıl geçiş yaptığını izleyin."
         ]
       },
       "les_50_microtones_vs_tempered_contexts": {
         "tags": [
-          "24-TET & Traditional Inflections",
-          "Dialogue with 12-TET",
-          "Microtonal Intent",
-          "Clear Resolution"
+          "24-TET & Geleneksel Nüanslar",
+          "12-TET ile Diyalog",
+          "Mikrotonal Niyet",
+          "Net Çözülüş"
         ],
-        "structure": "A fretless sap/klavye lets you move between neutral degrees (like 2- and 3-) and 12-TET pitches. When blending the Oud into tempered styles, harmonic clarity comes from knowing when microtonality serves as deliberate color and when tempered akort best supports the group harmony.",
-        "temperament": "In fusion contexts, the player's ear bridges akort systems: cadential and resting pitches need firm pitch placement, while expressive inflections shine when framed against clear tonal anchors.",
-        "pitfall": "Letting neutral pitches sound vague or unsteady for lack of an inner reference against the karar or surrounding harmony. Fix: hear the target pitch inwardly before placing the finger down.",
+        "structure": "Perdesiz sap, nötr dereceler (2-, 3-) ile tampere 12-TET sesleri arasında geçişe imkân verir. Tampere tarzlarda armonik berraklık, mikrotonalitenin ne zaman bilinçli renk, ne zaman tampere uyum gerektirdiğini bilmeye bağlıdır.",
+        "temperament": "Füzyonda sistemler arası köprü müzisyenin kulağıdır: kalış ve kadans sesleri sağlam akortlanmalı, mikrotonal bükülmeler ise kararlı referanslarla kontrast içinde anlam kazanmalıdır.",
+        "pitfall": "Karar veya armoni referansı olmadan nötr dereceleri belirsizce dalgalandırmak. Çözüm: parmağı klavyeye koymadan önce hedef sesi zihninizde söyleyin.",
         "repertoireListenFor": [
-          "Hear how pitch intent stays clear even as phrasing crosses between modal traditions and modern harmony."
+          "Cümleleme modal geleneklerle modern armoni arasında gezinirken bile entonasyon niyetinin nasıl berrak kaldığına dikkat edin."
         ]
       },
       "les_51_bridging_maqam_and_world_grooves": {
         "tags": [
-          "Sayr & Qafla in New Styles",
-          "Global Rhythmic Cycles",
-          "Oud Identity",
-          "Mindful Improvisation"
+          "Yeni Tarzlarda Seyir & Kafle",
+          "Küresel Ritim Döngüleri",
+          "Ud Kimliği",
+          "Bilinçli Doğaçlama"
         ],
-        "structure": "Integrating the Oud across styles does not mean dropping its expressive grammar: gradual motif development (akin to Sayr), register and tonal gravity, and purposeful phrase closure (Qafla) bring depth to Mediterranean, Brazilian, modal, or contemporary grooves.",
-        "temperament": "The Oud's sound comes from posture, Risha angle and weight, open vs. stopped course choices, and listening to natural decay. Keeping those core habits keeps the instrument unmistakably itself in any setting.",
-        "pitfall": "Superficially copying another instrument's clichés (playing like a guitar or lute) and losing the Oud's own voice and breath. Fix: absorb the style's groove and harmony, yet phrase and breathe like an Oud.",
+        "structure": "Udu farklı türlere taşımak kendi dilbilgisini bırakmak değildir: bir motifin aşamalı gelişimi (Seyir), çekim merkezleri arasındaki diyalog ve bilinçli kapanış (Kafle) Akdeniz ve Brezilya ritimlerinden çağdaş groove'lara kadar her tarza derinlik katar.",
+        "temperament": "Udun ses kimliği duruş, mızrap açısı, açık–basılı tel seçimi ve doğal sönümü dinlemenin toplamıdır; bu temelleri korumak çalgıyı her müzik ortamında tanınır kılar.",
+        "pitfall": "Udun kendi nefesinden vazgeçip yüzeysel gitar klişelerini taklit etmek. Çözüm: tarzın ritmini ve armonisini özümseyin ama Ud gibi cümleleyip nefes alın.",
         "repertoireListenFor": [
-          "Notice how each player preserves a personal sonic signature across varied tempos, harmonies, and ensemble formats."
+          "Her sanatçının farklı tempolar, armoniler ve topluluklar arasında gezinirken özgün ses imzasını nasıl koruduğunu gözlemleyin."
         ]
       },
       "les_52_suznak_hijaz_kar_mirror": {
         "tags": [
-          "Maqam Suznak",
-          "Hijaz Kar",
-          "Jins Rast + Hijaz",
-          "Visual Diff"
+          "Suzinak Makamı",
+          "Hicazkâr",
+          "Rast + Hicaz Cinsi",
+          "Diff Karşılaştırıcı"
         ],
-        "structure": "Suznak pairs lower Jins Rast (C–D–E-–F–G) with upper Jins Hijaz (G–Ab–B–C) on the 5th (Ghammaz). Hijaz Kar mirrors Jins Hijaz in both halves (C–Db–E–F and G–Ab–B–C).",
-        "temperament": "In Suznak, 3- (E-) keeps Rast's microtonal shade (-8¢), while b6 (Ab) leans low (-10¢) and leading-tone 7 (B) rises (+8¢) to sweeten the augmented 2nd.",
-        "pitfall": "Treating Suznak like Hijaz Kar right away, losing the stately opening of lower Jins Rast before unveiling upper Jins Hijaz.",
+        "structure": "Suzinak altta Rast beşlisini (C–D–E-–F–G), 5'lide (Gammaz) ise Hicaz cinsini (G–Ab–B–C) birleştirir. Hicazkâr iki katta da Hicaz cinsini aynalar (C–Db–E–F ve G–Ab–B–C).",
+        "temperament": "Suzinak'ta 3- (E-) Rast'ın mikrotonal geri çekilişini (-8¢) korurken b6 (Ab) hafifçe pesleşir (-10¢) ve 7 yeden (B) (+8¢) yükselerek artık ikiliyi yumuşatır.",
+        "pitfall": "Üst Hicaz'ı açmadan daha ilk ölçüde Suzinak'ı Hicazkâr gibi çalıp Rast beşlisinin başlangıç dinginliğini yitirmek.",
         "repertoireListenFor": [
-          "The calm Rast opening and the sudden dramatic flash upon crossing Ghammaz G.",
-          "The symmetry of both Hijaz leaps (Db–E and Ab–B) echoing across registers."
+          "Rast'taki dingin giriş ve Gammaz G geçilirken parlayan dramatik dönüşüm.",
+          "Pes ve tiz arasında yankılanan iki Hicaz sıçramasının (Db–E ve Ab–B) simetrisi."
         ]
       },
       "les_53_bayati_shuri_nahawand_murassah": {
         "tags": [
-          "Bayati Shuri",
-          "Nahawand Murassah",
-          "Diminished 5th (b5)",
-          "Jins + Jins"
+          "Beyati Şuri",
+          "Nihavend Murassa",
+          "Eksik 5'li (b5)",
+          "Cins + Cins"
         ],
-        "structure": "Bayati Shuri unites lower Jins Bayati (D–E-–F–G) with upper Jins Hijaz on the 4th (G–Ab–B–C). Nahawand Murassah applies the same principle over minor (C–D–Eb–F + F–Gb–A–Bb).",
-        "temperament": "Keep Bayati's nötr ikili (E-, -12¢) distinct from Eb (Kurd); in the upper Hijaz, shade b5 slightly low (-10¢) to heighten its pull back to the 4th.",
-        "pitfall": "Resting too long on the diminished 5th (b5) instead of resolving its tension down to the 4th-degree Ghammaz.",
+        "structure": "Beyati Şuri altta Beyati cinsini (D–E-–F–G) tam 4'lüde Hicaz cinsiyle (G–Ab–B–C) birleştirir. Nihavend Murassa aynı ilkeyi minör tabana uygular (C–D–Eb–F + F–Gb–A–Bb).",
+        "temperament": "Beyati'nin nötr 2'lisinde (E-, -12¢) Eb'ye (Kürdî) kaymayın; üst Hicaz cinsinde b5'i hafifçe daraltmak (-10¢) 4. dereceye doğru çekimi güçlendirir.",
+        "pitfall": "Eksik 5'liyi (b5) Gammaz'a (4. derece) çözmek yerine karar sesi gibi uzun tutmak.",
         "repertoireListenFor": [
-          "The emotional contrast between tender D–E-–F and fiery G–Ab–B.",
-          "The jewel-like Gb–A color crowning the minor dörtlü çeşni."
+          "D–E-–F yumuşaklığı ile G–Ab–B patlaması arasındaki duygusal zıtlık.",
+          "Minör dörtlü üzerinde «mücevher kakmalı» Gb–A rengi."
         ]
       },
       "les_54_athar_kurd_jiharkah_saba_zamzam": {
         "tags": [
-          "Athar Kurd",
-          "Jiharkah",
-          "Saba Zamzam",
+          "Eser Kürdî",
+          "Ciharkâh",
+          "Saba Zemzem",
           "12-TET vs 24-TET"
         ],
-        "structure": "Athar Kurd (1–b2–b3–#4–5–b6–7–8) and Saba Zamzam (1–b2–b3–b4–5–b6–b7–8) run on 12-TET pitches with Arabic modal syntax; Jiharkah (F) pairs a major base with çıkıcı 7- (E-).",
-        "temperament": "Even without lower çeyrek sesler, Athar Kurd thrives on expressive leading-tone inflection on #4 and 7, while Jiharkah shades its çıkıcı neutral 7th by -8¢.",
-        "pitfall": "Playing Saba Zamzam like plain Phrygian without spotlighting the diminished 4th (b4 = Gb) and the Ghammaz on b3 (F).",
+        "structure": "Eser Kürdî (1–b2–b3–#4–5–b6–7–8) ve Saba Zemzem (1–b2–b3–b4–5–b6–b7–8) Arap modal cümlelemeli 12-TET yapılardır; Ciharkâh (F) majör tabanı çıkıcı 7- (E-) ile birleştirir.",
+        "temperament": "Tabanda çeyrek ses olmasa da Eser Kürdî'de #4 ve 7'nin yeden olarak hafifçe dikleştirilmesi ifadeyi artırır; Ciharkâh ise nötr 7'lide -8¢ sapmasını kullanır.",
+        "pitfall": "Saba Zemzem'i eksik dörtlüyü (b4 = Gb) ve küçük üçlüdeki Gammaz'ı (F) vurgulamadan sıradan bir Frigyen gibi çalmak.",
         "repertoireListenFor": [
-          "The modern cinematic pull of the b3–#4–5 leap from golden-age Cairo.",
-          "The brightness of F major softened by the çıkıcı neutral 7-."
+          "Kahire sinema repertuvarına özgü b3–#4–5 sıçramasının modern draması.",
+          "Çıkışta mikrotonal 7- ile yumuşayan Fa majör aydınlığı."
         ]
       },
       "les_55_baghdad_jurjina_10_8": {
         "tags": [
-          "Iqa' Jurjina",
+          "Curcuna Usulü",
           "10/8",
-          "Baghdad School",
-          "Space & Silence"
+          "Bağdat Ekolü",
+          "Boşluk & Sessizlik"
         ],
-        "structure": "Jurjina divides 10 eighth notes into asymmetric pulses (D·T D·T ·T··), central to Iraqi songs, folk dances, and modern solo Oud.",
-        "temperament": "In Maqam Bayati over Jurjina, linger on the nötr ikili (2-) across beats 8–10, letting the wood resonance fill the cycle's final rests.",
-        "pitfall": "Rushing through the final two rest beats (9 and 10), accidentally collapsing 10/8 into 8/8.",
+        "structure": "Curcuna 10 sekizliği aksak vuruşlara böler (D·T D·T ·T··); Irak şarkılarında, peşrevlerde ve çağdaş Ud sololarında çok yaygındır.",
+        "temperament": "Curcuna üzerinde Beyati çalarken 8–10. zamanlarda nötr 2'lide (2-) soluklanın; döngü sonundaki susları ahşabın rezonansı doldursun.",
+        "pitfall": "Son iki sus zamanını (9 ve 10) aceleyle geçip ikili refleksle döngüyü 8/8'e kısaltmak.",
         "repertoireListenFor": [
-          "The economy of notes and surgical right-hand clarity over the 10/8 sway."
+          "10/8 salınımı üzerinde nota ekonomisi ve sağ elin cerrahi berraklığı."
         ]
       },
       "les_56_istanbul_aqsaq_9_8_53tet": {
         "tags": [
-          "Ottoman 53-TET",
-          "Komas (22.64¢)",
-          "Iqa' Aqsaq (9/8)",
+          "Osmanlı 53-TET",
+          "Komalar (22,64¢)",
+          "Aksak Usulü (9/8)",
           "Segâh"
         ],
-        "structure": "Ottoman theory divides the octave into 53 komas (22.64¢ each): whole tone = 9 komas (~204¢), bakiye semitone = 4 komas (~91¢), Segâh (3-) = 17 komas (~385¢). Aqsaq groups 9/8 as 2+2+2+3.",
-        "temperament": "Toggling Arabic 24-TET ↔ Ottoman 53-TET in Modal Lab instantly reveals why Istanbul Rast sounds brighter on the 3rd than Cairo or Aleppo Rast.",
-        "pitfall": "Adjusting finger placement for Turkish Segâh while forgetting that Aqsaq's closing beat (7–8–9) is three eighth notes long.",
+        "structure": "Osmanlı kuramı oktavı 53 komaya (her biri 22,64¢) böler: tam ses 9 koma (~204¢), bakiye yarım sesi 4 koma (~91¢), Segâh (3-) ise 17 komadır (~385¢). Aksak 9/8'i 2+2+2+3 gruplar.",
+        "temperament": "Modal Lab'da Arap 24-TET ↔ Osmanlı 53-TET geçişi, İstanbul Rast'ının üçlüde neden Kahire veya Halep Rast'ından daha parlak duyulduğunu anında gösterir.",
+        "pitfall": "Türk Segâh'ı için parmağı dikleştirirken Aksak'ın son grubunun (7–8–9. zamanlar) 2 değil 3 sekizlik olduğunu unutmak.",
         "repertoireListenFor": [
-          "The bright, crystalline Segâh entonasyon and the 2+2+2+3 Aksak lilt."
+          "Segâh'ın dik ve kristal entonasyonu ile Aksak'ın 2+2+2+3 salınımı."
         ]
       },
       "les_57_cairo_masmudi_kabir_zalzal": {
         "tags": [
-          "Masmudi Kabir (8/4)",
-          "Wahda (4/4)",
-          "Zalzal Akort (11/9)",
+          "Masmudi Kebir (8/4)",
+          "Vahde (4/4)",
+          "Zelzel Entonasyonu (11/9)",
           "Tarab"
         ],
-        "structure": "Masmudi Kabir expands the cycle to 8/4 (16 subdivisions) with twin stately opening Dums, creating majestic room for long vocal and instrumental arcs.",
-        "temperament": "In the Just / Zalzal profile (Al-Farabi, 10th c.), the 5th sits at +2¢ (3/2 = 702¢), the 4th at -2¢ (4/3 = 498¢), and the nötr üçlü at 11/9 (347.4¢), eliminating beating against the Dem sesi.",
-        "pitfall": "Losing the internal pulse halfway through Masmudi Kabir's 16 subdivisions and entering early before beat 1.",
+        "structure": "Masmudi Kebir ölçüyü açılıştaki iki ağır DÜM ile 8/4'e (16 vuruş) genişleterek uzun nefesli vokal ve saz cümlelerine görkemli alan açar.",
+        "temperament": "Saf / Zelzel profilinde (Farabî, 10. yy) tam 5'li +2¢ yükselir (3/2 = 702¢), 4'lü -2¢ iner (4/3 = 498¢) ve nötr üçlü 11/9'a (347,4¢) oturarak dem sesine karşı vuruyu azaltır.",
+        "pitfall": "Masmudi Kebir'in 16 darplı akışı ortasında sayımı kaybedip 1. DÜM'ü erken getirmek.",
         "repertoireListenFor": [
-          "The grandeur of the twin open Dums supporting slow, ornate phrases."
+          "Ağır ve süslü cümleleri taşıyan açılıştaki iki açık DÜM'ün vakarı."
         ]
       },
       "les_58_persian_dastgah_shur_koron": {
         "tags": [
-          "Dastgah Shur",
-          "Persian Barbat",
+          "Dastgah Şur",
+          "İran Barbatı",
           "Koron (2-)",
-          "Gusheh"
+          "Guşe (Gusheh)"
         ],
-        "structure": "Dastgah Shur spans 1–2-–b3–4–5–b6–b7–8, sharing its lower dörtlü çeşni with Maqam Bayati while unfolding through traditional melodic cells (Radif / Gusheh) around a witness tone (Shahed).",
-        "temperament": "The Persian koron places the 2nd degree around 130–150¢ (akin to Bayati's 2-); keep the 4th pure and allow gentle downward inflection on b6.",
-        "pitfall": "Running up and down the dizi mechanically instead of weaving 3–4 note cells that repeatedly resolve to the karar.",
+        "structure": "Dastgah Şur 1–2-–b3–4–5–b6–b7–8 üzerine kurulur; alt dörtlüsünü Beyati ile paylaşır ancak tanık ses (Şahid) etrafında geleneksel hücrelerle (Redif / Guşe) gelişir.",
+        "temperament": "İran koronu 2. dereceyi 130¢–150¢ arasına yerleştirir (Beyati 2-'sine yakın); tam 4'lüyü saf tutun ve b6'da hafif inici esnekliğe izin verin.",
+        "pitfall": "Hep karara dönen 3–4 notalık kısa hücreler kurmak yerine diziyi baştan sona düz çalmak.",
         "repertoireListenFor": [
-          "The gentle Persian Risha touch and meditative returns to the koron 2nd."
+          "İran mızrabının yumuşak atağı ve koron 2. dereceye yapılan dingin dönüşler."
         ]
       },
       "les_59_maghreb_gnawa_chaabi_6_8": {
         "tags": [
-          "Maghreb",
-          "Chaabi / Gnawa (6/8)",
-          "Bass Pentatonics",
-          "Polyrhythm"
+          "Mağrip",
+          "Şaabi / Gnawa (6/8)",
+          "Dem Tellerinde Pentatonik",
+          "Poliritim"
         ],
-        "structure": "The Chaabi/Gnawa 6/8 groove supports pentatonic ostinatos (1–b3–4–5–b7) on the Oud's bass courses, evoking the North African Guembri with percussive upper-register answers.",
-        "temperament": "Clean 12-TET pentatonic entonasyon, plucking closer to the bridge for punchy low-end definition in 6/8.",
-        "pitfall": "Letting bass strings ring muddily over one another — lightly damp between riff attacks with your fretting hand.",
+        "structure": "Şaabi/Gnawa (6/8) ritmi Udun pes tellerinde Kuzey Afrika Guembri'sini çağrıştıran pentatonik ostinatoları (1–b3–4–5–b7) taşır ve orta bölgede vurmalı yanıtlara yer açar.",
+        "temperament": "Pentatoniklerde temiz 12-TET entonasyon ve 6/8 içinde basları belirginleştirmek için köprüye yakın kararlı atak kullanın.",
+        "pitfall": "Pes dem tellerinin birbirinin üstüne binip bulanıklaşmasına izin vermek — riff vuruşları arasında sol elle hafifçe susturun.",
         "repertoireListenFor": [
-          "The fusion of Moroccan Oud with hypnotic 6/8 bass ostinatos."
+          "Fas Udunun 6/8'lik hipnotik ostinatolarla kaynaşması."
         ]
       },
       "les_60_indian_raga_bhairav_drone_meend": {
         "tags": [
           "Raga Bhairav",
-          "Dastgah Chahargah",
-          "Dem sesi / Alap",
+          "Dastgah Çehargâh",
+          "Dem / Alap",
           "Meend / Zahfa"
         ],
-        "structure": "Raga Bhairav (Sa–re–Ga–Ma–Pa–dha–Ni–Sa = 1–b2–3–4–5–b6–7–8) contrasts grave b2/b6 against bright 3/7, unfolding in a meterless Alap over a Dem sesi.",
-        "temperament": "Try enabling Just / Zalzal in Modal Lab: the pure 5th (3/2) and 4th (4/3) lock almost beatlessly against the C Dem sesi.",
-        "pitfall": "Playing hastily without single-string glides (Zahfa/Meend) — in Raga Bhairav fluid connection matters far more than speed.",
+        "structure": "Raga Bhairav (Sa–re–Ga–Ma–Pa–dha–Ni–Sa = 1–b2–3–4–5–b6–7–8), dem sesi üzerindeki serbest Alap içinde b2/b6 ağırlığı ile 3/7 parıltısını karşıtlaştırır.",
+        "temperament": "Modal Lab'da Saf / Zelzel profilini deneyin: saf beşli (3/2) ve saf dörtlü (4/3), C dem sesiyle neredeyse vurusuz kaynaşır.",
+        "pitfall": "Aceleyle ve kaydırmasız (Zahfa) çalmak — Raga Bhairav'da aynı teldeki akıcı bağlantı hızdan çok daha değerlidir.",
         "repertoireListenFor": [
-          "The patient oscillation (Andolan) on b2 and b6 resting on the continuous Dem sesi."
+          "Sürekli dem sesi üzerinde b2 ve b6'daki sabırlı salınım (Andolan)."
         ]
       },
       "les_61_dulab_loop_risha_mastery": {
         "tags": [
-          "Dulab Studio",
-          "Risha (↓/↑)",
-          "Progressive Loop",
-          "Classic Repertuvar"
+          "Dulab Stüdyosu",
+          "Rişe (↓/↑)",
+          "Aşamalı Döngü",
+          "Klasik Repertuvar"
         ],
-        "structure": "The app's 6 classic Dulabs (Rast, Bayati, Hijaz, Nahawand, Kurd, Huzam) condense each Maqam's signature into 10–12 steps with exact Risha picking (↓ Sadda / ↑ Radda).",
-        "temperament": "Each Dulab automatically inherits the active A4 pitch standard and microtonal offsets (24-TET, 53-TET, or .scl) of its Maqam.",
-        "pitfall": "Jumping to 1.0× before internalizing the ↑ (Radda) upstrokes on half-beat off-beats (½).",
+        "structure": "Uygulamadaki 6 klasik Dulab (Rast, Beyati, Hicaz, Nihavend, Kürdî ve Hüzzam), her makamın imzasını kesin mızrap yönleriyle (↓ Sadde / ↑ Radde) 10–12 adımda özetler.",
+        "temperament": "Her Dulab etkin A4 diyapazonunu ve seçili makamın mikrotonal sapmalarını (24-TET, 53-TET veya .scl) otomatik olarak devralır.",
+        "pitfall": "Yarım zaman (½) zayıf vuruşlardaki ↑ (Radde) oklarını içselleştirmeden hızı 1.0×'e çıkarmak.",
         "repertoireListenFor": [
-          "The unison precision of the ensemble introducing the Maqam before the soloist enters."
+          "Solist girmeden önce makamı açan topluluğun ünison keskinliği."
         ]
       },
       "les_62_motif_recorder_melograph_xray": {
         "tags": [
-          "Motif Recorder",
-          "Melograph (CSV/JSON)",
-          "YIN Ear Trainer",
-          "Self-Assessment"
+          "Motif Kaydedici",
+          "Melograf (CSV/JSON)",
+          "Kulak Eğitici",
+          "Öz Değerlendirme"
         ],
-        "structure": "Closed deliberate-practice loop: 1) record a phrase on the sap/klavye (#mot=...), 2) loop it over an Iqa', 3) capture your take in the Melograph X-Ray, and 4) answer intervals on your Oud in the YIN Ear Trainer.",
-        "temperament": "Track your mean absolute cents (|¢|) across weeks via Melograph CSV export; holding |¢| < 12¢ on microtonal degrees signals strong left-hand control.",
-        "pitfall": "Keeping loud synth speakers bleeding into the mic during YIN detection — use headphones or Line/DI for crystal-clear tracking.",
+        "structure": "Bilinçli çalışma döngüsü: 1) klavyede cümle kaydedin (#mot=...), 2) usul üzerinde döngüde çalışın, 3) icranızı Röntgen'de (Melograf) ölçün ve 4) Kulak Eğiticisinde üçlü ve cinsleri doğrudan Udla doğrulayın.",
+        "temperament": "Melograf CSV dışa aktarımıyla oturumlar arası mutlak sent ortalamanızı (|¢|) karşılaştırın; mikrotonal seslerde 12¢ altı mükemmel sol el hâkimiyeti gösterir.",
+        "pitfall": "Mikrofon algılaması sırasında sentezleyici sesini odada fazla yüksek bırakmak — temiz okuma için kulaklık veya DI hattı kullanın.",
         "repertoireListenFor": [
-          "The rock-solid stability of Qarar and Ghammaz contrasting with expressive b2 inflection."
+          "b2'nin ifadesiyle kontrast oluşturan direk seslerin (Karar ve Gammaz) sağlamlığı."
         ]
       },
       "les_63_daw_midi_24tet_scala_workflow": {
         "tags": [
-          "24-TET MIDI (.mid)",
+          "MIDI 24-TET (.mid)",
           "14-bit Pitch Bend",
           "Scala (.scl)",
-          "DAW Production"
+          "DAW Prodüksiyonu"
         ],
-        "structure": "The SMF exporter writes Type-0 .mid files with RPN 0,0 (±2 semitones) and per-note Pitch Bend events, letting you arrange strings, keys, or synths in 24-TET and 53-TET.",
-        "temperament": "Any Scala (.scl) file imported in Modal Lab maps into exact cent offsets applied both to the built-in synth and to exported .mid files.",
-        "pitfall": "Loading a microtonal .mid into a soft-synth set to ±12 semitone Pitch Bend instead of ±2 — set the synth to ±2 for exact çeyrek sesler.",
+        "structure": "SMF dışa aktarıcı, RPN 0,0 (±2 yarım ses) mesajı ve her mikrotonal nota öncesi Pitch Bend olaylarıyla Tip 0 .mid dosyaları üretir; 24-TET ve 53-TET'te yaylı, piyano veya sentezleyici düzenlemesine olanak tanır.",
+        "temperament": "Modal Lab'a aktarılan herhangi bir Scala (.scl) dosyası hem uygulama içi sentezleyicide hem de dışa aktarılan .mid dosyalarında geçerli kesin sent sapmalarına dönüşür.",
+        "pitfall": "Mikrotonal bir .mid dosyasını ±2 yerine ±12 yarım ses Pitch Bend ayarlı bir sanal enstrümanda açmak — doğru akort için ±2'ye getirin.",
         "repertoireListenFor": [
-          "How microtonal Oud phrasing blends organically with modern arrangements and studio production."
+          "Udun mikrotonal cümlelerinin çağdaş düzenlemeler ve stüdyo prodüksiyonuyla organik diyalogu."
         ]
       }
     }
