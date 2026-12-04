@@ -665,7 +665,8 @@ try {
           if (cp >= 0x0600 && cp <= 0x06FF) arChars += 1;
         }
         const hasArabic = arChars >= 8;
-        const noEnPtLeak = !/(The Oud|Lesson \d+\/|Lição \d+\/|Physical tuning|Afinação física)/i.test(studyTxt);
+        const leakMarkers = ["The Oud", "Lesson ", "Lição ", "Physical tuning", "Afinação física"];
+        const noEnPtLeak = !leakMarkers.some((m) => studyTxt.indexOf(m) !== -1);
         const docSw = document.documentElement.scrollWidth;
         const noOverflow = docSw <= vw + 2;
 
