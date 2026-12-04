@@ -633,46 +633,57 @@ try {
     returnByValue: true,
     awaitPromise: true,
     expression: `(async () => {
-      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const vw = window.innerWidth;
-      document.querySelector('[data-set-lang="ar"]')?.click();
-      await wait(160);
-      const dirRtl = document.documentElement.dir === "rtl";
+      try {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const vw = window.innerWidth;
+        document.querySelector('[data-set-lang="ar"]')?.click();
+        await wait(160);
+        const dirRtl = document.documentElement.dir === "rtl";
 
-      const menuBtn = document.getElementById("btn-header-menu");
-      const menuPop = document.getElementById("header-menu-popover");
-      if (menuPop && !menuPop.classList.contains("open")) menuBtn?.click();
-      await wait(100);
-      const popRect = menuPop?.getBoundingClientRect();
-      const popOk = Boolean(popRect && popRect.width > 120 && popRect.left >= -2 && popRect.right <= vw + 2);
-      if (menuPop?.classList.contains("open")) menuBtn?.click();
-      await wait(80);
+        const menuBtn = document.getElementById("btn-header-menu");
+        const menuPop = document.getElementById("header-menu-popover");
+        if (menuPop && !menuPop.classList.contains("open")) menuBtn?.click();
+        await wait(100);
+        const popRect = menuPop?.getBoundingClientRect();
+        const popOk = Boolean(popRect && popRect.width > 120 && popRect.left >= -2 && popRect.right <= vw + 2);
+        if (menuPop?.classList.contains("open")) menuBtn?.click();
+        await wait(80);
 
-      const dossierTab = document.querySelector('[data-lesson-read="dossier"]');
-      dossierTab?.click();
-      await wait(120);
-      const dossierToggle = document.querySelector(".study-dossier-toggle");
-      if (dossierToggle && dossierToggle.getAttribute("aria-expanded") !== "true") {
-        dossierToggle.click();
+        const dossierTab = document.querySelector('[data-lesson-read="dossier"]');
+        dossierTab?.click();
         await wait(120);
+        const dossierToggle = document.querySelector(".study-dossier-toggle");
+        if (dossierToggle && dossierToggle.getAttribute("aria-expanded") !== "true") {
+          dossierToggle.click();
+          await wait(120);
+        }
+        const dossierEl = document.querySelector(".study-dossier-clean-wrap, .study-dossier-body, .study-dossier-shell");
+        const studyTxt = String(dossierEl?.innerText || document.body?.innerText || "").slice(0, 4000);
+        let arChars = 0;
+        for (const ch of studyTxt) {
+          const cp = ch.codePointAt(0) || 0;
+          if (cp >= 0x0600 && cp <= 0x06FF) arChars += 1;
+        }
+        const hasArabic = arChars >= 8;
+        const noEnPtLeak = !/(The Oud|Lesson \d+\/|Lição \d+\/|Physical tuning|Afinação física)/i.test(studyTxt);
+        const docSw = document.documentElement.scrollWidth;
+        const noOverflow = docSw <= vw + 2;
+
+        document.querySelector('[data-set-lang="pt"]')?.click();
+        await wait(140);
+        const restoredLtr = document.documentElement.dir === "ltr";
+
+        return { ok: true, dirRtl, popOk, hasArabic, noEnPtLeak, noOverflow, restoredLtr, arChars, docSw, vw };
+      } catch (err) {
+        return { ok: false, error: String(err && err.message ? err.message : err) };
       }
-      const dossierEl = document.querySelector(".study-dossier-clean-wrap, .study-dossier-body, .study-dossier-shell");
-      const studyTxt = String(dossierEl?.innerText || document.body?.innerText || "").slice(0, 4000);
-      const arRe = new RegExp("[\\u0600-\\u06FF]{6,}");
-      const hasArabic = arRe.test(studyTxt);
-      const noEnPtLeak = !/(The Oud|Lesson \d+\/|Lição \d+\/|Physical tuning|Afinação física)/i.test(studyTxt);
-      const docSw = document.documentElement.scrollWidth;
-      const noOverflow = docSw <= vw + 2;
-
-      document.querySelector('[data-set-lang="pt"]')?.click();
-      await wait(140);
-      const restoredLtr = document.documentElement.dir === "ltr";
-
-      return { dirRtl, popOk, hasArabic, noEnPtLeak, noOverflow, restoredLtr, docSw, vw };
     })()`
   });
   const mRtl = (mRtlEval && mRtlEval.result && (mRtlEval.result.value || (mRtlEval.result.result && mRtlEval.result.result.value))) || null;
-  const mobileRtlStudyWorks = Boolean(mRtl && mRtl.dirRtl && mRtl.popOk && mRtl.hasArabic && mRtl.noEnPtLeak && mRtl.noOverflow && mRtl.restoredLtr);
+  const mobileRtlStudyWorks = Boolean(mRtl && mRtl.ok && mRtl.dirRtl && mRtl.popOk && mRtl.hasArabic && mRtl.noEnPtLeak && mRtl.noOverflow && mRtl.restoredLtr);
+  if (!mobileRtlStudyWorks) {
+    console.error("Detalhe mRtl:", JSON.stringify(mRtl), "rawResult:", JSON.stringify(mRtlEval && (mRtlEval.exceptionDetails || mRtlEval.result)));
+  }
 
   // Etapa 5 v5.4.0: Coach de Taqsim + Setlist de Palco + Zen HUD + Modal .oudpack (Desktop)
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 820, deviceScaleFactor: 1, mobile: false });
