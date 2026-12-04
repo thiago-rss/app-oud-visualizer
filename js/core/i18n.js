@@ -1091,7 +1091,9 @@ export const DB_EN = {
   iqa_aqsaq: { name: "Aqsaq / Aksak (9/8) — Turkish", description: "Limping 9/8 (2+2+2+3) Ottoman rhythmic cycle for Semai and Anatolian melodies." },
   scale_persian_shur: { name: "Dastgah Shur / Raga Kafi (Persian Microtonal)", bridge_text: "Maqam Bayati", description: "Foundational Persian mode featuring a koron neutral 2nd (2-) and meditative b6–b7 upper color, closely linked to Maqam Bayati." },
   scale_raga_bhairav_chahargah: { name: "Raga Bhairav / Dastgah Chahargah (India / Persia)", bridge_text: "Maqam Hijaz Kar", description: "Devotional double-harmonic mode (1 – b2 – 3 – 4 – 5 – b6 – 7) bridging Hindustani Raga Bhairav, Persian Chahargah, and Maqam Hijaz Kar." },
-  iqa_chaabi_68: { name: "Chaabi / Gnawa (6/8 — Maghreb)", description: "Hypnotic North African 6/8 ternary groove bridging Andalusian Oud, Chaabi, and Gnawa bass ostinatos." }  ,
+  iqa_chaabi_68: { name: "Chaabi / Gnawa (6/8 — Maghreb)", description: "Hypnotic North African 6/8 ternary groove bridging Andalusian Oud, Chaabi, and Gnawa bass ostinatos." },
+  iqa_jazz_swing: { name: "Jazz Swing (4/4 — Ride / Backbeat)", description: "Buoyant 4/4 swing feel emphasizing beats 2 and 4 for Jazz standards, minor blues, and Oud Trio improvisation." },
+  iqa_bossa_nova: { name: "Bossa Nova (4/4 — Brazilian Clave)", description: "Syncopated 4/4 Brazilian Bossa Nova groove balancing warm bass pulse and understated clave accents." }  ,
   // v4.0.0 — 100% DB_EN coverage
   scale_ionian: { name: "Ionian Mode (Major)", bridge_text: "Maqam Ajam", description: "Diatonic major scale (12-TET), structural counterpart to Maqam Ajam." },
   scale_dorian: { name: "Dorian Mode", bridge_text: "Maqam Nahawand / Bayati", description: "Minor mode with a raised natural 6th (1 – 2 – b3 – 4 – 5 – 6 – b7), essential for modal Jazz and folk fusion." },

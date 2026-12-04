@@ -1,3 +1,4 @@
+import { STUDY_CONTENT_CH5_LOCALES } from "./i18nStudyCh5Locales.js";
 // @ts-check
 /**
  * i18nStudyContentLocales.js — Conteúdo curricular (5 níveis, 21 capítulos, 63 lições e 63 dossiês)
@@ -5467,3 +5468,11 @@ export const STUDY_CONTENT_LOCALES = {
     }
   }
 };
+
+for (const lg of ["es", "fr", "ar", "tr"]) {
+  if (STUDY_CONTENT_LOCALES[lg] && STUDY_CONTENT_CH5_LOCALES[lg]) {
+    Object.assign(STUDY_CONTENT_LOCALES[lg].modules, STUDY_CONTENT_CH5_LOCALES[lg].modules);
+    Object.assign(STUDY_CONTENT_LOCALES[lg].lessons, STUDY_CONTENT_CH5_LOCALES[lg].lessons);
+    Object.assign(STUDY_CONTENT_LOCALES[lg].dossiers, STUDY_CONTENT_CH5_LOCALES[lg].dossiers);
+  }
+}

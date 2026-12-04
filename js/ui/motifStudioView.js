@@ -1,4 +1,10 @@
 import { toolT, locRepertoireText, locRepertoireSummary } from "../core/i18nToolsLocales.js";
+import { locDifficultyLabel, locFormLabel, locJazzStyleLabel, locRepertoireIqaShort } from "../core/i18nRepertoireLocales.js";
+import {
+  getJazzPieceList,
+  getJazzPieceById,
+  buildJazzPieceSectionDulab
+} from "../core/jazzRepertoire.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
@@ -16,7 +22,11 @@ import {
   deleteMotifRecord,
   getClassicalPieceList,
   getClassicalPieceById,
-  buildClassicalPieceSectionDulab
+  buildClassicalPieceSectionDulab,
+  REPERTOIRE_DIFFICULTY_LEVELS,
+  sortRepertoireByDifficulty,
+  filterRepertoireItems,
+  getUniqueRepertoireIqaIds
 } from "../core/dulabRepertoire.js";
 import { showToast } from "./toastView.js";
 import { buildMicrotonalMidiBytes, downloadMidiFile } from "../core/midiExporter.js";
@@ -29,6 +39,16 @@ export function createMotifStudioController(deps) {
   let selectedDulabId = getDulabList()[0].id;
   let selectedPieceId = getClassicalPieceList()[0].id;
   let selectedPieceSectionId = "ALL";
+  let dulabDiffFilter = "ALL";
+  let dulabIqaFilter = "ALL";
+  let pieceDiffFilter = "ALL";
+  let pieceIqaFilter = "ALL";
+  let pieceFormFilter = "ALL";
+  let selectedJazzId = getJazzPieceList()[0].id;
+  let selectedJazzSectionId = "ALL";
+  let jazzDiffFilter = "ALL";
+  let jazzIqaFilter = "ALL";
+  let jazzStyleFilter = "ALL";
   let playbackSpeed = 0.85;
   let loopEnabled = true;
   let countInBeats = 0;
@@ -118,6 +138,14 @@ export function createMotifStudioController(deps) {
         ? toolT(lg, "msStopDulab")
         : toolT(lg, "msPlayDulab");
     }
+    document.querySelectorAll("[data-sa-step-idx]").forEach((el) => {
+      const idx = parseInt(el.getAttribute("data-sa-step-idx") || "-1", 10);
+      el.classList.toggle("is-current", playingKind === "PIECE" && idx === activeStepIdx);
+    });
+    document.querySelectorAll("[data-sa-jazz-step-idx]").forEach((el) => {
+      const idx = parseInt(el.getAttribute("data-sa-jazz-step-idx") || "-1", 10);
+      el.classList.toggle("is-current", playingKind === "JAZZ" && idx === activeStepIdx);
+    });
   }
 
   function playSelectedDulab(skipCountIn = false) {
@@ -221,6 +249,57 @@ export function createMotifStudioController(deps) {
 
     if (skipCountIn) runCycle();
     else scheduleWithCountIn(timeline.bpm, playbackSpeed, "PIECE", runCycle);
+  }
+
+  function playSelectedJazzPiece(skipCountIn = false) {
+    clearTimers();
+    const piece = getJazzPieceById(selectedJazzId);
+    const secDulab = buildJazzPieceSectionDulab(piece, selectedJazzSectionId);
+    const st = deps.getState?.() || {};
+    const timeline = computeDulabTimeline(secDulab, {
+      bpm: st.bpm || secDulab.defaultBpm,
+      speed: playbackSpeed,
+      a4Hz: deps.getA4Hz?.() || 440,
+      pitchClasses24: deps.getPitchClasses24?.() || [],
+      rootQ: secDulab.rootQ,
+      centsMap: {}
+    });
+
+    playingKind = "JAZZ";
+    activeStepIdx = -1;
+
+    const runCycle = () => {
+      if (playingKind !== "JAZZ") return;
+      clearTimers();
+      deps.onSuspendPitch?.(timeline.totalMs + 180);
+      timeline.events.forEach((ev) => {
+        const tId = window.setTimeout(() => {
+          if (playingKind !== "JAZZ") return;
+          activeStepIdx = ev.index;
+          deps.playFreq?.(ev.freqHz, Math.max(0.26, (ev.durMs * 0.9) / 1000));
+          highlightNeckPitch(ev.pcQ);
+          syncActiveStepDom();
+        }, ev.startMs);
+        playTimers.push(tId);
+      });
+      const endId = window.setTimeout(() => {
+        if (playingKind !== "JAZZ") return;
+        if (loopEnabled) {
+          if (deps.getSpeedTrainer?.()?.enabled) {
+            deps.onAdvanceSpeedTrainer?.();
+            playSelectedJazzPiece(true);
+          } else {
+            runCycle();
+          }
+        } else {
+          stopPlayback(true);
+        }
+      }, timeline.totalMs + 120);
+      playTimers.push(endId);
+    };
+
+    if (skipCountIn) runCycle();
+    else scheduleWithCountIn(timeline.bpm, playbackSpeed, "JAZZ", runCycle);
   }
 
   function playRecordedMotif(skipCountIn = false) {
@@ -533,7 +612,12 @@ export function createMotifStudioController(deps) {
 
     const render = () => {
       const lg = getLang();
-      const dulabs = getDulabList();
+      const allDulabs = sortRepertoireByDifficulty(getDulabList());
+      const dulabIqaOptions = getUniqueRepertoireIqaIds(allDulabs);
+      const dulabs = filterRepertoireItems(allDulabs, { difficulty: dulabDiffFilter, iqaId: dulabIqaFilter });
+      if (dulabs.length && !dulabs.some((d) => d.id === selectedDulabId)) {
+        selectedDulabId = dulabs[0].id;
+      }
       const curDulab = getDulabById(selectedDulabId);
       const maqamObj = (deps.DB?.maqamat || []).find((m) => m.id === curDulab.maqamId);
       const st = deps.getState?.() || {};
@@ -548,11 +632,29 @@ export function createMotifStudioController(deps) {
 
       let bodyHtml = "";
       if (tab === "dulab") {
-        const listBtns = dulabs.map((d) => `
-          <button type="button" class="sa-mini-chip ${d.id === curDulab.id ? "is-active" : ""}" data-sa-dulab-id="${d.id}">
-            ${locRepertoireText(lg, d.titlePt, d.titleEn)}
-          </button>
-        `).join("");
+        const dulabDiffBtns = [
+          `<button type="button" class="sa-mini-chip ${dulabDiffFilter === "ALL" ? "is-active" : ""}" data-sa-dulab-diff="ALL">${toolT(lg, "msFilterAll")}</button>`,
+          ...REPERTOIRE_DIFFICULTY_LEVELS.map((lv) => `
+            <button type="button" class="sa-mini-chip ${Number(dulabDiffFilter) === lv ? "is-active" : ""}" data-sa-dulab-diff="${lv}">
+              ${locDifficultyLabel(lg, lv)}
+            </button>
+          `)
+        ].join("");
+
+        const dulabIqaOptsHtml = [
+          `<option value="ALL">${toolT(lg, "msFilterIqa")}: ${toolT(lg, "msFilterAll")}</option>`,
+          ...dulabIqaOptions.map((qid) => `<option value="${qid}" ${dulabIqaFilter === qid ? "selected" : ""}>${locRepertoireIqaShort(lg, qid)}</option>`)
+        ].join("");
+
+        const listBtns = dulabs.length
+          ? dulabs.map((d) => `
+              <button type="button" class="sa-mini-chip ${d.id === curDulab.id ? "is-active" : ""}" data-sa-dulab-id="${d.id}">
+                <span class="sa-rep-lvl-badge sa-rep-lvl-${d.difficulty || 2}">L${d.difficulty || 2}</span>
+                ${locRepertoireText(lg, d.titlePt, d.titleEn)}
+                <small class="sa-rep-iqa-tag">${locRepertoireIqaShort(lg, d.iqaId)}</small>
+              </button>
+            `).join("")
+          : `<span class="sa-empty-hint">${toolT(lg, "msFilterEmpty")} <button type="button" id="sa-dulab-reset-filters" class="sa-mini-chip">${toolT(lg, "msFilterReset")}</button></span>`;
 
         const speedBtns = DULAB_SPEEDS.map((sp) => `
           <button type="button" class="sa-mini-chip ${playbackSpeed === sp ? "is-active" : ""}" data-sa-dulab-speed="${sp}">${sp}×</button>
@@ -567,12 +669,21 @@ export function createMotifStudioController(deps) {
         `).join("");
 
         bodyHtml = `
-          <div class="sa-dulab-pills">${listBtns}</div>
+          <div class="sa-rep-filter-bar">
+            <div class="sa-rep-filter-group">
+              <span class="sa-toolbar-label">${toolT(lg, "msFilterLevel")}:</span>
+              ${dulabDiffBtns}
+            </div>
+            <label class="sa-rep-iqa-select-wrap">
+              <select id="sa-dulab-iqa-filter" class="sa-rep-select" aria-label="${toolT(lg, "msFilterIqa")}">${dulabIqaOptsHtml}</select>
+            </label>
+          </div>
+          <div class="sa-dulab-pills" style="margin-top:8px;">${listBtns}</div>
           <p class="sa-onb-text" style="margin-top:10px;">${locRepertoireSummary(lg, curDulab)}</p>
           <div class="sa-lab-preview-box">
             <div class="sa-lab-subhead" style="margin-top:0;">
               <strong>${locRepertoireText(lg, curDulab.titlePt, curDulab.titleEn)}</strong>
-              <span>${toolT(lg, "msRishaLegend")} · ${timeline.bpm} BPM (${playbackSpeed}×)</span>
+              <span>${locDifficultyLabel(lg, curDulab.difficulty || 2)} · ${locRepertoireIqaShort(lg, curDulab.iqaId)} · ${toolT(lg, "msRishaLegend")} · ${timeline.bpm} BPM (${playbackSpeed}×)</span>
             </div>
             <div class="sa-risha-strip" style="margin-top:8px;">${stepsHtml}</div>
           </div>
@@ -630,7 +741,17 @@ export function createMotifStudioController(deps) {
         `;
       }
 
-      const pieces = getClassicalPieceList();
+      const allPieces = sortRepertoireByDifficulty(getClassicalPieceList());
+      const pieceIqaOptions = getUniqueRepertoireIqaIds(allPieces);
+      const pieces = filterRepertoireItems(allPieces, {
+        difficulty: pieceDiffFilter,
+        iqaId: pieceIqaFilter,
+        formKey: pieceFormFilter
+      });
+      if (pieces.length && !pieces.some((p) => p.id === selectedPieceId)) {
+        selectedPieceId = pieces[0].id;
+        selectedPieceSectionId = "ALL";
+      }
       const curPiece = getClassicalPieceById(selectedPieceId);
       const curPieceSecDulab = buildClassicalPieceSectionDulab(curPiece, selectedPieceSectionId);
       const curPieceMaqam = (deps.DB?.maqamat || []).find((m) => m.id === curPieceSecDulab.maqamId);
@@ -644,11 +765,35 @@ export function createMotifStudioController(deps) {
       });
 
       if (tab === "repertoire") {
-        const pieceBtns = pieces.map((pc) => `
-          <button type="button" class="sa-mini-chip ${pc.id === curPiece.id ? "is-active" : ""}" data-sa-piece-id="${pc.id}">
-            ${locRepertoireText(lg, pc.titlePt, pc.titleEn)} · ${pc.form}
+        const pieceFormBtns = ["ALL", "longa", "samai", "bashraf"].map((fk) => `
+          <button type="button" class="sa-mini-chip ${pieceFormFilter === fk ? "is-active" : ""}" data-sa-piece-form="${fk}">
+            ${fk === "ALL" ? locFormLabel(lg, "all") : locFormLabel(lg, fk)}
           </button>
         `).join("");
+
+        const pieceDiffBtns = [
+          `<button type="button" class="sa-mini-chip ${pieceDiffFilter === "ALL" ? "is-active" : ""}" data-sa-piece-diff="ALL">${toolT(lg, "msFilterAll")}</button>`,
+          ...REPERTOIRE_DIFFICULTY_LEVELS.map((lv) => `
+            <button type="button" class="sa-mini-chip ${Number(pieceDiffFilter) === lv ? "is-active" : ""}" data-sa-piece-diff="${lv}">
+              ${locDifficultyLabel(lg, lv)}
+            </button>
+          `)
+        ].join("");
+
+        const pieceIqaOptsHtml = [
+          `<option value="ALL">${toolT(lg, "msFilterIqa")}: ${toolT(lg, "msFilterAll")}</option>`,
+          ...pieceIqaOptions.map((qid) => `<option value="${qid}" ${pieceIqaFilter === qid ? "selected" : ""}>${locRepertoireIqaShort(lg, qid)}</option>`)
+        ].join("");
+
+        const pieceBtns = pieces.length
+          ? pieces.map((pc) => `
+              <button type="button" class="sa-mini-chip ${pc.id === curPiece.id ? "is-active" : ""}" data-sa-piece-id="${pc.id}">
+                <span class="sa-rep-lvl-badge sa-rep-lvl-${pc.difficulty || 2}">L${pc.difficulty || 2}</span>
+                ${locRepertoireText(lg, pc.titlePt, pc.titleEn)}
+                <small class="sa-rep-iqa-tag">${locRepertoireIqaShort(lg, pc.iqaId)}</small>
+              </button>
+            `).join("")
+          : `<span class="sa-empty-hint">${toolT(lg, "msFilterEmpty")} <button type="button" id="sa-piece-reset-filters" class="sa-mini-chip">${toolT(lg, "msFilterReset")}</button></span>`;
 
         const secBtns = [
           `<button type="button" class="sa-mini-chip ${selectedPieceSectionId === "ALL" ? "is-active" : ""}" data-sa-piece-sec="ALL">${toolT(lg, "msFullPiece")}</button>`,
@@ -672,13 +817,28 @@ export function createMotifStudioController(deps) {
         `).join("");
 
         bodyHtml = `
-          <div class="sa-dulab-pills">${pieceBtns}</div>
+          <div class="sa-rep-filter-bar">
+            <div class="sa-rep-filter-group">
+              <span class="sa-toolbar-label">${toolT(lg, "msFilterForm")}:</span>
+              ${pieceFormBtns}
+            </div>
+            <label class="sa-rep-iqa-select-wrap">
+              <select id="sa-piece-iqa-filter" class="sa-rep-select" aria-label="${toolT(lg, "msFilterIqa")}">${pieceIqaOptsHtml}</select>
+            </label>
+          </div>
+          <div class="sa-rep-filter-bar" style="margin-top:6px;">
+            <div class="sa-rep-filter-group">
+              <span class="sa-toolbar-label">${toolT(lg, "msFilterLevel")}:</span>
+              ${pieceDiffBtns}
+            </div>
+          </div>
+          <div class="sa-dulab-pills" style="margin-top:8px;">${pieceBtns}</div>
           <div class="sa-dulab-pills" style="margin-top:8px;">${secBtns}</div>
           <p class="sa-onb-text" style="margin-top:10px;">${locRepertoireSummary(lg, curPiece)}</p>
           <div class="sa-lab-preview-box">
             <div class="sa-lab-subhead" style="margin-top:0;">
               <strong>${locRepertoireText(lg, curPieceSecDulab.titlePt, curPieceSecDulab.titleEn)}</strong>
-              <span>${locRepertoireText(lg, curPieceSecDulab.modulationPt || "", curPieceSecDulab.modulationEn || "")} · ${pieceTimeline.bpm} BPM (${playbackSpeed}×)</span>
+              <span>${locDifficultyLabel(lg, curPiece.difficulty || 2)} · ${locRepertoireIqaShort(lg, curPieceSecDulab.iqaId)} · ${locRepertoireText(lg, curPieceSecDulab.modulationPt || "", curPieceSecDulab.modulationEn || "")} · ${pieceTimeline.bpm} BPM (${playbackSpeed}×)</span>
             </div>
             <div class="sa-risha-strip" style="margin-top:8px;">${pStepsHtml}</div>
           </div>
@@ -705,6 +865,132 @@ export function createMotifStudioController(deps) {
         `;
       }
 
+      const allJazz = sortRepertoireByDifficulty(getJazzPieceList());
+      const jazzIqaOptions = getUniqueRepertoireIqaIds(allJazz);
+      const jazzList = filterRepertoireItems(allJazz, {
+        difficulty: jazzDiffFilter,
+        iqaId: jazzIqaFilter,
+        formKey: jazzStyleFilter
+      });
+      if (jazzList.length && !jazzList.some((p) => p.id === selectedJazzId)) {
+        selectedJazzId = jazzList[0].id;
+        selectedJazzSectionId = "ALL";
+      }
+      const curJazz = getJazzPieceById(selectedJazzId);
+      const curJazzSec = buildJazzPieceSectionDulab(curJazz, selectedJazzSectionId);
+      const jazzTimeline = computeDulabTimeline(curJazzSec, {
+        bpm: st.bpm || curJazzSec.defaultBpm,
+        speed: playbackSpeed,
+        a4Hz: deps.getA4Hz?.() || 440,
+        pitchClasses24: deps.getPitchClasses24?.() || [],
+        rootQ: curJazzSec.rootQ,
+        centsMap: {}
+      });
+
+      if (tab === "jazz") {
+        const jStyleBtns = ["ALL", "blues", "modal", "waltz", "bossa", "swing"].map((sk) => `
+          <button type="button" class="sa-mini-chip ${jazzStyleFilter === sk ? "is-active" : ""}" data-sa-jazz-style="${sk}">
+            ${sk === "ALL" ? locJazzStyleLabel(lg, "all") : locJazzStyleLabel(lg, sk)}
+          </button>
+        `).join("");
+
+        const jDiffBtns = [
+          `<button type="button" class="sa-mini-chip ${jazzDiffFilter === "ALL" ? "is-active" : ""}" data-sa-jazz-diff="ALL">${toolT(lg, "msFilterAll")}</button>`,
+          ...REPERTOIRE_DIFFICULTY_LEVELS.map((lv) => `
+            <button type="button" class="sa-mini-chip ${Number(jazzDiffFilter) === lv ? "is-active" : ""}" data-sa-jazz-diff="${lv}">
+              ${locDifficultyLabel(lg, lv)}
+            </button>
+          `)
+        ].join("");
+
+        const jIqaOptsHtml = [
+          `<option value="ALL">${toolT(lg, "msFilterGroove")}: ${toolT(lg, "msFilterAll")}</option>`,
+          ...jazzIqaOptions.map((qid) => `<option value="${qid}" ${jazzIqaFilter === qid ? "selected" : ""}>${locRepertoireIqaShort(lg, qid)}</option>`)
+        ].join("");
+
+        const jPieceBtns = jazzList.length
+          ? jazzList.map((pc) => `
+              <button type="button" class="sa-mini-chip ${pc.id === curJazz.id ? "is-active" : ""}" data-sa-jazz-id="${pc.id}">
+                <span class="sa-rep-lvl-badge sa-rep-lvl-${pc.difficulty || 2}">L${pc.difficulty || 2}</span>
+                ${locRepertoireText(lg, pc.titlePt, pc.titleEn)}
+                <small class="sa-rep-iqa-tag">${locRepertoireIqaShort(lg, pc.iqaId)}</small>
+              </button>
+            `).join("")
+          : `<span class="sa-empty-hint">${toolT(lg, "msFilterEmpty")} <button type="button" id="sa-jazz-reset-filters" class="sa-mini-chip">${toolT(lg, "msFilterReset")}</button></span>`;
+
+        const jSecBtns = [
+          `<button type="button" class="sa-mini-chip ${selectedJazzSectionId === "ALL" ? "is-active" : ""}" data-sa-jazz-sec="ALL">${toolT(lg, "msFullPiece")}</button>`,
+          ...(curJazz.sections || []).map((sec) => `
+            <button type="button" class="sa-mini-chip ${selectedJazzSectionId === sec.id ? "is-active" : ""}" data-sa-jazz-sec="${sec.id}">
+              ${locRepertoireText(lg, sec.labelPt, sec.labelEn)}
+            </button>
+          `)
+        ].join("");
+
+        const jSpeedsHtml = DULAB_SPEEDS.map((sp) => `
+          <button type="button" class="sa-mini-chip ${Math.abs(playbackSpeed - sp) < 0.01 ? "is-active" : ""}" data-sa-jazz-speed="${sp}">${sp}×</button>
+        `).join("");
+
+        const jStepsHtml = jazzTimeline.events.map((ev) => `
+          <div class="sa-risha-step ${activeStepIdx === ev.index && playingKind === "JAZZ" ? "is-current" : ""} ${ev.accent ? "is-accent" : ""}" data-sa-jazz-step-idx="${ev.index}">
+            <span class="sa-risha-arrow">${ev.risha}</span>
+            <strong>${ev.label}</strong>
+            <small>${ev.beats === 0.5 ? "½" : ev.beats}</small>
+          </div>
+        `).join("");
+
+        bodyHtml = `
+          <div class="sa-rep-filter-bar">
+            <div class="sa-rep-filter-group">
+              <span class="sa-toolbar-label">${toolT(lg, "msFilterStyle")}:</span>
+              ${jStyleBtns}
+            </div>
+            <label class="sa-rep-iqa-select-wrap">
+              <select id="sa-jazz-iqa-filter" class="sa-rep-select" aria-label="${toolT(lg, "msFilterGroove")}">${jIqaOptsHtml}</select>
+            </label>
+          </div>
+          <div class="sa-rep-filter-bar" style="margin-top:6px;">
+            <div class="sa-rep-filter-group">
+              <span class="sa-toolbar-label">${toolT(lg, "msFilterLevel")}:</span>
+              ${jDiffBtns}
+            </div>
+          </div>
+          <div class="sa-dulab-pills" style="margin-top:8px;">${jPieceBtns}</div>
+          <div class="sa-dulab-pills" style="margin-top:8px;">${jSecBtns}</div>
+          <p class="sa-onb-text" style="margin-top:10px;">${locRepertoireSummary(lg, curJazz)}</p>
+          <div class="sa-jazz-chords-bar">
+            <strong>${toolT(lg, "msJazzChordsLbl")}:</strong>
+            <code>${curJazzSec.chords}</code>
+          </div>
+          <div class="sa-lab-preview-box">
+            <div class="sa-lab-subhead" style="margin-top:0;">
+              <strong>${locRepertoireText(lg, curJazzSec.titlePt, curJazzSec.titleEn)}</strong>
+              <span>${locDifficultyLabel(lg, curJazz.difficulty || 2)} · ${locRepertoireIqaShort(lg, curJazzSec.iqaId)} · ${jazzTimeline.bpm} BPM (${playbackSpeed}×)</span>
+            </div>
+            <div class="sa-risha-strip" style="margin-top:8px;">${jStepsHtml}</div>
+          </div>
+          <div class="sa-dulab-controls">
+            <div class="sa-cr-speeds">
+              ${jSpeedsHtml}
+              <button type="button" id="sa-jazz-loop-toggle" class="sa-mini-chip ${loopEnabled ? "is-active" : ""}">${uiIcon("loop", { size: 14 })} ${toolT(lg, "msLoopBtn")}</button>
+              <button type="button" id="sa-jazz-iqa-toggle" class="sa-mini-chip ${deps.getIsIqaPlaying?.() ? "is-active" : ""}">${uiIcon("rhythm", { size: 14 })} ${toolT(lg, "msRhythm")}</button>
+              <button type="button" id="sa-jazz-tap-btn" class="sa-mini-chip">${uiIcon("timer", { size: 14 })} Tap</button>
+              <button type="button" id="sa-jazz-countin-btn" class="sa-mini-chip ${countInBeats > 0 ? "is-active" : ""}">${uiIcon("bell", { size: 14 })} ${countInBeats ? `${countInBeats}t` : "Count"}</button>
+              <button type="button" id="sa-jazz-speed-trainer" class="sa-mini-chip ${deps.getSpeedTrainer?.()?.enabled ? "is-active" : ""}">${uiIcon("bolt", { size: 14 })} ${toolT(lg, "msSpeedTrainerTitle")}</button>
+            </div>
+            <div class="sa-cr-speeds">
+              <button type="button" id="sa-jazz-send-staff" class="sa-pill-btn">${uiIcon("staff", { size: 14 })} ${toolT(lg, "msSendToStaff")}</button>
+              <button type="button" id="sa-jazz-midi-btn" class="sa-pill-btn">${uiIcon("chords", { size: 14 })} .mid</button>
+              <button type="button" id="sa-jazz-xml-btn" class="sa-pill-btn">${uiIcon("file", { size: 14 })} .musicxml</button>
+              <button type="button" id="sa-jazz-apply-neck" class="sa-pill-btn">${uiIcon("oud", { size: 14 })} ${toolT(lg, "msApplyScale")}</button>
+              <button type="button" id="sa-jazz-play-btn" class="sa-pill-btn is-active">
+                ${playingKind === "JAZZ" ? toolT(lg, "msStop") : toolT(lg, "msPlayJazz")}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
       modal.innerHTML = `
         <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "msTitle")}">
           <div class="sa-modal-header">
@@ -718,6 +1004,9 @@ export function createMotifStudioController(deps) {
             <button type="button" role="tab" aria-selected="${tab === "repertoire" ? "true" : "false"}" class="sa-pill-btn ${tab === "repertoire" ? "is-active" : ""}" data-sa-dulab-tab="repertoire">
               ${uiIcon("staff", { size: 14 })} ${toolT(lg, "msTabPieces")}
             </button>
+            <button type="button" role="tab" aria-selected="${tab === "jazz" ? "true" : "false"}" class="sa-pill-btn ${tab === "jazz" ? "is-active" : ""}" data-sa-dulab-tab="jazz">
+              ${uiIcon("chords", { size: 14 })} ${toolT(lg, "msTabJazz")}
+            </button>
             <button type="button" role="tab" aria-selected="${tab === "motifs" ? "true" : "false"}" class="sa-pill-btn ${tab === "motifs" ? "is-active" : ""}" data-sa-dulab-tab="motifs">
               ${uiIcon("record", { size: 14 })} ${toolT(lg, "msRecorderTitle")}
             </button>
@@ -729,12 +1018,28 @@ export function createMotifStudioController(deps) {
       modal.querySelector("#sa-dulab-close")?.addEventListener("click", closeModal);
       modal.querySelectorAll("[data-sa-dulab-tab]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const nextTab = btn.getAttribute("data-sa-dulab-tab"); tab = (nextTab === "motifs" || nextTab === "repertoire") ? nextTab : "dulab";
+          const nextTab = btn.getAttribute("data-sa-dulab-tab"); tab = (nextTab === "motifs" || nextTab === "repertoire" || nextTab === "jazz") ? nextTab : "dulab";
           render();
         });
       });
 
       if (tab === "dulab") {
+        modal.querySelectorAll("[data-sa-dulab-diff]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-sa-dulab-diff") || "ALL";
+            dulabDiffFilter = val === "ALL" ? "ALL" : Number(val);
+            render();
+          });
+        });
+        modal.querySelector("#sa-dulab-iqa-filter")?.addEventListener("change", (ev) => {
+          dulabIqaFilter = /** @type {HTMLSelectElement} */ (ev.target).value || "ALL";
+          render();
+        });
+        modal.querySelector("#sa-dulab-reset-filters")?.addEventListener("click", () => {
+          dulabDiffFilter = "ALL";
+          dulabIqaFilter = "ALL";
+          render();
+        });
         modal.querySelectorAll("[data-sa-dulab-id]").forEach((btn) => {
           btn.addEventListener("click", () => {
             selectedDulabId = btn.getAttribute("data-sa-dulab-id") || selectedDulabId;
@@ -810,6 +1115,29 @@ export function createMotifStudioController(deps) {
           else { deps.onApplyDulabContext?.(curDulab); playSelectedDulab(); }
         });
       } else if (tab === "repertoire") {
+        modal.querySelectorAll("[data-sa-piece-form]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            pieceFormFilter = btn.getAttribute("data-sa-piece-form") || "ALL";
+            render();
+          });
+        });
+        modal.querySelectorAll("[data-sa-piece-diff]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-sa-piece-diff") || "ALL";
+            pieceDiffFilter = val === "ALL" ? "ALL" : Number(val);
+            render();
+          });
+        });
+        modal.querySelector("#sa-piece-iqa-filter")?.addEventListener("change", (ev) => {
+          pieceIqaFilter = /** @type {HTMLSelectElement} */ (ev.target).value || "ALL";
+          render();
+        });
+        modal.querySelector("#sa-piece-reset-filters")?.addEventListener("click", () => {
+          pieceFormFilter = "ALL";
+          pieceDiffFilter = "ALL";
+          pieceIqaFilter = "ALL";
+          render();
+        });
         modal.querySelectorAll("[data-sa-piece-id]").forEach((btn) => {
           btn.addEventListener("click", () => {
             selectedPieceId = btn.getAttribute("data-sa-piece-id") || selectedPieceId;
@@ -905,6 +1233,123 @@ export function createMotifStudioController(deps) {
         modal.querySelector("#sa-piece-play-btn")?.addEventListener("click", () => {
           if (playingKind === "PIECE") { stopPlayback(false); render(); }
           else { deps.onApplyDulabContext?.(curPieceSecDulab); playSelectedClassicalPiece(); render(); }
+        });
+      } else if (tab === "jazz") {
+        modal.querySelectorAll("[data-sa-jazz-style]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            jazzStyleFilter = btn.getAttribute("data-sa-jazz-style") || "ALL";
+            render();
+          });
+        });
+        modal.querySelectorAll("[data-sa-jazz-diff]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-sa-jazz-diff") || "ALL";
+            jazzDiffFilter = val === "ALL" ? "ALL" : Number(val);
+            render();
+          });
+        });
+        modal.querySelector("#sa-jazz-iqa-filter")?.addEventListener("change", (ev) => {
+          jazzIqaFilter = /** @type {HTMLSelectElement} */ (ev.target).value || "ALL";
+          render();
+        });
+        modal.querySelector("#sa-jazz-reset-filters")?.addEventListener("click", () => {
+          jazzStyleFilter = "ALL";
+          jazzDiffFilter = "ALL";
+          jazzIqaFilter = "ALL";
+          render();
+        });
+        modal.querySelectorAll("[data-sa-jazz-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedJazzId = btn.getAttribute("data-sa-jazz-id") || selectedJazzId;
+            selectedJazzSectionId = "ALL";
+            if (playingKind === "JAZZ") playSelectedJazzPiece();
+            render();
+          });
+        });
+        modal.querySelectorAll("[data-sa-jazz-sec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectedJazzSectionId = btn.getAttribute("data-sa-jazz-sec") || "ALL";
+            if (playingKind === "JAZZ") playSelectedJazzPiece();
+            render();
+          });
+        });
+        modal.querySelectorAll("[data-sa-jazz-speed]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            playbackSpeed = parseFloat(btn.getAttribute("data-sa-jazz-speed") || "0.85") || 0.85;
+            if (playingKind === "JAZZ") playSelectedJazzPiece();
+            render();
+          });
+        });
+        modal.querySelector("#sa-jazz-loop-toggle")?.addEventListener("click", () => {
+          loopEnabled = !loopEnabled;
+          render();
+        });
+        modal.querySelector("#sa-jazz-iqa-toggle")?.addEventListener("click", () => {
+          deps.onToggleIqa?.();
+          window.setTimeout(render, 40);
+        });
+        modal.querySelector("#sa-jazz-countin-btn")?.addEventListener("click", () => {
+          countInBeats = countInBeats === 0 ? 4 : (countInBeats === 4 ? 2 : 0);
+          render();
+        });
+        modal.querySelector("#sa-jazz-tap-btn")?.addEventListener("click", () => {
+          deps.onTapTempo?.();
+          window.setTimeout(render, 30);
+        });
+        modal.querySelector("#sa-jazz-speed-trainer")?.addEventListener("click", () => {
+          const cur = deps.getSpeedTrainer?.() || {};
+          const nextEn = !cur.enabled;
+          const base = Number(st.bpm) || cur.startBpm || curJazzSec.defaultBpm;
+          deps.onConfigureSpeedTrainer?.({
+            enabled: nextEn,
+            startBpm: base,
+            targetBpm: Math.min(175, base + 24),
+            stepBpm: 4,
+            cyclesPerStep: 2,
+            completedCycles: 0
+          });
+          render();
+        });
+        modal.querySelector("#sa-jazz-send-staff")?.addEventListener("click", () => {
+          deps.onApplyDulabContext?.(curJazzSec);
+          const titleLoc = locRepertoireText(lg, curJazzSec.titlePt, curJazzSec.titleEn);
+          deps.onLoadScoreOnStaff?.({
+            title: titleLoc,
+            bpm: jazzTimeline.bpm,
+            notes: jazzTimeline.events.map((ev) => ({
+              absQ: ev.absQ,
+              pcQ: ev.pcQ,
+              beats: ev.beats,
+              risha: ev.risha,
+              label: ev.label
+            }))
+          });
+          showToast(toolT(lg, "msSentToStaffToast", { title: titleLoc }), { type: "success", icon: "staff", durationMs: 2000 });
+          closeModal();
+        });
+        modal.querySelector("#sa-jazz-midi-btn")?.addEventListener("click", () => {
+          const bytes = buildMicrotonalMidiBytes(
+            jazzTimeline.events.map((ev) => ({ absQ: ev.absQ, beats: ev.beats, velocity: ev.accent ? 112 : 90 })),
+            { bpm: jazzTimeline.bpm, trackName: curJazzSec.titleEn }
+          );
+          downloadMidiFile(bytes, `${curJazzSec.id}.mid`);
+          showToast(toolT(lg, "msMidiFileToast", { id: curJazzSec.id }), { type: "success", icon: "chords", durationMs: 1800 });
+        });
+        modal.querySelector("#sa-jazz-xml-btn")?.addEventListener("click", () => {
+          const xml = buildMicrotonalMusicXml(
+            jazzTimeline.events.map((ev) => ({ absQ: ev.absQ, beats: ev.beats, risha: ev.risha })),
+            { title: `${curJazzSec.titleEn} (24-TET)`, bpm: jazzTimeline.bpm }
+          );
+          downloadMusicXmlFile(xml, `${curJazzSec.id}.musicxml`);
+          showToast(toolT(lg, "msXmlFileToast", { id: curJazzSec.id }), { type: "success", icon: "file", durationMs: 1800 });
+        });
+        modal.querySelector("#sa-jazz-apply-neck")?.addEventListener("click", () => {
+          deps.onApplyDulabContext?.(curJazzSec);
+          showToast(toolT(lg, "msAppliedToast", { title: locRepertoireText(lg, curJazzSec.titlePt, curJazzSec.titleEn) }), { type: "success", icon: "oud", durationMs: 1800 });
+        });
+        modal.querySelector("#sa-jazz-play-btn")?.addEventListener("click", () => {
+          if (playingKind === "JAZZ") { stopPlayback(false); render(); }
+          else { deps.onApplyDulabContext?.(curJazzSec); playSelectedJazzPiece(); render(); }
         });
       } else {
         modal.querySelector("#sa-launch-recorder-dock")?.addEventListener("click", () => {

@@ -1221,6 +1221,177 @@ repertoire: [
     repertoire: [
       { piece: "Oud & Contemporary Electronic / Orchestral Fusion", artist: "Anouar Brahem / Dhafer Youssef / Le Trio Joubran", query: "Anouar Brahem Oud chamber jazz fusion", listenForPt: "Como o fraseado microtonal do Oud dialoga organicamente com arranjos modernos e produção de estúdio.", listenForEn: "How microtonal Oud phrasing blends organically with modern arrangements and studio production." }
     ]
+  },
+  les_64_dulab_longa_risha_precision: {
+    tagsPt: ["Dulab & Longa", "Risha (↓/↑)", "Iqa' Malfuf / Ayyub", "Salto b2–3"],
+    tagsEn: ["Dulab & Longa", "Risha (↓/↑)", "Malfuf / Ayyub", "b2–3 Leap"],
+    structurePt: "A Longa combina refrão (Taslim) ágil em 2/4 com quatro Khanas contrastantes; no Maqam Hijaz, o contraste entre o tetracorde inferior (D–Eb–F#–G) e os Ajnas superiores (Rast e Nahawand sobre G) impulsiona o clímax da Khana 4.",
+    structureEn: "The Longa pairs a brisk 2/4 refrain (Taslim) with four contrasting Khanas; in Maqam Hijaz, contrasting the lower tetrachord (D–Eb–F#–G) against upper Rast and Nahawand Ajnas on G drives the Khana 4 climax.",
+    temperamentPt: "Em velocidade, a tendência natural é abrir demais o salto b2–3; mantenha o Eb (b2) ligeiramente baixo (-10¢) e o F# (3) firme (+8¢) para preservar a nobreza árabe do Hijaz.",
+    temperamentEn: "At brisk tempos, players tend to widen the b2–3 leap; keep Eb (b2) slightly low (-10¢) and F# (3) firm (+8¢) to preserve Hijaz poise.",
+    pitfallPt: "Usar apenas palhetadas para baixo (↓) nas passagens de colcheias, causando fadiga e perda de brilho — respeite a alternância ↓/↑ exibida na Pauta + Oud-Tab.",
+    pitfallEn: "Using all downstrokes (↓) on eighth-note runs, causing tension and dull tone — honor the alternating ↓/↑ arrows shown on Staff + Oud-Tab.",
+    repertoire: [
+      {
+        piece: "Longa Farahfaza & Longa Hijaz Kar",
+        artist: "Riyad Al-Sunbati / Farid Al-Atrash",
+        query: "Longa Farahfaza Riyad Al Sunbati Oud",
+        listenForPt: "A precisão da Risha alternada nas trocas de corda e a energia constante dos ciclos em 2/4.",
+        listenForEn: "Crisp alternating Risha across string crossings and unwavering 2/4 rhythmic propulsion."
+      }
+    ]
+  },
+  les_65_samai_khana_taslim_architecture: {
+    tagsPt: ["Sama'i Thaqil (10/8)", "Khana 1–4 + Taslim", "Troca 6/8 (Darig)", "Modulação Modal"],
+    tagsEn: ["Sama'i Thaqil (10/8)", "Khana 1–4 + Taslim", "6/8 Darig Shift", "Modal Modulation"],
+    structurePt: "O rondó instrumental (K1 → T → K2 → T → K3 → T → K4 → T) apresenta o Maqam na Khana 1, ilumina o Ghammaz na Khana 2, explora modulações remotas ou agudas na Khana 3 e acelera em 6/8 (Darig) na Khana 4 antes do retorno solene ao Taslim.",
+    structureEn: "The instrumental rondo (K1 → T → K2 → T → K3 → T → K4 → T) states the Maqam in Khana 1, illuminates the Ghammaz in Khana 2, visits distant/high regions in Khana 3, and shifts into dancing 6/8 (Darig) in Khana 4 before the final Taslim.",
+    temperamentPt: "No Sama'i Rast, cuide da assimetria clássica do 7º grau: B- (7-) brilhante na subida e Bb (b7) relaxado na descida cadencial do Taslim.",
+    temperamentEn: "In Sama'i Rast, observe the classic 7th-degree asymmetry: bright B- (7-) ascending and relaxed Bb (b7) on the descending Taslim cadence.",
+    pitfallPt: "Perder a subdivisão do 10/8 ao voltar da Khana 4 (6/8) para o último Taslim — marque mentalmente o primeiro DUM de 3 tempos antes de atacar a frase.",
+    pitfallEn: "Losing the 10/8 subdivision when returning from the 6/8 Khana 4 into the final Taslim — feel the opening 3-eighth DUM before plucking.",
+    repertoire: [
+      {
+        piece: "Sama'i Rast & Sama'i Bayati Al-Aryan",
+        artist: "Tatyos Efendi / Ibrahim Al-Aryan / Simon Shaheen",
+        query: "Samai Bayati Ibrahim Al Aryan Oud",
+        listenForPt: "Como o Taslim retorna como âncora afetiva após cada viagem modal das Khanas 2, 3 e 4.",
+        listenForEn: "How the Taslim returns as an emotional anchor after every modal journey in Khanas 2, 3, and 4."
+      }
+    ]
+  },
+  les_66_bashraf_masmudi_kabir_84: {
+    tagsPt: ["Bashraf / Peşrev", "Masmudi Kabir (8/4)", "Hijaz Kar", "Arquitetura de Concerto"],
+    tagsEn: ["Bashraf / Peşrev", "Masmudi Kabir (8/4)", "Hijaz Kar", "Concert Architecture"],
+    structurePt: "Herdeiro das suítes clássicas de Alepo, Cairo e Istambul (Wasla / Fasıl), o Bashraf organiza quatro Khanas e um Taslim sob ciclos longos (8/4, 16/4 ou 32/4), valorizando frases amplas e simetria estrutural.",
+    structureEn: "Rooted in the classical suites of Aleppo, Cairo, and Istanbul (Wasla / Fasıl), the Bashraf builds four Khanas and a Taslim over broad cycles (8/4, 16/4, or 32/4), prizing long phrasing and architectural symmetry.",
+    temperamentPt: "Em Hijaz Kar (C), alinhe o b2 inferior (Db) e o b6 superior (Ab) com a mesma cor estreita, garantindo que os dois tetracordes Hijaz soem como espelhos exatos.",
+    temperamentEn: "In Hijaz Kar (C), match the lower b2 (Db) and upper b6 (Ab) with the same narrow inflection so both Hijaz tetrachords sound like exact mirrors.",
+    pitfallPt: "Correr as notas longas do Masmudi Kabir (8/4) e encurtar os silêncios — respire junto aos dois DUM graves para manter a estatura cerimonial.",
+    pitfallEn: "Rushing long held notes in Masmudi Kabir (8/4) and clipping rests — breathe with the two low DUM beats to preserve ceremonial stature.",
+    repertoire: [
+      {
+        piece: "Bashraf Farahfaza & Hicazkâr Peşrev",
+        artist: "Tanburi Cemil Bey / Munir Bashir / Yurdal Tokcan",
+        query: "Hicazkar Pesrev Oud Yurdal Tokcan",
+        listenForPt: "A amplitude das arcadas melódicas e o contraste de densidade entre a 1ª e a 4ª Khana.",
+        listenForEn: "The breadth of melodic arcs and textural contrast between the 1st and 4th Khana."
+      }
+    ]
+  },
+  les_67_jazz_minor_blues_dorian_swing: {
+    tagsPt: ["Jazz Swing (4/4)", "Blues Menor", "Modo Dórico", "Notas-Guia (3ª / 7ª)"],
+    tagsEn: ["Jazz Swing (4/4)", "Minor Blues", "Dorian Mode", "Guide Tones (3rd / 7th)"],
+    structurePt: "O Blues Menor em 12 compassos e a forma modal AABA (D Dórico → Eb Dórico) são os pilares do repertório de Jazz: poucos acordes, espaço amplo para motivos rítmicos e contorno claro via terças e sétimas.",
+    structureEn: "The 12-bar Minor Blues and the AABA modal form (D Dorian → Eb Dorian) are foundational Jazz vehicles: sparse harmony, generous room for rhythmic motifs, and clear outlines via 3rds and 7ths.",
+    temperamentPt: "Em contexto de Jazz temperado (12-TET), alinhe a 6ª maior do Dórico (B natural) e a b3 (F) sem puxá-las para quartos de tom — reserve a microtonalidade para escolhas intencionais.",
+    temperamentEn: "In tempered 12-TET Jazz settings, lock the Dorian natural 6th (B) and minor 3rd (F) cleanly without unintentional quarter-tone drift.",
+    pitfallPt: "Tocar colcheias quadradas (rígidas) em vez de swingadas — pense em quiálteras relaxadas com leve acento na colcheia ascendente (↑).",
+    pitfallEn: "Playing rigid straight eighths instead of swinging — feel a relaxed triplet lilt with a subtle lift on the off-beat upstroke (↑).",
+    repertoire: [
+      {
+        piece: "Modal Jazz & Minor Blues on Oud",
+        artist: "Rabih Abou-Khalil / Anouar Brahem",
+        query: "Rabih Abou Khalil Oud jazz blues",
+        listenForPt: "A articulação percussiva da Risha marcando o swing sobre a linha de contrabaixo.",
+        listenForEn: "Percussive Risha articulation driving the swing feel alongside upright bass."
+      }
+    ]
+  },
+  les_68_jazz_waltz_bossa_ii_v_i: {
+    tagsPt: ["Valsa Jazz (3/4)", "Bossa Nova (4/4)", "ii–V–I Menor", "Condução de Vozes"],
+    tagsEn: ["3/4 Jazz Waltz", "Bossa Nova (4/4)", "Minor ii–V–I", "Voice Leading"],
+    structurePt: "O encadeamento m7b5 → 7(b9) → m7 concentra tensão e resolução em três acordes; na Bossa Nova, a clave sincopada 4/4 valoriza antecipações melódicas de meio tempo antes da cabeça do compasso.",
+    structureEn: "The m7b5 → 7(b9) → m7 cadence concentrates tension and release into three chords; in Bossa Nova, the syncopated 4/4 clave rewards melodic anticipations half a beat before the downbeat.",
+    temperamentPt: "No acorde V7(b9) (ex.: G7b9 em Dó menor), a escala Frígio Dominante / Hijaz oferece exatamente a cor b9 (Ab) e 3ª maior (B) com naturalidade idiomática no Oud.",
+    temperamentEn: "Over V7(b9) (e.g., G7b9 in C minor), Phrygian Dominant / Hijaz naturally supplies the b9 (Ab) and major 3rd (B) with idiomatic Oud flair.",
+    pitfallPt: "Tratar cada acorde como uma escala isolada e desconexa — conecte a 7ª de um acorde à 3ª do próximo por grau conjunto.",
+    pitfallEn: "Treating each chord as an isolated scale island — connect one chord's 7th to the next chord's 3rd by stepwise motion.",
+    repertoire: [
+      {
+        piece: "Chamber Jazz Waltz & Bossa Oud",
+        artist: "Anouar Brahem / Ara Dinkjian",
+        query: "Anouar Brahem Astrakan Cafe Oud",
+        listenForPt: "O toque doce próximo à roseta e o lirismo das valsas e baladas em trio acústico.",
+        listenForEn: "Sweet plucking near the rosette and lyrical chamber-trio phrasing in waltzes and ballads."
+      }
+    ]
+  },
+  les_69_gypsy_jazz_bebop_oud_trio: {
+    tagsPt: ["Gypsy Jazz", "Menor Harmônica", "Menor Melódica", "Bebop & Oud Trio"],
+    tagsEn: ["Gypsy Jazz", "Harmonic Minor", "Melodic Minor", "Bebop & Oud Trio"],
+    structurePt: "No Gypsy Jazz (Dark Eyes) dominam os arpejos diminutos sobre V7(b9); no Bebop / Oud Trio contemporâneo, a Menor Melódica e o ciclo de dominantes (E7–A7–D7–G7) estruturam linhas ágeis com cromatismos de aproximação.",
+    structureEn: "Gypsy Jazz (Dark Eyes) centers on diminished arpeggios over V7(b9), while contemporary Oud Trio bebop pairs Melodic Minor with dominant cycles (E7–A7–D7–G7) and chromatic enclosures.",
+    temperamentPt: "Compare o timbre Sírio (seco e percussivo, ideal para colcheias bebop) com o Egípcio (encorpado, excelente para acordes abertos e baladas).",
+    temperamentEn: "Compare the Syrian timbre (dry and articulate for bebop eighth notes) against the Egyptian timbre (warm and resonant for open voicings and ballads).",
+    pitfallPt: "Perder a afinação no registro agudo (2ª/3ª posição) durante corridas rápidas de arpejo — treine lentamente com o afinador YIN antes de acelerar.",
+    pitfallEn: "Drifting sharp or flat in upper positions during fast arpeggio runs — lock finger spacing slowly with the YIN tuner before pushing tempo.",
+    repertoire: [
+      {
+        piece: "Oud Trio Bebop & Gypsy Acoustic Dialogues",
+        artist: "Dhafer Youssef / Naseer Shamma / Richard Galliano",
+        query: "Oud jazz trio improvisation bebop",
+        listenForPt: "A fluidez da Risha alternada nas sequências cromáticas e nos arpejos diminutos em alta velocidade.",
+        listenForEn: "Fluid alternating Risha across chromatic enclosures and high-speed diminished arpeggios."
+      }
+    ]
+  },
+  les_70_maqam_over_jazz_changes: {
+    tagsPt: ["Maqam × Jazz", "Inflexão Microtonal", "Bayati sobre m7", "Rast Expressivo"],
+    tagsEn: ["Maqam × Jazz", "Microtonal Inflection", "Bayati over m7", "Expressive Rast"],
+    structurePt: "A fusão orgânica superpõe a lógica horizontal do Jins à grade vertical do Jazz: sobre Dm7 estático, o Jins Bayati (D–E-–F–G) adiciona profundidade oriental mantendo intactas as notas estruturais D, F, A e C.",
+    structureEn: "Organic fusion layers horizontal Jins logic over vertical Jazz harmony: over a static Dm7, Jins Bayati (D–E-–F–G) adds Eastern depth while preserving structural chord tones D, F, A, and C.",
+    temperamentPt: "Use o detector 24-TET ao vivo para distinguir com clareza a 2ª neutra E- (-50¢ em relação a E) da 2ª maior E natural: a precisão intencional transforma o contraste em assinatura artística.",
+    temperamentEn: "Use the live 24-TET detector to distinguish the neutral 2nd E- (-50¢ from E) from natural E: deliberate precision turns the contrast into an artistic signature.",
+    pitfallPt: "Sustentar uma terça neutra (3-) exatamente enquanto o piano segura uma terça maior ou menor fechada — prefira usar o microtom como ornamento, apojatura ou sobre acordes suspensos/quartais.",
+    pitfallEn: "Holding a neutral 3rd (3-) directly against a closed major or minor chord voicing on piano — use microtones as ornaments, passing inflections, or over quartal/sus voicings.",
+    repertoire: [
+      {
+        piece: "Thimar & The Astounding Eyes of Rita",
+        artist: "Anouar Brahem / John Surman / Dave Holland",
+        query: "Anouar Brahem Dave Holland John Surman Thimar",
+        listenForPt: "Como os quartos de tom do Oud dialogam sem atrito com o contrabaixo e o saxofone soprano.",
+        listenForEn: "How microtonal Oud inflections converse seamlessly with double bass and soprano saxophone."
+      }
+    ]
+  },
+  les_71_odd_meter_modal_jazz_68_108: {
+    tagsPt: ["Pulso 6/8 (Chaabi/Darig)", "Sama'i Thaqil (10/8)", "Blues Modal", "Hemiola"],
+    tagsEn: ["6/8 Pulse (Chaabi/Darig)", "Sama'i Thaqil (10/8)", "Modal Blues", "Hemiola"],
+    structurePt: "Compassos compostos e assimétricos criam gravidade rítmica própria: em 6/8 o agrupamento 3+3 conversa com acentos 2+2+2 (hemiola), enquanto em 10/8 o ciclo 3+2+2+3 abre frases de fôlego narrativo único.",
+    structureEn: "Compound and asymmetric meters create unique rhythmic gravity: 6/8 invites 2+2+2 hemiola against 3+3, while 10/8 (3+2+2+3) unlocks spacious narrative phrasing.",
+    temperamentPt: "Ao alternar entre a escala Blues (b5) e o Maqam Nahawand Murassah (que compartilha o grau b5), observe como o mesmo intervalo ganha caráter distinto conforme o fraseado Sayr.",
+    temperamentEn: "When alternating between the Blues scale (b5) and Maqam Nahawand Murassah (which shares b5), hear how the exact same pitch takes on a different ethos through Sayr phrasing.",
+    pitfallPt: "Perder o pulso interno ao improvisar fora da cabeça do compasso — mantenha o pé ou o corpo ancorado nos DUM estruturais do ciclo.",
+    pitfallEn: "Losing the cycle downbeat when improvising off-beat — anchor your body or foot to the structural DUM pillars.",
+    repertoire: [
+      {
+        piece: "Blue Camel & Odd-Meter Oud Jazz",
+        artist: "Rabih Abou-Khalil / Dhafer Youssef",
+        query: "Rabih Abou Khalil Blue Camel Oud",
+        listenForPt: "A fluência de solos de jazz moderno cavalgando ciclos tradicionais árabes sem soar mecânico.",
+        listenForEn: "Effortless modern Jazz solos riding traditional Arabic rhythmic cycles without sounding mechanical."
+      }
+    ]
+  },
+  les_72_recital_setlist_classical_jazz: {
+    tagsPt: ["Recital Completo", "Setlist de Palco", "Arco de Taqsim", "Síntese 72 Lições"],
+    tagsEn: ["Full Recital", "Stage Setlist", "Taqsim Arc", "72-Lesson Synthesis"],
+    structurePt: "Um recital equilibrado cria uma curva emocional contínua: abertura concisa (Dulab), improviso livre em 4 atos (Istihlal → Intiqal → Dhirwa → Qafla), peça de fôlego clássico (Sama'i ou Bashraf) e diálogo contemporâneo (Jazz Standard).",
+    structureEn: "A balanced concert program traces a continuous arc: concise opening (Dulab), 4-act free Taqsim (Istihlal → Intiqal → Dhirwa → Qafla), classical showpiece (Sama'i or Bashraf), and contemporary Jazz Standard dialogue.",
+    temperamentPt: "Antes de subir ao palco, valide a estabilidade das 6 ordens com o Afinador Estroboscópico (±4¢) e verifique o Diapasão A4 combinado com o conjunto (440 ou 442 Hz).",
+    temperamentEn: "Before performing, check all 6 courses with the Strobe Tuner (±4¢) and confirm the ensemble's concert pitch A4 (440 or 442 Hz).",
+    pitfallPt: "Montar um setlist com trocas bruscas de afinação ou tonalidade sem transição — agrupe peças por centro modal comum (ex.: C ou D) e use o alerta de afinação do Setlist.",
+    pitfallEn: "Building a setlist with abrupt tuning or key jumps without transitions — group pieces around a shared tonal center (e.g., C or D) and watch the Setlist tuning alert.",
+    repertoire: [
+      {
+        piece: "Solo & Ensemble Concert Suites (Classical to Jazz)",
+        artist: "Simon Shaheen / Marcel Khalife / Anouar Brahem",
+        query: "Simon Shaheen Qantara Oud concert",
+        listenForPt: "A unidade de timbre, dinâmica e narrativa ligando formas árabes clássicas ao vocabulário contemporâneo.",
+        listenForEn: "Unified tone, dynamics, and narrative connecting classical Arabic forms with contemporary Jazz."
+      }
+    ]
   }
 };
 

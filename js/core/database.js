@@ -1735,6 +1735,36 @@ export const DB = {
         { stroke: "TAK", label: "T" },
         { stroke: "REST", label: "·" }
       ]
+    },
+    {
+      id: "iqa_jazz_swing",
+      name: "Jazz Swing (4/4 — Ride / Backbeat)",
+      default_bpm: 124,
+      pattern: [
+        { stroke: "DUM", label: "D" },
+        { stroke: "REST", label: "·" },
+        { stroke: "TAK", label: "T" },
+        { stroke: "KAH", label: "K" },
+        { stroke: "DUM", label: "D" },
+        { stroke: "REST", label: "·" },
+        { stroke: "TAK", label: "T" },
+        { stroke: "KAH", label: "K" }
+      ]
+    },
+    {
+      id: "iqa_bossa_nova",
+      name: "Bossa Nova (4/4 — Clave Brasileira)",
+      default_bpm: 118,
+      pattern: [
+        { stroke: "DUM", label: "D" },
+        { stroke: "REST", label: "·" },
+        { stroke: "TAK", label: "T" },
+        { stroke: "REST", label: "·" },
+        { stroke: "DUM", label: "D" },
+        { stroke: "TAK", label: "T" },
+        { stroke: "REST", label: "·" },
+        { stroke: "KAH", label: "K" }
+      ]
     }
   ]
 };

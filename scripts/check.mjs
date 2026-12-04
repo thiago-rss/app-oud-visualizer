@@ -914,16 +914,19 @@ async function runZeroEmojiUiAudit() {
     if (Object.keys(STUDY_UI_LOCALES[lg] || {}).length !== studyUiRefCount) { fail(`i18nStudyLocales divergente em [${lg}]`); extI18nFails++; }
     if (Object.keys(STUDY_LEVEL_LABELS[lg] || {}).length !== 5) { fail(`STUDY_LEVEL_LABELS incompleto em [${lg}]`); extI18nFails++; }
   }
+  const { STUDY_MODULES: studyModsRef, getAllStudyLessons: getLessonsRef } = await import(`file://${path.join(ROOT, "js/core/studyGuide.js")}`);
+  const expectedModsCount = studyModsRef.length;
+  const expectedLessonsCount = getLessonsRef().length;
   for (const lg of extraLangs) {
     if (Object.keys(CATALOG_LOCALES[lg] || {}).length < 120) { fail(`CATALOG_LOCALES incompleto em [${lg}]`); extI18nFails++; }
     if (Object.keys(GLOSSARY_LOCALES[lg] || {}).length !== 24) { fail(`GLOSSARY_LOCALES incompleto em [${lg}]`); extI18nFails++; }
     if (Object.keys(MANUAL_CHAPTER_LOCALES[lg] || {}).length !== 8) { fail(`MANUAL_CHAPTER_LOCALES incompleto em [${lg}]`); extI18nFails++; }
-    if (Object.keys(STUDY_CONTENT_LOCALES[lg]?.modules || {}).length !== 21) { fail(`STUDY_CONTENT_LOCALES.modules incompleto em [${lg}]`); extI18nFails++; }
-    if (Object.keys(STUDY_CONTENT_LOCALES[lg]?.lessons || {}).length !== 63) { fail(`STUDY_CONTENT_LOCALES.lessons incompleto em [${lg}]`); extI18nFails++; }
-    if (Object.keys(STUDY_CONTENT_LOCALES[lg]?.dossiers || {}).length !== 63) { fail(`STUDY_CONTENT_LOCALES.dossiers incompleto em [${lg}]`); extI18nFails++; }
+    if (Object.keys(STUDY_CONTENT_LOCALES[lg]?.modules || {}).length !== expectedModsCount) { fail(`STUDY_CONTENT_LOCALES.modules incompleto em [${lg}]`); extI18nFails++; }
+    if (Object.keys(STUDY_CONTENT_LOCALES[lg]?.lessons || {}).length !== expectedLessonsCount) { fail(`STUDY_CONTENT_LOCALES.lessons incompleto em [${lg}]`); extI18nFails++; }
+    if (Object.keys(STUDY_CONTENT_LOCALES[lg]?.dossiers || {}).length !== expectedLessonsCount) { fail(`STUDY_CONTENT_LOCALES.dossiers incompleto em [${lg}]`); extI18nFails++; }
   }
   if (extI18nFails === 0) {
-    ok(`Cobertura 6-idiomas 100%: Tools (${toolsRefCount}), Manual (8 cap. + ${manualUiRefCount}), Estudo (${studyUiRefCount} UI + 21 cap. + 63 lições + 63 dossiês), Catálogo e Glossário`);
+    ok(`Cobertura 6-idiomas 100%: Tools (${toolsRefCount}), Manual (8 cap. + ${manualUiRefCount}), Estudo (${studyUiRefCount} UI + ${expectedModsCount} cap. + ${expectedLessonsCount} lições + ${expectedLessonsCount} dossiês), Catálogo e Glossário`);
   }
     const iconsSrc = fs.readFileSync(path.join(ROOT, "js/ui/icons.js"), "utf8");
     const definedIcons = new Set([...iconsSrc.matchAll(/^\s{2}([a-zA-Z0-9_]+)\s*:/gm)].map((m) => m[1]));
@@ -955,7 +958,7 @@ async function runZeroEmojiUiAudit() {
     }
   }
   if (studyProseLeaks === 0) {
-    ok("Auditoria prosa nativa 6-idiomas: 0 vazamentos de inglês nas 63 lições e 63 dossiês (ES/FR/AR/TR)");
+    ok(`Auditoria prosa nativa 6-idiomas: 0 vazamentos de inglês nas ${Object.keys(sclAudit.es?.lessons || {}).length} lições e ${Object.keys(sclAudit.es?.dossiers || {}).length} dossiês (ES/FR/AR/TR)`);
   } else {
     fail(`Auditoria prosa nativa falhou: ${studyProseLeaks} vazamento(s) de inglês em i18nStudyContentLocales.js`);
   }
@@ -1103,7 +1106,139 @@ async function runRepertoireReadingV530Tests() {
 }
 
 await runHandsFreeAudioV520Tests();
+
+async function runClassicalRepertoireV550Tests() {
+  console.log("\n=== 13. Expansão Clássica v5.5.0 (10 Dulabs · 9 Peças · Filtros · 6 Idiomas) ===");
+  const { DB } = await import(`file://${path.join(ROOT, "js/core/database.js")}`);
+  const {
+    DULAB_CATALOG,
+    CLASSICAL_REPERTOIRE_PIECES,
+    sortRepertoireByDifficulty,
+    filterRepertoireItems,
+    getUniqueRepertoireIqaIds,
+    buildClassicalPieceSectionDulab
+  } = await import(`file://${path.join(ROOT, "js/core/dulabRepertoire.js")}`);
+  const { locRepertoireText, locRepertoireSummary } = await import(`file://${path.join(ROOT, "js/core/i18nToolsLocales.js")}`);
+  const { locDifficultyLabel, locFormLabel, locRepertoireIqaShort } = await import(`file://${path.join(ROOT, "js/core/i18nRepertoireLocales.js")}`);
+
+  const validIqaIds = new Set(DB.iqaat.map((q) => q.id));
+  const validMaqamIds = new Set(DB.maqamat.map((m) => m.id));
+  const langs = ["pt", "en", "es", "fr", "ar", "tr"];
+
+  if (DULAB_CATALOG.length < 10) {
+    fail(`DULAB_CATALOG esperado >= 10, encontrado ${DULAB_CATALOG.length}`);
+  }
+  if (CLASSICAL_REPERTOIRE_PIECES.length < 9) {
+    fail(`CLASSICAL_REPERTOIRE_PIECES esperado >= 9, encontrado ${CLASSICAL_REPERTOIRE_PIECES.length}`);
+  }
+
+  let metaErrors = 0;
+  for (const item of [...DULAB_CATALOG, ...CLASSICAL_REPERTOIRE_PIECES]) {
+    if (![1, 2, 3, 4].includes(Number(item.difficulty))) { fail(`difficulty inválida em ${item.id}`); metaErrors++; }
+    if (!validIqaIds.has(item.iqaId)) { fail(`iqaId inválido (${item.iqaId}) em ${item.id}`); metaErrors++; }
+    if (!validMaqamIds.has(item.maqamId)) { fail(`maqamId inválido (${item.maqamId}) em ${item.id}`); metaErrors++; }
+    for (const lg of langs) {
+      const titleLoc = locRepertoireText(lg, item.titlePt, item.titleEn);
+      const sumLoc = locRepertoireSummary(lg, item);
+      if (!titleLoc || !sumLoc) { fail(`Tradução ausente [${lg}] em ${item.id}`); metaErrors++; }
+      if (lg !== "pt" && lg !== "en" && sumLoc === item.summaryEn) {
+        fail(`Resumo sem tradução nativa [${lg}] em ${item.id}`);
+        metaErrors++;
+      }
+    }
+  }
+
+  const bashrafs = filterRepertoireItems(CLASSICAL_REPERTOIRE_PIECES, { formKey: "bashraf" });
+  const longas = filterRepertoireItems(CLASSICAL_REPERTOIRE_PIECES, { formKey: "longa" });
+  const samais = filterRepertoireItems(CLASSICAL_REPERTOIRE_PIECES, { formKey: "samai" });
+  const sortedPieces = sortRepertoireByDifficulty(CLASSICAL_REPERTOIRE_PIECES);
+  const isMonotonic = sortedPieces.every((p, i) => i === 0 || p.difficulty >= sortedPieces[i - 1].difficulty);
+  const masmudiPieces = filterRepertoireItems(CLASSICAL_REPERTOIRE_PIECES, { iqaId: "iqa_masmudi_kabir" });
+  const bashrafFull = buildClassicalPieceSectionDulab(bashrafs[0], "ALL");
+  const allStepsHaveRisha = bashrafFull.steps.length > 0 && bashrafFull.steps.every((s) => s.risha === "↓" || s.risha === "↑");
+  const iqaList = getUniqueRepertoireIqaIds(CLASSICAL_REPERTOIRE_PIECES);
+  const labelsOk = langs.every((lg) => locDifficultyLabel(lg, 4) && locFormLabel(lg, "bashraf") && locRepertoireIqaShort(lg, "iqa_masmudi_kabir"));
+
+  if (bashrafs.length < 2 || longas.length < 3 || samais.length < 4 || !isMonotonic || masmudiPieces.length < 2 || !allStepsHaveRisha || iqaList.length < 4 || !labelsOk || metaErrors > 0) {
+    fail(`Validação v5.5.0 falhou (bashraf=${bashrafs.length}, longa=${longas.length}, samai=${samais.length}, monotonic=${isMonotonic}, metaErrors=${metaErrors})`);
+  } else {
+    ok(`Repertório Clássico v5.5.0 (${DULAB_CATALOG.length} Dulabs, ${longas.length} Longas, ${samais.length} Sama'is, ${bashrafs.length} Bashrafs · filtros · 6 idiomas) OK`);
+  }
+}
+
 await runRepertoireReadingV530Tests();
+
+async function runJazzRepertoireV550Tests() {
+  console.log("\n=== 14. Repertório de Jazz Standards v5.5.0 (8 Peças · Grooves · Filtros · 6 Idiomas) ===");
+  const { DB } = await import(`file://${path.join(ROOT, "js/core/database.js")}`);
+  const {
+    JAZZ_REPERTOIRE_PIECES,
+    buildJazzPieceSectionDulab
+  } = await import(`file://${path.join(ROOT, "js/core/jazzRepertoire.js")}`);
+  const {
+    sortRepertoireByDifficulty,
+    filterRepertoireItems,
+    computeDulabTimeline
+  } = await import(`file://${path.join(ROOT, "js/core/dulabRepertoire.js")}`);
+  const { locRepertoireText, locRepertoireSummary } = await import(`file://${path.join(ROOT, "js/core/i18nToolsLocales.js")}`);
+  const { locJazzStyleLabel, locRepertoireIqaShort } = await import(`file://${path.join(ROOT, "js/core/i18nRepertoireLocales.js")}`);
+
+  const validIqaIds = new Set(DB.iqaat.map((q) => q.id));
+  const validScaleIds = new Set((DB.scales || []).map((s) => s.id));
+  const langs = ["pt", "en", "es", "fr", "ar", "tr"];
+
+  if (!validIqaIds.has("iqa_jazz_swing") || !validIqaIds.has("iqa_bossa_nova")) {
+    fail("Grooves iqa_jazz_swing / iqa_bossa_nova ausentes em DB.iqaat");
+  }
+  if (JAZZ_REPERTOIRE_PIECES.length < 8) {
+    fail(`JAZZ_REPERTOIRE_PIECES esperado >= 8, encontrado ${JAZZ_REPERTOIRE_PIECES.length}`);
+  }
+
+  let jErr = 0;
+  for (const pc of JAZZ_REPERTOIRE_PIECES) {
+    if (![1, 2, 3, 4].includes(Number(pc.difficulty))) { fail(`difficulty inválida em ${pc.id}`); jErr++; }
+    if (!validIqaIds.has(pc.iqaId)) { fail(`iqaId inválido (${pc.iqaId}) em ${pc.id}`); jErr++; }
+    if (!validScaleIds.has(pc.scaleId)) { fail(`scaleId inválido (${pc.scaleId}) em ${pc.id}`); jErr++; }
+    const full = buildJazzPieceSectionDulab(pc, "ALL");
+    const tl = computeDulabTimeline(full, { bpm: pc.defaultBpm, speed: 1, a4Hz: 440 });
+    if (!full.steps.length || !tl.events.length || !full.steps.every((s) => s.risha === "↓" || s.risha === "↑")) {
+      fail(`Timeline ou Risha inválida em ${pc.id}`);
+      jErr++;
+    }
+    for (const lg of langs) {
+      const tLoc = locRepertoireText(lg, pc.titlePt, pc.titleEn);
+      const sLoc = locRepertoireSummary(lg, pc);
+      if (!tLoc || !sLoc) { fail(`Tradução ausente [${lg}] em ${pc.id}`); jErr++; }
+      if (lg !== "pt" && lg !== "en" && sLoc === pc.summaryEn) {
+        fail(`Resumo Jazz sem tradução nativa [${lg}] em ${pc.id}`);
+        jErr++;
+      }
+    }
+  }
+
+  const sortedJazz = sortRepertoireByDifficulty(JAZZ_REPERTOIRE_PIECES);
+  const monotonic = sortedJazz.every((p, i) => i === 0 || p.difficulty >= sortedJazz[i - 1].difficulty);
+  const bossaOnly = filterRepertoireItems(JAZZ_REPERTOIRE_PIECES, { formKey: "bossa" });
+  const swingOnly = filterRepertoireItems(JAZZ_REPERTOIRE_PIECES, { iqaId: "iqa_jazz_swing" });
+  const styleLabelsOk = langs.every((lg) => locJazzStyleLabel(lg, "bossa") && locRepertoireIqaShort(lg, "iqa_jazz_swing"));
+
+  if (!monotonic || bossaOnly.length < 1 || swingOnly.length < 4 || !styleLabelsOk || jErr > 0) {
+    fail(`Validação Jazz v5.5.0 falhou (monotonic=${monotonic}, bossa=${bossaOnly.length}, swing=${swingOnly.length}, jErr=${jErr})`);
+  } else {
+    ok(`Jazz Standards v5.5.0 (${JAZZ_REPERTOIRE_PIECES.length} peças c/ Risha ↓/↑, cifras, Swing/Bossa & 6 idiomas) OK`);
+  const { STUDY_MODULES, getAllStudyLessons } = await import(`file://${path.join(ROOT, "js/core/studyGuide.js")}`);
+  const { STUDY_DOSSIERS } = await import(`file://${path.join(ROOT, "js/core/studyDossiers.js")}`);
+  const totalLessons = getAllStudyLessons().length;
+  if (STUDY_MODULES.length < 24 || totalLessons < 72 || Object.keys(STUDY_DOSSIERS).length < 72) {
+    fail(`Expansão curricular v5.5.0 incompleta: caps=${STUDY_MODULES.length}, lições=${totalLessons}, dossiês=${Object.keys(STUDY_DOSSIERS).length}`);
+  } else {
+    ok(`Expansão Curricular v5.5.0 (${STUDY_MODULES.length} capítulos · ${totalLessons} lições · ${Object.keys(STUDY_DOSSIERS).length} dossiês nos 6 idiomas) OK`);
+  }
+  }
+}
+
+await runClassicalRepertoireV550Tests();
+await runJazzRepertoireV550Tests();
 
 // 10d. Testes Unitários v5.4.0 — Taqsim & Setlist (Arco 4 Atos + SetlistStore + .oudpack)
 async function runTaqsimSetlistV540Tests() {

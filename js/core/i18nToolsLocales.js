@@ -4,6 +4,8 @@
  * nos 6 idiomas suportados (pt, en, es, fr, ar, tr).
  */
 
+import { REPERTOIRE_EXTRA_TITLES, REPERTOIRE_EXTRA_SUMMARIES } from "./i18nRepertoireLocales.js";
+
 export const TOOLS_UI_LOCALES = {
   "pt": {
     "onbKicker": "Tutorial Interativo",
@@ -416,7 +418,7 @@ export const TOOLS_UI_LOCALES = {
     "msTitle": "Repertório & Gravador de Frases",
     "msClose": "Fechar",
     "msTabDulabs": "Dulabs em Loop",
-    "msTabPieces": "Sama'i & Longa",
+    "msTabPieces": "Longa · Sama'i · Bashraf",
     "msTabRecorder": "Gravador de Frases",
     "msLoopStopped": "Reprodução em loop parada",
     "msStopDulab": " Parar Dulab",
@@ -455,6 +457,17 @@ export const TOOLS_UI_LOCALES = {
     "msOpenFloatingRec": "Abrir Gravador Flutuante no Braço",
     "msSavedPhrases": "Minhas Frases Salvas",
     "msFullPiece": "Peça Completa",
+    "msFilterLevel": "Nível",
+    "msFilterIqa": "Iqa'",
+    "msFilterForm": "Forma",
+    "msFilterAll": "Todos",
+    "msFilterEmpty": "Nenhuma peça corresponde a esta combinação de filtros.",
+    "msFilterReset": "Limpar filtros",
+    "msTabJazz": "Jazz Standards",
+    "msFilterStyle": "Estilo",
+    "msFilterGroove": "Groove / Iqa'",
+    "msJazzChordsLbl": "Cifras",
+    "msPlayJazz": "Tocar Standard",
     "msPlaySection": "▶ Tocar Seção",
     "msAutoSpeedOn": "Aceleração automática ATIVA ({base} → {max} BPM)",
     "msAutoSpeedOff": "Aceleração automática desligada",
@@ -1078,7 +1091,7 @@ export const TOOLS_UI_LOCALES = {
     "msTitle": "Repertoire & Phrase Studio",
     "msClose": "Close",
     "msTabDulabs": "Classic Dulabs",
-    "msTabPieces": "Sama'i & Longa",
+    "msTabPieces": "Longa · Sama'i · Bashraf",
     "msTabRecorder": "Phrase Recorder",
     "msLoopStopped": "Loop playback stopped",
     "msStopDulab": " Stop Dulab",
@@ -1117,6 +1130,17 @@ export const TOOLS_UI_LOCALES = {
     "msOpenFloatingRec": "Open Floating Recorder on Neck",
     "msSavedPhrases": "Saved Phrases",
     "msFullPiece": "Full Piece",
+    "msFilterLevel": "Level",
+    "msFilterIqa": "Iqa'",
+    "msFilterForm": "Form",
+    "msFilterAll": "All",
+    "msFilterEmpty": "No pieces match this filter combination.",
+    "msFilterReset": "Reset filters",
+    "msTabJazz": "Jazz Standards",
+    "msFilterStyle": "Style",
+    "msFilterGroove": "Groove / Iqa'",
+    "msJazzChordsLbl": "Chords",
+    "msPlayJazz": "Play Standard",
     "msPlaySection": "▶ Play Section",
     "msAutoSpeedOn": "Auto-speed ON ({base} → {max} BPM)",
     "msAutoSpeedOff": "Auto-speed OFF",
@@ -1740,7 +1764,7 @@ export const TOOLS_UI_LOCALES = {
     "msTitle": "Repertorio y Grabador de Frases",
     "msClose": "Cerrar",
     "msTabDulabs": "Dulabs en Bucle",
-    "msTabPieces": "Sama'i y Longa",
+    "msTabPieces": "Longa · Sama'i · Bashraf",
     "msTabRecorder": "Grabador de Frases",
     "msLoopStopped": "Reproducción en bucle detenida",
     "msStopDulab": " Detener Dulab",
@@ -1779,6 +1803,17 @@ export const TOOLS_UI_LOCALES = {
     "msOpenFloatingRec": "Abrir Grabador Flotante en el Mástil",
     "msSavedPhrases": "Mis Frases Guardadas",
     "msFullPiece": "Pieza Completa",
+    "msFilterLevel": "Nivel",
+    "msFilterIqa": "Iqa'",
+    "msFilterForm": "Forma",
+    "msFilterAll": "Todos",
+    "msFilterEmpty": "Ninguna pieza coincide con esta combinación de filtros.",
+    "msFilterReset": "Limpiar filtros",
+    "msTabJazz": "Jazz Standards",
+    "msFilterStyle": "Estilo",
+    "msFilterGroove": "Groove / Iqa'",
+    "msJazzChordsLbl": "Acordes",
+    "msPlayJazz": "Tocar Standard",
     "msPlaySection": "▶ Tocar Sección",
     "msAutoSpeedOn": "Aceleración automática ACTIVA ({base} → {max} BPM)",
     "msAutoSpeedOff": "Aceleración automática desactivada",
@@ -2402,7 +2437,7 @@ export const TOOLS_UI_LOCALES = {
     "msTitle": "Répertoire & Studio de Phrases",
     "msClose": "Fermer",
     "msTabDulabs": "Dulabs en Boucle",
-    "msTabPieces": "Sama'i & Longa",
+    "msTabPieces": "Longa · Sama'i · Bashraf",
     "msTabRecorder": "Enregistreur de Phrases",
     "msLoopStopped": "Lecture en boucle arrêtée",
     "msStopDulab": " Arrêter Dulab",
@@ -2441,6 +2476,17 @@ export const TOOLS_UI_LOCALES = {
     "msOpenFloatingRec": "Ouvrir l'Enregistreur Flottant sur le Manche",
     "msSavedPhrases": "Mes Phrases Enregistrées",
     "msFullPiece": "Pièce Complète",
+    "msFilterLevel": "Niveau",
+    "msFilterIqa": "Iqa'",
+    "msFilterForm": "Forme",
+    "msFilterAll": "Tous",
+    "msFilterEmpty": "Aucune pièce ne correspond à ces filtres.",
+    "msFilterReset": "Réinitialiser",
+    "msTabJazz": "Standards Jazz",
+    "msFilterStyle": "Style",
+    "msFilterGroove": "Groove / Iqa'",
+    "msJazzChordsLbl": "Accords",
+    "msPlayJazz": "Jouer Standard",
     "msPlaySection": "▶ Jouer Section",
     "msAutoSpeedOn": "Accélération auto ACTIVE ({base} → {max} BPM)",
     "msAutoSpeedOff": "Accélération auto désactivée",
@@ -3064,7 +3110,7 @@ export const TOOLS_UI_LOCALES = {
     "msTitle": "استوديو الريبرتوار وتسجيل الجمل",
     "msClose": "إغلاق",
     "msTabDulabs": "دواليب متكررة",
-    "msTabPieces": "سماعي ولونغا",
+    "msTabPieces": "لونغا · سماعي · بشرف",
     "msTabRecorder": "مسجل الجمل",
     "msLoopStopped": "تم إيقاف التكرار",
     "msStopDulab": " إيقاف الدولاب",
@@ -3103,6 +3149,17 @@ export const TOOLS_UI_LOCALES = {
     "msOpenFloatingRec": "فتح المسجل العائم على الزند",
     "msSavedPhrases": "جملي المحفوظة",
     "msFullPiece": "المقطوعة كاملة",
+    "msFilterLevel": "المستوى",
+    "msFilterIqa": "الإيقاع",
+    "msFilterForm": "القالب",
+    "msFilterAll": "الكل",
+    "msFilterEmpty": "لا توجد مقطوعة تطابق هذه الفلاتر.",
+    "msFilterReset": "مسح الفلاتر",
+    "msTabJazz": "معزوفات الجاز",
+    "msFilterStyle": "الأسلوب",
+    "msFilterGroove": "الإيقاع",
+    "msJazzChordsLbl": "التآلفات",
+    "msPlayJazz": "تشغيل المعزوفة",
     "msPlaySection": "▶ عزف القسم",
     "msAutoSpeedOn": "التسريع التلقائي نشط ({base} → {max} BPM)",
     "msAutoSpeedOff": "تم إيقاف التسريع التلقائي",
@@ -3765,6 +3822,17 @@ export const TOOLS_UI_LOCALES = {
     "msOpenFloatingRec": "Klavyede Yüzen Kaydediciyi Aç",
     "msSavedPhrases": "Kayıtlı Cümlelerim",
     "msFullPiece": "Tüm Eser",
+    "msFilterLevel": "Seviye",
+    "msFilterIqa": "Usul",
+    "msFilterForm": "Form",
+    "msFilterAll": "Tümü",
+    "msFilterEmpty": "Bu filtrelerle eşleşen eser yok.",
+    "msFilterReset": "Filtreleri sıfırla",
+    "msTabJazz": "Caz Standartları",
+    "msFilterStyle": "Stil",
+    "msFilterGroove": "Ritim / Usul",
+    "msJazzChordsLbl": "Akorlar",
+    "msPlayJazz": "Standardı Çal",
     "msPlaySection": "▶ Bölümü Çal",
     "msAutoSpeedOn": "Otomatik hız AÇIK ({base} → {max} BPM)",
     "msAutoSpeedOff": "Otomatik hız kapalı",
@@ -4073,11 +4141,15 @@ export const REPERTOIRE_LOCALES = {
  */
 export function locRepertoireText(lang, ptText, enText) {
   if (lang === "pt") return ptText || enText || "";
-  if (lang && REPERTOIRE_LOCALES[lang]) {
-    const exact = REPERTOIRE_LOCALES[lang][enText];
+  if (lang && (REPERTOIRE_LOCALES[lang] || REPERTOIRE_EXTRA_TITLES[lang])) {
+    const extraMap = REPERTOIRE_EXTRA_TITLES[lang] || {};
+    const baseMap = REPERTOIRE_LOCALES[lang] || {};
+    const merged = { ...baseMap, ...extraMap };
+    const exact = merged[enText];
     if (exact) return exact;
     let out = enText || ptText || "";
-    for (const [k, v] of Object.entries(REPERTOIRE_LOCALES[lang])) {
+    const entries = Object.entries(merged).sort((a, b) => b[0].length - a[0].length);
+    for (const [k, v] of entries) {
       if (out.includes(k)) out = out.replaceAll(k, v);
     }
     return out;
@@ -4141,8 +4213,9 @@ export const REPERTOIRE_SUMMARIES = {
 export function locRepertoireSummary(lang, item) {
   if (!item) return "";
   if (lang === "pt") return item.summaryPt || item.summaryEn || "";
-  if (lang && item.id && REPERTOIRE_SUMMARIES[lang]?.[item.id]) {
-    return REPERTOIRE_SUMMARIES[lang][item.id];
+  if (lang && item.id) {
+    const found = REPERTOIRE_EXTRA_SUMMARIES[lang]?.[item.id] || REPERTOIRE_SUMMARIES[lang]?.[item.id];
+    if (found) return found;
   }
   return item.summaryEn || item.summaryPt || "";
 }

@@ -767,6 +767,14 @@ export const CATALOG_LOCALES = {
       "name": "Chaabi / Gnawa (6/8 — Maghreb)",
       "description": "[Ritmo Iqa'] Hypnotic North African 6/8 ternary groove bridging Andalusian Oud, Chaabi, and Gnawa bass ostinatos."
     },
+    "iqa_jazz_swing": {
+      "name": "Jazz Swing (4/4 — Ride / Contratiempo)",
+      "description": "[Ritmo] Pulso de swing 4/4 con énfasis en los tiempos 2 y 4 para standards de jazz, blues menor e improvisación en trío de Oud."
+    },
+    "iqa_bossa_nova": {
+      "name": "Bossa Nova (4/4 — Clave Brasileña)",
+      "description": "[Ritmo] Groove sincopado 4/4 de Bossa Nova brasileña que equilibra un pulso grave cálido y acentos sutiles de clave."
+    },
     "scale_ionian": {
       "name": "Ionian Modo (Mayor)",
       "description": "[Escala] Diatonic major scale (12-TET), structural counterpart to Maqam Ajam.",
@@ -1628,6 +1636,14 @@ export const CATALOG_LOCALES = {
     "iqa_chaabi_68": {
       "name": "Chaabi / Gnawa (6/8 — Maghreb)",
       "description": "[Rythme Iqa'] Hypnotic North African 6/8 ternary groove bridging Andalusian Oud, Chaabi, and Gnawa bass ostinatos."
+    },
+    "iqa_jazz_swing": {
+      "name": "Jazz Swing (4/4 — Ride / Contretemps)",
+      "description": "[Rythme] Balancement swing 4/4 marquant les temps 2 et 4 pour les standards de jazz, le blues mineur et le trio d'Oud."
+    },
+    "iqa_bossa_nova": {
+      "name": "Bossa Nova (4/4 — Clave Brésilienne)",
+      "description": "[Rythme] Groove syncopé 4/4 de Bossa Nova brésilienne alliant pulsation grave chaleureuse et clave discrète."
     },
     "scale_ionian": {
       "name": "Ionian Mode (Majeur)",
@@ -2491,6 +2507,14 @@ export const CATALOG_LOCALES = {
       "name": "Chaabi / Gnawa (6/8 — Maghreb)",
       "description": "[إيقاع] Hypnotic North African 6/8 ternary groove bridging Andalusian Oud, Chaabi, and Gnawa bass ostinatos."
     },
+    "iqa_jazz_swing": {
+      "name": "جاز سوينغ (4/4 — إيقاع الجاز)",
+      "description": "[إيقاع] نبض سوينغ 4/4 يبرز الضربتين الثانية والرابعة لمقطوعات الجاز الكلاسيكية والبلوز الصغير وثلاثي العود."
+    },
+    "iqa_bossa_nova": {
+      "name": "بوسا نوفا (4/4 — إيقاع برازيلي)",
+      "description": "[إيقاع] إيقاع بوسا نوفا برازيلي متزامن 4/4 يجمع بين نبض الجهير الدافئ ونقرات خفيفة متزنة."
+    },
     "scale_ionian": {
       "name": "Ionian نمط (كبير)",
       "description": "[سلم] Diatonic major scale (12-TET), structural counterpart to مقام Ajam.",
@@ -3352,6 +3376,14 @@ export const CATALOG_LOCALES = {
     "iqa_chaabi_68": {
       "name": "Chaabi / Gnawa (6/8 — Maghreb)",
       "description": "[Usul] Hypnotic North African 6/8 ternary groove bridging Andalusian Oud, Chaabi, and Gnawa bass ostinatos."
+    },
+    "iqa_jazz_swing": {
+      "name": "Caz Swing (4/4 — Ride / Aksan)",
+      "description": "[Ritim] Caz standartları, minör blues ve Ud üçlüsü doğaçlaması için 2. ve 4. vuruşları öne çıkaran 4/4 swing nabzı."
+    },
+    "iqa_bossa_nova": {
+      "name": "Bossa Nova (4/4 — Brezilya Klavesi)",
+      "description": "[Ritim] Sıcak bas nabzı ile zarif senkoplu klave vurgularını dengeleyen 4/4 Brezilya Bossa Nova ritmi."
     },
     "scale_ionian": {
       "name": "Ionian Mod (Majör)",

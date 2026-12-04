@@ -1,5 +1,5 @@
 // @ts-nocheck
-const CACHE_NAME = "oud-visualizer-v5.4.0";
+const CACHE_NAME = "oud-visualizer-v5.5.0";
 
 const CORE_ASSETS = [
   "./",
@@ -18,9 +18,11 @@ const CORE_ASSETS = [
   "./js/core/i18nLocales.js",
   "./js/core/i18nCatalogLocales.js",
   "./js/core/i18nToolsLocales.js",
+  "./js/core/i18nRepertoireLocales.js",
   "./js/core/i18nManualLocales.js",
   "./js/core/i18nStudyLocales.js",
   "./js/core/i18nStudyContentLocales.js",
+  "./js/core/i18nStudyCh5Locales.js",
   "./js/core/manualContent.js",
   "./js/core/studyGuide.js",
   "./js/ui/setlistStageView.js",
@@ -65,6 +67,7 @@ const CORE_ASSETS = [
   "./js/ui/melographView.js",
   "./js/ui/onboardingView.js",
   "./js/core/dulabRepertoire.js",
+  "./js/core/jazzRepertoire.js",
   "./js/ui/motifStudioView.js",
   "./js/core/modalLab.js",
   "./js/ui/modalLabView.js",

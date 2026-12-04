@@ -3495,10 +3495,12 @@ function ensureStringAtlasBridge() {
     onAdvanceSpeedTrainer: () => advanceSpeedTrainerCycle(),
     onApplyDulabContext: (dulab) => {
       if (!dulab) return;
+      const targetMode = dulab.mode === "SCALE" ? "SCALE" : "MAQAM";
+      const targetEntityId = dulab.entityId || dulab.scaleId || dulab.maqamId;
       commitStatePatch(
         {
-          mode: "MAQAM",
-          entityId: dulab.maqamId,
+          mode: targetMode,
+          entityId: targetEntityId,
           rootQ: dulab.rootQ,
           iqaId: dulab.iqaId || state.iqaId,
           bpm: dulab.defaultBpm || state.bpm
