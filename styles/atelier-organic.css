@@ -3328,3 +3328,421 @@ html body #sa-modal-lab .sa-lab-saved-block h4 {
     grid-template-columns: 1fr !important;
   }
 }
+
+/* ==========================================================================
+   19. SMOKE & MIRRORS — MODAIS SECUNDÁRIOS, MENUS OCULTOS & TRAVA DOS 7 TEMAS
+   ========================================================================== */
+
+:root {
+  --sm19-glass-dark: rgba(14, 13, 19, 0.74);
+  --sm19-glass-dark-elev: rgba(25, 22, 32, 0.80);
+  --sm19-glass-dark-soft: rgba(255, 255, 255, 0.045);
+  --sm19-glass-light: rgba(252, 248, 241, 0.82);
+  --sm19-glass-light-elev: rgba(255, 253, 249, 0.90);
+  --sm19-glass-light-soft: rgba(74, 52, 24, 0.055);
+  --sm19-border-dark: rgba(255, 255, 255, 0.13);
+  --sm19-border-dark-soft: rgba(255, 255, 255, 0.085);
+  --sm19-border-light: rgba(66, 48, 24, 0.16);
+  --sm19-border-light-soft: rgba(66, 48, 24, 0.11);
+  --sm19-blur: blur(18px) saturate(135%);
+  --sm19-font-ui: var(--atelier-font-sans, "Plus Jakarta Sans", "Inter", system-ui, sans-serif);
+  --sm19-font-display: var(--atelier-font-display, "Cormorant Garamond", Georgia, serif);
+  --sm19-font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+}
+
+/* 19.1 Tipografia apurada em todos os modais, gavetas, menus ocultos e barra do afinador */
+html body .sa-modal-card,
+html body .sa-palette-card,
+html body .glossary-drawer,
+html body .header-dropdown-popover,
+html body .sa-studio-hub-popover,
+html body .cmd-popover,
+html body .live-tuner-bar {
+  font-family: var(--sm19-font-ui) !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html body .sa-modal-header h3,
+html body .sa-modal-head h3,
+html body .glossary-header h2,
+html body .sa-manual-article-head h3,
+html body .sa-manual-head-title h3,
+html body .sa-onb-title {
+  font-family: var(--sm19-font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.015em;
+  color: var(--text-main) !important;
+}
+
+html body .glossary-kicker,
+html body .sa-manual-chapter-kicker,
+html body .sa-toolbar-label,
+html body .sa-manual-sheets-lbl,
+html body .tuner-vu-label {
+  font-family: var(--sm19-font-ui) !important;
+  font-size: 0.69rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.09em !important;
+  text-transform: uppercase !important;
+  color: var(--text-muted) !important;
+}
+
+/* 19.2 Eliminação de caixas seletoras quadradas: <select> com chevron CSS puro (CSP-safe) */
+html body select,
+html body .tuner-input-select,
+html body .sa-lab-select,
+html body .sa-rep-select,
+html body .sa-sl-select,
+html body .study-chapter-select,
+html body .study-level-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  font-family: var(--sm19-font-ui) !important;
+  font-weight: 500;
+  border-radius: 999px !important;
+  padding-right: 30px !important;
+  background-color: var(--sm19-glass-dark-elev) !important;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+    linear-gradient(135deg, var(--text-muted) 50%, transparent 50%) !important;
+  background-position:
+    calc(100% - 15px) 52%,
+    calc(100% - 10px) 52% !important;
+  background-size: 5px 5px, 5px 5px !important;
+  background-repeat: no-repeat !important;
+  border: 1px solid var(--sm19-border-dark) !important;
+  color: var(--text-main) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.22) !important;
+  backdrop-filter: var(--sm19-blur);
+  -webkit-backdrop-filter: var(--sm19-blur);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html body[dir="rtl"] select,
+html body[dir="rtl"] .tuner-input-select,
+html body[dir="rtl"] .sa-lab-select,
+html body[dir="rtl"] .sa-rep-select,
+html body[dir="rtl"] .sa-sl-select,
+html body[dir="rtl"] .study-chapter-select,
+html body[dir="rtl"] .study-level-select {
+  padding-right: 12px !important;
+  padding-left: 30px !important;
+  background-position:
+    10px 52%,
+    15px 52% !important;
+}
+
+html body[data-theme="light"] select,
+html body[data-theme="light"] .tuner-input-select,
+html body[data-theme="light"] .sa-lab-select,
+html body[data-theme="light"] .sa-rep-select,
+html body[data-theme="light"] .sa-sl-select,
+html body[data-theme="light"] .study-chapter-select,
+html body[data-theme="light"] .study-level-select {
+  background-color: var(--sm19-glass-light-elev) !important;
+  border: 1px solid var(--sm19-border-light) !important;
+  color: var(--text-main) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 4px 12px rgba(45, 30, 12, 0.08) !important;
+}
+
+/* 19.3 Campos de busca, texto e notas */
+html body input[type="search"],
+html body input[type="text"],
+html body textarea,
+html body #glossary-search-input,
+html body #sa-manual-search,
+html body .sa-manual-search-input,
+html body #sa-new-snap-name,
+html body .sa-palette-input,
+html body .sa-coach-note-input,
+html body .sa-coach-note-textarea,
+html body .sa-scl-textarea {
+  font-family: var(--sm19-font-ui) !important;
+  border-radius: 999px !important;
+  background-color: var(--sm19-glass-dark-elev) !important;
+  border: 1px solid var(--sm19-border-dark) !important;
+  color: var(--text-main) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html body textarea,
+html body .sa-coach-note-textarea,
+html body .sa-scl-textarea {
+  border-radius: 16px !important;
+}
+
+html body[data-theme="light"] input[type="search"],
+html body[data-theme="light"] input[type="text"],
+html body[data-theme="light"] textarea,
+html body[data-theme="light"] #glossary-search-input,
+html body[data-theme="light"] #sa-manual-search,
+html body[data-theme="light"] .sa-manual-search-input,
+html body[data-theme="light"] #sa-new-snap-name,
+html body[data-theme="light"] .sa-palette-input,
+html body[data-theme="light"] .sa-coach-note-input,
+html body[data-theme="light"] .sa-coach-note-textarea,
+html body[data-theme="light"] .sa-scl-textarea {
+  background-color: var(--sm19-glass-light-elev) !important;
+  border: 1px solid var(--sm19-border-light) !important;
+  color: var(--text-main) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78) !important;
+}
+
+/* 19.4 Teclas de atalho (<kbd>) e leituras numéricas do afinador */
+html body kbd,
+html body .sa-kbd,
+html body .tuner-cents-readout,
+html body .tuner-hz-readout,
+html body .tuner-vu-db,
+html body .sa-manual-nav-num {
+  font-family: var(--sm19-font-mono) !important;
+  font-variant-numeric: tabular-nums;
+  border-radius: 10px !important;
+}
+
+html body kbd,
+html body .sa-kbd {
+  background: var(--sm19-glass-dark-elev) !important;
+  border: 1px solid var(--sm19-border-dark) !important;
+  color: var(--text-main) !important;
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+
+html body[data-theme="light"] kbd,
+html body[data-theme="light"] .sa-kbd {
+  background: var(--sm19-glass-light-elev) !important;
+  border: 1px solid var(--sm19-border-light) !important;
+  color: var(--text-main) !important;
+  box-shadow: inset 0 -1px 0 rgba(45, 30, 12, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+
+/* 19.5 Superfícies Smoke & Mirrors em modais secundários, Paleta ⌘K, gaveta e popovers ocultos */
+html body .header-dropdown-popover,
+html body .sa-studio-hub-popover,
+html body .cmd-popover,
+html body .glossary-drawer,
+html body .sa-modal-card,
+html body .sa-palette-card,
+html body .live-tuner-bar {
+  background: var(--sm19-glass-dark) !important;
+  backdrop-filter: var(--sm19-blur) !important;
+  -webkit-backdrop-filter: var(--sm19-blur) !important;
+  border: 1px solid var(--sm19-border-dark) !important;
+  color: var(--text-main) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 20px 50px rgba(0, 0, 0, 0.46) !important;
+}
+
+html body[data-theme="light"] .header-dropdown-popover,
+html body[data-theme="light"] .sa-studio-hub-popover,
+html body[data-theme="light"] .cmd-popover,
+html body[data-theme="light"] .glossary-drawer,
+html body[data-theme="light"] .sa-modal-card,
+html body[data-theme="light"] .sa-palette-card,
+html body[data-theme="light"] .live-tuner-bar {
+  background: var(--sm19-glass-light) !important;
+  border: 1px solid var(--sm19-border-light) !important;
+  color: var(--text-main) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.78),
+    0 18px 42px rgba(38, 25, 10, 0.16) !important;
+}
+
+html body .sa-modal-card,
+html body .sa-palette-card {
+  border-radius: 22px !important;
+}
+
+html body .header-dropdown-popover,
+html body .sa-studio-hub-popover,
+html body .cmd-popover,
+html body .live-tuner-bar {
+  border-radius: 20px !important;
+}
+
+html body .glossary-drawer {
+  border-radius: 24px 0 0 24px !important;
+}
+
+html body[dir="rtl"] .glossary-drawer {
+  border-radius: 0 24px 24px 0 !important;
+}
+
+/* 19.6 Subseções, cards internos e chips nos 5 modais secundários & menus ocultos */
+html body #sa-export-snapshots-modal .sa-modal-section,
+html body #sa-export-snapshots-modal .sa-saved-tuning-row,
+html body #sa-manual-modal .sa-manual-sheets-bar,
+html body #sa-manual-modal .sa-manual-section,
+html body #sa-manual-modal .sa-manual-nav-btn,
+html body #sa-shortcuts-modal .sa-shortcut-row,
+html body #glossary-drawer .glossary-item,
+html body #live-tuner-bar .tuner-input-row,
+html body #live-tuner-bar .tuner-meter-shell,
+html body #live-tuner-bar .tuner-courses-strip {
+  background: var(--sm19-glass-dark-soft) !important;
+  border: 1px solid var(--sm19-border-dark-soft) !important;
+  border-radius: 16px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+html body[data-theme="light"] #sa-export-snapshots-modal .sa-modal-section,
+html body[data-theme="light"] #sa-export-snapshots-modal .sa-saved-tuning-row,
+html body[data-theme="light"] #sa-manual-modal .sa-manual-sheets-bar,
+html body[data-theme="light"] #sa-manual-modal .sa-manual-section,
+html body[data-theme="light"] #sa-manual-modal .sa-manual-nav-btn,
+html body[data-theme="light"] #sa-shortcuts-modal .sa-shortcut-row,
+html body[data-theme="light"] #glossary-drawer .glossary-item,
+html body[data-theme="light"] #live-tuner-bar .tuner-input-row,
+html body[data-theme="light"] #live-tuner-bar .tuner-meter-shell,
+html body[data-theme="light"] #live-tuner-bar .tuner-courses-strip {
+  background: var(--sm19-glass-light-soft) !important;
+  border: 1px solid var(--sm19-border-light-soft) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65) !important;
+}
+
+html body #sa-export-snapshots-modal .sa-modal-section,
+html body #sa-manual-modal .sa-manual-section {
+  padding: 14px 16px !important;
+}
+
+html body #sa-manual-modal .sa-manual-nav-btn {
+  border-radius: 14px !important;
+  font-family: var(--sm19-font-ui) !important;
+  color: var(--text-main) !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+}
+
+html body #sa-manual-modal .sa-manual-nav-btn.is-active {
+  background: rgba(188, 138, 72, 0.22) !important;
+  border-color: rgba(226, 178, 108, 0.5) !important;
+}
+
+html body #sa-manual-modal .sa-icon-close-btn,
+html body .sa-mini-chip,
+html body .sa-pill-btn,
+html body .sa-file-label,
+html body .gloss-cat-btn,
+html body .tuner-status-pill,
+html body .tuner-mode-btn,
+html body .tuner-profile-btn,
+html body .tuner-channel-btn,
+html body .segmented-pills {
+  font-family: var(--sm19-font-ui) !important;
+  border-radius: 999px !important;
+}
+
+html body .live-tuner-bar .tuner-vu-track,
+html body .live-tuner-bar .tuner-meter-track,
+html body .live-tuner-bar .tuner-clip-badge {
+  border-radius: 999px !important;
+}
+
+html body .menu-item-btn,
+html body .theme-swatch-item,
+html body .sa-tool-row-btn,
+html body .sa-palette-item {
+  font-family: var(--sm19-font-ui) !important;
+  border-radius: 14px !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.16s ease;
+}
+
+html body .menu-item-btn:hover,
+html body .theme-swatch-item:hover,
+html body .sa-tool-row-btn:hover,
+html body .gloss-cat-btn:hover,
+html body .sa-manual-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.085) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+html body[data-theme="light"] .menu-item-btn:hover,
+html body[data-theme="light"] .theme-swatch-item:hover,
+html body[data-theme="light"] .sa-tool-row-btn:hover,
+html body[data-theme="light"] .gloss-cat-btn:hover,
+html body[data-theme="light"] .sa-manual-nav-btn:hover {
+  background: rgba(66, 48, 24, 0.08) !important;
+  border-color: rgba(66, 48, 24, 0.24) !important;
+}
+
+/* 19.7 Matizes finas Smoke & Mirrors nos 7 temas oficiais */
+html body[data-palette="bosphorus"] .sa-modal-card,
+html body[data-palette="bosphorus"] .sa-palette-card,
+html body[data-palette="bosphorus"] .glossary-drawer,
+html body[data-palette="bosphorus"] .header-dropdown-popover,
+html body[data-palette="bosphorus"] .sa-studio-hub-popover,
+html body[data-palette="bosphorus"] .cmd-popover,
+html body[data-palette="bosphorus"] .live-tuner-bar {
+  background: rgba(12, 22, 34, 0.76) !important;
+  border-color: rgba(125, 196, 224, 0.20) !important;
+}
+
+html body[data-palette="baghdad"] .sa-modal-card,
+html body[data-palette="baghdad"] .sa-palette-card,
+html body[data-palette="baghdad"] .glossary-drawer,
+html body[data-palette="baghdad"] .header-dropdown-popover,
+html body[data-palette="baghdad"] .sa-studio-hub-popover,
+html body[data-palette="baghdad"] .cmd-popover,
+html body[data-palette="baghdad"] .live-tuner-bar {
+  background: rgba(26, 17, 12, 0.76) !important;
+  border-color: rgba(218, 165, 92, 0.22) !important;
+}
+
+html body[data-palette="oled"] .sa-modal-card,
+html body[data-palette="oled"] .sa-palette-card,
+html body[data-palette="oled"] .glossary-drawer,
+html body[data-palette="oled"] .header-dropdown-popover,
+html body[data-palette="oled"] .sa-studio-hub-popover,
+html body[data-palette="oled"] .cmd-popover,
+html body[data-palette="oled"] .live-tuner-bar {
+  background: rgba(8, 8, 11, 0.80) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+html body[data-palette="andalus"] .sa-modal-card,
+html body[data-palette="andalus"] .sa-palette-card,
+html body[data-palette="andalus"] .glossary-drawer,
+html body[data-palette="andalus"] .header-dropdown-popover,
+html body[data-palette="andalus"] .sa-studio-hub-popover,
+html body[data-palette="andalus"] .cmd-popover,
+html body[data-palette="andalus"] .live-tuner-bar {
+  background: rgba(253, 247, 237, 0.84) !important;
+  border-color: rgba(145, 76, 36, 0.22) !important;
+}
+
+html body[data-palette="manuscript"] .sa-modal-card,
+html body[data-palette="manuscript"] .sa-palette-card,
+html body[data-palette="manuscript"] .glossary-drawer,
+html body[data-palette="manuscript"] .header-dropdown-popover,
+html body[data-palette="manuscript"] .sa-studio-hub-popover,
+html body[data-palette="manuscript"] .cmd-popover,
+html body[data-palette="manuscript"] .live-tuner-bar {
+  background: rgba(246, 239, 224, 0.86) !important;
+  border-color: rgba(112, 84, 46, 0.22) !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html body .sa-modal-card,
+  html body .sa-palette-card,
+  html body .glossary-drawer,
+  html body .header-dropdown-popover,
+  html body .sa-studio-hub-popover,
+  html body .cmd-popover,
+  html body .live-tuner-bar,
+  html body select {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  html body .sa-modal-card,
+  html body .sa-palette-card,
+  html body .glossary-drawer {
+    max-width: calc(100vw - 12px) !important;
+    border-radius: 20px !important;
+  }
+}

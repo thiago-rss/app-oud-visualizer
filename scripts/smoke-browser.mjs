@@ -744,6 +744,213 @@ try {
   } else {
     fail(`Etapa 4.6 Mobile + RTL falhou (${JSON.stringify(mRtl)})`);
   }
+  // Etapa 6 v5.7.0: Trava E2E dos 7 Temas × Modais Secundários Abertos, Paleta ⌘K & Menus Ocultos
+  const v57Eval = await send("Runtime.evaluate", {
+    awaitPromise: true,
+    returnByValue: true,
+    expression: `(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      const palettes = ["layl", "bosphorus", "baghdad", "oled", "nahar", "andalus", "manuscript"];
+
+      const auditVisibleScope = (rootEl, isDark) => {
+        const selector = [
+          ".sa-modal-card",
+          ".sa-palette-card",
+          ".glossary-drawer",
+          ".header-dropdown-popover",
+          ".sa-studio-hub-popover",
+          ".live-tuner-bar",
+          ".sa-modal-section",
+          ".sa-saved-tuning-row",
+          ".sa-manual-section",
+          ".sa-manual-nav-btn",
+          ".sa-shortcut-row",
+          ".glossary-item",
+          ".gloss-cat-btn",
+          "select",
+          "input[type='search']",
+          "input[type='text']",
+          "kbd",
+          ".sa-kbd",
+          ".menu-item-btn",
+          ".theme-swatch-item",
+          ".sa-tool-row-btn"
+        ].join(", ");
+
+        const els = Array.from((rootEl || document).querySelectorAll(selector));
+        if (rootEl && rootEl !== document && rootEl.matches?.(selector)) {
+          els.unshift(rootEl);
+        }
+
+        const squareOffenders = [];
+        let flatWhiteDark = 0;
+        let badFont = 0;
+        let checked = 0;
+
+        for (const el of els) {
+          const st = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          if (st.display === "none" || st.visibility === "hidden" || parseFloat(st.opacity || "1") === 0) continue;
+          if (r.width === 0 || r.height === 0) continue;
+          checked += 1;
+
+          const br = parseFloat(st.borderTopLeftRadius || "0");
+          if (br === 0) {
+            squareOffenders.push(el.id || el.className || el.tagName);
+          }
+          if (isDark && r.width >= 120 && r.height >= 60 && st.backgroundColor === "rgb(255, 255, 255)") {
+            flatWhiteDark += 1;
+          }
+          const ff = (st.fontFamily || "").trim().toLowerCase();
+          if (!ff || ff === "none" || ff === "serif" || ff === "sans-serif") {
+            badFont += 1;
+          }
+        }
+        return { checked, squareCount: squareOffenders.length, squareSample: squareOffenders.slice(0, 3), flatWhiteDark, badFont };
+      };
+
+      const checkGlass = (el) => {
+        if (!el) return false;
+        const st = getComputedStyle(el);
+        const bf = (st.backdropFilter || st.webkitBackdropFilter || "").toLowerCase();
+        return bf.includes("blur(");
+      };
+
+      // A) Auditoria dos 7 temas com Afinador aberto (cobrindo <select>, VU, botões segmentados e superfícies nos 7 temas)
+      document.getElementById("btn-header-menu")?.click();
+      await wait(80);
+      document.getElementById("btn-open-live-tuner")?.click();
+      await wait(110);
+
+      const themeResults = [];
+      for (const pid of palettes) {
+        const btn = document.querySelector('[data-select-palette="' + pid + '"]');
+        if (btn) {
+          btn.click();
+          await wait(75);
+        } else {
+          document.body.setAttribute("data-palette", pid);
+          document.body.setAttribute("data-theme", (pid === "nahar" || pid === "andalus" || pid === "manuscript") ? "light" : "dark");
+          await wait(55);
+        }
+        const activePal = document.body.getAttribute("data-palette") || pid;
+        const isDark = document.body.getAttribute("data-theme") !== "light";
+        const noOverflow = document.documentElement.scrollWidth <= window.innerWidth + 1;
+        const audit = auditVisibleScope(document, isDark);
+        themeResults.push({ pid: activePal, noOverflow, ...audit });
+      }
+
+      // Fecha afinador e restaura Layl
+      const tunerGlass = checkGlass(document.getElementById("live-tuner-bar"));
+      document.getElementById("btn-close-tuner-bar")?.click();
+      await wait(80);
+      document.querySelector('[data-select-palette="layl"]')?.click();
+      await wait(80);
+
+      // B) Auditoria individual dos 5 modais secundários + Paleta ⌘K abertos
+      const modals = {};
+
+      // 1) Afinador ao Vivo
+      document.getElementById("btn-header-menu")?.click();
+      await wait(80);
+      document.getElementById("btn-open-live-tuner")?.click();
+      await wait(110);
+      const tunerEl = document.getElementById("live-tuner-bar");
+      modals.tuner = {
+        open: Boolean(tunerEl && getComputedStyle(tunerEl).display !== "none"),
+        glass: tunerGlass,
+        ...auditVisibleScope(tunerEl, true)
+      };
+      document.getElementById("btn-close-tuner-bar")?.click();
+      await wait(80);
+
+      // 2) Glossário
+      document.getElementById("btn-header-menu")?.click();
+      await wait(80);
+      document.getElementById("btn-open-glossary")?.click();
+      await wait(120);
+      const glossEl = document.getElementById("glossary-drawer");
+      modals.glossary = {
+        open: Boolean(glossEl?.classList.contains("open")),
+        glass: checkGlass(glossEl),
+        ...auditVisibleScope(glossEl, true)
+      };
+      document.getElementById("btn-close-glossary")?.click();
+      await wait(80);
+
+      // 3) Manual Bilíngue
+      document.getElementById("btn-header-menu")?.click();
+      await wait(80);
+      document.getElementById("btn-menu-manual")?.click();
+      await wait(130);
+      const manualEl = document.getElementById("sa-manual-modal");
+      modals.manual = {
+        open: Boolean(manualEl),
+        glass: checkGlass(manualEl?.querySelector(".sa-modal-card")),
+        ...auditVisibleScope(manualEl, true)
+      };
+      document.getElementById("sa-manual-close")?.click();
+      await wait(80);
+
+      // 4) Atalhos
+      document.getElementById("btn-header-menu")?.click();
+      await wait(80);
+      document.getElementById("btn-menu-shortcuts")?.click();
+      await wait(110);
+      const shortEl = document.getElementById("sa-shortcuts-modal");
+      modals.shortcuts = {
+        open: Boolean(shortEl),
+        glass: checkGlass(shortEl?.querySelector(".sa-modal-card")),
+        ...auditVisibleScope(shortEl, true)
+      };
+      document.getElementById("sa-close-shortcuts")?.click();
+      await wait(80);
+
+      // 5) Exportar & Snapshots (ID real: #sa-export-snapshots-modal)
+      document.getElementById("sa-btn-studio-hub")?.click();
+      await wait(100);
+      document.getElementById("sa-btn-hub-export")?.click();
+      await wait(120);
+      const expEl = document.getElementById("sa-export-snapshots-modal");
+      modals.exportSnapshots = {
+        open: Boolean(expEl),
+        glass: checkGlass(expEl?.querySelector(".sa-modal-card")),
+        ...auditVisibleScope(expEl, true)
+      };
+      document.getElementById("sa-close-export-modal")?.click();
+      await wait(80);
+
+      // 6) Paleta de Comandos ⌘K
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }));
+      await wait(120);
+      const palEl = document.getElementById("sa-command-palette-modal");
+      modals.commandPalette = {
+        open: Boolean(palEl),
+        glass: checkGlass(palEl?.querySelector(".sa-palette-card")),
+        ...auditVisibleScope(palEl, true)
+      };
+      document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await wait(80);
+
+      const allThemesPass =
+        themeResults.length === 7 &&
+        themeResults.every((t) => t.noOverflow && t.squareCount === 0 && t.flatWhiteDark === 0 && t.badFont === 0);
+
+      const modalList = Object.values(modals);
+      const allModalsPass = modalList.every(
+        (m) => m.open && m.glass && m.squareCount === 0 && m.flatWhiteDark === 0 && m.badFont === 0
+      );
+
+      return { themeCount: themeResults.length, allThemesPass, allModalsPass, modals, themes: themeResults };
+    })()`
+  });
+  const v57v = v57Eval?.result?.value ?? v57Eval?.result?.result?.value;
+  if (v57v && v57v.allThemesPass && v57v.allModalsPass) {
+    pass("Etapa 6 v5.7.0 (7 Temas Smoke & Mirrors × 5 Modais Secundários + Paleta ⌘K: 0 caixas quadradas, glass ativo e tipografia apurada): 100% verificado");
+  } else {
+    fail("Etapa 6 v5.7.0 falhou: " + JSON.stringify(v57v));
+  }
+
   if (mobileNoHorizontalClip) {
     pass(`Etapa 3 Mobile (390×844 & 360×800): 0 cortes laterais, legenda responsiva e SVG Vertical íntegro (${mobileDetails.join(", ")})`);
   } else {
