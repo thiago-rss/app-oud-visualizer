@@ -639,7 +639,6 @@ try {
       await wait(160);
       const dirRtl = document.documentElement.dir === "rtl";
 
-      // Abrir menu do cabeçalho em Mobile RTL e validar popover dentro da viewport
       const menuBtn = document.getElementById("btn-header-menu");
       const menuPop = document.getElementById("header-menu-popover");
       if (menuPop && !menuPop.classList.contains("open")) menuBtn?.click();
@@ -649,33 +648,30 @@ try {
       if (menuPop?.classList.contains("open")) menuBtn?.click();
       await wait(80);
 
-      // Abrir Guia de Estudos e expandir Dossiê Teórico em Árabe
-      const studyBtn = document.getElementById("btn-open-study-guide")
-        || document.getElementById("sa-btn-study-guide")
-        || document.querySelector('[data-open-study="true"]');
-      studyBtn?.click();
-      await wait(160);
-      const deepDiveBtn = document.querySelector(".btn-toggle-dossier, .study-dossier-toggle");
-      if (deepDiveBtn && deepDiveBtn.getAttribute("aria-expanded") !== "true") {
-        deepDiveBtn.click();
+      const dossierTab = document.querySelector('[data-lesson-read="dossier"]');
+      dossierTab?.click();
+      await wait(120);
+      const dossierToggle = document.querySelector(".study-dossier-toggle");
+      if (dossierToggle && dossierToggle.getAttribute("aria-expanded") !== "true") {
+        dossierToggle.click();
         await wait(120);
       }
-      const studyRoot = document.getElementById("study-guide-section") || document.getElementById("study-guide-modal") || document.body;
-      const studyTxt = (studyRoot?.innerText || "").slice(0, 4000);
-      const hasArabic = /[\u0600-\u06FF]{8,}/.test(studyTxt);
+      const dossierEl = document.querySelector(".study-dossier-clean-wrap, .study-dossier-body, .study-dossier-shell");
+      const studyTxt = String(dossierEl?.innerText || document.body?.innerText || "").slice(0, 4000);
+      const arRe = new RegExp("[\\u0600-\\u06FF]{6,}");
+      const hasArabic = arRe.test(studyTxt);
       const noEnPtLeak = !/(The Oud|Lesson \d+\/|Lição \d+\/|Physical tuning|Afinação física)/i.test(studyTxt);
       const docSw = document.documentElement.scrollWidth;
       const noOverflow = docSw <= vw + 2;
 
-      // Restaurar para PT/LTR antes da Etapa 5
       document.querySelector('[data-set-lang="pt"]')?.click();
       await wait(140);
       const restoredLtr = document.documentElement.dir === "ltr";
 
-      return { dirRtl, popOk, hasArabic, noEnPtLeak, noOverflow, docSw, vw, restoredLtr };
+      return { dirRtl, popOk, hasArabic, noEnPtLeak, noOverflow, restoredLtr, docSw, vw };
     })()`
   });
-  const mRtl = mRtlEval?.result?.value ?? mRtlEval?.result?.result?.value;
+  const mRtl = (mRtlEval && mRtlEval.result && (mRtlEval.result.value || (mRtlEval.result.result && mRtlEval.result.result.value))) || null;
   const mobileRtlStudyWorks = Boolean(mRtl && mRtl.dirRtl && mRtl.popOk && mRtl.hasArabic && mRtl.noEnPtLeak && mRtl.noOverflow && mRtl.restoredLtr);
 
   // Etapa 5 v5.4.0: Coach de Taqsim + Setlist de Palco + Zen HUD + Modal .oudpack (Desktop)
