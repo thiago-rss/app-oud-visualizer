@@ -1,4 +1,6 @@
-# Sayr Audio Labs · Oud Visualizer — v5.3.0
+# Sayr Audio Labs · Oud Visualizer — v5.4.0
+
+- **Taqsim & Setlist (v5.4.0):** Coach de Arco de Taqsim ao vivo em 4 atos (*Istihlal → Intiqal → Dhirwa → Qafla*) com leitura híbrida (Mic/DI 24-TET + braço virtual), Setlist de Palco com HUD no *Zen Stage*, alerta de troca física de afinação, suporte a pedal Bluetooth (`PageDown`/`PageUp`) e pacotes portáteis `.oudpack` (`oudpack/v1`) com pré-visualização e merge seguro.
 
 **Estúdio interativo microtonal (24-TET / 53-TET) para Oud** desenvolvido pela **Sayr Audio Labs** — combinando luthieria autêntica em SVG, modelagem física Karplus-Strong, *Zahfa* (glissando) e *Hazza* (vibrato) contínuos, Melógrafo Guiado com trilho do *Sayr*, detector de afinação YIN em tempo real, pauta musical 24-TET, ritmos *Iqa'at* e um currículo progressivo de 63 lições.
 
@@ -8,7 +10,7 @@
 
 ---
 
-## Destaques da Versão v5.3.0
+## Destaques da Versão v5.4.0
 
 ### 1. Motor Expressivo Fretless: *Zahfa* Magnético & *Hazza* Físico
 - **Glissando contínuo (*Zahfa*) com atração modal suave (`applyZahfaMagneticSnap`):** deslize diretamente sobre qualquer corda no braço SVG com curva *smoothstep* opcional (`±21¢`) que puxa delicadamente para os graus do *Maqam* ativo — alternável no menu *Braço & Guias* ou na paleta `⌘K`.
@@ -50,7 +52,7 @@
 ```text
 ├── index.html                   # Entrada principal, CSP estrita e cabeçalho Sayr Audio Labs
 ├── manifest.json                # Manifesto PWA (Oud Visualizer — Sayr Audio Labs)
-├── sw.js                        # Service Worker com pré-cache 100% dos assets (oud-visualizer-v5.3.0)
+├── sw.js                        # Service Worker com pré-cache 100% dos assets (oud-visualizer-v5.4.0)
 ├── js/
 │   ├── main.js                  # Orquestração de estado, áudio, controles e ciclos de renderização
 │   ├── audio/                   # synthEngine.js (Karplus-Strong + Hazza LFO) & pitchEngine.js (YIN)
@@ -87,7 +89,7 @@ python3 -m http.server 8000
 
 ## Histórico Recente de Versões
 
-- **`v5.3.0` (Sayr Audio Labs):** *Zahfa* magnético + *Hazza* via LFO com sincronia ao vivo na Pauta e Melógrafo; *Banjak* e cravelhas distintos para Damasco, Cairo e Istambul; modularização (`pegboxRenderer.js`, `zahfaController.js`); Melógrafo Guiado com trilho fantasma do *Sayr* e diagnóstico por grau/Jins; marca **Sayr Audio Labs** e suporte a **6 idiomas (`PT/EN/ES/FR/AR-RTL/TR`)**.
+- **`v5.4.0` (Sayr Audio Labs):** *Zahfa* magnético + *Hazza* via LFO com sincronia ao vivo na Pauta e Melógrafo; *Banjak* e cravelhas distintos para Damasco, Cairo e Istambul; modularização (`pegboxRenderer.js`, `zahfaController.js`); Melógrafo Guiado com trilho fantasma do *Sayr* e diagnóstico por grau/Jins; marca **Sayr Audio Labs** e suporte a **6 idiomas (`PT/EN/ES/FR/AR-RTL/TR`)**.
 - **`v5.0.0`:** Manual Bilíngue integrado (8 capítulos), busca instantânea, `docs/MANUAL_PT/EN.md` e 4 pranchas imprimíveis CSP-safe.
 - **`v4.9.0`:** Humanização rítmica nos *Iqa'at*, canal *Room* no Mixer, `themePickerController.js` modular e gráfico de evolução no painel de progresso.
 - **`v4.0.0 – v4.8.x`:** Transporte/Mixer, Checkpoints YIN nas 63 lições, MusicXML 24-TET, 7 temas WCAG AA/AAA, 74 ícones SVG autorais, blindagem CSP/mobile e auditoria zero-emoji.

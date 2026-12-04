@@ -195,6 +195,42 @@ export function createCommandPaletteController(deps) {
         run: () => deps.onToggleOudTab?.()
       },
       {
+        id: "act_taqsim_coach",
+        cat: "Tools",
+        icon: "dulab",
+        title: toolT(lg, "cmdTaqsimTitle"),
+        sub: toolT(lg, "cmdTaqsimSub"),
+        keywords: "taqsim improviso arco istihlal intiqal dhirwa qafla coach 4 atos",
+        run: () => deps.onToggleTaqsimCoach?.()
+      },
+      {
+        id: "act_stage_setlist",
+        cat: "Tools",
+        icon: "folder",
+        title: toolT(lg, "cmdSetlistTitle"),
+        sub: toolT(lg, "cmdSetlistSub"),
+        keywords: "setlist palco recital show zen stage ordem repertorio pedal",
+        run: () => deps.onOpenSetlistStage?.()
+      },
+      {
+        id: "act_export_oudpack",
+        cat: "Tools",
+        icon: "packageBox",
+        title: toolT(lg, "cmdOudpackExpTitle"),
+        sub: toolT(lg, "cmdOudpackExpSub"),
+        keywords: "oudpack exportar pacote compartilhar setlist afinacao maqam professor",
+        run: () => deps.onExportOudpack?.()
+      },
+      {
+        id: "act_import_oudpack",
+        cat: "Tools",
+        icon: "upload",
+        title: toolT(lg, "cmdOudpackImpTitle"),
+        sub: toolT(lg, "cmdOudpackImpSub"),
+        keywords: "oudpack importar pacote merge setlist afinacao maqam",
+        run: () => deps.onImportOudpack?.()
+      },
+      {
         id: "act_import_musicxml",
         cat: "Tools",
         icon: "upload",

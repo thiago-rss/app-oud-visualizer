@@ -50,6 +50,8 @@ import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlE
 import { createStudyCoachController } from "./studyCoachView.js";
 import { createMelographController } from "./melographView.js";
 import { createHandsFreePedalController, HANDS_FREE_ACTIONS } from "../core/handsFreePedal.js";
+import { createTaqsimCoachController } from "./taqsimCoachView.js";
+import { createSetlistStageController } from "./setlistStageView.js";
 import { createHandsFreeModalController } from "./handsFreeModalView.js";
 import { getActiveStructure } from "../core/modalEngine.js";
 import { t } from "../core/i18n.js";
@@ -160,6 +162,10 @@ export function initStringAtlasBridge(deps) {
   let manualCtrl = null;
   let modalLabCtrl = null;
   let motifCtrl = null;
+  /** @type {any} */
+  let taqsimCtrl = null;
+  /** @type {any} */
+  let setlistCtrl = null;
   let chordBuilderCtrl = null;
   let controlsDrawerOpen = true;
   /** @type {boolean | null} */
@@ -541,6 +547,14 @@ export function initStringAtlasBridge(deps) {
           <span class="sa-tool-row-head">${uiIcon("pedal", { size: 15 })} <strong>${toolT(lang, "hfHubTitle")}</strong></span>
           <small>${toolT(lang, "hfHubSub")}</small>
         </button>
+        <button type="button" id="sa-btn-hub-taqsim" class="sa-tool-row-btn ${taqsimCtrl?.isPanelVisible?.() ? "is-active" : ""}">
+          <span class="sa-tool-row-head">${uiIcon("dulab", { size: 15 })} <strong>${toolT(lang, "tqHubTitle")}</strong></span>
+          <small>${taqsimCtrl?.isPanelVisible?.() ? toolT(lang, "tqHubOnSub") : toolT(lang, "tqHubSub")}</small>
+        </button>
+        <button type="button" id="sa-btn-hub-setlist" class="sa-tool-row-btn">
+          <span class="sa-tool-row-head">${uiIcon("folder", { size: 15 })} <strong>${toolT(lang, "slHubTitle")}</strong></span>
+          <small>${toolT(lang, "slHubSub")}</small>
+        </button>
         <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
           <span class="sa-tool-row-head">${uiIcon("export", { size: 15 })} <strong>${t(lang, "toolExportTitle")}</strong></span>
           <small>${t(lang, "toolExportSub")}</small>
@@ -702,6 +716,16 @@ export function initStringAtlasBridge(deps) {
     hubPop.querySelector("#sa-btn-hub-pedal")?.addEventListener("click", () => {
       closeStudioHub();
       handsFreeModalCtrl?.openModal?.();
+    });
+    document.getElementById("sa-btn-hub-taqsim")?.addEventListener("click", () => {
+      studioHubOpen = false;
+      taqsimCtrl?.togglePanel?.();
+      mountStageClarityBar();
+    });
+    document.getElementById("sa-btn-hub-setlist")?.addEventListener("click", () => {
+      studioHubOpen = false;
+      mountStageClarityBar();
+      setlistCtrl?.openModal?.();
     });
     hubPop.querySelector("#sa-btn-hub-export")?.addEventListener("click", () => {
       closeStudioHub();
@@ -1021,6 +1045,7 @@ export function initStringAtlasBridge(deps) {
     coachCtrl?.onLiveDetection?.(detection);
     meloCtrl?.onLiveDetection?.(detection);
     earCtrl?.onLiveDetection?.(detection);
+    taqsimCtrl?.onLiveDetection?.(detection);
   }
 
   /**
@@ -1288,6 +1313,14 @@ export function initStringAtlasBridge(deps) {
           </div>
 
           <div class="sa-modal-section">
+            <div class="sa-toolbar-label">${toolT(getLang(), "opSectionTitle")}</div>
+            <div class="sa-export-btn-row">
+              <button type="button" id="sa-btn-oudpack-export" class="sa-pill-btn is-active">${uiIcon("packageBox", { size: 14 })} ${toolT(getLang(), "opExportBtn")}</button>
+              <button type="button" id="sa-btn-oudpack-import" class="sa-pill-btn">${uiIcon("upload", { size: 14 })} ${toolT(getLang(), "opImportBtn")}</button>
+            </div>
+          </div>
+
+          <div class="sa-modal-section">
             <div class="sa-toolbar-label">${toolT(getLang(), "sbBackupSec")}</div>
             <div class="sa-export-btn-row">
               <button type="button" id="sa-btn-backup-json" class="sa-pill-btn">${uiIcon("download", { size: 14 })} ${toolT(getLang(), "sbBackupExp")}</button>
@@ -1310,6 +1343,8 @@ export function initStringAtlasBridge(deps) {
       modal.querySelector("#sa-do-export-midi-scale")?.addEventListener("click", () => triggerExportMidi(false));
       modal.querySelector("#sa-do-export-midi-sayr")?.addEventListener("click", () => triggerExportMidi(true));
       modal.querySelector("#sa-do-export-musicxml")?.addEventListener("click", triggerExportMusicXml);
+      modal.querySelector("#sa-btn-oudpack-export")?.addEventListener("click", () => { modal.remove(); setlistCtrl?.openOudpackExportModal?.(); });
+      modal.querySelector("#sa-btn-oudpack-import")?.addEventListener("click", () => { modal.remove(); setlistCtrl?.openOudpackImportModal?.(); });
 
       modal.querySelector("#sa-btn-save-snap")?.addEventListener("click", () => {
         const inp = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-new-snap-name"));
@@ -1756,6 +1791,7 @@ export function initStringAtlasBridge(deps) {
       updateStaffZahfaLive(detail);
       if (detail?.active) {
         meloCtrl?.onLiveDetection?.(detail);
+        taqsimCtrl?.onLiveDetection?.(detail);
       }
     });
   }
@@ -1850,6 +1886,93 @@ export function initStringAtlasBridge(deps) {
     onEnsureLivePitch: () => deps.onOpenLivePitch?.()
   });
 
+  taqsimCtrl = createTaqsimCoachController({
+    getState: deps.getState,
+    DB: deps.DB,
+    getPitchClasses24: deps.getPitchClasses24,
+    isPitchListening: () => Boolean(deps.isPitchListening?.()),
+    onOpenLivePitch: () => deps.onOpenLivePitch?.(),
+    onApplyModulation: (maqamId) => {
+      if (currentClarity === NECK_CLARITY_MODES.FREE) {
+        setClarityProgrammatically(NECK_CLARITY_MODES.POSITION);
+      }
+      deps.onApplyEntity?.("MAQAM", maqamId);
+      mountStageClarityBar();
+      mountTierMicroLegend();
+    },
+    onVisibilityChange: () => mountStageClarityBar()
+  });
+
+  setlistCtrl = createSetlistStageController({
+    getState: deps.getState,
+    DB: deps.DB,
+    getPitchClasses24: deps.getPitchClasses24,
+    getA4Hz: () => currentA4,
+    getClarityMode: () => currentClarity,
+    getAudioActivity: deps.getAudioActivity,
+    onApplySetlistItem: (item) => {
+      if (!item) return;
+      currentA4 = saveA4Hz(clampA4Hz(item.a4Hz || 440));
+      deps.onA4Changed?.(currentA4);
+      setClarityProgrammatically(item.clarityMode || NECK_CLARITY_MODES.POSITION);
+      deps.onRestoreSnapshotState?.({
+        tuningId: item.tuningId,
+        mode: item.mode,
+        entityId: item.entityId,
+        rootQ: item.rootQ,
+        iqaId: item.iqaId,
+        bpm: item.bpm,
+        showStaff: item.showStaff
+      });
+      const act = deps.getAudioActivity?.() || {};
+      if (Boolean(item.droneOn) !== Boolean(act.drone)) {
+        deps.onToggleDrone?.();
+      }
+      mountStageClarityBar();
+      mountTierMicroLegend();
+      taqsimCtrl?.renderBar?.();
+    },
+    onEnterZenStage: () => deps.onToggleZen?.(),
+    onAfterOudpackImport: () => {
+      deps.onCustomMaqamatChanged?.(null);
+      deps.onRequestRefresh?.();
+      mountStageClarityBar();
+    }
+  });
+
+  // Ponte virtual: cliques em joias do braço SVG alimentam o Coach de Taqsim sem microfone
+  if (typeof document !== "undefined" && !/** @type {any} */ (document).__oudTaqsimNeckClickBound) {
+    /** @type {any} */ (document).__oudTaqsimNeckClickBound = true;
+    document.addEventListener("click", (ev) => {
+      const target = /** @type {HTMLElement | null} */ (ev.target);
+      const gem = target?.closest?.("[data-absq], [data-abs-q]");
+      if (!gem || !gem.closest("#oud-neck")) return;
+      const rawQ = gem.getAttribute("data-absq") ?? gem.getAttribute("data-abs-q");
+      const absQ = Number(rawQ);
+      if (Number.isFinite(absQ)) {
+        taqsimCtrl?.onVirtualNote?.({ absQ });
+      }
+    });
+  }
+
+  // Botão rápido de Setlist no Zen Stage HUD
+  if (typeof document !== "undefined") {
+    const zenHud = document.getElementById("zen-floating-hud");
+    if (zenHud && !document.getElementById("sa-btn-zen-setlist")) {
+      const btnZenSl = document.createElement("button");
+      btnZenSl.type = "button";
+      btnZenSl.id = "sa-btn-zen-setlist";
+      btnZenSl.innerHTML = `${uiIcon("folder", { size: 14 })} ${toolT(getLang(), "slZenBtn")}`;
+      btnZenSl.addEventListener("click", () => setlistCtrl?.openModal?.());
+      const exitBtn = document.getElementById("btn-zen-exit");
+      if (exitBtn && exitBtn.parentElement === zenHud) {
+        zenHud.insertBefore(btnZenSl, exitBtn);
+      } else {
+        zenHud.appendChild(btnZenSl);
+      }
+    }
+  }
+
   paletteCtrl = createCommandPaletteController({
     onOpenManual: () => manualCtrl?.openModal?.(),
     onToggleZahfaSnap: () => document.getElementById("btn-zahfa-snap")?.click(),
@@ -1899,6 +2022,10 @@ export function initStringAtlasBridge(deps) {
     onOpenHandsFreePedal: () => handsFreeModalCtrl?.openModal?.(),
     onOpenRepertoirePieces: () => motifCtrl?.openModal?.("repertoire"),
     onOpenMusicXmlImport: () => motifCtrl?.openMusicXmlImport?.(),
+    onToggleTaqsimCoach: () => { taqsimCtrl?.togglePanel?.(); mountStageClarityBar(); },
+    onOpenSetlistStage: () => setlistCtrl?.openModal?.(),
+    onExportOudpack: () => setlistCtrl?.openOudpackExportModal?.(),
+    onImportOudpack: () => setlistCtrl?.openOudpackImportModal?.(),
     onToggleOudTab: () => {
       const enabled = deps.onToggleOudTab?.();
       showToast(toolT(getLang(), enabled ? "oudTabOnToast" : "oudTabOffToast"), { type: "info", icon: "staff", durationMs: 1700 });

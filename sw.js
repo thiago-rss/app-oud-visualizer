@@ -1,5 +1,5 @@
 // @ts-nocheck
-const CACHE_NAME = "oud-visualizer-v5.3.0";
+const CACHE_NAME = "oud-visualizer-v5.4.0";
 
 const CORE_ASSETS = [
   "./",
@@ -23,6 +23,11 @@ const CORE_ASSETS = [
   "./js/core/i18nStudyContentLocales.js",
   "./js/core/manualContent.js",
   "./js/core/studyGuide.js",
+  "./js/ui/setlistStageView.js",
+  "./js/ui/taqsimCoachView.js",
+  "./js/core/oudpackCodec.js",
+  "./js/core/setlistStore.js",
+  "./js/core/taqsimArcEngine.js",
   "./js/core/studyDossiers.js",
   "./js/core/stateTransitions.js",
   "./js/core/uiRuntime.js",

@@ -55,7 +55,7 @@ export function loadSnapshots() {
   }
 }
 
-function persistSnapshots(list) {
+export function persistSnapshots(list) {
   try {
     if (typeof window !== "undefined" && window.localStorage) {
       window.localStorage.setItem(SNAPSHOTS_STORAGE_KEY, JSON.stringify(list));

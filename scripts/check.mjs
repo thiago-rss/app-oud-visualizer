@@ -1085,6 +1085,110 @@ async function runRepertoireReadingV530Tests() {
 await runHandsFreeAudioV520Tests();
 await runRepertoireReadingV530Tests();
 
+// 10d. Testes Unitários v5.4.0 — Taqsim & Setlist (Arco 4 Atos + SetlistStore + .oudpack)
+async function runTaqsimSetlistV540Tests() {
+  const { buildTaqsimArcBlueprint, createTaqsimSession } = await import(pathToFileURL(path.join(ROOT, "js/core/taqsimArcEngine.js")).href);
+  const {
+    createSetlist,
+    addSetlistItem,
+    moveSetlistItem,
+    duplicateSetlist,
+    detectTuningChangeBetween,
+    captureStateToSetlistItem,
+    loadSetlists
+  } = await import(pathToFileURL(path.join(ROOT, "js/core/setlistStore.js")).href);
+  const {
+    buildOudpackPayload,
+    inspectOudpackJson,
+    mergeOudpackData,
+    slugifyOudpackFilename
+  } = await import(pathToFileURL(path.join(ROOT, "js/core/oudpackCodec.js")).href);
+  const { DB } = await import(pathToFileURL(path.join(ROOT, "js/core/database.js")).href);
+
+  // 1) Taqsim Arc Engine
+  const rast = DB.maqamat.find((m) => m.id === "maqam_rast") || DB.maqamat[0];
+  const bp = buildTaqsimArcBlueprint(rast, 0, DB);
+  let fakeNow = 1000;
+  const sess = createTaqsimSession({ blueprint: bp, durationMode: "2m", nowFn: () => fakeNow });
+  sess.start();
+  fakeNow += 5000;
+  sess.feedNote({ absQ: 24, cents: 2, status: "IN_TUNE", source: "mic" });
+  sess.feedNote({ absQ: 31, cents: -5, status: "IN_TUNE", source: "mic" });
+  sess.recordModulation("maqam_hijaz", "Maqam Hijaz");
+  fakeNow += 8000;
+  sess.setAct(2, "manual");
+  sess.feedNote({ absQ: 48, cents: 4, status: "IN_TUNE", source: "mic" });
+  fakeNow += 4000;
+  sess.setAct(3, "manual");
+  sess.feedNote({ absQ: 24, cents: 1, status: "IN_TUNE", source: "mic" });
+  const summary = sess.finish();
+  if (!summary.reachedJawab || !summary.resolvedQafla || summary.modulationsUsed.length !== 1 || summary.accuracyPct < 90) {
+    fail(`taqsimArcEngine.js falhou: ${JSON.stringify(summary)}`);
+  } else {
+    ok("taqsimArcEngine.js (Arco 4 atos Istihlal→Intiqal→Dhirwa→Qafla, modulação e diagnóstico final) OK");
+  }
+
+  // 2) Setlist Store + Alerta de Troca de Afinação
+  const mem = new Map();
+  const mockStorage = {
+    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
+    setItem: (k, v) => mem.set(k, String(v))
+  };
+  const sl = createSetlist("Recital Damasco", {}, mockStorage);
+  const itemA = captureStateToSetlistItem({ tuningId: "syrian_arabic_c_c", mode: "MAQAM", entityId: "maqam_rast", rootQ: 0, bpm: 96 }, { title: "Abertura Rast", stageNote: "Livre" });
+  const itemB = captureStateToSetlistItem({ tuningId: "turkish_d_a", mode: "MAQAM", entityId: "maqam_hijaz", rootQ: 4, bpm: 112 }, { title: "Longa Hijaz" });
+  const addedA = addSetlistItem(sl.id, itemA, mockStorage);
+  const addedB = addSetlistItem(sl.id, itemB, mockStorage);
+  moveSetlistItem(sl.id, addedB.id, -1, mockStorage);
+  const dup = duplicateSetlist(sl.id, " (2)", mockStorage);
+  const loaded = loadSetlists(mockStorage);
+  const tunDiff = detectTuningChangeBetween(addedA, addedB);
+  if (loaded.length !== 2 || !dup || loaded.find((x) => x.id === sl.id)?.items?.[0]?.id !== addedB.id || !tunDiff.changed) {
+    fail(`setlistStore.js falhou: loaded=${loaded.length}, tunDiff=${JSON.stringify(tunDiff)}`);
+  } else {
+    ok("setlistStore.js (CRUD, captura de estado, reordenação, duplicação e alerta de troca de afinação) OK");
+  }
+
+  // 3) .oudpack Codec (round-trip + merge não destrutivo + guarda anti-payload)
+  const pack = buildOudpackPayload({
+    meta: { title: "Pacote Sírio", author: "Ustad", description: "Aula 1" },
+    sources: {
+      setlists: loaded.slice(0, 1),
+      customTunings: [],
+      customMaqamat: [],
+      savedMotifs: [],
+      snapshots: []
+    }
+  });
+  const inspected = inspectOudpackJson(JSON.stringify(pack));
+  const memTarget = new Map();
+  const targetStorage = {
+    getItem: (k) => (memTarget.has(k) ? memTarget.get(k) : null),
+    setItem: (k, v) => memTarget.set(k, String(v))
+  };
+  createSetlist("Pessoal Existente", {}, targetStorage);
+  const merged = inspected.ok
+    ? mergeOudpackData(inspected.normalized, {
+        loadSetlists: () => loadSetlists(targetStorage),
+        persistSetlists: (list) => targetStorage.setItem("oud_setlists_v1", JSON.stringify(list)),
+        loadSnapshots: () => [],
+        persistSnapshots: () => {}
+      })
+    : null;
+  const afterMerge = loadSetlists(targetStorage);
+  const tooLarge = inspectOudpackJson("x".repeat(600 * 1024));
+  const badSchema = inspectOudpackJson(JSON.stringify({ schema: "unknown/v0", content: {} }));
+  const slugOk = slugifyOudpackFilename("Pacote Sírio #1") === "pacote-sirio-1.oudpack";
+  if (!inspected.ok || !merged || merged.setlists !== 1 || afterMerge.length !== 2 || tooLarge.ok || tooLarge.error !== "FILE_TOO_LARGE" || badSchema.ok || !slugOk) {
+    fail(`oudpackCodec.js falhou: inspected=${JSON.stringify(inspected?.ok)}, merged=${JSON.stringify(merged)}, afterMerge=${afterMerge.length}`);
+  } else {
+    ok("oudpackCodec.js (Round-trip oudpack/v1, merge não destrutivo por ID e guarda anti-payload 512KB) OK");
+  }
+}
+
+await runTaqsimSetlistV540Tests();
+
+
 console.log("");
 if (failures > 0) {
   console.error(`❌ Validação falhou com ${failures} erro(s).`);

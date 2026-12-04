@@ -624,6 +624,60 @@ try {
     mobileDetails.push(`${mw}x${mh}:${ok ? "OK" : JSON.stringify(mv)}`);
     if (!ok) mobileNoHorizontalClip = false;
   }
+
+  // Etapa 5 v5.4.0: Coach de Taqsim + Setlist de Palco + Zen HUD + Modal .oudpack (Desktop)
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 820, deviceScaleFactor: 1, mobile: false });
+  await new Promise((r) => setTimeout(r, 250));
+  const v54Eval = await send("Runtime.evaluate", {
+    returnByValue: true,
+    awaitPromise: true,
+    expression: `(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      // 1) Abrir Coach de Taqsim pelo Hub e iniciar sessão
+      document.getElementById("sa-btn-studio-hub")?.click();
+      await wait(120);
+      document.getElementById("sa-btn-hub-taqsim")?.click();
+      await wait(140);
+      const tqBarVisible = Boolean(document.getElementById("sa-taqsim-coach-bar") && !document.getElementById("sa-taqsim-coach-bar").hidden);
+      document.getElementById("sa-tq-btn-start")?.click();
+      await wait(100);
+      document.getElementById("sa-tq-btn-next")?.click();
+      await wait(100);
+      const act2Active = Boolean(document.querySelector('[data-sa-tq-act="1"].is-current'));
+      document.getElementById("sa-tq-btn-finish")?.click();
+      await wait(100);
+      const summaryVisible = Boolean(document.querySelector(".sa-tq-summary-card"));
+      document.getElementById("sa-tq-btn-close")?.click();
+      await wait(100);
+
+      // 2) Abrir Setlist de Palco, capturar 2 números e verificar Zen HUD
+      document.getElementById("sa-btn-studio-hub")?.click();
+      await wait(120);
+      document.getElementById("sa-btn-hub-setlist")?.click();
+      await wait(140);
+      const slModalOk = Boolean(document.getElementById("sa-setlist-stage-modal"));
+      document.getElementById("sa-sl-capture")?.click();
+      await wait(100);
+      document.getElementById("sa-sl-capture")?.click();
+      await wait(100);
+      const itemCount = document.querySelectorAll(".sa-sl-item-row").length;
+      document.getElementById("sa-sl-enter-stage")?.click();
+      await wait(220);
+      const zenOn = document.body.getAttribute("data-zen") === "true";
+      const zenHudVisible = Boolean(document.getElementById("sa-zen-setlist-hud") && !document.getElementById("sa-zen-setlist-hud").hidden);
+      document.getElementById("btn-zen-exit")?.click();
+      await wait(120);
+
+      return { tqBarVisible, act2Active, summaryVisible, slModalOk, itemCount, zenOn, zenHudVisible };
+    })()`
+  });
+  const v54v = v54Eval?.result?.value ?? v54Eval?.result?.result?.value;
+  if (v54v && v54v.tqBarVisible && v54v.act2Active && v54v.summaryVisible && v54v.slModalOk && v54v.itemCount >= 2 && v54v.zenOn && v54v.zenHudVisible) {
+    pass("Etapa 5 v5.4.0 (Coach de Taqsim 4 atos + resumo + Setlist de Palco + Zen HUD): 100% operacional");
+  } else {
+    fail("Etapa 5 v5.4.0 falhou: " + JSON.stringify(v54v));
+  }
+
   if (mobileNoHorizontalClip) {
     pass(`Etapa 3 Mobile (390×844 & 360×800): 0 cortes laterais, legenda responsiva e SVG Vertical íntegro (${mobileDetails.join(", ")})`);
   } else {
