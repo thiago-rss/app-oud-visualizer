@@ -1,5 +1,5 @@
 // @ts-nocheck
-const CACHE_NAME = "oud-visualizer-v5.7.0";
+const CACHE_NAME = "oud-visualizer-v5.8.0";
 
 const CORE_ASSETS = [
   "./",
@@ -44,6 +44,7 @@ const CORE_ASSETS = [
   "./js/audio/pitchEngine.js",
   "./js/ui/neckRenderer.js",
   "./js/ui/pegboxRenderer.js",
+  "./js/ui/artisticFormRenderer.js",
   "./js/ui/zahfaController.js",
   "./js/ui/staffRenderer.js",
   "./styles/string-atlas-addons.css",

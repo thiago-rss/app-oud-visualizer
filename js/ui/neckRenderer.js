@@ -14,6 +14,15 @@ import { playPluckedNote } from "../audio/synthEngine.js";
 import { computeJewelVisualTier, loadNeckClarityMode } from "../core/neckClarity.js";
 import { getActiveStudioTheme } from "../core/themes.js";
 import {
+  resolveEffectiveArtisticForm,
+  computeArtisticCourseTuner,
+  appendArtisticStringSocket,
+  renderArtisticTuningNode,
+  renderArtisticSoundboard,
+  renderArtisticAcousticFocal,
+  renderArtisticNeckDress
+} from "./artisticFormRenderer.js";
+import {
   PEGBOX_STYLES,
   getPegboxSchoolProfile,
   evalTaperedCheekHalfW,
@@ -2041,8 +2050,10 @@ export function renderOudNeckSVG(
   const isDigitalSurface = surfaceStyle === "digital" || surfaceStyle === "blueprint";
   const isBlueprintSurface = surfaceStyle === "blueprint";
   const pegTraditionKey = isThemeSync ? themeDefaultSchool : traditionKey;
+  const artisticForm = resolveEffectiveArtisticForm(/** @type {any} */ (state).artisticForm, studioTheme);
   svg.setAttribute("data-tradition", traditionKey);
   svg.setAttribute("data-surface-style", surfaceStyle);
+  svg.setAttribute("data-artistic-form", artisticForm);
   const gemSet = luth?.gems || {
     root: ["#ef6b6b", "#b92b2b", "#6e1616"],
     ghammaz: ["#f3c969", "#c6831c", "#6d4309"],
@@ -2378,143 +2389,59 @@ export function renderOudNeckSVG(
     const sbRightX = centerX + (centerX - sbLeftX);
     const sbBellyY = 996;
 
-    const sbVertD = [
-      `M ${sbStartLeftX.toFixed(1)},${sbStartY.toFixed(1)}`,
-      `C ${(sbStartLeftX + neckSlopeV * 28).toFixed(1)},${(sbStartY + 28).toFixed(1)} ${(sbLeftX - 1).toFixed(1)},${(sbStartY + 62).toFixed(1)} ${sbLeftX.toFixed(1)},${sbBellyY.toFixed(1)}`,
-      `C ${sbLeftX.toFixed(1)},${(sbBellyY + 34).toFixed(1)} ${(sbLeftX + 6).toFixed(1)},${(soundboardFarY - 22).toFixed(1)} ${(sbLeftX + 14).toFixed(1)},${soundboardFarY.toFixed(1)}`,
-      `L ${(sbRightX - 14).toFixed(1)},${soundboardFarY.toFixed(1)}`,
-      `C ${(sbRightX - 6).toFixed(1)},${(soundboardFarY - 22).toFixed(1)} ${sbRightX.toFixed(1)},${(sbBellyY + 34).toFixed(1)} ${sbRightX.toFixed(1)},${sbBellyY.toFixed(1)}`,
-      `C ${(sbRightX + 1).toFixed(1)},${(sbStartY + 62).toFixed(1)} ${(sbStartRightX - neckSlopeV * 28).toFixed(1)},${(sbStartY + 28).toFixed(1)} ${sbStartRightX.toFixed(1)},${sbStartY.toFixed(1)}`,
-      "Z"
-    ].join(" ");
-
-    const sbGroupV = document.createElementNS(SVG_NS, "g");
-    sbGroupV.setAttribute("class", "oud-soundboard-group");
-    sbGroupV.setAttribute("mask", "url(#sbFadeMaskV)");
-
-    const sbOuterRimV = document.createElementNS(SVG_NS, "path");
-    sbOuterRimV.setAttribute("d", sbVertD);
-    sbOuterRimV.setAttribute("fill", "none");
-    sbOuterRimV.setAttribute("stroke", palette.outerRim || "#160b05");
-    sbOuterRimV.setAttribute("stroke-width", "5.2");
-    sbOuterRimV.setAttribute("stroke-linejoin", "round");
-    sbGroupV.appendChild(sbOuterRimV);
-
-    const sbPath = document.createElementNS(SVG_NS, "path");
-    sbPath.setAttribute("class", "oud-soundboard-body");
-    sbPath.setAttribute("d", sbVertD);
-    sbPath.setAttribute("fill", "url(#soundboardGrad)");
-    sbPath.setAttribute("stroke", isBlueprintSurface ? palette.rosetteRing : "url(#goldBezelGrad)");
-    sbPath.setAttribute("stroke-width", "1.8");
-    sbGroupV.appendChild(sbPath);
-
-    if (!isDigitalSurface) {
-      const sbGrainV = document.createElementNS(SVG_NS, "path");
-      sbGrainV.setAttribute("d", sbVertD);
-      sbGrainV.setAttribute("fill", "#8c5726");
-      sbGrainV.setAttribute("filter", "url(#woodGrainSpruce)");
-      sbGrainV.setAttribute("pointer-events", "none");
-      sbGroupV.appendChild(sbGrainV);
-    } else if (isBlueprintSurface) {
-      const sbGridV = document.createElementNS(SVG_NS, "path");
-      sbGridV.setAttribute("d", sbVertD);
-      sbGridV.setAttribute("fill", "url(#blueprintGrid)");
-      sbGridV.setAttribute("pointer-events", "none");
-      sbGroupV.appendChild(sbGridV);
-    }
-
-    const sbDomeV = document.createElementNS(SVG_NS, "path");
-    sbDomeV.setAttribute("d", sbVertD);
-    sbDomeV.setAttribute("fill", "url(#soundboardDome)");
-    sbDomeV.setAttribute("pointer-events", "none");
-    sbGroupV.appendChild(sbDomeV);
-
-    const bookmatchV = document.createElementNS(SVG_NS, "line");
-    bookmatchV.setAttribute("x1", String(centerX.toFixed(1)));
-    bookmatchV.setAttribute("y1", String(neckEndY.toFixed(1)));
-    bookmatchV.setAttribute("x2", String(centerX.toFixed(1)));
-    bookmatchV.setAttribute("y2", String(soundboardFarY.toFixed(1)));
-    bookmatchV.setAttribute("stroke", "#241105");
-    bookmatchV.setAttribute("stroke-width", "0.85");
-    bookmatchV.setAttribute("stroke-opacity", "0.30");
-    bookmatchV.setAttribute("pointer-events", "none");
-    sbGroupV.appendChild(bookmatchV);
-
-    const purfVertD = [
-      `M ${(sbStartLeftX + 2.5).toFixed(1)},${(sbStartY + 12).toFixed(1)}`,
-      `C ${(sbStartLeftX + 2.0 + neckSlopeV * 28).toFixed(1)},${(sbStartY + 34).toFixed(1)} ${(sbLeftX + 5.5).toFixed(1)},${(sbStartY + 66).toFixed(1)} ${(sbLeftX + 5.5).toFixed(1)},${sbBellyY.toFixed(1)}`,
-      `C ${(sbLeftX + 5.5).toFixed(1)},${(sbBellyY + 32).toFixed(1)} ${(sbLeftX + 11).toFixed(1)},${(soundboardFarY - 22).toFixed(1)} ${(sbLeftX + 19).toFixed(1)},${soundboardFarY.toFixed(1)}`,
-      `M ${(sbRightX - 19).toFixed(1)},${soundboardFarY.toFixed(1)}`,
-      `C ${(sbRightX - 11).toFixed(1)},${(soundboardFarY - 22).toFixed(1)} ${(sbRightX - 5.5).toFixed(1)},${(sbBellyY + 32).toFixed(1)} ${(sbRightX - 5.5).toFixed(1)},${sbBellyY.toFixed(1)}`,
-      `C ${(sbRightX - 5.5).toFixed(1)},${(sbStartY + 66).toFixed(1)} ${(sbStartRightX - 2.0 - neckSlopeV * 28).toFixed(1)},${(sbStartY + 34).toFixed(1)} ${(sbStartRightX - 2.5).toFixed(1)},${(sbStartY + 12).toFixed(1)}`
-    ].join(" ");
-    const sbInlayV = document.createElementNS(SVG_NS, "path");
-    sbInlayV.setAttribute("d", purfVertD);
-    sbInlayV.setAttribute("fill", "none");
-    sbInlayV.setAttribute("stroke", "#f6ebd4");
-    sbInlayV.setAttribute("stroke-width", "1.15");
-    sbInlayV.setAttribute("stroke-dasharray", "3,2.4");
-    sbInlayV.setAttribute("opacity", "0.76");
-    sbGroupV.appendChild(sbInlayV);
-
-    svg.appendChild(sbGroupV);
-
     const rosetteCenterY = 994;
-    const raqmaStartY = neckEndY - 10;
-    const raqmaArchY = rosetteCenterY - 47;
-    const raqmaVertD = [
-      `M ${(bodyLeftEdgeX + 2).toFixed(1)},${raqmaStartY.toFixed(1)}`,
-      `C ${(bodyLeftEdgeX - 10).toFixed(1)},${(neckEndY + 24).toFixed(1)} ${(centerX - 60).toFixed(1)},${(raqmaArchY - 6).toFixed(1)} ${(centerX - 46).toFixed(1)},${raqmaArchY.toFixed(1)}`,
-      `A 58,58 0 0 1 ${(centerX + 46).toFixed(1)},${raqmaArchY.toFixed(1)}`,
-      `C ${(centerX + 60).toFixed(1)},${(raqmaArchY - 6).toFixed(1)} ${(bodyRightEdgeX + 10).toFixed(1)},${(neckEndY + 24).toFixed(1)} ${(bodyRightEdgeX - 2).toFixed(1)},${raqmaStartY.toFixed(1)}`,
-      "Z"
-    ].join(" ");
-    const raqma = document.createElementNS(SVG_NS, "path");
-    raqma.setAttribute("d", raqmaVertD);
-    raqma.setAttribute("fill", "url(#raqmaGrad)");
-    raqma.setAttribute("stroke", "url(#goldBezelGrad)");
-    raqma.setAttribute("stroke-width", "1.1");
-    raqma.setAttribute("opacity", "0.94");
-    svg.appendChild(raqma);
-
-    const raqmaShineV = document.createElementNS(SVG_NS, "path");
-    raqmaShineV.setAttribute("d", raqmaVertD);
-    raqmaShineV.setAttribute("fill", "url(#raqmaGloss)");
-    raqmaShineV.setAttribute("pointer-events", "none");
-    svg.appendChild(raqmaShineV);
-
-    // Alinhamento parabólico das 3 rosetas dentro da faixa livre do tampo
-    const satRosetteOffsetX = 136;
-    const satRosetteY = rosetteCenterY - 26;
-    renderShamsiyyaRosette(svg, centerX, rosetteCenterY, 37, palette, onRosetteClick);
-    renderShamsiyyaRosette(svg, centerX - satRosetteOffsetX, satRosetteY, 12.5, palette, onRosetteClick);
-    renderShamsiyyaRosette(svg, centerX + satRosetteOffsetX, satRosetteY, 12.5, palette, onRosetteClick);
+    renderArtisticSoundboard(svg, {
+      formId: artisticForm,
+      isVert: true,
+      dir: 1,
+      axisOrigin: neckEndY,
+      farAxis: soundboardFarY,
+      centerPerp: centerX,
+      neckStartU: sbStartY - neckEndY,
+      neckHalfPerpAtStart: (sbStartRightX - sbStartLeftX) * 0.5,
+      neckHalfPerpAtEnd: (bodyRightEdgeX - bodyLeftEdgeX) * 0.5,
+      maxHalfPerp: Math.min(182, centerX - 10),
+      rosetteU: rosetteCenterY - neckEndY,
+      palette,
+      pegStyle,
+      isDigitalSurface,
+      isBlueprintSurface,
+      maskId: "sbFadeMaskV"
+    });
+    renderArtisticAcousticFocal(svg, {
+      formId: artisticForm,
+      isVert: true,
+      dir: 1,
+      axisOrigin: neckEndY,
+      farAxis: soundboardFarY,
+      centerPerp: centerX,
+      focalX: centerX,
+      focalY: rosetteCenterY,
+      focalRadius: 37,
+      maxHalfPerp: Math.min(182, centerX - 10),
+      palette,
+      onRosetteClick
+    });
 
     const openRailY = getPhysicalX(0, nutY, neckLengthPx, false);
     const pegSpecV = getPegboxSchoolProfile(pegTraditionKey, pegStyle);
     const nutHalfWV = (nutRightX - nutLeftX) * 0.5;
     const shoulderY = 35;
 
-    const getVertCheekX = (/** @type {number} */ py, /** @type {"LEFT"|"RIGHT"} */ side) => {
-      const t = Math.max(0, Math.min(1, (nutY - py) / (nutY - shoulderY)));
-      const halfW = evalTaperedCheekHalfW(nutHalfWV, t, pegSpecV);
-      return side === "LEFT" ? (centerX - halfW) : (centerX + halfW);
-    };
-
-    const leftNearY = Math.min(openRailY - 21, nutY - 44);
-    const leftFarY = shoulderY + 15;
-    const pegRowsLeft = [leftNearY, (leftNearY + leftFarY) / 2, leftFarY];
-    const pegRowsRight = pegRowsLeft.map(y => y - 5.5);
+    const vertAvailAxis = Math.max(92, openRailY - 26);
 
     if (showPegbox) {
       renderVerticalPegboxBody(svg, {
         traditionKey: pegTraditionKey,
         pegStyle,
+        palette,
         nutY,
+        openAxis: openRailY,
         nutLeftX,
         nutRightX,
         shoulderY,
-        centerX
+        centerX,
+        artisticForm
       });
     }
 
@@ -2581,30 +2508,18 @@ export function renderOudNeckSVG(
     vEndCast.setAttribute("pointer-events", "none");
     svg.appendChild(vEndCast);
 
-    const vTipArc = document.createElementNS(SVG_NS, "path");
-    vTipArc.setAttribute(
-      "d",
-      `M ${bodyLeftEdgeX.toFixed(1)},${neckEndY.toFixed(1)} Q ${centerX.toFixed(1)},${(neckEndY + 13).toFixed(1)} ${bodyRightEdgeX.toFixed(1)},${neckEndY.toFixed(1)}`
-    );
-    vTipArc.setAttribute("fill", "url(#ebonyGrad)");
-    vTipArc.setAttribute("stroke", "url(#goldBezelGrad)");
-    vTipArc.setAttribute("stroke-width", "1.1");
-    vTipArc.setAttribute("opacity", "0.86");
-    svg.appendChild(vTipArc);
-
-    [
-      { x1: nutLeftX + 2.8, x2: bodyLeftEdgeX + 2.8 },
-      { x1: nutRightX - 2.8, x2: bodyRightEdgeX - 2.8 }
-    ].forEach(strip => {
-      const line = document.createElementNS(SVG_NS, "line");
-      line.setAttribute("x1", String(strip.x1));
-      line.setAttribute("y1", String(nutY));
-      line.setAttribute("x2", String(strip.x2));
-      line.setAttribute("y2", String(neckEndY));
-      line.setAttribute("stroke", "#efe6d4");
-      line.setAttribute("stroke-width", "1.05");
-      line.setAttribute("opacity", "0.46");
-      svg.appendChild(line);
+    renderArtisticNeckDress(svg, {
+      formId: artisticForm,
+      isVert: true,
+      dir: 1,
+      nutAxis: nutY,
+      endAxis: neckEndY,
+      nutPerpA: nutLeftX,
+      nutPerpB: nutRightX,
+      endPerpA: bodyLeftEdgeX,
+      endPerpB: bodyRightEdgeX,
+      centerPerp: centerX,
+      palette
     });
 
     renderRegionHoverZones(svg, state, nutY, neckLengthPx, leftX, rightX, true, isLight);
@@ -2727,48 +2642,42 @@ export function renderOudNeckSVG(
       const cxFar = scaleVertX(cxBase, soundboardFarY);
       coursePositions.set(cObj.course, cxBase);
 
-      const pegSide = posIndex < 3 ? "LEFT" : "RIGHT";
-      const pegTier = posIndex < 3 ? posIndex : (5 - posIndex);
-      const pegY = pegSide === "LEFT" ? pegRowsLeft[pegTier] : pegRowsRight[pegTier];
-      const leftCheekX = getVertCheekX(pegY, "LEFT");
-      const rightCheekX = getVertCheekX(pegY, "RIGHT");
-      const pegCheekX = pegSide === "LEFT" ? leftCheekX : rightCheekX;
-      const innerHalfWAtPeg = Math.max(18, (rightCheekX - leftCheekX) * 0.5 - pegSpecV.wallThick);
-      const rawCoilOffsetX = (cx - centerX) * (1 - (0.14 + pegTier * 0.06));
-      const maxCoilOffsetX = Math.max(8, innerHalfWAtPeg - 8.5);
-      const coilX = centerX + Math.sign(rawCoilOffsetX) * Math.min(Math.abs(rawCoilOffsetX), maxCoilOffsetX);
-
       const isWoundBass = cIdx >= 3;
+      const vTuner = computeArtisticCourseTuner({
+        formId: artisticForm,
+        isVert: true,
+        slotIndex: posIndex,
+        nutAxis: nutY,
+        openAxis: openRailY,
+        awayDir: -1,
+        availAxis: vertAvailAxis,
+        centerPerp: centerX,
+        openPerp: cx
+      });
 
       if (showPegbox) {
-        // 1. Fuso cônico torneado em peça contínua integrada à cravelha
-        appendIntegratedPegShaft(pegShaftLayer, {
-          isVert: true,
-          axisCoord: pegY,
-          cheekStart: leftCheekX,
-          cheekEnd: rightCheekX,
-          wallInset: pegSpecV.wallThick,
-          pegSide,
+        appendArtisticStringSocket(pegShaftLayer, {
+          anchorX: vTuner.anchorX,
+          anchorY: vTuner.anchorY,
+          nodeX: vTuner.nodeX,
+          nodeY: vTuner.nodeY,
           pegStyle,
-          courseNum: cObj.course
+          isWoundBass
         });
 
-        // 2. Enrolamento helicoidal orgânico da corda abraçando o fuso cônico
-        appendPegStringCoil(pegStringLayer, coilX, pegY, true, isWoundBass);
-
-        // 3. Cravelha torneada com botão/rótulo da ordem embutido na cabeça
-        const pos = appendSculptedPeg(pegHeadLayer, {
-          baseX: pegCheekX,
-          baseY: pegY,
-          side: pegSide,
-          traditionKey: pegTraditionKey,
+        const pos = renderArtisticTuningNode(pegHeadLayer, {
+          nodeX: vTuner.nodeX,
+          nodeY: vTuner.nodeY,
+          formId: artisticForm,
+          school: pegSpecV.school,
           pegStyle,
           courseObj: cObj,
+          isVert: true,
           isEn,
           lang: state.lang,
           onPegClick: () => triggerOpenCourseSound(cObj)
         });
-        pegPositions.set(cObj.course, { headX: pos.headX, headY: pos.headY, side: pegSide });
+        pegPositions.set(cObj.course, { headX: pos.headX, headY: pos.headY, side: vTuner.side });
       } else {
         // Quando o Banjak estiver oculto, os cartuchos clicáveis retornam acima da zona SOLTA
         appendCourseCartouche(hiddenCartoucheLayer, cx, openRailY - 30, cObj.label.replace(" ", ""), {
@@ -2797,11 +2706,7 @@ export function renderOudNeckSVG(
 
       [-1.5, 1.5].forEach((offsetX) => {
         if (showPegbox) {
-          // Fluxo curvo da corda saindo da pestana pelo eixo SOLTA (0) e mergulhando na bobina
-          const sx0 = cx + offsetX;
-          const sxCoil = coilX + offsetX * 0.58;
-          const midY = (openRailY + pegY) / 2;
-          const strPathD = `M ${sx0.toFixed(1)},${nutY} L ${sx0.toFixed(1)},${(openRailY + 2).toFixed(1)} C ${sx0.toFixed(1)},${midY.toFixed(1)} ${sxCoil.toFixed(1)},${(midY - 2).toFixed(1)} ${sxCoil.toFixed(1)},${(pegY + 1.5).toFixed(1)}`;
+          const strPathD = vTuner.buildStringPath(offsetX);
 
           const pegStrShadow = document.createElementNS(SVG_NS, "path");
           pegStrShadow.setAttribute("d", strPathD);
@@ -3057,151 +2962,61 @@ export function renderOudNeckSVG(
   const sbBotY = 396;
   const sbBellyX = neckEndX + dir * 87;
 
-  const sbD = [
-    `M ${sbStartX.toFixed(1)},${sbStartTopY.toFixed(1)}`,
-    `C ${(sbStartX + dir * 31).toFixed(1)},${(sbStartTopY + neckTopSlopeH * 31).toFixed(1)} ${(sbStartX + dir * 61).toFixed(1)},${(sbTopY + 2).toFixed(1)} ${sbBellyX.toFixed(1)},${sbTopY.toFixed(1)}`,
-    `C ${(sbBellyX + dir * 30).toFixed(1)},${(sbTopY - 1).toFixed(1)} ${(soundboardFarX - dir * 16).toFixed(1)},${(sbTopY + 4).toFixed(1)} ${soundboardFarX.toFixed(1)},${(sbTopY + 12).toFixed(1)}`,
-    `L ${soundboardFarX.toFixed(1)},${(sbBotY - 12).toFixed(1)}`,
-    `C ${(soundboardFarX - dir * 16).toFixed(1)},${(sbBotY - 4).toFixed(1)} ${(sbBellyX + dir * 30).toFixed(1)},${(sbBotY + 1).toFixed(1)} ${sbBellyX.toFixed(1)},${sbBotY.toFixed(1)}`,
-    `C ${(sbStartX + dir * 61).toFixed(1)},${(sbBotY - 2).toFixed(1)} ${(sbStartX + dir * 31).toFixed(1)},${(sbStartBotY - neckTopSlopeH * 31).toFixed(1)} ${sbStartX.toFixed(1)},${sbStartBotY.toFixed(1)}`,
-    "Z"
-  ].join(" ");
-
-  const sbGroupH = document.createElementNS(SVG_NS, "g");
-  sbGroupH.setAttribute("class", "oud-soundboard-group");
-  sbGroupH.setAttribute("mask", "url(#sbFadeMaskH)");
-
-  const sbOuterRim = document.createElementNS(SVG_NS, "path");
-  sbOuterRim.setAttribute("d", sbD);
-  sbOuterRim.setAttribute("fill", "none");
-  sbOuterRim.setAttribute("stroke", palette.outerRim || "#160b05");
-  sbOuterRim.setAttribute("stroke-width", "5.4");
-  sbOuterRim.setAttribute("stroke-linejoin", "round");
-  sbGroupH.appendChild(sbOuterRim);
-
-  const sbPath = document.createElementNS(SVG_NS, "path");
-  sbPath.setAttribute("class", "oud-soundboard-body");
-  sbPath.setAttribute("d", sbD);
-  sbPath.setAttribute("fill", "url(#soundboardGrad)");
-  sbPath.setAttribute("stroke", isBlueprintSurface ? palette.rosetteRing : "url(#goldBezelGrad)");
-  sbPath.setAttribute("stroke-width", "1.9");
-  sbGroupH.appendChild(sbPath);
-
-  if (!isDigitalSurface) {
-    const sbGrain = document.createElementNS(SVG_NS, "path");
-    sbGrain.setAttribute("d", sbD);
-    sbGrain.setAttribute("fill", "#8c5726");
-    sbGrain.setAttribute("filter", "url(#woodGrainSpruce)");
-    sbGrain.setAttribute("pointer-events", "none");
-    sbGroupH.appendChild(sbGrain);
-  } else if (isBlueprintSurface) {
-    const sbGrid = document.createElementNS(SVG_NS, "path");
-    sbGrid.setAttribute("d", sbD);
-    sbGrid.setAttribute("fill", "url(#blueprintGrid)");
-    sbGrid.setAttribute("pointer-events", "none");
-    sbGroupH.appendChild(sbGrid);
-  }
-
-  const sbSheen = document.createElementNS(SVG_NS, "path");
-  sbSheen.setAttribute("d", sbD);
-  sbSheen.setAttribute("fill", "url(#soundboardDome)");
-  sbSheen.setAttribute("pointer-events", "none");
-  sbGroupH.appendChild(sbSheen);
-
-  // Emenda central bookmatched contínua dissolvendo com o bojo
-  const bookmatchLine = document.createElementNS(SVG_NS, "line");
-  bookmatchLine.setAttribute("x1", String(neckEndX.toFixed(1)));
-  bookmatchLine.setAttribute("y1", String(centerY.toFixed(1)));
-  bookmatchLine.setAttribute("x2", String(soundboardFarX.toFixed(1)));
-  bookmatchLine.setAttribute("y2", String(centerY.toFixed(1)));
-  bookmatchLine.setAttribute("stroke", "#241105");
-  bookmatchLine.setAttribute("stroke-width", "0.85");
-  bookmatchLine.setAttribute("stroke-opacity", "0.32");
-  bookmatchLine.setAttribute("pointer-events", "none");
-  sbGroupH.appendChild(bookmatchLine);
-
-  // Filetagem contínua acompanhando a curva orgânica do bojo até o fade
-  const purfD = [
-    `M ${(sbStartX + dir * 12).toFixed(1)},${(sbStartTopY + 3.0).toFixed(1)}`,
-    `C ${(sbStartX + dir * 36).toFixed(1)},${(sbStartTopY + 3.0 + neckTopSlopeH * 28).toFixed(1)} ${(sbStartX + dir * 64).toFixed(1)},${(sbTopY + 7.5).toFixed(1)} ${sbBellyX.toFixed(1)},${(sbTopY + 5.5).toFixed(1)}`,
-    `C ${(sbBellyX + dir * 30).toFixed(1)},${(sbTopY + 4.5).toFixed(1)} ${(soundboardFarX - dir * 16).toFixed(1)},${(sbTopY + 9.5).toFixed(1)} ${soundboardFarX.toFixed(1)},${(sbTopY + 17.5).toFixed(1)}`,
-    `M ${soundboardFarX.toFixed(1)},${(sbBotY - 17.5).toFixed(1)}`,
-    `C ${(soundboardFarX - dir * 16).toFixed(1)},${(sbBotY - 9.5).toFixed(1)} ${(sbBellyX + dir * 30).toFixed(1)},${(sbBotY - 4.5).toFixed(1)} ${sbBellyX.toFixed(1)},${(sbBotY - 5.5).toFixed(1)}`,
-    `C ${(sbStartX + dir * 64).toFixed(1)},${(sbBotY - 7.5).toFixed(1)} ${(sbStartX + dir * 36).toFixed(1)},${(sbStartBotY - 3.0 - neckTopSlopeH * 28).toFixed(1)} ${(sbStartX + dir * 12).toFixed(1)},${(sbStartBotY - 3.0).toFixed(1)}`
-  ].join(" ");
-
-  const sbInlay = document.createElementNS(SVG_NS, "path");
-  sbInlay.setAttribute("d", purfD);
-  sbInlay.setAttribute("fill", "none");
-  sbInlay.setAttribute("stroke", "#f6ebd4");
-  sbInlay.setAttribute("stroke-width", "1.2");
-  sbInlay.setAttribute("stroke-dasharray", "3,2.4");
-  sbInlay.setAttribute("opacity", "0.78");
-  sbGroupH.appendChild(sbInlay);
-
-  svg.appendChild(sbGroupH);
-
   const rosetteCenterX = state.leftHanded ? 84 : 1036;
-  // Raqma integrada: nasce junto ao final curvo do espelho e abraça a roseta central em arco concêntrico
-  const raqmaStartX = neckEndX - dir * 10;
-  const raqmaArchX = rosetteCenterX - dir * 48;
-  const raqmaD = [
-    `M ${raqmaStartX.toFixed(1)},${(bodyTopY + 2).toFixed(1)}`,
-    `C ${(neckEndX + dir * 24).toFixed(1)},${(bodyTopY - 10).toFixed(1)} ${(raqmaArchX - dir * 10).toFixed(1)},${(centerY - 62).toFixed(1)} ${raqmaArchX.toFixed(1)},${(centerY - 48).toFixed(1)}`,
-    `A 60,60 0 0 ${dir > 0 ? 0 : 1} ${raqmaArchX.toFixed(1)},${(centerY + 48).toFixed(1)}`,
-    `C ${(raqmaArchX - dir * 10).toFixed(1)},${(centerY + 62).toFixed(1)} ${(neckEndX + dir * 24).toFixed(1)},${(bodyBotY + 10).toFixed(1)} ${raqmaStartX.toFixed(1)},${(bodyBotY - 2).toFixed(1)}`,
-    "Z"
-  ].join(" ");
-
-  const raqma = document.createElementNS(SVG_NS, "path");
-  raqma.setAttribute("d", raqmaD);
-  raqma.setAttribute("fill", "url(#raqmaGrad)");
-  raqma.setAttribute("stroke", "url(#goldBezelGrad)");
-  raqma.setAttribute("stroke-width", "1.2");
-  svg.appendChild(raqma);
-
-  const raqmaShine = document.createElementNS(SVG_NS, "path");
-  raqmaShine.setAttribute("d", raqmaD);
-  raqmaShine.setAttribute("fill", "url(#raqmaGloss)");
-  raqmaShine.setAttribute("pointer-events", "none");
-  svg.appendChild(raqmaShine);
-
-  // Alinhamento parabólico das 3 rosetas dentro da faixa livre do tampo (folga garantida da borda e das cordas)
-  const satRosetteX = rosetteCenterX - dir * 30;
-  const satRosetteOffsetY = 140;
-  renderShamsiyyaRosette(svg, rosetteCenterX, centerY, 38, palette, onRosetteClick);
-  renderShamsiyyaRosette(svg, satRosetteX, centerY - satRosetteOffsetY, 13, palette, onRosetteClick);
-  renderShamsiyyaRosette(svg, satRosetteX, centerY + satRosetteOffsetY, 13, palette, onRosetteClick);
+  renderArtisticSoundboard(svg, {
+    formId: artisticForm,
+    isVert: false,
+    dir,
+    axisOrigin: neckEndX,
+    farAxis: soundboardFarX,
+    centerPerp: centerY,
+    neckStartU: Math.abs(sbStartX - neckEndX) * -1,
+    neckHalfPerpAtStart: (sbStartBotY - sbStartTopY) * 0.5,
+    neckHalfPerpAtEnd: (bodyBotY - bodyTopY) * 0.5,
+    maxHalfPerp: 178,
+    rosetteU: Math.abs(rosetteCenterX - neckEndX),
+    palette,
+    pegStyle,
+    isDigitalSurface,
+    isBlueprintSurface,
+    maskId: "sbFadeMaskH"
+  });
+  renderArtisticAcousticFocal(svg, {
+    formId: artisticForm,
+    isVert: false,
+    dir,
+    axisOrigin: neckEndX,
+    farAxis: soundboardFarX,
+    centerPerp: centerY,
+    focalX: rosetteCenterX,
+    focalY: centerY,
+    focalRadius: 38,
+    maxHalfPerp: 178,
+    palette,
+    onRosetteClick
+  });
 
   const openRailX = getPhysicalX(0, nutX, neckLengthPx, state.leftHanded);
 
   // Geometria anatômica afunilada do Banjak Horizontal (base larga na pestana -> ponta estreita abraçando bobinas)
   const pegSpecH = getPegboxSchoolProfile(pegTraditionKey, pegStyle);
   const nutHalfWH = (nutBotY - nutTopY) * 0.5;
-  const shoulderX = nutX + awayDir * 120;
-
-  const topCol0 = openRailX + awayDir * 20;
-  const topCol2 = shoulderX - awayDir * 14;
-  const topCol1 = (topCol0 + topCol2) / 2;
-  const pegColsTop = [topCol0, topCol1, topCol2];
-  const pegColsBot = pegColsTop.map(x => x + awayDir * 6.5);
-
-  const getHorizCheekY = (/** @type {number} */ px, /** @type {"TOP"|"BOTTOM"} */ side) => {
-    const t = Math.max(0, Math.min(1, (px - nutX) / (shoulderX - nutX)));
-    const halfW = evalTaperedCheekHalfW(nutHalfWH, t, pegSpecH);
-    return side === "TOP" ? (centerY - halfW) : (centerY + halfW);
-  };
+  const shoulderX = nutX + awayDir * 126;
+  const horizAvailAxis = Math.max(108, Math.abs(openRailX - (state.leftHanded ? 1086 : 34)));
 
   if (showPegbox) {
     renderHorizontalPegboxBody(svg, {
       traditionKey: pegTraditionKey,
       pegStyle,
+      palette,
       nutX,
+      openAxis: openRailX,
       nutTopY,
       nutBotY,
       shoulderX,
       centerY,
-      awayDir
+      awayDir,
+      artisticForm
     });
   }
 
@@ -3269,18 +3084,19 @@ export function renderOudNeckSVG(
   endCast.setAttribute("pointer-events", "none");
   svg.appendChild(endCast);
 
-  // Arremate curvo ogival fundindo o final do espelho à Raqma sem degrau duro
-  const tipArcX = neckEndX + dir * 14;
-  const tipArc = document.createElementNS(SVG_NS, "path");
-  tipArc.setAttribute(
-    "d",
-    `M ${neckEndX.toFixed(1)},${bodyTopY.toFixed(1)} Q ${tipArcX.toFixed(1)},${centerY.toFixed(1)} ${neckEndX.toFixed(1)},${bodyBotY.toFixed(1)}`
-  );
-  tipArc.setAttribute("fill", "url(#ebonyGrad)");
-  tipArc.setAttribute("stroke", "url(#goldBezelGrad)");
-  tipArc.setAttribute("stroke-width", "1.1");
-  tipArc.setAttribute("opacity", "0.86");
-  svg.appendChild(tipArc);
+  renderArtisticNeckDress(svg, {
+    formId: artisticForm,
+    isVert: false,
+    dir,
+    nutAxis: nutX,
+    endAxis: neckEndX,
+    nutPerpA: nutTopY,
+    nutPerpB: nutBotY,
+    endPerpA: bodyTopY,
+    endPerpB: bodyBotY,
+    centerPerp: centerY,
+    palette
+  });
 
   renderRegionHoverZones(svg, state, nutX, neckLengthPx, bodyTopY, bodyBotY, false, isLight);
 
@@ -3422,48 +3238,42 @@ export function renderOudNeckSVG(
     const cyFar = scaleHorizY(cyBase, soundboardFarX);
     coursePositions.set(cObj.course, cyBase);
 
-    const pegSide = cIdx < 3 ? "TOP" : "BOTTOM";
-    const pegTier = cIdx < 3 ? cIdx : (5 - cIdx);
-    const pegX = pegSide === "TOP" ? pegColsTop[pegTier] : pegColsBot[pegTier];
-    const topCheekY = getHorizCheekY(pegX, "TOP");
-    const botCheekY = getHorizCheekY(pegX, "BOTTOM");
-    const pegCheekY = pegSide === "TOP" ? topCheekY : botCheekY;
-    const innerHalfWAtPeg = Math.max(18, (botCheekY - topCheekY) * 0.5 - pegSpecH.wallThick);
-    const rawCoilOffsetY = (cy - centerY) * (1 - (0.14 + pegTier * 0.06));
-    const maxCoilOffsetY = Math.max(8, innerHalfWAtPeg - 8.5);
-    const coilY = centerY + Math.sign(rawCoilOffsetY) * Math.min(Math.abs(rawCoilOffsetY), maxCoilOffsetY);
-
     const isWoundBass = cIdx >= 3;
+    const hTuner = computeArtisticCourseTuner({
+      formId: artisticForm,
+      isVert: false,
+      slotIndex: cIdx,
+      nutAxis: nutX,
+      openAxis: openRailX,
+      awayDir,
+      availAxis: horizAvailAxis,
+      centerPerp: centerY,
+      openPerp: cy
+    });
 
     if (showPegbox) {
-      // 1. Fuso cônico torneado em peça contínua integrada à cravelha
-      appendIntegratedPegShaft(pegShaftLayer, {
-        isVert: false,
-        axisCoord: pegX,
-        cheekStart: topCheekY,
-        cheekEnd: botCheekY,
-        wallInset: pegSpecH.wallThick,
-        pegSide,
+      appendArtisticStringSocket(pegShaftLayer, {
+        anchorX: hTuner.anchorX,
+        anchorY: hTuner.anchorY,
+        nodeX: hTuner.nodeX,
+        nodeY: hTuner.nodeY,
         pegStyle,
-        courseNum: cObj.course
+        isWoundBass
       });
 
-      // 2. Enrolamento helicoidal orgânico da corda abraçando o fuso cônico
-      appendPegStringCoil(pegStringLayer, pegX, coilY, false, isWoundBass);
-
-      // 3. Cravelha escultórica com o botão/rótulo da ordem composto na cabeça
-      const pos = appendSculptedPeg(pegHeadLayer, {
-        baseX: pegX,
-        baseY: pegCheekY,
-        side: pegSide,
-        traditionKey: pegTraditionKey,
+      const pos = renderArtisticTuningNode(pegHeadLayer, {
+        nodeX: hTuner.nodeX,
+        nodeY: hTuner.nodeY,
+        formId: artisticForm,
+        school: pegSpecH.school,
         pegStyle,
         courseObj: cObj,
+        isVert: false,
         isEn,
         lang: state.lang,
         onPegClick: () => triggerOpenCourseSound(cObj)
       });
-      pegPositions.set(cObj.course, { headX: pos.headX, headY: pos.headY, side: pegSide });
+      pegPositions.set(cObj.course, { headX: pos.headX, headY: pos.headY, side: hTuner.side });
     } else {
       // Quando o Banjak estiver oculto, os cartuchos clicáveis voltam ao lado da zona SOLTA
       appendCourseCartouche(hiddenCartoucheLayer, openRailX + awayDir * 44, cy, cObj.label, {
@@ -3492,11 +3302,7 @@ export function renderOudNeckSVG(
 
     [-1.6, 1.6].forEach((offsetY) => {
       if (showPegbox) {
-        // Fluxo curvo da corda saindo da pestana pelo eixo SOLTA (0) e mergulhando na bobina
-        const sy0 = cy + offsetY;
-        const syCoil = coilY + offsetY * 0.58;
-        const midX = (openRailX + pegX) / 2;
-        const strPathD = `M ${nutX},${sy0.toFixed(1)} L ${(openRailX - awayDir * 2).toFixed(1)},${sy0.toFixed(1)} C ${midX.toFixed(1)},${sy0.toFixed(1)} ${(midX + awayDir * 2).toFixed(1)},${syCoil.toFixed(1)} ${(pegX - awayDir * 1.5).toFixed(1)},${syCoil.toFixed(1)}`;
+        const strPathD = hTuner.buildStringPath(offsetY);
 
         const pegStrShadow = document.createElementNS(SVG_NS, "path");
         pegStrShadow.setAttribute("d", strPathD);

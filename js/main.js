@@ -16,6 +16,11 @@ import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getAs
 import { executeStudioWorkflowPreset } from "./core/studioProfiles.js";
 import { loadMixerLevels, saveMixerLevels, computeTapTempoFromTaps, computeSpeedTrainerBpm } from "./core/rhythmTransport.js";
 import { createThemePickerController } from "./ui/themePickerController.js";
+import {
+  loadSavedArtisticForm,
+  saveArtisticForm,
+  resolveEffectiveArtisticForm
+} from "./ui/artisticFormRenderer.js";
 import { setStudioMixerLevels } from "./audio/synthEngine.js";
 import { mergeCustomMaqamatIntoDb, decodeCustomMaqamParam, encodeCustomMaqamParam } from "./core/modalLab.js";
 import { createFrameBudgetTracker, collectStudioDiagnostics } from "./core/diagnostics.js";
@@ -153,6 +158,7 @@ try {
 }
 
 /** @type {any} */ (state).taperedNeck = true;
+/** @type {any} */ (state).artisticForm = loadSavedArtisticForm();
 
 /** @type {any} */ (state).slideTouchLock = false;
 try {
@@ -2165,6 +2171,14 @@ function syncControlsWithState() {
     });
   }
 
+  const selArtForm = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-artistic-form"));
+  const artPref = /** @type {any} */ (state).artisticForm || "auto";
+  if (selArtForm) {
+    selArtForm.value = artPref;
+  }
+  const effArtForm = resolveEffectiveArtisticForm(artPref, themePickerCtrl.getActivePalette());
+  document.body.setAttribute("data-artistic-form", effArtForm);
+
   const selShape = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-shape"));
   if (selShape) selShape.value = state.shapeMode;
 
@@ -2907,6 +2921,14 @@ function initApp() {
       try { localStorage.setItem("oud_timbre_pref", mappedProfile); } catch { /* Ignora */ }
       syncControlsWithState();
     }
+    refreshAll();
+  });
+
+  const selArtisticForm = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-artistic-form"));
+  selArtisticForm?.addEventListener("change", (e) => {
+    const nextForm = saveArtisticForm(/** @type {HTMLSelectElement} */ (e.target).value);
+    /** @type {any} */ (state).artisticForm = nextForm;
+    syncControlsWithState();
     refreshAll();
   });
 

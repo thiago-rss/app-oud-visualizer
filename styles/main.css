@@ -2777,7 +2777,7 @@ body[data-sidebar="collapsed"] .deck-body {
 }
 
 /* ==========================================================================
-   v4.0.0 — Galeria de 7 Temas Estéticos (data-palette)
+   v4.0.0 — Galeria de 10 Temas Estéticos (data-palette)
    ========================================================================== */
 
 /* 2. Bosphorus — Istambul Noturno (Azul-noite, Ouro Pálido & Madrepérola) */
@@ -2923,6 +2923,93 @@ body[data-palette="manuscript"] {
   --border-subtle: rgba(24, 26, 31, 0.11);
   --border-warm: rgba(140, 88, 32, 0.24);
   --border-strong: rgba(44, 74, 110, 0.45);
+}
+
+/* 5. Timbuktu — Savana & Ouro (Índigo Profundo, Ébano Quente & Terracota Ndebele) */
+html[data-palette="timbuktu"],
+body[data-palette="timbuktu"] {
+  --bg-deep: #0e0a08;
+  --bg-page-grad: linear-gradient(180deg, #140e0b 0%, #090605 100%);
+  --bg-surface: #16110e;
+  --bg-elevated: #201813;
+  --bg-popover: #1b1410;
+  --bg-input: #241b15;
+  --bg-hover: #2e221a;
+  --bg-stage: radial-gradient(circle at 50% 42%, #231812 0%, #0d0907 92%);
+  --bg-dock: #120d0a;
+  --text-main: #f6ede0;
+  --text-secondary: #d6c3ad;
+  --text-muted: #ac947a;
+  --accent: #e0a038;
+  --accent-bright: #f2bc5a;
+  --accent-strong: #bd8020;
+  --accent-soft: rgba(224, 160, 56, 0.16);
+  --accent-text: #120d0a;
+  --plum: #e08d6c;
+  --plum-strong: #bf6442;
+  --plum-soft: rgba(224, 141, 108, 0.14);
+  --plum-border: rgba(224, 141, 108, 0.44);
+  --border-subtle: rgba(242, 212, 174, 0.12);
+  --border-warm: rgba(224, 160, 56, 0.30);
+  --border-strong: rgba(224, 160, 56, 0.52);
+}
+
+/* 8. Brasília — Vanguarda Brasileira (Cal Luminoso, Azul Athos & Amarelo Solar) */
+html[data-palette="brasilia"],
+body[data-palette="brasilia"] {
+  --bg-deep: #f2f0ea;
+  --bg-page-grad: linear-gradient(180deg, #faf8f3 0%, #e9e4d8 100%);
+  --bg-surface: #fdfcf9;
+  --bg-elevated: #f3f0e8;
+  --bg-popover: #ffffff;
+  --bg-input: #ece8dd;
+  --bg-hover: #e2dccd;
+  --bg-stage: radial-gradient(circle at 50% 42%, #ffffff 0%, #e7e1d3 92%);
+  --bg-dock: #efece3;
+  --text-main: #142033;
+  --text-secondary: #2e425e;
+  --text-muted: #4b5d75;
+  --accent: #1d579e;
+  --accent-bright: #2a6ec2;
+  --accent-strong: #133f75;
+  --accent-soft: rgba(29, 87, 158, 0.11);
+  --accent-text: #ffffff;
+  --plum: #9c5b11;
+  --plum-strong: #7a4408;
+  --plum-soft: rgba(156, 91, 17, 0.11);
+  --plum-border: rgba(156, 91, 17, 0.36);
+  --border-subtle: rgba(20, 32, 51, 0.11);
+  --border-warm: rgba(29, 87, 158, 0.25);
+  --border-strong: rgba(29, 87, 158, 0.48);
+}
+
+/* 9. Kyoto — Washi & Índigo (Papel Marfim, Azul Aizome & Ouro Kintsugi) */
+html[data-palette="ukiyoe"],
+body[data-palette="ukiyoe"] {
+  --bg-deep: #f5f1e7;
+  --bg-page-grad: linear-gradient(180deg, #fbf8f0 0%, #ebe3d3 100%);
+  --bg-surface: #fcf9f2;
+  --bg-elevated: #f3ede0;
+  --bg-popover: #fefcf7;
+  --bg-input: #ece5d6;
+  --bg-hover: #e2d9c6;
+  --bg-stage: radial-gradient(circle at 50% 42%, #fefcf7 0%, #e8dfd0 92%);
+  --bg-dock: #f0e9db;
+  --text-main: #19222d;
+  --text-secondary: #344354;
+  --text-muted: #505e6f;
+  --accent: #21456e;
+  --accent-bright: #2d5b8f;
+  --accent-strong: #163150;
+  --accent-soft: rgba(33, 69, 110, 0.11);
+  --accent-text: #ffffff;
+  --plum: #a83724;
+  --plum-strong: #852616;
+  --plum-soft: rgba(168, 55, 36, 0.11);
+  --plum-border: rgba(168, 55, 36, 0.36);
+  --border-subtle: rgba(25, 34, 45, 0.11);
+  --border-warm: rgba(33, 69, 110, 0.24);
+  --border-strong: rgba(168, 55, 36, 0.44);
 }
 
 /* Seletor Visual de Temas no Cabeçalho */

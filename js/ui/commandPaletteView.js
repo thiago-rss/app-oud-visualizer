@@ -2,6 +2,7 @@ import { toolT } from "../core/i18nToolsLocales.js";
 import { t, localizeGlossaryEntry } from "../core/i18n.js";
 import { localizeStudyLesson } from "../core/studyGuide.js";
 import { STUDIO_THEMES } from "../core/themes.js";
+import { ARTISTIC_FORMS } from "./artisticFormRenderer.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
@@ -386,12 +387,34 @@ export function createCommandPaletteController(deps) {
       ...STUDIO_THEMES.map((th) => ({
         id: `act_theme_palette_${th.id}`,
         category: toolT(lg, "cpCatThemes"),
-        icon: th.icon,
+        icon: th.icon || "palette",
         title: `${toolT(lg, "cpThemePrefix")} ${t(lg, `theme_${th.id}_name`) || th.nameEn}`,
         subtitle: t(lg, `theme_${th.id}_sub`) || th.subtitleEn,
-        keywords: `tema theme paleta ${th.id} ${th.mode} ${th.namePt} ${th.nameEn}`,
+        keywords: `tema theme paleta ${th.id} ${th.artisticForm || ""} ${th.mode} ${th.namePt} ${th.nameEn}`,
         run: () => deps.onSelectThemePalette?.(th.id)
       })),
+      {
+        id: "act_artistic_form_auto",
+        category: toolT(lg, "cpCatThemes"),
+        icon: "luthierie",
+        title: `${t(lg, "lblArtisticForm")}: ${t(lg, "artFormAuto")}`,
+        subtitle: t(lg, "artFormAuto"),
+        keywords: "forma form artistica silhueta auto tema instrument",
+        run: () => deps.onSelectArtisticForm?.("auto")
+      },
+      ...ARTISTIC_FORMS.map((af) => {
+        const keyCap = "artForm" + af.id.charAt(0).toUpperCase() + af.id.slice(1);
+        const label = t(lg, keyCap) || af.nameEn;
+        return {
+          id: `act_artistic_form_${af.id}`,
+          category: toolT(lg, "cpCatThemes"),
+          icon: "luthierie",
+          title: `${t(lg, "lblArtisticForm")}: ${label}`,
+          subtitle: lg === "pt" ? af.subtitlePt : af.subtitleEn,
+          keywords: `forma form artistica silhueta ${af.id} ${af.namePt} ${af.nameEn}`,
+          run: () => deps.onSelectArtisticForm?.(af.id)
+        };
+      }),
       {
         id: "act_tap_tempo",
         category: catAct,

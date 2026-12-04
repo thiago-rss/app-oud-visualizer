@@ -450,13 +450,28 @@ async function runCoreAndCurriculumTests() {
     ok("musicXmlExporter.js (24-TET MusicXML <alter>) & Repertório Clássico OK");
   }
 
-  // 5.5j themes.js (7 Temas Estéticos)
+  // 5.5j themes.js & artisticFormRenderer.js (10 Temas × 10 Formas Artísticas · v5.8.0)
   const { STUDIO_THEMES, resolveStudioTheme } =
     await import(`file://${path.join(ROOT, "js/core/themes.js")}`);
-  if (STUDIO_THEMES.length !== 7 || resolveStudioTheme("bosphorus").mode !== "dark" || resolveStudioTheme("andalus").mode !== "light") {
-    fail("themes.js falhou na validação dos 7 temas estéticos");
+  const { ARTISTIC_FORMS, resolveEffectiveArtisticForm } =
+    await import(`file://${path.join(ROOT, "js/ui/artisticFormRenderer.js")}`);
+  const darkCount = STUDIO_THEMES.filter((t) => t.mode === "dark").length;
+  const lightCount = STUDIO_THEMES.filter((t) => t.mode === "light").length;
+  const autoResOk =
+    resolveEffectiveArtisticForm("auto", resolveStudioTheme("brasilia")) === "vanguarda" &&
+    resolveEffectiveArtisticForm("auto", resolveStudioTheme("timbuktu")) === "african" &&
+    resolveEffectiveArtisticForm("auto", resolveStudioTheme("ukiyoe")) === "ukiyoe" &&
+    resolveEffectiveArtisticForm("artdeco", resolveStudioTheme("nahar")) === "artdeco";
+  if (
+    STUDIO_THEMES.length !== 10 ||
+    darkCount !== 5 ||
+    lightCount !== 5 ||
+    ARTISTIC_FORMS.length !== 10 ||
+    !autoResOk
+  ) {
+    fail(`themes.js/artisticFormRenderer.js falhou (themes=${STUDIO_THEMES.length}, forms=${ARTISTIC_FORMS.length}, autoResOk=${autoResOk})`);
   } else {
-    ok("themes.js (7 temas estéticos: 4 escuros + 3 claros) OK");
+    ok("themes.js & artisticFormRenderer.js (10 temas: 5 escuros + 5 claros × 10 formas artísticas híbridas) OK");
   }
 
   // 5.5k chordBuilder.js & Dicionário Expandido (27 acordes)
@@ -634,7 +649,7 @@ async function runEngineeringAndMobileGuards() {
   if (undefinedCssVars.length > 0) {
     fail(`Variáveis CSS indefinidas em string-atlas-addons.css: ${undefinedCssVars.join(", ")}`);
   } else {
-    ok(`Auditoria de variáveis CSS: 100% das variáveis em string-atlas-addons.css definidas nos 7 temas`);
+    ok(`Auditoria de variáveis CSS: 100% das variáveis em string-atlas-addons.css definidas nos 10 temas`);
   }
 
   // 7.2 Integridade de getElementById() contra index.html + IDs criados dinamicamente em js/
@@ -844,7 +859,10 @@ async function runAestheticsAndContrastGuards() {
       { id: "bosphorus", vars: extractBlock(/body\[data-palette="bosphorus"\]\s*\{([\s\S]*?)\n\}/) },
       { id: "baghdad", vars: extractBlock(/body\[data-palette="baghdad"\]\s*\{([\s\S]*?)\n\}/) },
       { id: "oled", vars: extractBlock(/body\[data-palette="oled"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "timbuktu", vars: extractBlock(/body\[data-palette="timbuktu"\]\s*\{([\s\S]*?)\n\}/) },
       { id: "andalus", vars: extractBlock(/body\[data-palette="andalus"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "brasilia", vars: extractBlock(/body\[data-palette="brasilia"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "ukiyoe", vars: extractBlock(/body\[data-palette="ukiyoe"\]\s*\{([\s\S]*?)\n\}/) },
       { id: "manuscript", vars: extractBlock(/body\[data-palette="manuscript"\]\s*\{([\s\S]*?)\n\}/) },
     ];
 
@@ -867,7 +885,7 @@ async function runAestheticsAndContrastGuards() {
     if (contrastErrors.length > 0) {
       fail(`Contraste WCAG insuficiente: ${contrastErrors.join(", ")}`);
     } else {
-      ok("Auditoria WCAG 2.1 AA/AAA aprovada nas 7 paletas (text-main >= 7:1, secondary/muted/accent >= 4.5:1)");
+      ok("Auditoria WCAG 2.1 AA/AAA aprovada nas 10 paletas (text-main >= 7:1, secondary/muted/accent >= 4.5:1)");
     }
   } catch (e) {
     fail(`Auditoria de contraste WCAG falhou: ${e.message}`);

@@ -42,7 +42,7 @@
         <h1>Oud Visualizer</h1>
         <div class="brand-subtitle">
           <span data-i18n="appSubtitle">Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação</span>
-          <span class="badge">v5.7.0</span>
+          <span class="badge">v5.8.0</span>
         </div>
       </div>
     </div>
@@ -60,7 +60,7 @@
         </div>
       </div>
 
-      <!-- Seletor Visual de 7 Temas Estéticos (v4.0.0) -->
+      <!-- Seletor Visual de 10 Temas Estéticos × 10 Formas Artísticas (v4.0.0) -->
       <div class="theme-picker-shell" id="theme-picker-shell">
         <button id="btn-theme-picker" class="header-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Temas estéticos" title="Temas Estéticos (7 paletas)">
           <span class="ui-ico-slot" data-ui-icon="palette" data-ui-icon-size="17" aria-hidden="true"></span>
@@ -326,6 +326,25 @@
               <option value="alabaster" data-i18n="traditionAlabaster">Alabaster Studio (Marfim & Ardósia)</option>
               <option value="blueprint" data-i18n="traditionBlueprint">Blueprint 24-TET (Vetorial Técnico)</option>
             </optgroup>
+          </select>
+        </div>
+
+        <div class="field-block">
+          <label for="select-artistic-form">
+            <span data-i18n="lblArtisticForm">Forma Artística do Instrumento</span>
+          </label>
+          <select id="select-artistic-form">
+            <option value="auto" data-i18n="artFormAuto">Automática (acompanhar tema ativo)</option>
+            <option value="arabesque" data-i18n="artFormArabesque">Astrolábio Árabe · Muqarnas</option>
+            <option value="iznik" data-i18n="artFormIznik">Lira Otomana &amp; Iznik</option>
+            <option value="mesopotamia" data-i18n="artFormMesopotamia">Portal de Ishtar &amp; Safávida</option>
+            <option value="artdeco" data-i18n="artFormArtdeco">Art Déco · Ziggurat &amp; Sunburst</option>
+            <option value="african" data-i18n="artFormAfrican">Totem Africano · Ndebele &amp; Kente</option>
+            <option value="egyptian" data-i18n="artFormEgyptian">Templo Egípcio · Kemet &amp; Papiro</option>
+            <option value="artnouveau" data-i18n="artFormArtnouveau">Art Nouveau · Vitral Assimétrico</option>
+            <option value="vanguarda" data-i18n="artFormVanguarda">Vanguardas Brasileiras · Neoconcreto</option>
+            <option value="ukiyoe" data-i18n="artFormUkiyoe">Kumiko &amp; Torii Japonês</option>
+            <option value="bauhaus" data-i18n="artFormBauhaus">Bauhaus &amp; Construtivismo</option>
           </select>
         </div>
 

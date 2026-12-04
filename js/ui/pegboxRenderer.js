@@ -1,4 +1,5 @@
 import { t } from "../core/i18n.js";
+import { renderArtisticPegboxBody, getSculptedArtisticPegSpec } from "./artisticFormRenderer.js";
 // @ts-check
 /**
  * pegboxRenderer.js — Luthieria artesanal do cabeçote (Banjak) e cravelhas (Mafatih)
@@ -284,10 +285,27 @@ function parseCourseLabel(label) {
  * }} cfg
  */
 export function renderVerticalPegboxBody(svg, cfg) {
-  const { traditionKey, pegStyle, nutY, nutLeftX, nutRightX, shoulderY, centerX } = cfg;
+  const { traditionKey, pegStyle, nutY, nutLeftX, nutRightX, shoulderY, centerX, artisticForm } = cfg;
 
   const spec = getPegboxSchoolProfile(traditionKey, pegStyle);
   const school = spec.school;
+  if (artisticForm && artisticForm !== "classic") {
+    const nutHalfW = (nutRightX - nutLeftX) * 0.5;
+    renderArtisticPegboxBody(svg, {
+      formId: artisticForm,
+      school,
+      pegStyle,
+      palette: cfg.palette,
+      isVert: true,
+      nutAxis: nutY,
+      openAxis: cfg.openAxis,
+      shoulderAxis: shoulderY,
+      awayDir: -1,
+      centerPerp: centerX,
+      nutHalfW
+    });
+    return;
+  }
   const pegboxG = document.createElementNS(SVG_NS, "g");
   pegboxG.setAttribute("class", "oud-pegbox-group");
   pegboxG.setAttribute("data-banjak-school", school);
@@ -555,10 +573,27 @@ export function renderVerticalPegboxBody(svg, cfg) {
  * }} cfg
  */
 export function renderHorizontalPegboxBody(svg, cfg) {
-  const { traditionKey, pegStyle, nutX, nutTopY, nutBotY, shoulderX, centerY, awayDir } = cfg;
+  const { traditionKey, pegStyle, nutX, nutTopY, nutBotY, shoulderX, centerY, awayDir, artisticForm } = cfg;
 
   const spec = getPegboxSchoolProfile(traditionKey, pegStyle);
   const school = spec.school;
+  if (artisticForm && artisticForm !== "classic") {
+    const nutHalfW = (nutBotY - nutTopY) * 0.5;
+    renderArtisticPegboxBody(svg, {
+      formId: artisticForm,
+      school,
+      pegStyle,
+      palette: cfg.palette,
+      isVert: false,
+      nutAxis: nutX,
+      openAxis: cfg.openAxis,
+      shoulderAxis: shoulderX,
+      awayDir,
+      centerPerp: centerY,
+      nutHalfW
+    });
+    return;
+  }
   const pegboxG = document.createElementNS(SVG_NS, "g");
   pegboxG.setAttribute("class", "oud-pegbox-group");
   pegboxG.setAttribute("data-banjak-school", school);
@@ -827,11 +862,185 @@ export function renderHorizontalPegboxBody(svg, cfg) {
  * @returns {{ headX: number, headY: number }}
  */
 export function appendSculptedPeg(parent, opts) {
-  const { baseX, baseY, side, traditionKey, pegStyle, courseObj, isEn, lang: optLang, onPegClick } = opts;
+  const { baseX, baseY, side, traditionKey, pegStyle, courseObj, isEn, lang: optLang, onPegClick, artisticForm, fanTiltDeg = 0 } = opts;
   const lang = optLang || (isEn ? "en" : "pt");
   const school = resolveSchool(traditionKey, pegStyle);
 
   const isHorizontalPeg = side === "LEFT" || side === "RIGHT";
+
+  // Modo Escultórico 8B: cravelha ampla com raiz larga integrada diretamente à cintura do cabeçote
+  if (artisticForm && artisticForm !== "classic") {
+    const artSpec = getSculptedArtisticPegSpec(artisticForm);
+    const sc = isHorizontalPeg ? 0.92 : 1.04;
+    const baseAngle = side === "TOP" ? 0 : (side === "BOTTOM" ? 180 : (side === "LEFT" ? -90 : 90));
+    const totalAngle = baseAngle + Number(fanTiltDeg || 0);
+    const rad = ((totalAngle - 90) * Math.PI) / 180;
+    const dist = artSpec.centroidDist * sc;
+    const headX = baseX + Math.cos(rad) * dist;
+    const headY = baseY + Math.sin(rad) * dist;
+
+    const rootG = document.createElementNS(SVG_NS, "g");
+    rootG.setAttribute("class", "peg-node");
+    rootG.setAttribute("data-peg-school", school);
+    rootG.setAttribute("data-artistic-form", artisticForm);
+
+    const title = document.createElementNS(SVG_NS, "title");
+    const locOrd = courseObj?.course ? t(lang, `courseOrd${courseObj.course}`) : "";
+    const parsedCourse = parseCourseLabel(courseObj.label);
+    const locCourseLbl = locOrd ? `${locOrd} ${parsedCourse.note}` : courseObj.label;
+    title.textContent = `${t(lang, "pegClickPrefix")} ${locCourseLbl} (${courseObj.freq_hz.toFixed(1)} Hz)`;
+    rootG.appendChild(title);
+
+    const geomG = document.createElementNS(SVG_NS, "g");
+    geomG.setAttribute("transform", `translate(${baseX.toFixed(1)}, ${baseY.toFixed(1)}) rotate(${totalAngle.toFixed(1)}) scale(${sc.toFixed(2)})`);
+
+    const hitArea = document.createElementNS(SVG_NS, "rect");
+    hitArea.setAttribute("x", "-18");
+    hitArea.setAttribute("y", "-56");
+    hitArea.setAttribute("width", "36");
+    hitArea.setAttribute("height", "62");
+    hitArea.setAttribute("fill", "transparent");
+    geomG.appendChild(hitArea);
+
+    // Sombra macia do conjunto articulado (pescoço + cabeça)
+    const shNeck = document.createElementNS(SVG_NS, "path");
+    shNeck.setAttribute("d", artSpec.neckD);
+    shNeck.setAttribute("transform", "translate(1.3, 2.0)");
+    shNeck.setAttribute("fill", "#040201");
+    shNeck.setAttribute("opacity", "0.32");
+    shNeck.setAttribute("pointer-events", "none");
+    geomG.appendChild(shNeck);
+
+    const sh = document.createElementNS(SVG_NS, "path");
+    sh.setAttribute("d", artSpec.outerD);
+    sh.setAttribute("transform", "translate(1.4, 2.2)");
+    sh.setAttribute("fill", "#040201");
+    sh.setAttribute("opacity", "0.30");
+    sh.setAttribute("pointer-events", "none");
+    geomG.appendChild(sh);
+
+    // Pescoço ergonômico robusto saindo do espelho metálico da bochecha
+    const neckEl = document.createElementNS(SVG_NS, "path");
+    neckEl.setAttribute("d", artSpec.neckD);
+    neckEl.setAttribute("fill", "url(#artSpindleGrad)");
+    neckEl.setAttribute("stroke", "#120a05");
+    neckEl.setAttribute("stroke-width", "0.75");
+    geomG.appendChild(neckEl);
+
+    // Colar metálico articulado entre pescoço e cabeça
+    const collarEl = document.createElementNS(SVG_NS, "ellipse");
+    collarEl.setAttribute("cx", "0");
+    collarEl.setAttribute("cy", String(artSpec.collarY.toFixed(1)));
+    collarEl.setAttribute("rx", String(artSpec.collarRx.toFixed(1)));
+    collarEl.setAttribute("ry", "1.7");
+    collarEl.setAttribute("fill", pegStyle.collar || "#d8ac54");
+    collarEl.setAttribute("stroke", "#120a05");
+    collarEl.setAttribute("stroke-width", "0.55");
+    geomG.appendChild(collarEl);
+
+    // Cabeça escultórica generosa e refinada
+    const body = document.createElementNS(SVG_NS, "path");
+    body.setAttribute("d", artSpec.outerD);
+    body.setAttribute("fill", "url(#artPegSculptGrad)");
+    body.setAttribute("stroke", pegStyle.trim || pegStyle.collar);
+    body.setAttribute("stroke-width", "1.05");
+    body.setAttribute("stroke-opacity", "0.84");
+    geomG.appendChild(body);
+
+    // Recesso/camada interna suave
+    const inner = document.createElementNS(SVG_NS, "path");
+    inner.setAttribute("d", artSpec.innerD);
+    inner.setAttribute("fill", "url(#artPegInnerPool)");
+    inner.setAttribute("stroke", "rgba(255, 245, 224, 0.24)");
+    inner.setAttribute("stroke-width", "0.65");
+    inner.setAttribute("pointer-events", "none");
+    geomG.appendChild(inner);
+
+    // Veio especular orgânico
+    const vein = document.createElementNS(SVG_NS, "path");
+    vein.setAttribute("d", artSpec.veinD);
+    vein.setAttribute("fill", "none");
+    vein.setAttribute("stroke", "rgba(255, 248, 232, 0.42)");
+    vein.setAttribute("stroke-width", "1.05");
+    vein.setAttribute("stroke-linecap", "round");
+    vein.setAttribute("pointer-events", "none");
+    geomG.appendChild(vein);
+
+    // Gema/olho sutil no ápice
+    const gem = document.createElementNS(SVG_NS, "circle");
+    gem.setAttribute("cx", "0");
+    gem.setAttribute("cy", String(artSpec.gemY.toFixed(1)));
+    gem.setAttribute("r", "1.7");
+    gem.setAttribute("fill", pegStyle.eye || "#f5edde");
+    gem.setAttribute("stroke", pegStyle.collar || "#d8ac54");
+    gem.setAttribute("stroke-width", "0.5");
+    gem.setAttribute("opacity", "0.92");
+    gem.setAttribute("pointer-events", "none");
+    geomG.appendChild(gem);
+
+    rootG.appendChild(geomG);
+
+    // Tipografia nítida e proporcional centralizada no corpo da cravelha escultórica
+    const { ord: rawOrd, note } = parseCourseLabel(courseObj.label);
+    const ord = courseObj?.course ? t(lang, `courseOrd${courseObj.course}`) : rawOrd;
+    const labelG = document.createElementNS(SVG_NS, "g");
+    labelG.setAttribute("pointer-events", "none");
+
+    if (isHorizontalPeg) {
+      const textEl = document.createElementNS(SVG_NS, "text");
+      textEl.setAttribute("x", String(headX.toFixed(1)));
+      textEl.setAttribute("y", String((headY + 3.4).toFixed(1)));
+      textEl.setAttribute("text-anchor", "middle");
+      textEl.setAttribute("font-weight", "700");
+      if (ord) {
+        const tOrd = document.createElementNS(SVG_NS, "tspan");
+        tOrd.setAttribute("fill", pegStyle.collar || "#e1b760");
+        tOrd.setAttribute("font-size", "7.0");
+        tOrd.textContent = `${ord} `;
+        textEl.appendChild(tOrd);
+      }
+      const tNote = document.createElementNS(SVG_NS, "tspan");
+      tNote.setAttribute("fill", "#fbf5ea");
+      tNote.setAttribute("font-size", "10.2");
+      tNote.textContent = note;
+      textEl.appendChild(tNote);
+      labelG.appendChild(textEl);
+    } else {
+      if (ord) {
+        const ordText = document.createElementNS(SVG_NS, "text");
+        ordText.setAttribute("x", String(headX.toFixed(1)));
+        ordText.setAttribute("y", String((headY - 3.6).toFixed(1)));
+        ordText.setAttribute("text-anchor", "middle");
+        ordText.setAttribute("fill", pegStyle.collar || "#e1b760");
+        ordText.setAttribute("font-size", "7.3");
+        ordText.setAttribute("font-weight", "700");
+        ordText.textContent = ord;
+        labelG.appendChild(ordText);
+      }
+      const noteText = document.createElementNS(SVG_NS, "text");
+      noteText.setAttribute("x", String(headX.toFixed(1)));
+      noteText.setAttribute("y", String((headY + 7.4).toFixed(1)));
+      noteText.setAttribute("text-anchor", "middle");
+      noteText.setAttribute("fill", "#fbf5ea");
+      noteText.setAttribute("font-size", "11.2");
+      noteText.setAttribute("font-weight", "800");
+      noteText.textContent = note;
+      labelG.appendChild(noteText);
+    }
+    rootG.appendChild(labelG);
+
+    if (typeof onPegClick === "function") {
+      rootG.style.cursor = "pointer";
+      rootG.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        onPegClick();
+      });
+    }
+
+    parent.appendChild(rootG);
+    return { headX, headY };
+  }
+
   const angleDeg = side === "TOP" ? 0 : (side === "BOTTOM" ? 180 : (side === "LEFT" ? -90 : 90));
   const headDist = isHorizontalPeg ? 27.5 : 31.5;
 

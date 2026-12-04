@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * themes.js — Galeria de 7 Temas Estéticos com Luthieria Completa para o Oud SVG & Pauta (v4.0.0)
+ * themes.js — Galeria de 10 Temas Estéticos × 10 Formas Artísticas (v5.8.0) para o Oud SVG & Pauta (v4.0.0)
  */
 
 export const THEME_PALETTE_STORAGE_KEY = "oud_theme_palette_v1";
@@ -8,6 +8,7 @@ export const THEME_PALETTE_STORAGE_KEY = "oud_theme_palette_v1";
 export const STUDIO_THEMES = Object.freeze([
   Object.freeze({
     id: "layl",
+    artisticForm: "arabesque",
     mode: "dark",
  icon: "",
     namePt: "Layl · Damasco Clássico",
@@ -75,6 +76,7 @@ export const STUDIO_THEMES = Object.freeze([
   }),
   Object.freeze({
     id: "bosphorus",
+    artisticForm: "iznik",
     mode: "dark",
  icon: "",
     namePt: "Bosphorus · Istambul",
@@ -142,6 +144,7 @@ export const STUDIO_THEMES = Object.freeze([
   }),
   Object.freeze({
     id: "baghdad",
+    artisticForm: "mesopotamia",
     mode: "dark",
  icon: "",
     namePt: "Baghdad · Cedro & Esmeralda",
@@ -209,6 +212,7 @@ export const STUDIO_THEMES = Object.freeze([
   }),
   Object.freeze({
     id: "oled",
+    artisticForm: "artdeco",
     mode: "dark",
  icon: "",
     namePt: "Stage OLED · Concerto Preto",
@@ -275,7 +279,76 @@ export const STUDIO_THEMES = Object.freeze([
     })
   }),
   Object.freeze({
+    id: "timbuktu",
+    artisticForm: "african",
+    mode: "dark",
+    icon: "",
+    namePt: "Timbuktu · Savana & Ouro",
+    nameEn: "Timbuktu · Savanna & Gold",
+    subtitlePt: "Índigo profundo, ébano quente, ocre solar e terracota Ndebele",
+    subtitleEn: "Deep indigo, warm ebony, solar ochre & Ndebele terracotta",
+    metaColor: "#110d0b",
+    swatches: ["#d89234", "#1b1412", "#c8522d"],
+    luthier: Object.freeze({
+      palette: {
+        soundboard: "#b96d34",
+        soundboardEdge: "#612c14",
+        ebony: "#181210",
+        ebonyLight: "#2c201b",
+        ebonyDark: "#0b0807",
+        rosetteRing: "#e8b343",
+        inlayStripe: "#f3e2be",
+        sadaf: "#f5e6c8",
+        raqma: "#2b1610",
+        bassString: "#e09c3e",
+        trebleString: "#ede4d4"
+      },
+      pegbox: {
+        woodLight: "#5d2e17",
+        woodMid: "#34180c",
+        woodDark: "#150904",
+        chamberTop: "#0a0503",
+        chamberBot: "#1c0e08",
+        purfling: "#f3dfb6",
+        purflingOpacity: "0.84",
+        trim: "#eab443",
+        pegLight: "#4c2614",
+        pegDark: "#180b05",
+        collar: "#edb94a",
+        eye: "#fff2d6",
+        crownShape: "lozenge"
+      },
+      gems: {
+        root: ["#f06d4f", "#c4381e", "#6e1b0c"],
+        ghammaz: ["#f6c858", "#cf8d1b", "#704808"],
+        fixed: ["#66a6b8", "#2d6d82", "#153a47"],
+        micro: ["#e5a9f2", "#9e53b8", "#4d1f5e"],
+        sayr: "#ebb546",
+        sayrActive: "#e5a9f2"
+      },
+      staff: {
+        bg: "#15100e",
+        border: "rgba(232, 179, 67, 0.34)",
+        staffLine: "rgba(243, 226, 190, 0.32)",
+        clef: "#e8b343",
+        textMain: "#f6ecdc",
+        textMuted: "#bfa993",
+        gold: "#e8b343",
+        plum: "#e5a9f2",
+        plumSoft: "rgba(229, 169, 242, 0.14)",
+        plumSolid: "#9e53b8",
+        rootFill: "#c4381e",
+        ghammazFill: "#cf8d1b",
+        fixedFill: "#66a6b8",
+        microFill: "#c274d9",
+        stemColor: "rgba(246, 236, 220, 0.72)",
+        inspBg: "#1e1613"
+      }
+    })
+  }),
+  Object.freeze({
     id: "nahar",
+    artisticForm: "egyptian",
     mode: "light",
  icon: "",
     namePt: "Nahar · Cairo Dourado",
@@ -343,6 +416,7 @@ export const STUDIO_THEMES = Object.freeze([
   }),
   Object.freeze({
     id: "andalus",
+    artisticForm: "artnouveau",
     mode: "light",
  icon: "",
     namePt: "Al-Andalus · Córdoba",
@@ -409,7 +483,144 @@ export const STUDIO_THEMES = Object.freeze([
     })
   }),
   Object.freeze({
+    id: "brasilia",
+    artisticForm: "vanguarda",
+    mode: "light",
+    icon: "",
+    namePt: "Brasília · Vanguarda & Azulejo",
+    nameEn: "Brasília · Avant-Garde & Tile",
+    subtitlePt: "Cal luminoso, azul Athos Bulcão, amarelo solar e terracota marajoara",
+    subtitleEn: "Luminous whitewash, Athos Bulcão cobalt, solar yellow & Marajoara clay",
+    metaColor: "#f3f1eb",
+    swatches: ["#1c5aa6", "#f4f1ea", "#d48a1c"],
+    luthier: Object.freeze({
+      palette: {
+        soundboard: "#e4d2b4",
+        soundboardEdge: "#b39062",
+        ebony: "#182436",
+        ebonyLight: "#273954",
+        ebonyDark: "#0f1724",
+        rosetteRing: "#1f5da8",
+        inlayStripe: "#f6f2e8",
+        sadaf: "#f8f4ec",
+        raqma: "#1d3557",
+        bassString: "#c77d1e",
+        trebleString: "#dbe4f0"
+      },
+      pegbox: {
+        woodLight: "#2c4c78",
+        woodMid: "#1a304f",
+        woodDark: "#0e1b2e",
+        chamberTop: "#0a1321",
+        chamberBot: "#15253d",
+        purfling: "#f2e6cf",
+        purflingOpacity: "0.84",
+        trim: "#dfa02e",
+        pegLight: "#233d63",
+        pegDark: "#0f1b2e",
+        collar: "#e3a634",
+        eye: "#fff8eb",
+        crownShape: "lozenge"
+      },
+      gems: {
+        root: ["#e3533b", "#b5331f", "#66180d"],
+        ghammaz: ["#ebb434", "#bf8011", "#6b4404"],
+        fixed: ["#3e7bc4", "#1d5394", "#0e2d54"],
+        micro: ["#a668cf", "#6f3599", "#3b1757"],
+        sayr: "#1f5da8",
+        sayrActive: "#bf8011"
+      },
+      staff: {
+        bg: "#faf8f3",
+        border: "rgba(31, 93, 168, 0.28)",
+        staffLine: "rgba(24, 36, 54, 0.28)",
+        clef: "#1f5da8",
+        textMain: "#162030",
+        textMuted: "#54647a",
+        gold: "#bf8011",
+        plum: "#6f3599",
+        plumSoft: "rgba(111, 53, 153, 0.12)",
+        plumSolid: "#6f3599",
+        rootFill: "#b5331f",
+        ghammazFill: "#bf8011",
+        fixedFill: "#1d5394",
+        microFill: "#7c3fa8",
+        stemColor: "rgba(22, 32, 48, 0.72)",
+        inspBg: "#f2efe7"
+      }
+    })
+  }),
+  Object.freeze({
+    id: "ukiyoe",
+    artisticForm: "ukiyoe",
+    mode: "light",
+    icon: "",
+    namePt: "Kyoto · Washi & Índigo",
+    nameEn: "Kyoto · Washi & Indigo",
+    subtitlePt: "Papel washi marfim, azul Aizome, ouro Kintsugi e selo vermelhão",
+    subtitleEn: "Ivory washi paper, Aizome indigo, Kintsugi gold & vermilion seal",
+    metaColor: "#f6f2e8",
+    swatches: ["#21426b", "#f6f2e8", "#c84630"],
+    luthier: Object.freeze({
+      palette: {
+        soundboard: "#e8dac0",
+        soundboardEdge: "#b89c72",
+        ebony: "#1b2430",
+        ebonyLight: "#2c394a",
+        ebonyDark: "#10161f",
+        rosetteRing: "#c79434",
+        inlayStripe: "#faf5ea",
+        sadaf: "#fcf8ef",
+        raqma: "#23364f",
+        bassString: "#c88d32",
+        trebleString: "#e5ecf5"
+      },
+      pegbox: {
+        woodLight: "#334b6b",
+        woodMid: "#1f3047",
+        woodDark: "#101a28",
+        chamberTop: "#0b121c",
+        chamberBot: "#172538",
+        purfling: "#f7eedb",
+        purflingOpacity: "0.82",
+        trim: "#d49f3a",
+        pegLight: "#7c2d20",
+        pegDark: "#33110b",
+        collar: "#e0ac44",
+        eye: "#fff8eb",
+        crownShape: "rosette"
+      },
+      gems: {
+        root: ["#dd533c", "#b33320", "#63180c"],
+        ghammaz: ["#e6b347", "#b87f14", "#664306"],
+        fixed: ["#3e6999", "#21466e", "#102740"],
+        micro: ["#9b68ba", "#6a3a8a", "#3a1b4f"],
+        sayr: "#c79434",
+        sayrActive: "#b33320"
+      },
+      staff: {
+        bg: "#fcf9f2",
+        border: "rgba(33, 66, 107, 0.26)",
+        staffLine: "rgba(27, 36, 48, 0.28)",
+        clef: "#21426b",
+        textMain: "#1c232d",
+        textMuted: "#5c6673",
+        gold: "#b87f14",
+        plum: "#6a3a8a",
+        plumSoft: "rgba(106, 58, 138, 0.11)",
+        plumSolid: "#6a3a8a",
+        rootFill: "#b33320",
+        ghammazFill: "#b87f14",
+        fixedFill: "#21466e",
+        microFill: "#7a479c",
+        stemColor: "rgba(28, 35, 45, 0.72)",
+        inspBg: "#f3eee3"
+      }
+    })
+  }),
+  Object.freeze({
     id: "manuscript",
+    artisticForm: "bauhaus",
     mode: "light",
  icon: "",
     namePt: "Manuscript · Gravura",

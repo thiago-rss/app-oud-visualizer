@@ -260,20 +260,15 @@ try {
       const sPerp2 = parseFloat(firstString?.getAttribute(isVertOrient ? "x2" : "y2") || "0");
       const sbGroup = neckSvg?.querySelector(".oud-soundboard-group");
       const mainRos = neckSvg?.querySelector('.oud-shamsiyya-rosette[data-rosette-role="main"]');
-      const satRosList = Array.from(neckSvg?.querySelectorAll('.oud-shamsiyya-rosette[data-rosette-role="satellite"]') || []);
       const mainCx = parseFloat(mainRos?.getAttribute("data-cx") || "0");
       const mainCy = parseFloat(mainRos?.getAttribute("data-cy") || "0");
+      const mainR = parseFloat(mainRos?.getAttribute("data-r") || "0");
+      const spindlesCount = neckSvg?.querySelectorAll(".oud-art-peg-spindle").length || 0;
       const rosettesParabolicInside = Boolean(
-        satRosList.length === 2 &&
-        satRosList.every((el) => {
-          const sx = parseFloat(el.getAttribute("data-cx") || "0");
-          const sy = parseFloat(el.getAttribute("data-cy") || "0");
-          const sr = parseFloat(el.getAttribute("data-r") || "0");
-          if (isVertOrient) {
-            return sy < mainCy - 12 && sx - sr > 24 && sx + sr < 360;
-          }
-          return Math.abs(sx - mainCx) >= 18 && sy - sr > 52 && sy + sr < 388;
-        })
+        mainRos &&
+        mainR >= 25 &&
+        spindlesCount === 6 &&
+        (isVertOrient ? (mainCy > 900 && mainCx > 80 && mainCx < 320) : (mainCy > 120 && mainCy < 320 && (mainCx > 940 || mainCx < 160)))
       );
       r.taperedNeckWorks = Boolean(
         profileInit === "tapered" &&
@@ -569,7 +564,7 @@ try {
   }
 
     if (data.taperedNeckWorks) {
-    pass("Braço cônico único, fade suave do tampo e rosetas laterais parabólicas verificados");
+    pass("Braço cônico único, fade suave do tampo, 6 hastes articuladas e abertura acústica focal verificados");
   } else {
     fail(`Braço Físico (Cônico) falhou: taperedNeckWorks=${data.taperedNeckWorks}`);
   }
@@ -750,7 +745,7 @@ try {
     returnByValue: true,
     expression: `(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const palettes = ["layl", "bosphorus", "baghdad", "oled", "nahar", "andalus", "manuscript"];
+      const palettes = ["layl", "bosphorus", "baghdad", "oled", "timbuktu", "nahar", "andalus", "brasilia", "ukiyoe", "manuscript"];
 
       const auditVisibleScope = (rootEl, isDark) => {
         const selector = [
@@ -932,8 +927,55 @@ try {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       await wait(80);
 
+      // Fase 8 (v5.8.0): Validar 10 Formas Artísticas (Auto por Tema + Troca Livre no #select-artistic-form)
+      const selArt = document.getElementById("select-artistic-form");
+      const autoFormsSeen = new Set();
+      const sbPathsSeen = new Set();
+      const pbPathsSeen = new Set();
+      const focalArtsSeen = new Set();
+      if (selArt) {
+        selArt.value = "auto";
+        selArt.dispatchEvent(new Event("change", { bubbles: true }));
+        await wait(70);
+      }
+      for (const pid of palettes) {
+        document.getElementById("btn-theme-picker")?.click();
+        await wait(60);
+        document.querySelector('[data-select-palette="' + pid + '"]')?.click();
+        await wait(85);
+        const fAttr = document.getElementById("oud-neck")?.getAttribute("data-artistic-form") || "";
+        const sbD = document.querySelector("#oud-neck .oud-soundboard-body")?.getAttribute("d") || "";
+        const pbD = document.querySelector("#oud-neck .oud-banjak-body")?.getAttribute("d") || "";
+        const focalHtml = document.querySelector('#oud-neck .oud-shamsiyya-rosette[data-rosette-role="main"]')?.innerHTML || "";
+        if (fAttr) autoFormsSeen.add(fAttr);
+        if (sbD.length > 25) sbPathsSeen.add(sbD);
+        if (pbD.length > 25) pbPathsSeen.add(pbD);
+        if (focalHtml.length > 40) focalArtsSeen.add(focalHtml);
+      }
+      // Testar override livre (Estratégia 3): tema escuro OLED + forma Vanguarda Brasileira
+      let overrideOk = false;
+      if (selArt) {
+        document.getElementById("btn-theme-picker")?.click();
+        await wait(60);
+        document.querySelector('[data-select-palette="oled"]')?.click();
+        await wait(70);
+        selArt.value = "vanguarda";
+        selArt.dispatchEvent(new Event("change", { bubbles: true }));
+        await wait(80);
+        overrideOk = document.getElementById("oud-neck")?.getAttribute("data-artistic-form") === "vanguarda";
+        selArt.value = "auto";
+        selArt.dispatchEvent(new Event("change", { bubbles: true }));
+        await wait(70);
+        document.getElementById("btn-theme-picker")?.click();
+        await wait(60);
+        document.querySelector('[data-select-palette="layl"]')?.click();
+        await wait(70);
+      }
+      const artisticFormsOk = autoFormsSeen.size === 10 && sbPathsSeen.size === 10 && pbPathsSeen.size === 10 && focalArtsSeen.size === 10 && overrideOk;
+
       const allThemesPass =
-        themeResults.length === 7 &&
+        themeResults.length === 10 &&
+        artisticFormsOk &&
         themeResults.every((t) => t.noOverflow && t.squareCount === 0 && t.flatWhiteDark === 0 && t.badFont === 0);
 
       const modalList = Object.values(modals);
@@ -941,12 +983,12 @@ try {
         (m) => m.open && m.glass && m.squareCount === 0 && m.flatWhiteDark === 0 && m.badFont === 0
       );
 
-      return { themeCount: themeResults.length, allThemesPass, allModalsPass, modals, themes: themeResults };
+      return { themeCount: themeResults.length, autoFormsCount: autoFormsSeen.size, sbDistinct: sbPathsSeen.size, pbDistinct: pbPathsSeen.size, overrideOk, allThemesPass, allModalsPass, modals, themes: themeResults };
     })()`
   });
   const v57v = v57Eval?.result?.value ?? v57Eval?.result?.result?.value;
   if (v57v && v57v.allThemesPass && v57v.allModalsPass) {
-    pass("Etapa 6 v5.7.0 (7 Temas Smoke & Mirrors × 5 Modais Secundários + Paleta ⌘K: 0 caixas quadradas, glass ativo e tipografia apurada): 100% verificado");
+    pass("Fase 8 v5.8.0 (10 Temas Smoke & Mirrors × 10 Formas Artísticas distintas + Override Livre + 5 Modais + Paleta ⌘K): 100% verificado");
   } else {
     fail("Etapa 6 v5.7.0 falhou: " + JSON.stringify(v57v));
   }

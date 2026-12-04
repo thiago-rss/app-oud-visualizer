@@ -1078,6 +1078,39 @@ html body #sa-stage-footer-bar #sa-inspector-strip {
 }
 
 /* Acessibilidade & performance em dispositivos com transparência reduzida */
+html body[data-palette="timbuktu"] .sa-modal-card,
+html body[data-palette="timbuktu"] .sa-palette-card,
+html body[data-palette="timbuktu"] .glossary-drawer,
+html body[data-palette="timbuktu"] .header-dropdown-popover,
+html body[data-palette="timbuktu"] .sa-studio-hub-popover,
+html body[data-palette="timbuktu"] .cmd-popover,
+html body[data-palette="timbuktu"] .live-tuner-bar {
+  background: rgba(24, 17, 13, 0.80) !important;
+  border-color: rgba(224, 160, 56, 0.28) !important;
+}
+
+html body[data-palette="brasilia"] .sa-modal-card,
+html body[data-palette="brasilia"] .sa-palette-card,
+html body[data-palette="brasilia"] .glossary-drawer,
+html body[data-palette="brasilia"] .header-dropdown-popover,
+html body[data-palette="brasilia"] .sa-studio-hub-popover,
+html body[data-palette="brasilia"] .cmd-popover,
+html body[data-palette="brasilia"] .live-tuner-bar {
+  background: rgba(252, 250, 245, 0.86) !important;
+  border-color: rgba(29, 87, 158, 0.22) !important;
+}
+
+html body[data-palette="ukiyoe"] .sa-modal-card,
+html body[data-palette="ukiyoe"] .sa-palette-card,
+html body[data-palette="ukiyoe"] .glossary-drawer,
+html body[data-palette="ukiyoe"] .header-dropdown-popover,
+html body[data-palette="ukiyoe"] .sa-studio-hub-popover,
+html body[data-palette="ukiyoe"] .cmd-popover,
+html body[data-palette="ukiyoe"] .live-tuner-bar {
+  background: rgba(252, 248, 240, 0.86) !important;
+  border-color: rgba(33, 69, 110, 0.22) !important;
+}
+
 @media (prefers-reduced-transparency: reduce) {
   html body nav.unified-command-bar,
   html body .neck-showcase > .sa-stage-toolbar,
