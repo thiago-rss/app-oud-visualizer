@@ -571,7 +571,7 @@ function renderStudyGuidePane() {
           ${teacherAssignment.targetBpm ? `<span class="study-assignment-bpm">${uiIcon("target", { size: 14 })} ${teacherAssignment.targetBpm} BPM</span>` : ""}
         </div>
         <div class="study-assignment-actions">
-          ${teacherAssignment.targetBpm ? `<button type="button" class="ghost-btn compact-btn btn-assignment-apply-bpm" data-bpm="${teacherAssignment.targetBpm}">${uiIcon("timer", { size: 14 })} ${isEn ? "Use BPM" : "Usar BPM"}</button>` : ""}
+          ${teacherAssignment.targetBpm ? `<button type="button" class="ghost-btn compact-btn btn-assignment-apply-bpm" data-bpm="${teacherAssignment.targetBpm}">${uiIcon("timer", { size: 14 })} ${studyT(state.lang, "sgUseBpm")}</button>` : ""}
           <button type="button" class="ghost-btn compact-btn btn-assignment-dismiss" aria-label="${studyT(state.lang, "sgDismissAssign")}">✕</button>
         </div>
       </div>
@@ -585,7 +585,7 @@ function renderStudyGuidePane() {
       <header class="study-workspace-head">
         <div class="study-workspace-title-block">
           <div class="study-workspace-kicker">
-            <span class="ui-inline-label">${uiIcon(locMod.icon || "book", { size: 14 })} <span>${locMod.title}</span></span> · ${isEn ? `Lesson ${locLesson.number}/${totalCount}` : `Lição ${locLesson.number}/${totalCount}`}
+            <span class="ui-inline-label">${uiIcon(locMod.icon || "book", { size: 14 })} <span>${locMod.title}</span></span> · ${studyT(state.lang, "sgLessonCounter", { num: locLesson.number, total: totalCount })}
             ${isCurrentApplied ? ` · <span class="study-live-tag">${studyT(state.lang, "sgActiveBadge")}</span>` : ""}
           </div>
           <h3>${locLesson.title}</h3>
@@ -603,7 +603,7 @@ function renderStudyGuidePane() {
             ${isCurrentDone ? studyT(state.lang, "sgDoneBtn") : studyT(state.lang, "sgCompleteBtn")}
           </button>
           <span class="study-actions-sep" aria-hidden="true"></span>
-          <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-lock-tuning ${isTuningLocked ? "selected active-toggle" : ""}" aria-pressed="${isTuningLocked ? "true" : "false"}" title="${isTuningLocked ? (isEn ? "Physical tuning locked" : "Afinação física travada") : (isEn ? "Lock physical Oud tuning" : "Manter afinação física")}">
+          <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-lock-tuning ${isTuningLocked ? "selected active-toggle" : ""}" aria-pressed="${isTuningLocked ? "true" : "false"}" title="${isTuningLocked ? studyT(state.lang, "sgTuningLocked") : studyT(state.lang, "sgLockTuning")}">
             ${uiIcon("tuning", { size: 14 })}
           </button>
           <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-copy-link" data-lesson-id="${currentLesson.id}" title="${studyT(state.lang, "sgCopyLinkTitle")}">

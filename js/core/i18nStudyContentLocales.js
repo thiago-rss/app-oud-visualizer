@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * i18nStudyContentLocales.js — Conteúdo curricular (5 níveis, 21 capítulos, 63 lições e 63 dossiês)
- * em Espanhol (es), Francês (fr), Árabe (ar) e Turco (tr) — Onda D.2.
+ * em Espanhol (es), Francês (fr), Árabe (ar) e Turco (tr).
  */
 
 export const STUDY_LEVEL_LABELS = {
@@ -140,75 +140,75 @@ export const STUDY_CONTENT_LOCALES = {
     "lessons": {
       "les_01_open_first_pos": {
         "title": "Órdenes al Aire y 1ª Posición",
-        "summary": "The Oud mástil is fretless, yet its 6 courses follow a clear layout of perfect fourths (C–F–A–d–g–c) with a major third between F and A.",
-        "task": "Aplica this preset and pluck only the jewels marked finger 0 (Open) at the cejuela (ANF). Then ascend note by note using fingers 1, 2, and 3 inside the 1ª Posición box.",
-        "earTip": "Keep your thumb behind the mástil aligned with the ▲ Thumb (3q) marker and use open strings as your afinación anchor."
+        "summary": "El mástil del Oud no tiene trastes, pero sus 6 órdenes siguen una lógica clara de cuartas justas (C–F–A–d–g–c) con una sola tercera mayor entre F y A.",
+        "task": "Aplica el escenario y toca únicamente las notas marcadas con dedo 0 (al aire) junto a la cejuela (ANF). Luego asciende nota por nota con los dedos 1, 2 y 3 dentro de la 1ª Posición.",
+        "earTip": "Mantén el pulgar detrás del mástil alineado con la marca ▲ Pulgar (3q) y usa la resonancia de las órdenes al aire como referencia de afinación."
       },
       "les_02_ajam_major": {
         "title": "Maqam Ajam (El Modo Mayor Árabe)",
-        "summary": "Maqam Ajam corresponds to the Western major escala (12-TET). It lets you calibrate whole and half steps without the extra challenge of cuartos de tono.",
-        "task": "Toca the full escala in 1ª Posición noticing the Ruby (Qarar / Tónica C) and Amber (Ghammaz / Dominant G) jewels. Click notes on the staff to confirm their positions on the mástil.",
-        "earTip": "Click the ▶ button on the 'I · 1st Pos' pill to hear the full range reachable without shifting your left hand."
+        "summary": "El Maqam Ajam equivale a la escala mayor occidental (12-TET). Permite calibrar distancias de tonos y semitonos antes de abordar los cuartos de tono.",
+        "task": "Toca la escala completa en 1ª Posición observando las joyas en Rubí (Qarar / Tónica C) y Ámbar (Ghammaz / Dominante G). Haz clic en el pentagrama para confirmar cada altura en el mástil.",
+        "earTip": "Pulsa ▶ en la cápsula «I · 1ª Pos» para escuchar todo el registro disponible sin desplazar la mano izquierda."
       },
       "les_03_nahawand_kurd": {
         "title": "Maqam Nahawand y Universo Menor",
-        "summary": "Nahawand (harmonic/natural minor) and Kurd (Phrygian) are the two 12-TET minor pillars. In Nahawand, the 7th degree ascends with a leading tone (7) and descends flat (b7).",
-        "task": "Practica degrees 1 – 2 – b3 – 4 – 5 in C in 1ª Posición. Then open 'Mode / Maqam' in the Command Bar and toggle ↑ Ascendente vs ↓ Descendente to see B change to Bb.",
-        "earTip": "Bonus tip: once comfortable with Nahawand in C, try Maqam Kurd in D — both rely strictly on 12-TET semitone guides."
+        "summary": "Nahawand (menor armónico/natural) y Kurd (frigio) son los dos pilares menores en 12-TET. En Nahawand, el 7º grado asciende con sensible mayor (7) y desciende natural (b7).",
+        "task": "Practica los grados 1 – 2 – b3 – 4 – 5 en C en 1ª Posición. Luego abre «Modalidad» en la barra principal y alterna entre ↑ Subida y ↓ Bajada para escuchar el cambio de B a Bb.",
+        "earTip": "Consejo extra: tras dominar Nahawand en C, prueba Maqam Kurd en D; ambos emplean únicamente guías de semitono (12-TET)."
       },
       "les_04_what_is_jins": {
         "title": "¿Qué es un Jins? (Pensar en Bloques)",
-        "summary": "In Arabic music, every Maqam is built by combining two or more blocks called Ajnas (plural of Jins). Mastering a 4- or 5-note Jins unlocks dozens of Maqamat.",
-        "task": "Inspect Jins Nahawand (1 – 2 – b3 – 4 – 5) isolated on the mástil. Instead of playing a full octave, improvise short motifs using only these 5 notes, resting on 1 (Ruby) or 5 (Amber).",
-        "earTip": "Sing each degree as you play: internalizing the gravity of the block removes guesswork during improvisation."
+        "summary": "En la música árabe, todo Maqam surge al unir dos o más bloques llamados Ajnas (plural de Jins). Dominar un Jins de 4 o 5 notas abre el acceso a decenas de Maqamat.",
+        "task": "Observa el Jins Nahawand (1 – 2 – b3 – 4 – 5) aislado en el diapasón. En lugar de recorrer toda la octava, improvisa frases breves con esas 5 notas reposando en el 1 (Rubí) o el 5 (Ámbar).",
+        "earTip": "Canta cada grado mientras tocas: sentir la gravedad interna del bloque elimina dudas al improvisar."
       },
       "les_05_jins_rast": {
         "title": "Jins Rast — La Tercera Neutra (3-)",
-        "summary": "Welcome to 24-TET. The plum star (۞) marks degree 3- (E-, Sikah): a afinación sitting right between Eb (minor) and E natural (major).",
-        "task": "Turn on the C Bordón and slowly alternate between D (open 3rd course), E- (star on 3rd course, 3q guide), and F. Notice the half-flat accidental on the staff.",
-        "earTip": "If it sounds sad like minor, nudge finger 1 slightly forward; if it sounds too bright like major, pull slightly back."
+        "summary": "Bienvenido al sistema 24-TET. La estrella ciruela (۞) señala el grado 3- (E-, Sikah): una altura situada exactamente entre Eb (menor) y E natural (mayor).",
+        "task": "Activa el bordón (Drone) en C y alterna despacio entre D (3ª orden al aire), E- (estrella en la 3ª orden, guía 3q) y F. Observa el signo de medio bemol en el pentagrama.",
+        "earTip": "Si suena triste como menor, adelanta el dedo 1 unos milímetros; si suena demasiado brillante como mayor, retrocede suavemente."
       },
       "les_06_jins_bayati": {
         "title": "Jins Bayati — La Segunda Neutra (2-)",
-        "summary": "The most beloved Jins in Arabic music uses the same microtonal afinación E-, now acting as a segunda neutra (2-) above tónica D (Dukah), creating an intimate, lyrical pull.",
-        "task": "Anchor open 3rd course (D) as tónica and play 1 – 2- – b3 – 4 (D – E- – F – G) with fingers 0 – 1 – 2 – 0 (open 2nd course).",
-        "earTip": "With the D Bordón on, lean on F (b3) and descend to D passing gently through E- (2-)."
+        "summary": "El Jins más popular de la música árabe utiliza la misma nota microtonal E-, pero ahora como 2º grado neutro (2-) sobre la tónica D (Dukah), creando un lirismo íntimo.",
+        "task": "Toma la 3ª orden al aire (D) como tónica y ejecuta la célula 1 – 2- – b3 – 4 (D – E- – F – G) con digitación 0 – 1 – 2 – 0 (2ª orden al aire).",
+        "earTip": "Con el Drone en D activo, descansa sobre F (b3) y desciende hacia D pasando sin prisa por el E- (2-)."
       },
       "les_07_maqam_rast": {
         "title": "Maqam Rast — Subida, Bajada y Sayr",
-        "summary": "A Maqam is not just a escala, but a melodic path (Sayr). Rast ascends with a neutral 7th (B-) and descends replacing it with a flat 7th (Bb).",
-        "task": "Follow the numbered arrows ①→②→③ drawn on the mástil (phrase 1. Istihlal). Click '▶ Toca Example' to follow the phrase step by step on both staff and mástil.",
-        "earTip": "Explore all 3 Sayr stages: 1. Istihlal (opening), 2. Ghammaz (5th-degree climax), and 3. Qafla (closing descent)."
+        "summary": "Un Maqam no es solo una escala, sino un recorrido melódico (Sayr). Rast asciende con 7º grado neutro (B-) y desciende sustituyéndolo por 7º grado menor (Bb).",
+        "task": "Sigue las flechas numeradas ①→②→③ sobre el mástil (frase 1. Istihlal). Pulsa «▶ Escuchar ejemplo» para seguir la frase nota a nota en el pentagrama y el diapasón.",
+        "earTip": "Recorre las 3 etapas del Sayr: 1. Istihlal (apertura), 2. Ghammaz (clímax en el 5º grado) y 3. Qafla (cadencia descendente)."
       },
       "les_08_maqam_hijaz": {
         "title": "Maqam Hijaz — El Salto b2–3",
-        "summary": "Maqam Hijaz in D is defined by the augmented second between Eb (b2) and F# (3). Traditionally, Eb leans slightly sharp and F# slightly flat compared to a piano.",
-        "task": "With finger numbers visible, practice the stretch between finger 1 (Eb at 2q) and finger 3 (F# at 8q) on the 3rd course (d), anchoring on the 4th degree G (Ghammaz).",
-        "earTip": "Avoid wrist strain: relax your thumb and use finger 3 instead of finger 2 to reach F# cleanly."
+        "summary": "Maqam Hijaz en D destaca por la segunda aumentada entre Eb (b2) y F# (3). En la práctica clásica, Eb suena algo más alto y F# ligeramente más bajo que en el piano.",
+        "task": "Con la digitación visible, entrena la apertura entre el dedo 1 (Eb en 2q) y el dedo 3 (F# en 8q) sobre la 3ª orden (d), apoyándote siempre en el 4º grado G (Ghammaz).",
+        "earTip": "No fuerces la muñeca: relaja el pulgar y usa el dedo 3 en lugar del 2 para alcanzar F# con firmeza."
       },
       "les_09_sayr_maqsum": {
         "title": "Qafla sobre Iqa' Maqsum (4/4)",
-        "summary": "Iqa' Maqsum (D–T · T D · T ·) is the quintessential ritmo of Arabic music. Practicing cadential phrases (Qafla) over the cycle builds rhythmic resolution onto beat 1.",
-        "task": "Start the Maqsum ritmo at 86 BPM and play Bayati's phrase 3. Qafla, landing the final D (Qarar) right on the downbeat DUM.",
-        "earTip": "Align downstrokes (Risha) with heavy DUM beats and alternate picking on faster connecting notes."
+        "summary": "El Iqa' Maqsum (D–T · T D · T ·) es el ciclo rítmico esencial del repertorio árabe. Practicar cadencias (Qafla) sobre el pulso afianza el reposo en el tiempo fuerte.",
+        "task": "Inicia el ritmo Maqsum a 86 BPM y toca la frase 3. Qafla de Maqam Bayati haciendo caer la nota final D (Qarar) justo sobre el primer DUM.",
+        "earTip": "Emplea pulsación descendente de la Risha en los golpes graves (DUM) y alternada en los pasajes ágiles."
       },
       "les_10_unison_bridges": {
         "title": "Puentes de Unísono (=1ª, =2ª, =3ª)",
-        "summary": "The same afinación can be played open on one course or stopped on the adjacent lower course. These unison bridges double as afinación checks and timbre shifts.",
-        "task": "On the full mástil, click the '=1ª', '=2ª', or '=3ª' badges on the jewels to hear the unison pair and view the connecting arc.",
-        "earTip": "Playing the stopped note on the 2nd course instead of the open 1st yields a warmer tone and allows vibrato."
+        "summary": "Una misma altura puede tocarse al aire en una orden o pisada en la orden más grave vecina. Estos puntos de unísono permiten verificar la afinación y variar el timbre.",
+        "task": "En el diapasón completo, haz clic en las microcápsulas «=1ª», «=2ª» o «=3ª» sobre las joyas para escuchar el unísono y ver el arco de conexión.",
+        "earTip": "Tocar la nota pisada en la 2ª orden en lugar de la 1ª al aire ofrece un timbre más aterciopelado y permite vibrato."
       },
       "les_11_hand_shifts": {
         "title": "Cambios de Posición (II Media y III Tapa)",
-        "summary": "Moving past 1ª Posición (toward the body joint at 10q), the hand shifts as a unit into 2ª Posición (II) and 3ª Posición (III), keeping a relaxed 4-finger span.",
-        "task": "Click the '⇄P2' and '⇄P3' pivots or the 'II · 2nd Pos' and 'III · Body' pills to explore thumb shifting and audition the region.",
-        "earTip": "Glide your thumb smoothly alongside finger 1 without squeezing the mástil as you cross the dashed body-joint line (10q)."
+        "summary": "Al subir más allá de la 1ª Posición (hasta la unión con la tapa en 10q), la mano se desplaza en bloque a la 2ª Posición (II) y 3ª Posición (III) manteniendo la ergonomía de los 4 dedos.",
+        "task": "Haz clic en los pivotes «⇄P2» y «⇄P3» o en las cápsulas «II · 2ª Pos» y «III · Tapa» para explorar el traslado del pulgar y escuchar cada región.",
+        "earTip": "Desliza el pulgar junto con el dedo 1 sin apretar el mástil durante el trayecto hasta la línea punteada de la junta (10q)."
       },
       "les_12_modulation_ghammaz": {
         "title": "Modular vía Ghammaz (Rast → Suznak)",
-        "summary": "The Ghammaz (amber note) is the hinge where the lower Jins meets the upper Jins. Swapping the upper Jins of Rast to Hijaz on the 5th degree (G) creates the famous Maqam Suznak color.",
-        "task": "Aplica Maqam Rast in C, hear phrase 2. Ghammaz, and open the Modulación Radar to test Jins Hijaz on G before returning home.",
-        "earTip": "This round-trip arc (Qarar → Ghammaz → new Jins → Qarar) is the structural backbone of any traditional Taqsim."
+        "summary": "El Ghammaz (nota ámbar) actúa como bisagra entre el 1º y el 2º Jins. Cambiar el Jins superior de Rast por Hijaz sobre el 5º grado (G) da origen al célebre Maqam Suznak.",
+        "task": "Aplica Maqam Rast en C, escucha la frase 2. Ghammaz y abre el Radar de Modulación para probar Jins Hijaz en G antes de regresar al Qarar.",
+        "earTip": "Ese recorrido de ida y vuelta (Qarar → Ghammaz → nuevo Jins → Qarar) es la columna vertebral de cualquier Taqsim tradicional."
       },
       "les_13_bariolage_pedal": {
         "title": "Bariolage y Pedal de Orden al Aire",
@@ -520,16 +520,16 @@ export const STUDY_CONTENT_LOCALES = {
     "dossiers": {
       "les_01_open_first_pos": {
         "tags": [
-          "4ths Layout (C–F–A–d–g–c)",
-          "Nut (Anf)",
-          "Thumb at 3q",
-          "Fingers 1–2–3"
+          "Órdenes por 4ªs (C–F–A–d–g–c)",
+          "Cejuela (Anf)",
+          "Pulgar en 3q",
+          "Dedos 1–2–3"
         ],
-        "structure": "The Oud mástil is mapped in stacked perfect fourths (A→d→g→c and C–F), with a single major-third break between the 5th course (F) and 4th course (A). Any 4-note pattern learned on one course mirrors identically across the upper courses.",
-        "temperament": "On a fretless double-course instrument, the left fingertip must press both strings of the pair evenly and perpendicularly. Tilting the finger stretches one string slightly sharper than its twin, causing a harsh beat. In cross-style ensembles, balancing órdenes al aire against stopped notes helps pair natural resonance with rhythmic control and harmonic clarity.",
-        "pitfall": "Squeezing the mástil with the thumb or collapsing the left wrist. Fix: keep the thumb resting lightly opposite 3q and let the natural weight of the arm stop the courses. Avoid letting órdenes al aire ring unchecked when bass or chording instruments already anchor the low end.",
+        "structure": "El mástil del Oud se organiza en cuartas justas apiladas (A→d→g→c y C→F), con un único quiebre de tercera mayor entre la 5ª orden (F) y la 4ª orden (A). Así, cualquier patrón de 4 notas aprendido en una orden repite exactamente la misma geometría en las órdenes agudas vecinas.",
+        "temperament": "En un instrumento sin trastes de órdenes dobles, el dedo izquierdo debe pisar ambas cuerdas del par con presión idéntica y perpendicular al diapasón. Si el dedo se inclina lateralmente, una cuerda sube de afinación y produce batimiento metálico. En ensambles de otros estilos, alternar cuerdas al aire y notas pisadas equilibra resonancia natural con control rítmico y claridad armónica.",
+        "pitfall": "Apretar demasiado el mástil con el pulgar o colapsar la muñeca hacia dentro. Solución: apoya el pulgar suavemente en 3q y usa el peso natural del brazo izquierdo sin aplastar la madera. Evita dejar vibrar cuerdas al aire sin control cuando otros instrumentos ya sostienen los graves del arreglo.",
         "repertoireListenFor": [
-          "Notice the crisp attack on órdenes al aire and the balanced volume between low bass strings and treble courses."
+          "Observa la claridad del ataque en cada cuerda al aire y el equilibrio de volumen entre los bordones graves y las órdenes agudas."
         ]
       },
       "les_02_ajam_major": {
@@ -539,150 +539,150 @@ export const STUDY_CONTENT_LOCALES = {
           "Ghammaz G",
           "12-TET"
         ],
-        "structure": "Maqam Ajam pairs a lower Jins Ajam pentacordio (1–2–3–4–5) with an upper Jins Ajam or Nahawand. Unlike Western tonal major, Arabic Ajam avoids rigid V7–I cadences and often lingers on degree 3 (E) or descends via b7 (Bb) before resolving.",
-        "temperament": "Although Ajam belongs to the 12-TET group (no cuartos de tono), traditional players often color the major 3rd (E) slightly flatter than a piano (closer to a pure 5:4 just third, -14¢), yielding a warmer blend against open C. In global folk or harmonic accompaniment, 12-TET major aligns the Oud with tempered references without giving up vocal phrasing.",
-        "pitfall": "Playing F (4th degree) too flat by crowding finger 3 next to finger 2. Fix: check stopped F on the 3rd course against the open 5th course (F2) to lock the E–F semitone. Do not treat Ajam merely as a escala drill; shape pauses, motif repetition, and rests on the fifth.",
+        "structure": "Maqam Ajam combina un Jins Ajam inferior (1–2–3–4–5, pentacordio mayor) con un Jins Ajam o Nahawand en el registro superior. A diferencia del modo mayor tonal occidental, el Ajam árabe evita cadencias V7–I rígidas y suele reposar en el 3º grado (E) o descender por el 7º grado menor (b7 / Bb) antes de volver al Qarar.",
+        "temperament": "Aunque Ajam pertenece al grupo 12-TET (sin cuartos de tono), muchos músicos árabes entonan la 3ª mayor (E) unos cents más baja que en el piano (cerca de la tercera justa 5:4, -14¢), logrando una resonancia más dulce frente a la cuerda al aire C. En contextos de música global, folk o acompañamiento, este modo acerca el Oud a referencias temperadas sin perder su fraseo cantado.",
+        "pitfall": "Quedarse corto en F (4º grado) por juntar demasiado el dedo 3 al dedo 2. Solución: comprueba el F pisado en la 3ª orden con la octava de la 5ª orden al aire (F2) para calibrar el semitono E–F. No trates Ajam como un simple ejercicio de escala; moldea pausas, repeticiones de motivo y apoyos en la quinta justa.",
         "repertoireListenFor": [
-          "Listen to the bright, songful phrasing inside C–D–E–F–G and the expressive rests on the 5th degree (G)."
+          "Nota el carácter luminoso y cantable del pentacordio C–D–E–F–G y los reposos expresivos sobre el 5º grado (G)."
         ]
       },
       "les_03_nahawand_kurd": {
         "tags": [
           "Jins Nahawand (1–2–b3–4–5)",
-          "Leading B ↑ vs Bb ↓",
+          "Sensible B ↑ vs Bb ↓",
           "Jins Kurd (1–b2–b3–4)"
         ],
-        "structure": "Maqam Nahawand pairs lower Jins Nahawand (C–D–Eb–F–G) with upper Jins Hijaz on G (G–Ab–B–C) ascendente and Jins Kurd (G–Ab–Bb–C) descendente. Maqam Kurd lowers the 2nd degree to b2 (D–Eb–F–G), generating strong b2 → 1 gravity in pure 12-TET.",
-        "temperament": "In Nahawand, D–Eb is a tight semitone while Eb–F is a wide whole tone. On the descent, swapping natural B for Bb softens the pull and restores classic Middle Eastern modal lyricism. Minor and Phrygian colors in 12-TET connect naturally with Mediterranean, Balkan, Latin, and modal repertoires, easing bridges between tempered harmony and modal inflection.",
-        "pitfall": "Ascendente and descendente with an unchanging minor escala, losing modal nuance. Fix: ascend pulling B → C and descend releasing C → Bb → Ab → G. Avoid mechanical up-and-down escala habits; let musical context guide leading-tone vs. natural-degree choices.",
+        "structure": "Maqam Nahawand une Jins Nahawand (C–D–Eb–F–G) con Jins Hijaz en el 5º grado (G–Ab–B–C) al subir y Jins Kurd (G–Ab–Bb–C) al bajar. Por su parte, Maqam Kurd sustituye la 2ª mayor por una 2ª menor (D–Eb–F–G), generando una atracción inmediata de b2 → 1 sin recurrir a cuartos de tono.",
+        "temperament": "En Nahawand, la distancia entre Eb (b3) y F (4) es un tono entero amplio, mientras D–Eb forma un semitono estrecho. En el descenso, cambiar B natural por Bb disuelve la tensión armónica y devuelve la melancolía modal característica de Oriente Medio. Los colores menor y frigio en 12-TET dialogan de forma natural con repertorios mediterráneos, balcánicos, latinos y modales.",
+        "pitfall": "Subir y bajar siempre con la misma escala menor natural (sin sensible B al ascender) o conservar el B natural al descender, volviendo mecánico el fraseo. Solución: asciende atrayendo B → C y desciende relajando C → Bb → Ab → G, dejando que el contexto melódico dicte cada elección.",
         "repertoireListenFor": [
-          "Notice how the melody contrasts the bright leading tone B with flowing descents through Bb and Ab.",
-          "Hear how clearly the Nahawand pentacordio (1–2–b3–4–5) frames every phrase around the Ghammaz."
+          "Percibe cómo el tema alterna el brillo de la sensible B natural con descensos fluidos sobre Bb y Ab.",
+          "Observa la nitidez del pentacordio de Nahawand (1–2–b3–4–5) y el retorno constante hacia el Ghammaz."
         ]
       },
       "les_04_what_is_jins": {
         "tags": [
-          "Jins (Nota Base / Genus)",
-          "Tetracordio & Pentacordio",
-          "Ghammaz (Hinge)",
-          "Block Improvisation"
+          "Jins (Raíz / Género)",
+          "Tetracordio y Pentacordio",
+          "Ghammaz (Bisagra)",
+          "Improvisación en Bloque"
         ],
-        "structure": "The Arabic word Jins means 'genus' or 'kind'. Since medieval theorists like al-Kindi and al-Farabi, the octave has not been the primary mental unit: musicians improvise inside one 3-to-5 note Jins and shift color by pivoting through the Ghammaz into another.",
-        "temperament": "Each Jins carries a distinct emotional flavor (Taba') shaped by the subtle spacing of its 3–5 pitches. Mastering 9 foundational Ajnas unlocks the vocabulary of dozens of full Maqamat. Thinking in 3-to-5 note blocks makes it easier to improvise over grooves, drones, or repeating vamps in any style while keeping melodic shape clear.",
-        "pitfall": "Running up and down full 8-note scales mechanically. Fix: restrict yourself for 2 full minutes to just 4 notes of one Jins, varying ritmo, rests, and direction. Do not rush across the full mástil at once; explore the character of the short block first.",
+        "structure": "El término árabe Jins significa «género» o «familia». En la teoría modal clásica (desde al-Kindi y al-Farabi), la octava no es la unidad principal de pensamiento: el músico improvisa dentro de un Jins (3, 4 o 5 notas) y solo cambia de color al pivotar por el Ghammaz hacia un segundo Jins.",
+        "temperament": "Cada Jins posee su propio carácter emocional (Taba') definido por las micro-proporciones entre sus 4 o 5 grados. Dominar 9 Ajnas esenciales equivale a dominar el vocabulario de decenas de Maqamat compuestos. Pensar en células breves facilita improvisar sobre grooves, pedales o bases repetitivas en cualquier estilo manteniendo claro el dibujo melódico.",
+        "pitfall": "Subir y bajar la escala entera de 8 notas sin construir motivos. Solución: limítate durante 2 minutos a solo 4 notas del Jins, variando ritmo, silencios y repeticiones antes de expandir el registro. Profundiza primero en el carácter del bloque corto antes de recorrer todo el mástil.",
         "repertoireListenFor": [
-          "Notice how long the soloist lingers inside just the 5 lower Jins notes before opening the upper register."
+          "Fíjate cuánto tiempo permanece el solista explorando únicamente las 5 notas del Jins inferior antes de abrir la octava."
         ]
       },
       "les_05_jins_rast": {
         "tags": [
-          "Neutral 3rd (E- / Sikah)",
+          "3ª Neutra (E- / Sikah)",
           "350¢ (24-TET)",
-          "Regional Nuance (-10¢ to +5¢)",
-          "D–E-–F Gravity"
+          "Matiz Regional (-10¢ a +5¢)",
+          "Gravedad D–E-–F"
         ],
-        "structure": "Jins Rast (C–D–E-–F–G) is the cornerstone of Arabic music: a pentacordio spaced [Whole (4q) · 3/4-tone (3q) · 3/4-tone (3q) · Whole (4q)]. The twin 3/4-tone steps (D→E- and E-→F) create a noble, luminous balance.",
-        "temperament": "In theoretical 24-TET, E- sits at exactly 350 cents above C (50¢ below E natural). In living practice, Cairo players often lean slightly brighter (~355–360¢), whereas Syrian/Levantine players sit close to 350¢. Moving between microtonality and tempered styles, the tercera neutra shines when framed against clear tónica and fifth anchors.",
-        "pitfall": "Drifting E- too close to Eb (turning into Nahawand) or E natural (turning into Ajam). Fix: with the C Bordón and Live Afinación 24-TET on, play D → F and place E- right in the acoustic midpoint. Avoid letting the tercera neutra drift aimlessly; aim for the afinación with steady oído control.",
+        "structure": "Jins Rast (C–D–E-–F–G) es la piedra angular de la música árabe: un pentacordio con intervalos [Tono (4q) · 3/4 de tono (3q) · 3/4 de tono (3q) · Tono (4q)]. La simetría de los dos pasos de 3/4 de tono (D→E- y E-→F) genera una sensación noble, serena y solar.",
+        "temperament": "En 24-TET teórico, E- se ubica exactamente a 350 cents sobre C (50¢ por debajo de E natural). En la práctica viva, en El Cairo (escuela egipcia) el E- de Rast tiende a sonar ligeramente más alto (~355–360¢, más luminoso), mientras que en Siria y el Levante se mantiene cerca de 350¢. Al combinar microtonalidad y estilos temperados, el grado neutro 3- brilla especialmente frente a anclas estables de tónica y quinta.",
+        "pitfall": "Acercar demasiado E- hacia Eb (sonando a Nahawand) o hacia E natural (sonando a Ajam). Solución: con el Drone en C y la escucha 24-TET activos, toca D → F y busca el punto geométrico exacto entre ambos, apuntando a la altura con firmeza auditiva en lugar de dejarla oscilar.",
         "repertoireListenFor": [
-          "Listen to the radiant stability of the tercera neutra E- whenever the line rises from C to G and leans on E-."
+          "Escucha la estabilidad solar de la tercera neutra E- cada vez que la melodía sube de C a G y se detiene en E- antes de resolver."
         ]
       },
       "les_06_jins_bayati": {
         "tags": [
-          "Neutral 2nd (E- / 150¢)",
+          "2ª Neutra (E- / 150¢)",
           "Qarar D (Dukah)",
-          "Lower E- than Rast",
-          "Lyricism"
+          "E- más bajo que en Rast",
+          "Lirismo"
         ],
-        "structure": "Jins Bayati (D–E-–F–G) is a tetracordio spaced [3/4-tone (3q) · 3/4-tone (3q) · Whole (4q)]. Though written with the same E- (Sikah) as Rast, its modal function shifts completely: E- now acts as a tender segunda neutra pulling downward to Qarar D.",
-        "temperament": "A vital secret of Arabic entonación: E- in Bayati is typically played 10–20 cents FLATTER than E- in Rast (around 130–140¢ above D instead of a strict 150¢). That downward gravity toward D creates Bayati's signature tenderness. The segunda neutra brings vocal intimacy that works in solo reflections as well as modal dialogue with strings, winds, or percussion.",
-        "pitfall": "Playing Bayati's E- too sharp (sounding stiff/Dorian) or too flat until it collapses into Eb (Kurd). Fix: anchor D–F and descend softly from F to D through a slightly low, relaxed E-. Do not let the segunda neutra sound harsh or vague against the bordón; listen for its gentle pull home.",
+        "structure": "Jins Bayati (D–E-–F–G) es un tetracordio [3/4 de tono (3q) · 3/4 de tono (3q) · Tono (4q)]. Aunque se escriba con la misma nota E- (Sikah) que Jins Rast, su función cambia por completo: aquí E- actúa como 2º grado neutro de paso con fuerte atracción descendente hacia el Qarar D.",
+        "temperament": "Un secreto clave de la entonación árabe: el E- de Bayati suele tocarse entre 10 y 20 cents MÁS BAJO que el E- de Rast (alrededor de 130–140¢ sobre D, en vez de 150¢ exactos). Ese peso gravitacional hacia D explica su dulzura melancólica. La segunda neutra 2- aporta intimidad vocal tanto en solos contemplativos como en diálogos modales con cuerdas, vientos o percusión.",
+        "pitfall": "Tocar el E- de Bayati demasiado alto (duro, cercano a dórico/menor) o tan bajo que se convierta en Eb (Kurd). Solución: toca D–F y desciende suavemente desde F hacia D pasando por un E- relajado y ligeramente grave, escuchando su resolución limpia contra el bordón.",
         "repertoireListenFor": [
-          "In the 1st Khana, hear how the motif pivots around D–E-–F–G with E- gently pulled downward into D."
+          "Observa en la 1ª Khana cómo el motivo gira alrededor de D–E-–F–G con un E- sutilmente atraído hacia abajo al resolver."
         ]
       },
       "les_07_maqam_rast": {
         "tags": [
-          "Sayr (Melodic Path)",
+          "Sayr (Recorrido Melódico)",
           "B- ↑ (Awj) vs Bb ↓ (Ajam)",
           "Istihlal → Ghammaz → Qafla"
         ],
-        "structure": "Classical Maqam Rast proves why Maqam ≠ escala: ascendente from Ghammaz (G) to Jawab (c) uses upper Jins Rast (G–A–B-–c, neutral 7th Awj); descendente toward the cadencia replaces B- with Bb (Jins Nahawand on G: c–Bb–A–G).",
-        "temperament": "Notice Rast's microtonal symmetry: E- (3-) in the lower Jins and B- (7-) in the upper Jins stand a pure perfect fifth apart (E- → B-). Afinación B- as a pure fifth above E- locks both registers together. Contrasting ascendente and descendente Sayr paths teaches narrative direction even when adapting material to other tempos or grooves.",
-        "pitfall": "Mixing B- and Bb randomly on ascent and descent, blurring Rast's classic Sayr. Fix: associate B- with upward lift toward high c, and Bb with the relaxed cadential descent. Avoid repeating the exact same note sequence every time; vary phrase entry and arrival points.",
+        "structure": "El Maqam Rast clásico demuestra por qué Maqam no es sinónimo de escala: al subir del Ghammaz (G) al Jawab (c) emplea Jins Rast superior (G–A–B-–c, con 7º grado neutro Awj); en el descenso cadencial hacia el Qarar cambia B- por Bb (Jins Nahawand en G: c–Bb–A–G), suavizando el cierre.",
+        "temperament": "Observa el espejo microtonal de Rast: E- (3-) en el 1º Jins y B- (7-) en el 2º Jins forman una quinta justa exacta (E- → B-). Afinar B- escuchando la quinta justa desde E- asegura coherencia entre ambos registros. Diferenciar subida y bajada en el Sayr enseña a dar dirección narrativa a la frase en cualquier tempo o ritmo.",
+        "pitfall": "Descender con B- o ascender con Bb al azar, borrando la firma clásica del Sayr. Solución: asocia B- al impulso ascendente hacia el c agudo y Bb al gesto relajado de retorno hacia la Qafla, evitando repetir siempre la misma secuencia mecánica de notas.",
         "repertoireListenFor": [
-          "Listen for the exact moment the line reaches high c via B- and immediately switches to Bb when turning back down to G."
+          "Sigue el instante exacto en que la melodía alcanza el c agudo pasando por B- e inmediatamente cambia a Bb al volver hacia G."
         ]
       },
       "les_08_maqam_hijaz": {
         "tags": [
-          "b2–3 Leap (Eb–F#)",
+          "Salto b2–3 (Eb–F#)",
           "Jins Hijaz (2q–6q–2q)",
           "Ghammaz G",
-          "Traditional Entonación"
+          "Entonación Tradicional"
         ],
-        "structure": "Maqam Hijaz in D joins lower Jins Hijaz (D–Eb–F#–G) with upper Jins Nahawand (G–A–Bb–c–d) or Jins Rast (G–A–B-–c) on Ghammaz G. Traditional Sayr often enters from Ghammaz G descendente G → F# → Eb → D rather than jumping harshly upward.",
-        "temperament": "Crucial distinction between Arabic Hijaz and a piano's 'Phrygian dominant': traditional players subtly COMPRESS the augmented 2nd (300¢ in 12-TET) by raising Eb ~10–15¢ and lowering F# ~10–15¢ (~270–280¢), giving it a fluid, vocal sound. Hijaz color appears across Arabic, Ottoman, Balkan, klezmer, and Iberian traditions, calling for tailored tone and articulation to match the style's accent.",
-        "pitfall": "Over-stretching the augmented 2nd (flat Eb + sharp F#), producing a clichéd sound. Fix: nudge Eb slightly higher and let F# sit gently relaxed beneath G. Avoid sounding contrived or rushed across the signature step; give the phrase room to breathe.",
+        "structure": "Maqam Hijaz en D enlaza Jins Hijaz en la base (D–Eb–F#–G) con Jins Nahawand (G–A–Bb–c–d) o Jins Rast (G–A–B-–c) sobre el Ghammaz G. En la tradición clásica, el Sayr de Hijaz rara vez salta en seco de D a F# sin establecer primero el Ghammaz (G) o descender cantando G → F# → Eb → D.",
+        "temperament": "Diferencia decisiva frente a la escala «española/gitana» del piano: en el Levante y Egipto el salto de 2ª aumentada (300¢ en 12-TET) se COMPRIME ligeramente — Eb sube ~10–15¢ y F# baja ~10–15¢ (~270–280¢ en total), sonando mucho más orgánico y vocal. El color Hijaz cruza tradiciones árabes, otomanas, balcánicas, klezmer e ibéricas, pidiendo ajustar timbre y articulación a cada acento.",
+        "pitfall": "Exagerar la 2ª aumentada dejando Eb demasiado bajo y F# demasiado alto, produciendo un efecto caricaturesco. Solución: mantén el dedo 1 relajado en Eb y acerca ligeramente el dedo 3 a F# sin forzar la mano, dando aire para que la frase respire.",
         "repertoireListenFor": [
-          "Hear how smoothly the Eb–F# interval flows in classic Levantine phrasing without sounding rigid."
+          "Nota cómo la segunda aumentada Eb–F# se canta y se toca de forma fluida y suavizada, nunca rígida ni mecánica."
         ]
       },
       "les_09_sayr_maqsum": {
         "tags": [
           "Iqa' Maqsum (4/4)",
           "D–T · T D · T ·",
-          "Risha on DUM (↓)",
-          "Qafla on Beat 1"
+          "Risha en el DUM (↓)",
+          "Qafla en el Tiempo 1"
         ],
-        "structure": "Iqa' Maqsum (DUM–TAK · rest · TAK–DUM · rest · TAK · rest) organizes an 8-subdivision (4/4) cycle. Its central syncopation — the second DUM on beat 3 preceded by an offbeat TAK — gives Arabic ritmo its characteristic lift.",
-        "temperament": "In right-hand Risha technique, align downstrokes (↓ Sadda) with strong beats (especially DUM strokes) and reserve upstrokes (↑ Radda) for offbeats and swift passing notes. Practicing phrase arrival (Qafla) over Maqsum builds groove awareness and rhythmic resolution that carry over to any rhythmic cycle.",
-        "pitfall": "Ignoring the mid-bar DUM or landing the final Qafla off beat 1. Fix: pluck only the Qarar D on every DUM for 4 cycles to internalize the pocket before adding melody. Do not rush phrase endings past the downbeat; feel the rhythmic anchor before resolving.",
+        "structure": "El Iqa' Maqsum (DUM–TAK · silencio · TAK–DUM · silencio · TAK · silencio) organiza un ciclo de 8 subdivisiones (4/4). Su síncopa central — el segundo DUM en el tiempo 3 precedido por un TAK anticipado — aporta el balanceo que distingue la música árabe de un 4/4 cuadrado.",
+        "temperament": "En la técnica de mano derecha (Risha), la regla de oro es alinear los golpes descendentes (↓ Sadda) con los pulsos principales (en especial los DUM) y reservar los ascendentes (↑ Radda) para contratiempos y notas rápidas de paso. Practicar la llegada de la Qafla sobre Maqsum afianza el groove y la resolución rítmica en cualquier ciclo.",
+        "pitfall": "Tocar toda la frase ignorando el segundo DUM de Maqsum o concluir la Qafla fuera del tiempo 1. Solución: marca primero solo el Qarar D sobre cada DUM de la darbuka durante 4 ciclos antes de añadir la melodía, sin precipitar el cierre sobre el tiempo fuerte.",
         "repertoireListenFor": [
-          "Notice how melodic phrases breathe over the space after the second DUM and land squarely on the next bar's downbeat."
+          "Observa cómo las frases melódicas respiran en el espacio posterior al segundo DUM y aterrizan con peso sobre el primer DUM del compás siguiente."
         ]
       },
       "les_10_unison_bridges": {
         "tags": [
-          "Unison Bridges (=1st..3rd)",
-          "Stopped vs. Open Tone",
+          "Puentes de Unísono (=1ª..3ª)",
+          "Timbre Pisado vs. Al Aire",
           "Vibrato",
-          "Acoustic Check"
+          "Comprobación Acústica"
         ],
-        "structure": "Each upper orden al aire (c, g, d, A) also exists as a stopped note at 10q (perfect fourth, 5 semitones) on the adjacent lower course — except between 5th (F) and 4th (A), where the unison sits at 8q (major third).",
-        "temperament": "Though sharing the same fundamental afinación, an open string rings brighter and longer, while the stopped unison on the lower course sounds warmer, darker, and allows vibrato (Hazzah) and glides (Zahfa). Mastering open-to-stopped unisons lets you shift tone and sustain seamlessly in chamber or fusion arrangements.",
-        "pitfall": "Letting an un-vibrated open string interrupt a lyrical stopped phrase, causing an abrupt tone jump. Fix: use the stopped unison on the lower course whenever you want vocal continuity. Avoid swapping unisons randomly; use timbre shifts purposefully to highlight phrases or echoes.",
+        "structure": "Cada cuerda al aire de las órdenes agudas (c, g, d, A) existe también como nota pisada en 10q (cuarta justa, 5 semitonos) en la orden inmediatamente más grave — salvo entre la 5ª (F) y la 4ª (A), donde el unísono se sitúa en 8q (tercera mayor, 4 semitonos).",
+        "temperament": "Aunque comparten idéntica frecuencia fundamental, la cuerda al aire suena más brillante, abierta y sostenida, mientras que la misma nota pisada en la orden vecina ofrece un timbre más oscuro y aterciopelado que admite vibrato (Hazzah) y portamento (Zahfa). Dominar los unísonos permite matizar el color y el sustain sin quebrar la línea en arreglos de cámara o fusión.",
+        "pitfall": "Dejar caer una cuerda al aire en medio de una frase lírica lenta donde el resto de las notas lleva vibrato, generando un salto tímbrico brusco. Solución: sustituye la cuerda al aire por su unísono pisado en la orden grave cuando busques continuidad vocal y reserva el contraste para ecos o respuestas.",
         "repertoireListenFor": [
-          "Hear how Munir Bashir deliberately alternates the exact same afinación between open and stopped courses for a call-and-response echo."
+          "Fíjate cómo Munir Bashir alterna deliberadamente una misma altura entre cuerda al aire y pisada para crear efecto de eco y pregunta-respuesta."
         ]
       },
       "les_11_hand_shifts": {
         "tags": [
-          "Positions I · II · III",
-          "Body Joint (10q)",
-          "⇄P2 & ⇄P3 Pivots",
-          "Unit Shifting"
+          "Posiciones I · II · III",
+          "Junta de la Tapa (10q)",
+          "Pivotes ⇄P2 y ⇄P3",
+          "Traslado en Bloque"
         ],
-        "structure": "Dividing the mástil into 1ª Posición (0–8q), 2ª Posición (4–12q), and 3ª Posición/Body (9–16q+) follows the instrument's anatomy: the dashed 10q line marks the mástil-to-body joint where left-hand posture adapts.",
-        "temperament": "As you climb into 2nd and 3rd positions, vibrating string length shrinks logarithmically: semitones and cuartos de tono lie physically closer together, requiring your oído to guide finger spacing. Shifting into 2nd and 3rd positions expands melodic range and lets you play higher lines without relying on open bass courses.",
-        "pitfall": "Leaving the thumb stuck behind 1st position while stretching fingers up into 2nd. Fix: glide thumb and finger 1 together as a single relaxed unit at the ⇄P2 and ⇄P3 pivots. Do not lose thumb stability during shifts; keep the motion calm and continuous.",
+        "structure": "La división del mástil en 1ª Posición (0–8q), 2ª Posición (4–12q) y 3ª Posición/Tapa (9–16q+) refleja la anatomía del Oud: la línea punteada en 10q señala la unión del mástil con la caja (Tapa), donde la mano cambia su ángulo de apoyo.",
+        "temperament": "Al ascender hacia la 2ª y 3ª posiciones, la longitud vibrante de la cuerda se acorta de forma logarítmica: cada semitono y cada cuarto de tom se estrechan físicamente. El oído debe tomar el mando sobre la memoria muscular de la 1ª posición, ampliando el alcance melódico del Oud sin depender de bordones graves.",
+        "pitfall": "Dejar el pulgar rezagado detrás de la 1ª posición mientras estiras los dedos hacia la 2ª posición. Solución: traslada el pulgar y el dedo 1 juntos como un solo bloque en los pivotes ⇄P2 y ⇄P3 con un movimiento sereno y continuo.",
         "repertoireListenFor": [
-          "Notice the seamless position shifts in the 2nd and 3rd Khanas as the line crosses the body joint smoothly."
+          "Observa la limpieza de los cambios de posición en la 2ª y 3ª Khanas cuando la melodía cruza la junta de la tapa sin perder fluidez."
         ]
       },
       "les_12_modulation_ghammaz": {
         "tags": [
           "Intiqal (Modulación)",
-          "Ghammaz Pivot",
+          "Ghammaz como Pivote",
           "Rast + Hijaz = Suznak",
-          "Return to Qarar"
+          "Retorno al Qarar"
         ],
-        "structure": "Classic Arabic modulación (Intiqal / Tahwil) swaps the upper Jins while keeping the Ghammaz anchored. In Maqam Rast on C, swapping upper Jins Rast (G–A–B-–c) for Jins Hijaz (G–Ab–B–c) on G instantly produces Maqam Suznak.",
-        "temperament": "Notice the magic of the return (Qafla): after exploring the tension of Ab and natural B in Suznak, restoring natural A and E- on the way down creates an unmistakable feeling of homecoming. Modulating via the Ghammaz shows how to refresh color during improvisation without losing tonal gravity — useful in long solos and modal arrangements.",
-        "pitfall": "Modulating into a new Jins and failing to resolve back to the home mode. Fix: treat every modulación as a round-trip visit — anchor Ghammaz, color 2–3 phrases, then return home to Qarar. Do not shift color abruptly without guiding the oído; link phrases with clear intent.",
+        "structure": "La modulación clásica árabe (Intiqal o Tahwil) surge al cambiar el 2º Jins conservando intacto el Ghammaz. En Maqam Rast en C, el 5º grado G es el Ghammaz: sustituir Jins Rast (G–A–B-–c) por Jins Hijaz (G–Ab–B–c) sobre ese mismo G crea al instante Maqam Suznak, uno de los modos más dramáticos del repertorio.",
+        "temperament": "Observa la sutileza del regreso (Qafla): tras desplegar el drama de Ab y B natural en Suznak, restaurar A natural y Bb/E- en el descenso devuelve al oyente la sensación física de «volver a casa» en el Rast original. Modular desde el Ghammaz renueva el color de un solo extenso sin extraviar el centro modal.",
+        "pitfall": "Modular al nuevo Jins y olvidar el regreso al modo principal, rompiendo la unidad del Taqsim. Solución: trata cada modulación como una visita temporal — asienta el Ghammaz, presenta el nuevo color durante 2 o 3 frases bien enlazadas y regresa con claridad al Qarar.",
         "repertoireListenFor": [
-          "Catch the exact moment Ab and natural B appear over Ghammaz G, igniting the Suznak color before resolving to C."
+          "Identifica el instante exacto en que aparecen Ab y B natural sobre el Ghammaz G, encendiendo el dramatismo de Suznak antes de resolver en C."
         ]
       },
       "les_13_bariolage_pedal": {
@@ -1494,75 +1494,75 @@ export const STUDY_CONTENT_LOCALES = {
     "lessons": {
       "les_01_open_first_pos": {
         "title": "Chœurs à Vide & 1re Position",
-        "summary": "The Oud manche is fretless, yet its 6 courses follow a clear layout of perfect fourths (C–F–A–d–g–c) with a major third between F and A.",
-        "task": "Appliquez this preset and pluck only the jewels marked finger 0 (Open) at the sillet (ANF). Then ascend note by note using fingers 1, 2, and 3 inside the 1re Position box.",
-        "earTip": "Keep your thumb behind the manche aligned with the ▲ Thumb (3q) marker and use open strings as your justesse anchor."
+        "summary": "Le manche du Oud est sans frettes, mais ses 6 chœurs suivent une logique simple de quartes justes (C–F–A–d–g–c) avec une unique tierce majeure entre F et A.",
+        "task": "Appliquez le scénario et jouez d'abord les notes indiquées doigt 0 (à vide) près du sillet (ANF). Montez ensuite note par note avec les doigts 1, 2 et 3 en 1re Position.",
+        "earTip": "Gardez le pouce derrière le manche aligné sur le repère ▲ Pouce (3q) et appuyez-vous sur la résonance des chœurs à vide pour vérifier la justesse."
       },
       "les_02_ajam_major": {
         "title": "Maqam Ajam (Le Mode Majeur Arabe)",
-        "summary": "Maqam Ajam corresponds to the Western major gamme (12-TET). It lets you calibrate whole and half steps without the extra challenge of quarts de ton.",
-        "task": "Jouez the full gamme in 1re Position noticing the Ruby (Qarar / Tonique C) and Amber (Ghammaz / Dominant G) jewels. Click notes on the staff to confirm their positions on the manche.",
-        "earTip": "Click the ▶ button on the 'I · 1st Pos' pill to hear the full range reachable without shifting your left hand."
+        "summary": "Le Maqam Ajam correspond à la gamme majeure occidentale (12-TET). Il permet de calibrer tons et demi-tons avant d'aborder les quarts de ton.",
+        "task": "Jouez la gamme entière en 1re Position en repérant les gemmes Rubis (Qarar / Tonique C) et Ambre (Ghammaz / Dominante G). Cliquez sur la portée pour confirmer chaque hauteur sur le manche.",
+        "earTip": "Cliquez sur ▶ dans la capsule « I · 1re Pos » pour entendre toute l'étendue jouable sans déplacer la main gauche."
       },
       "les_03_nahawand_kurd": {
         "title": "Maqam Nahawand & Univers Mineur",
-        "summary": "Nahawand (harmonic/natural minor) and Kurd (Phrygian) are the two 12-TET minor pillars. In Nahawand, the 7th degree ascends with a leading tone (7) and descends flat (b7).",
-        "task": "Pratiquez degrees 1 – 2 – b3 – 4 – 5 in C in 1re Position. Then open 'Mode / Maqam' in the Command Bar and toggle ↑ Ascendant vs ↓ Descendant to see B change to Bb.",
-        "earTip": "Bonus tip: once comfortable with Nahawand in C, try Maqam Kurd in D — both rely strictly on 12-TET semitone guides."
+        "summary": "Nahawand (mineur harmonique/naturel) et Kurd (phrygien) forment les deux piliers mineurs en 12-TET. Dans Nahawand, le 7e degré monte avec la sensible (7) et redescend naturel (b7).",
+        "task": "Travaillez les degrés 1 – 2 – b3 – 4 – 5 en C en 1re Position. Ouvrez ensuite « Modalité » dans la barre principale et alternez ↑ Montée et ↓ Descente pour percevoir le passage de B à Bb.",
+        "earTip": "Astuce : une fois Nahawand en C maîtrisé, essayez Maqam Kurd en D — tous deux n'utilisent que des repères de demi-tons (12-TET)."
       },
       "les_04_what_is_jins": {
         "title": "Qu'est-ce qu'un Jins ? (Penser en Blocs)",
-        "summary": "In Arabic music, every Maqam is built by combining two or more blocks called Ajnas (plural of Jins). Mastering a 4- or 5-note Jins unlocks dozens of Maqamat.",
-        "task": "Inspect Jins Nahawand (1 – 2 – b3 – 4 – 5) isolated on the manche. Instead of playing a full octave, improvise short motifs using only these 5 notes, resting on 1 (Ruby) or 5 (Amber).",
-        "earTip": "Sing each degree as you play: internalizing the gravity of the block removes guesswork during improvisation."
+        "summary": "Dans la musique arabe, tout Maqam naît de l'assemblage de deux blocs ou plus appelés Ajnas (pluriel de Jins). Maîtriser un Jins de 4 ou 5 notes ouvre des dizaines de Maqamat.",
+        "task": "Observez le Jins Nahawand (1 – 2 – b3 – 4 – 5) isolé sur la touche. Au lieu de parcourir l'octave entière, improvisez de courtes phrases sur ces 5 notes en résolvant sur 1 (Rubis) ou 5 (Ambre).",
+        "earTip": "Chantez chaque degré en jouant : ressentir la gravité du bloc rend l'improvisation immédiatement plus claire."
       },
       "les_05_jins_rast": {
         "title": "Jins Rast — La Tierce Neutre (3-)",
-        "summary": "Welcome to 24-TET. The plum star (۞) marks degree 3- (E-, Sikah): a justesse sitting right between Eb (minor) and E natural (major).",
-        "task": "Turn on the C Bourdon and slowly alternate between D (open 3rd course), E- (star on 3rd course, 3q guide), and F. Notice the half-flat accidental on the staff.",
-        "earTip": "If it sounds sad like minor, nudge finger 1 slightly forward; if it sounds too bright like major, pull slightly back."
+        "summary": "Bienvenue dans le système 24-TET. L'étoile prune (۞) repère le degré 3- (E-, Sikah) : une hauteur située exactement entre Eb (mineur) et E bécarre (majeur).",
+        "task": "Activez le bourdon (Drone) en C et alternez lentement entre D (3e chœur à vide), E- (étoile sur le 3e chœur, repère 3q) et F. Observez le demi-bémol sur la portée.",
+        "earTip": "Si la note sonne triste comme un mineur, avancez le doigt 1 de quelques millimètres ; si elle paraît trop majeure, reculez légèrement."
       },
       "les_06_jins_bayati": {
         "title": "Jins Bayati — La Seconde Neutre (2-)",
-        "summary": "The most beloved Jins in Arabic music uses the same microtonal justesse E-, now acting as a seconde neutre (2-) above tonique D (Dukah), creating an intimate, lyrical pull.",
-        "task": "Anchor open 3rd course (D) as tonique and play 1 – 2- – b3 – 4 (D – E- – F – G) with fingers 0 – 1 – 2 – 0 (open 2nd course).",
-        "earTip": "With the D Bourdon on, lean on F (b3) and descend to D passing gently through E- (2-)."
+        "summary": "Le Jins le plus célèbre de la musique arabe emploie la même note microtonale E-, mais cette fois comme 2e degré neutre (2-) au-dessus de la tonique D (Dukah), offrant un lyrisme intime.",
+        "task": "Ancrez le 3e chœur à vide (D) comme tonique et jouez la cellule 1 – 2- – b3 – 4 (D – E- – F – G) avec les doigts 0 – 1 – 2 – 0 (2e chœur à vide).",
+        "earTip": "Avec le Drone en D activé, posez-vous sur F (b3) puis redescendez vers D en effleurant sans hâte le E- (2-)."
       },
       "les_07_maqam_rast": {
         "title": "Maqam Rast — Montée, Descente & Sayr",
-        "summary": "A Maqam is not just a gamme, but a melodic path (Sayr). Rast ascends with a neutral 7th (B-) and descends replacing it with a flat 7th (Bb).",
-        "task": "Follow the numbered arrows ①→②→③ drawn on the manche (phrase 1. Istihlal). Click '▶ Jouez Example' to follow the phrase step by step on both staff and manche.",
-        "earTip": "Explore all 3 Sayr stages: 1. Istihlal (opening), 2. Ghammaz (5th-degree climax), and 3. Qafla (closing descent)."
+        "summary": "Un Maqam n'est pas une simple gamme mais un parcours mélodique (Sayr). Rast monte avec le 7e degré neutre (B-) et redescend en le remplaçant par le 7e degré mineur (Bb).",
+        "task": "Suivez les flèches numérotées ①→②→③ sur la touche (phrase 1. Istihlal). Cliquez sur « ▶ Écouter l'exemple » pour suivre la phrase note à note sur la portée et le manche.",
+        "earTip": "Explorez les 3 étapes du Sayr : 1. Istihlal (ouverture), 2. Ghammaz (sommet sur le 5e degré) et 3. Qafla (descente conclusive)."
       },
       "les_08_maqam_hijaz": {
         "title": "Maqam Hijaz — Le Saut b2–3",
-        "summary": "Maqam Hijaz in D is defined by the augmented second between Eb (b2) and F# (3). Traditionally, Eb leans slightly sharp and F# slightly flat compared to a piano.",
-        "task": "With finger numbers visible, practice the stretch between finger 1 (Eb at 2q) and finger 3 (F# at 8q) on the 3rd course (d), anchoring on the 4th degree G (Ghammaz).",
-        "earTip": "Avoid wrist strain: relax your thumb and use finger 3 instead of finger 2 to reach F# cleanly."
+        "summary": "Le Maqam Hijaz en D se distingue par la seconde augmentée entre Eb (b2) et F# (3). Dans la tradition classique, Eb sonne un peu plus haut et F# légèrement plus bas qu'au piano.",
+        "task": "Avec les doigtés affichés, travaillez l'écart entre le doigt 1 (Eb à 2q) et le doigt 3 (F# à 8q) sur le 3e chœur (d), en prenant appui sur le 4e degré G (Ghammaz).",
+        "earTip": "Ne crispez pas le poignet : détendez le pouce et utilisez le doigt 3 plutôt que le 2 pour atteindre F# avec assurance."
       },
       "les_09_sayr_maqsum": {
         "title": "Qafla sur Iqa' Maqsum (4/4)",
-        "summary": "Iqa' Maqsum (D–T · T D · T ·) is the quintessential rythme of Arabic music. Practicing cadential phrases (Qafla) over the cycle builds rhythmic resolution onto beat 1.",
-        "task": "Start the Maqsum rythme at 86 BPM and play Bayati's phrase 3. Qafla, landing the final D (Qarar) right on the downbeat DUM.",
-        "earTip": "Align downstrokes (Risha) with heavy DUM beats and alternate picking on faster connecting notes."
+        "summary": "L'Iqa' Maqsum (D–T · T D · T ·) est le cycle rythmique fondamental du répertoire arabe. Travailler les cadences (Qafla) sur ce cycle ancre le sens du temps fort.",
+        "task": "Lancez le rythme Maqsum à 86 BPM et jouez la phrase 3. Qafla du Maqam Bayati en faisant atterrir la note finale D (Qarar) exactement sur le premier DUM.",
+        "earTip": "Attaquez vers le bas à la Risha sur les temps graves (DUM) et alternez dans les traits rapides."
       },
       "les_10_unison_bridges": {
         "title": "Ponts d'Unisson (=1er, =2e, =3e)",
-        "summary": "The same justesse can be played open on one course or stopped on the adjacent lower course. These unison bridges double as accordage checks and timbre shifts.",
-        "task": "On the full manche, click the '=1ª', '=2ª', or '=3ª' badges on the jewels to hear the unison pair and view the connecting arc.",
-        "earTip": "Playing the stopped note on the 2nd course instead of the open 1st yields a warmer tone and allows vibrato."
+        "summary": "Une même hauteur peut être jouée à vide sur un chœur ou doigtée sur le chœur voisin plus grave. Ces unissons servent à vérifier l'accord et à nuancer le timbre.",
+        "task": "Sur le manche complet, cliquez sur les microcapsules « =1re », « =2e » ou « =3e » au-dessus des gemmes pour entendre l'unisson et voir l'arc de liaison.",
+        "earTip": "Jouer la note doigtée sur le 2e chœur plutôt qu'à vide sur le 1er offre un grain velouté et rend le vibrato possible."
       },
       "les_11_hand_shifts": {
         "title": "Démanchés (II Milieu & III Table)",
-        "summary": "Moving past 1re Position (toward the body joint at 10q), the hand shifts as a unit into 2e Position (II) and 3e Position (III), keeping a relaxed 4-finger span.",
-        "task": "Click the '⇄P2' and '⇄P3' pivots or the 'II · 2nd Pos' and 'III · Body' pills to explore thumb shifting and audition the region.",
-        "earTip": "Glide your thumb smoothly alongside finger 1 without squeezing the manche as you cross the dashed body-joint line (10q)."
+        "summary": "Au-delà de la 1re Position (jusqu'à la jonction de la table à 10q), la main glisse d'un bloc en 2e Position (II) puis en 3e Position (III) tout en gardant l'ergonomie des 4 doigts.",
+        "task": "Cliquez sur les pivots « ⇄P2 » et « ⇄P3 » ou sur les capsules « II · 2e Pos » et « III · Table » pour suivre le déplacement du pouce et écouter chaque registre.",
+        "earTip": "Faites glisser le pouce en même temps que le doigt 1 sans serrer le manche jusqu'à la ligne pointillée de jonction (10q)."
       },
       "les_12_modulation_ghammaz": {
         "title": "Moduler via le Ghammaz (Rast → Suznak)",
-        "summary": "The Ghammaz (amber note) is the hinge where the lower Jins meets the upper Jins. Swapping the upper Jins of Rast to Hijaz on the 5th degree (G) creates the famous Maqam Suznak color.",
-        "task": "Appliquez Maqam Rast in C, hear phrase 2. Ghammaz, and open the Modulation Radar to test Jins Hijaz on G before returning home.",
-        "earTip": "This round-trip arc (Qarar → Ghammaz → new Jins → Qarar) is the structural backbone of any traditional Taqsim."
+        "summary": "Le Ghammaz (gemme ambre) sert de charnière entre le 1er et le 2e Jins. Remplacer le Jins supérieur de Rast par Hijaz sur le 5e degré (G) fait aussitôt naître le célèbre Maqam Suznak.",
+        "task": "Appliquez Maqam Rast en C, écoutez la phrase 2. Ghammaz puis ouvrez le Radar de Modulation pour tester Jins Hijaz sur G avant de revenir au Qarar.",
+        "earTip": "Cet aller-retour (Qarar → Ghammaz → nouveau Jins → Qarar) constitue l'ossature de tout Taqsim traditionnel."
       },
       "les_13_bariolage_pedal": {
         "title": "Bariolage & Pédale de Chœur à Vide",
@@ -1874,16 +1874,16 @@ export const STUDY_CONTENT_LOCALES = {
     "dossiers": {
       "les_01_open_first_pos": {
         "tags": [
-          "4ths Layout (C–F–A–d–g–c)",
-          "Nut (Anf)",
-          "Thumb at 3q",
-          "Fingers 1–2–3"
+          "Chœurs en 4tes (C–F–A–d–g–c)",
+          "Sillet (Anf)",
+          "Pouce à 3q",
+          "Doigts 1–2–3"
         ],
-        "structure": "The Oud manche is mapped in stacked perfect fourths (A→d→g→c and C–F), with a single major-third break between the 5th course (F) and 4th course (A). Any 4-note pattern learned on one course mirrors identically across the upper courses.",
-        "temperament": "On a fretless double-course instrument, the left fingertip must press both strings of the pair evenly and perpendicularly. Tilting the finger stretches one string slightly sharper than its twin, causing a harsh beat. In cross-style ensembles, balancing chœurs à vide against stopped notes helps pair natural resonance with rhythmic control and harmonic clarity.",
-        "pitfall": "Squeezing the manche with the thumb or collapsing the left wrist. Fix: keep the thumb resting lightly opposite 3q and let the natural weight of the arm stop the courses. Avoid letting chœurs à vide ring unchecked when bass or chording instruments already anchor the low end.",
+        "structure": "Le manche du Oud s'organise en quartes justes empilées (A→d→g→c et C→F), avec une seule rupture de tierce majeure entre le 5e chœur (F) et le 4e chœur (A). Ainsi, tout motif de 4 notes appris sur un chœur conserve la même géométrie sur les chœurs aigus voisins.",
+        "temperament": "Sur un instrument sans frettes à chœurs doubles, le doigt gauche doit presser les deux cordes de la paire avec une force égale et perpendiculaire à la touche. S'il s'incline latéralement, une corde monte et provoque un battement métallique. En ensemble multi-styles, alterner chœurs à vide et notes doigtées équilibre résonance naturelle, tenue rythmique et clarté harmonique.",
+        "pitfall": "Serrer le manche avec le pouce ou casser le poignet vers l'intérieur. Solution : gardez le pouce léger en point d'appui à 3q et utilisez le poids naturel du bras gauche sans écraser la touche. Évitez de laisser résonner librement les chœurs à vide lorsque d'autres instruments tiennent déjà le grave.",
         "repertoireListenFor": [
-          "Notice the crisp attack on chœurs à vide and the balanced volume between low bass strings and treble courses."
+          "Observez la netteté d'attaque de chaque chœur à vide et l'équilibre sonore entre les bourdons graves et les chœurs aigus."
         ]
       },
       "les_02_ajam_major": {
@@ -1893,150 +1893,150 @@ export const STUDY_CONTENT_LOCALES = {
           "Ghammaz G",
           "12-TET"
         ],
-        "structure": "Maqam Ajam pairs a lower Jins Ajam pentacorde (1–2–3–4–5) with an upper Jins Ajam or Nahawand. Unlike Western tonal major, Arabic Ajam avoids rigid V7–I cadences and often lingers on degree 3 (E) or descends via b7 (Bb) before resolving.",
-        "temperament": "Although Ajam belongs to the 12-TET group (no quarts de ton), traditional players often color the major 3rd (E) slightly flatter than a piano (closer to a pure 5:4 just third, -14¢), yielding a warmer blend against open C. In global folk or harmonic accompaniment, 12-TET major aligns the Oud with tempered references without giving up vocal phrasing.",
-        "pitfall": "Playing F (4th degree) too flat by crowding finger 3 next to finger 2. Fix: check stopped F on the 3rd course against the open 5th course (F2) to lock the E–F semitone. Do not treat Ajam merely as a gamme drill; shape pauses, motif repetition, and rests on the fifth.",
+        "structure": "Le Maqam Ajam associe un Jins Ajam inférieur (1–2–3–4–5, pentacorde majeur) à un Jins Ajam ou Nahawand dans le registre supérieur. Contrairement au majeur tonal occidental, l'Ajam arabe évite les cadences V7–I rigides et s'appuie souvent sur le 3e degré (E) ou redescend par le 7e degré mineur (b7 / Bb) avant de revenir au Qarar.",
+        "temperament": "Bien qu'Ajam appartienne au groupe 12-TET (sans quarts de ton), les musiciens arabes jouent souvent la 3e majeure (E) quelques cents plus bas qu'au piano (proche de la tierce pure 5:4, -14¢), ce qui adoucit sa résonance contre le chœur à vide C. En musique du monde, folk ou accompagnement, ce mode rapproche le Oud des repères tempérés sans renoncer au phrasé vocal.",
+        "pitfall": "Jouer le F (4e degré) trop bas en collant le doigt 3 au doigt 2. Solution : vérifiez le F doigté sur le 3e chœur avec l'octave du 5e chœur à vide (F2) pour calibrer le demi-ton E–F. Ne traitez pas Ajam comme une gamme mécanique : soignez silences, reprises de motif et appuis sur la quinte.",
         "repertoireListenFor": [
-          "Listen to the bright, songful phrasing inside C–D–E–F–G and the expressive rests on the 5th degree (G)."
+          "Remarquez l'éclat chantant du pentacorde C–D–E–F–G et les repos expressifs sur le 5e degré (G)."
         ]
       },
       "les_03_nahawand_kurd": {
         "tags": [
           "Jins Nahawand (1–2–b3–4–5)",
-          "Leading B ↑ vs Bb ↓",
+          "Sensible B ↑ vs Bb ↓",
           "Jins Kurd (1–b2–b3–4)"
         ],
-        "structure": "Maqam Nahawand pairs lower Jins Nahawand (C–D–Eb–F–G) with upper Jins Hijaz on G (G–Ab–B–C) ascendant and Jins Kurd (G–Ab–Bb–C) descendant. Maqam Kurd lowers the 2nd degree to b2 (D–Eb–F–G), generating strong b2 → 1 gravity in pure 12-TET.",
-        "temperament": "In Nahawand, D–Eb is a tight semitone while Eb–F is a wide whole tone. On the descent, swapping natural B for Bb softens the pull and restores classic Middle Eastern modal lyricism. Minor and Phrygian colors in 12-TET connect naturally with Mediterranean, Balkan, Latin, and modal repertoires, easing bridges between tempered harmony and modal inflection.",
-        "pitfall": "Ascendant and descendant with an unchanging minor gamme, losing modal nuance. Fix: ascend pulling B → C and descend releasing C → Bb → Ab → G. Avoid mechanical up-and-down gamme habits; let musical context guide leading-tone vs. natural-degree choices.",
+        "structure": "Le Maqam Nahawand relie Jins Nahawand (C–D–Eb–F–G) à Jins Hijaz sur le 5e degré (G–Ab–B–C) à la montée et à Jins Kurd (G–Ab–Bb–C) à la descente. Le Maqam Kurd remplace la 2e majeure par une 2e mineure (D–Eb–F–G), créant une attraction immédiate de b2 → 1 sans quarts de ton.",
+        "temperament": "Dans Nahawand, l'écart entre Eb (b3) et F (4) forme un grand ton entier tandis que D–Eb reste un demi-ton serré. À la descente, substituer Bb à B bécarre détend la tension harmonique et ramène la mélancolie modale orientale. Les couleurs mineure et phrygienne en 12-TET dialoguent aisément avec les répertoires méditerranéens, balkaniques, latins et modaux.",
+        "pitfall": "Monter et descendre toujours sur le même mineur naturel (sans sensible B à la montée) ou conserver B bécarre à la descente, ce qui raidit le phrasé. Solution : montez en tirant B → C et redescendez en détendant C → Bb → Ab → G selon le contexte mélodique.",
         "repertoireListenFor": [
-          "Notice how the melody contrasts the bright leading tone B with flowing descents through Bb and Ab.",
-          "Hear how clearly the Nahawand pentacorde (1–2–b3–4–5) frames every phrase around the Ghammaz."
+          "Percevez comment le thème alterne l'éclat de la sensible B bécarre avec des descentes fluides sur Bb et Ab.",
+          "Observez la clarté du pentacorde de Nahawand (1–2–b3–4–5) et le retour régulier vers le Ghammaz."
         ]
       },
       "les_04_what_is_jins": {
         "tags": [
-          "Jins (Tonique / Genus)",
+          "Jins (Racine / Genre)",
           "Tétracorde & Pentacorde",
-          "Ghammaz (Hinge)",
-          "Block Improvisation"
+          "Ghammaz (Charnière)",
+          "Improvisation en Bloc"
         ],
-        "structure": "The Arabic word Jins means 'genus' or 'kind'. Since medieval theorists like al-Kindi and al-Farabi, the octave has not been the primary mental unit: musicians improvise inside one 3-to-5 note Jins and shift color by pivoting through the Ghammaz into another.",
-        "temperament": "Each Jins carries a distinct emotional flavor (Taba') shaped by the subtle spacing of its 3–5 pitches. Mastering 9 foundational Ajnas unlocks the vocabulary of dozens of full Maqamat. Thinking in 3-to-5 note blocks makes it easier to improvise over grooves, drones, or repeating vamps in any style while keeping melodic shape clear.",
-        "pitfall": "Running up and down full 8-note scales mechanically. Fix: restrict yourself for 2 full minutes to just 4 notes of one Jins, varying rythme, rests, and direction. Do not rush across the full manche at once; explore the character of the short block first.",
+        "structure": "Le mot arabe Jins signifie « genre » ou « famille ». Dans la théorie modale classique (d'al-Kindi à al-Farabi), l'octave n'est pas l'unité de pensée première : le musicien improvise au sein d'un Jins (3, 4 ou 5 notes) et ne change de couleur qu'en pivotant sur le Ghammaz vers un second Jins.",
+        "temperament": "Chaque Jins possède sa saveur émotionnelle propre (Taba') façonnée par les micro-proportions entre ses 4 ou 5 degrés. Maîtriser 9 Ajnas fondamentaux revient à posséder le vocabulaire de dizaines de Maqamat composés. Penser par cellules courtes facilite l'improvisation sur grooves, bourdons ou boucles dans tout style musical.",
+        "pitfall": "Parcourir toute la gamme de 8 notes de bas en haut sans construire de motifs. Solution : limitez-vous pendant 2 minutes à 4 notes du Jins en variant rythmes, silences et répétitions avant d'élargir le registre.",
         "repertoireListenFor": [
-          "Notice how long the soloist lingers inside just the 5 lower Jins notes before opening the upper register."
+          "Remarquez combien de temps le soliste explore les seules 5 notes du Jins inférieur avant d'ouvrir l'octave."
         ]
       },
       "les_05_jins_rast": {
         "tags": [
-          "Neutral 3rd (E- / Sikah)",
+          "3ce Neutre (E- / Sikah)",
           "350¢ (24-TET)",
-          "Regional Nuance (-10¢ to +5¢)",
-          "D–E-–F Gravity"
+          "Nuance Régionale (-10¢ à +5¢)",
+          "Gravité D–E-–F"
         ],
-        "structure": "Jins Rast (C–D–E-–F–G) is the cornerstone of Arabic music: a pentacorde spaced [Whole (4q) · 3/4-tone (3q) · 3/4-tone (3q) · Whole (4q)]. The twin 3/4-tone steps (D→E- and E-→F) create a noble, luminous balance.",
-        "temperament": "In theoretical 24-TET, E- sits at exactly 350 cents above C (50¢ below E natural). In living practice, Cairo players often lean slightly brighter (~355–360¢), whereas Syrian/Levantine players sit close to 350¢. Moving between microtonality and tempered styles, the tierce neutre shines when framed against clear tonique and fifth anchors.",
-        "pitfall": "Drifting E- too close to Eb (turning into Nahawand) or E natural (turning into Ajam). Fix: with the C Bourdon and Live Justesse 24-TET on, play D → F and place E- right in the acoustic midpoint. Avoid letting the tierce neutre drift aimlessly; aim for the justesse with steady oreille control.",
+        "structure": "Le Jins Rast (C–D–E-–F–G) est la pierre angulaire de la musique arabe : un pentacorde bâti sur [Ton (4q) · 3/4 de ton (3q) · 3/4 de ton (3q) · Ton (4q)]. La symétrie des deux pas de 3/4 de ton (D→E- et E-→F) dégage une noblesse sereine et solaire.",
+        "temperament": "En 24-TET théorique, E- se place exactement à 350 cents au-dessus de C (50¢ sous E bécarre). Dans l'usage vivant, au Caire (école égyptienne) le E- de Rast sonne souvent un peu plus haut (~355–360¢, plus lumineux), tandis qu'au Levant il reste proche de 350¢. Entre microtonalité et styles tempérés, la tierce neutre 3- rayonne d'autant plus face à des appuis stables sur la tonique et la quinte.",
+        "pitfall": "Rapprocher E- trop près de Eb (sonorité Nahawand) ou de E bécarre (sonorité Ajam). Solution : avec le Drone en C et l'écoute 24-TET actifs, jouez D → F et visez le milieu géométrique exact entre les deux avec une intention auditive ferme.",
         "repertoireListenFor": [
-          "Listen to the radiant stability of the tierce neutre E- whenever the line rises from C to G and leans on E-."
+          "Écoutez la stabilité lumineuse de la tierce neutre E- chaque fois que la mélodie monte de C vers G et se pose sur E- avant de résoudre."
         ]
       },
       "les_06_jins_bayati": {
         "tags": [
-          "Neutral 2nd (E- / 150¢)",
+          "2de Neutre (E- / 150¢)",
           "Qarar D (Dukah)",
-          "Lower E- than Rast",
-          "Lyricism"
+          "E- plus bas que dans Rast",
+          "Lyrisme"
         ],
-        "structure": "Jins Bayati (D–E-–F–G) is a tétracorde spaced [3/4-tone (3q) · 3/4-tone (3q) · Whole (4q)]. Though written with the same E- (Sikah) as Rast, its modal function shifts completely: E- now acts as a tender seconde neutre pulling downward to Qarar D.",
-        "temperament": "A vital secret of Arabic intonation: E- in Bayati is typically played 10–20 cents FLATTER than E- in Rast (around 130–140¢ above D instead of a strict 150¢). That downward gravity toward D creates Bayati's signature tenderness. The seconde neutre brings vocal intimacy that works in solo reflections as well as modal dialogue with strings, winds, or percussion.",
-        "pitfall": "Playing Bayati's E- too sharp (sounding stiff/Dorian) or too flat until it collapses into Eb (Kurd). Fix: anchor D–F and descend softly from F to D through a slightly low, relaxed E-. Do not let the seconde neutre sound harsh or vague against the bourdon; listen for its gentle pull home.",
+        "structure": "Le Jins Bayati (D–E-–F–G) est un tétracorde [3/4 de ton (3q) · 3/4 de ton (3q) · Ton (4q)]. Bien qu'il s'écrive avec la même note E- (Sikah) que le Jins Rast, sa fonction change radicalement : E- devient ici un 2e degré neutre de passage fortement attiré vers le Qarar D.",
+        "temperament": "Un secret majeur de l'intonation arabe : le E- du Bayati est généralement joué 10 à 20 cents PLUS BAS que celui du Rast (environ 130–140¢ au-dessus de D au lieu de 150¢ exacts). Cette gravité vers D lui confère sa douceur mélancolique et une proximité vocale idéale tant en solo qu'en dialogue modal avec cordes, vents ou percussions.",
+        "pitfall": "Jouer le E- du Bayati trop haut (dur, proche du dorien/mineur) ou trop bas jusqu'à basculer vers Eb (Kurd). Solution : jouez D–F puis glissez doucement de F vers D en passant par un E- détendu et légèrement grave qui résout naturellement sur le bourdon.",
         "repertoireListenFor": [
-          "In the 1st Khana, hear how the motif pivots around D–E-–F–G with E- gently pulled downward into D."
+          "Observez dans la 1re Khana comment le motif tourne autour de D–E-–F–G avec un E- subtilement attiré vers le bas lors de la résolution."
         ]
       },
       "les_07_maqam_rast": {
         "tags": [
-          "Sayr (Melodic Path)",
+          "Sayr (Parcours Mélodique)",
           "B- ↑ (Awj) vs Bb ↓ (Ajam)",
           "Istihlal → Ghammaz → Qafla"
         ],
-        "structure": "Classical Maqam Rast proves why Maqam ≠ gamme: ascendant from Ghammaz (G) to Jawab (c) uses upper Jins Rast (G–A–B-–c, neutral 7th Awj); descendant toward the cadence replaces B- with Bb (Jins Nahawand on G: c–Bb–A–G).",
-        "temperament": "Notice Rast's microtonal symmetry: E- (3-) in the lower Jins and B- (7-) in the upper Jins stand a pure perfect fifth apart (E- → B-). Accordage B- as a pure fifth above E- locks both registers together. Contrasting ascendant and descendant Sayr paths teaches narrative direction even when adapting material to other tempos or grooves.",
-        "pitfall": "Mixing B- and Bb randomly on ascent and descent, blurring Rast's classic Sayr. Fix: associate B- with upward lift toward high c, and Bb with the relaxed cadential descent. Avoid repeating the exact same note sequence every time; vary phrase entry and arrival points.",
+        "structure": "Le Maqam Rast classique montre pourquoi un Maqam dépasse la simple gamme : en montant du Ghammaz (G) au Jawab (c), il emploie le Jins Rast supérieur (G–A–B-–c, 7e degré neutre Awj) ; à la descente cadentielle vers le Qarar, il remplace B- par Bb (Jins Nahawand sur G : c–Bb–A–G), adoucissant la conclusion.",
+        "temperament": "Notez le miroir microtonal de Rast : E- (3-) dans le 1er Jins et B- (7-) dans le 2e Jins forment entre eux une quinte juste exacte (E- → B-). Accorder B- à l'oreille en quinte juste depuis E- garantit une justesse cohérente sur toute l'étendue. Distinguer montée et descente dans le Sayr donne un véritable sens narratif au phrasé.",
+        "pitfall": "Descendre avec B- ou monter avec Bb au hasard, effaçant la signature classique du Sayr. Solution : associez B- à l'élan ascendant vers le c aigu et Bb au geste détendu de retour vers la Qafla, tout en variant points de départ et d'arrivée.",
         "repertoireListenFor": [
-          "Listen for the exact moment the line reaches high c via B- and immediately switches to Bb when turning back down to G."
+          "Repérez le moment précis où la mélodie atteint le c aigu via B- puis bascule aussitôt vers Bb en revenant vers G."
         ]
       },
       "les_08_maqam_hijaz": {
         "tags": [
-          "b2–3 Leap (Eb–F#)",
+          "Saut b2–3 (Eb–F#)",
           "Jins Hijaz (2q–6q–2q)",
           "Ghammaz G",
-          "Traditional Intonation"
+          "Intonation Traditionnelle"
         ],
-        "structure": "Maqam Hijaz in D joins lower Jins Hijaz (D–Eb–F#–G) with upper Jins Nahawand (G–A–Bb–c–d) or Jins Rast (G–A–B-–c) on Ghammaz G. Traditional Sayr often enters from Ghammaz G descendant G → F# → Eb → D rather than jumping harshly upward.",
-        "temperament": "Crucial distinction between Arabic Hijaz and a piano's 'Phrygian dominant': traditional players subtly COMPRESS the augmented 2nd (300¢ in 12-TET) by raising Eb ~10–15¢ and lowering F# ~10–15¢ (~270–280¢), giving it a fluid, vocal sound. Hijaz color appears across Arabic, Ottoman, Balkan, klezmer, and Iberian traditions, calling for tailored tone and articulation to match the style's accent.",
-        "pitfall": "Over-stretching the augmented 2nd (flat Eb + sharp F#), producing a clichéd sound. Fix: nudge Eb slightly higher and let F# sit gently relaxed beneath G. Avoid sounding contrived or rushed across the signature step; give the phrase room to breathe.",
+        "structure": "Le Maqam Hijaz en D réunit le Jins Hijaz à la base (D–Eb–F#–G) et le Jins Nahawand (G–A–Bb–c–d) ou Rast (G–A–B-–c) sur le Ghammaz G. Dans la tradition classique, le Sayr du Hijaz saute rarement à sec de D à F# sans d'abord affirmer le Ghammaz (G) ou redescendre de G → F# → Eb → D.",
+        "temperament": "Différence essentielle avec la « gamme espagnole » du piano : au Levant et en Égypte, la 2de augmentée (300¢ en 12-TET) est légèrement COMPRIMÉE — Eb monte de ~10–15¢ et F# descend de ~10–15¢ (~270–280¢ au total), ce qui la rend beaucoup plus vocale et organique. Cette couleur traverse les traditions arabe, ottomane, balkanique, klezmer et ibérique.",
+        "pitfall": "Exagérer la 2de augmentée en jouant Eb trop bas et F# trop haut, au risque d'un rendu caricatural. Solution : posez le doigt 1 détendu sur Eb et rapprochez légèrement le doigt 3 vers F# sans forcer l'écart, en laissant la phrase respirer.",
         "repertoireListenFor": [
-          "Hear how smoothly the Eb–F# interval flows in classic Levantine phrasing without sounding rigid."
+          "Remarquez comment la seconde augmentée Eb–F# est chantée et jouée avec souplesse et fluidité, jamais de façon mécanique."
         ]
       },
       "les_09_sayr_maqsum": {
         "tags": [
           "Iqa' Maqsum (4/4)",
           "D–T · T D · T ·",
-          "Risha on DUM (↓)",
-          "Qafla on Beat 1"
+          "Risha sur DUM (↓)",
+          "Qafla sur le Temps 1"
         ],
-        "structure": "Iqa' Maqsum (DUM–TAK · rest · TAK–DUM · rest · TAK · rest) organizes an 8-subdivision (4/4) cycle. Its central syncopation — the second DUM on beat 3 preceded by an offbeat TAK — gives Arabic rythme its characteristic lift.",
-        "temperament": "In right-hand Risha technique, align downstrokes (↓ Sadda) with strong beats (especially DUM strokes) and reserve upstrokes (↑ Radda) for offbeats and swift passing notes. Practicing phrase arrival (Qafla) over Maqsum builds groove awareness and rhythmic resolution that carry over to any rhythmic cycle.",
-        "pitfall": "Ignoring the mid-bar DUM or landing the final Qafla off beat 1. Fix: pluck only the Qarar D on every DUM for 4 cycles to internalize the pocket before adding melody. Do not rush phrase endings past the downbeat; feel the rhythmic anchor before resolving.",
+        "structure": "L'Iqa' Maqsum (DUM–TAK · silence · TAK–DUM · silence · TAK · silence) découpe un cycle en 8 subdivisions (4/4). Sa syncope centrale — le second DUM sur le 3e temps précédé d'un TAK anticipé — crée le balancement vivant qui distingue la musique arabe d'un 4/4 carré.",
+        "temperament": "Dans la technique de main droite (Risha), la règle d'or consiste à aligner les coups descendants (↓ Sadda) sur les temps principaux (notamment les DUM) et à réserver les coups remontants (↑ Radda) aux contretemps et passages rapides. Travailler la Qafla sur Maqsum forge un sens précis du groove et de la résolution rythmique.",
+        "pitfall": "Jouer toute la phrase sans écouter le second DUM du Maqsum ou conclure la Qafla hors du temps 1. Solution : marquez d'abord uniquement le Qarar D sur chaque DUM de la darbuka pendant 4 cycles avant de déployer la mélodie, sans précipiter l'arrivée sur le temps fort.",
         "repertoireListenFor": [
-          "Notice how melodic phrases breathe over the space after the second DUM and land squarely on the next bar's downbeat."
+          "Observez comment les phrases respirent dans l'espace qui suit le second DUM avant d'atterrir avec assise sur le premier DUM de la mesure suivante."
         ]
       },
       "les_10_unison_bridges": {
         "tags": [
-          "Unison Bridges (=1st..3rd)",
-          "Stopped vs. Open Tone",
+          "Ponts d'Unisson (=1re..3e)",
+          "Timbre Doigté vs À Vide",
           "Vibrato",
-          "Acoustic Check"
+          "Vérification Acoustique"
         ],
-        "structure": "Each upper chœur à vide (c, g, d, A) also exists as a stopped note at 10q (perfect fourth, 5 semitones) on the adjacent lower course — except between 5th (F) and 4th (A), where the unison sits at 8q (major third).",
-        "temperament": "Though sharing the same fundamental justesse, an open string rings brighter and longer, while the stopped unison on the lower course sounds warmer, darker, and allows vibrato (Hazzah) and glides (Zahfa). Mastering open-to-stopped unisons lets you shift tone and sustain seamlessly in chamber or fusion arrangements.",
-        "pitfall": "Letting an un-vibrated open string interrupt a lyrical stopped phrase, causing an abrupt tone jump. Fix: use the stopped unison on the lower course whenever you want vocal continuity. Avoid swapping unisons randomly; use timbre shifts purposefully to highlight phrases or echoes.",
+        "structure": "Chaque chœur à vide aigu (c, g, d, A) existe également en note doigtée à 10q (quarte juste, 5 demi-tons) sur le chœur immédiatement plus grave — excepté entre le 5e (F) et le 4e (A), où l'unisson se situe à 8q (tierce majeure, 4 demi-tons).",
+        "temperament": "Bien que la fréquence fondamentale soit identique, le chœur à vide sonne plus clair, ouvert et prolongé, tandis que la même hauteur doigtée sur le chœur voisin offre un grain feutré et permet vibrato (Hazzah) et portamento (Zahfa). Maîtriser ces unissons permet de nuancer couleur et tenue sans briser le chant en musique de chambre ou fusion.",
+        "pitfall": "Insérer une corde à vide au milieu d'une phrase lyrique lente où toutes les autres notes vibrent, créant une rupture brusque de timbre. Solution : préférez l'unisson doigté sur le chœur grave pour la continuité vocale et gardez l'alternance pour des effets d'écho voulus.",
         "repertoireListenFor": [
-          "Hear how Munir Bashir deliberately alternates the exact same justesse between open and stopped courses for a call-and-response echo."
+          "Remarquez comment Munir Bashir alterne délibérément la même hauteur entre chœur à vide et chœur doigté pour créer un effet d'écho et de question-réponse."
         ]
       },
       "les_11_hand_shifts": {
         "tags": [
           "Positions I · II · III",
-          "Body Joint (10q)",
-          "⇄P2 & ⇄P3 Pivots",
-          "Unit Shifting"
+          "Jonction de Table (10q)",
+          "Pivots ⇄P2 et ⇄P3",
+          "Déplacement en Bloc"
         ],
-        "structure": "Dividing the manche into 1re Position (0–8q), 2e Position (4–12q), and 3e Position/Body (9–16q+) follows the instrument's anatomy: the dashed 10q line marks the manche-to-body joint where left-hand posture adapts.",
-        "temperament": "As you climb into 2nd and 3rd positions, vibrating string length shrinks logarithmically: semitones and quarts de ton lie physically closer together, requiring your oreille to guide finger spacing. Shifting into 2nd and 3rd positions expands melodic range and lets you play higher lines without relying on open bass courses.",
-        "pitfall": "Leaving the thumb stuck behind 1st position while stretching fingers up into 2nd. Fix: glide thumb and finger 1 together as a single relaxed unit at the ⇄P2 and ⇄P3 pivots. Do not lose thumb stability during shifts; keep the motion calm and continuous.",
+        "structure": "Le découpage du manche en 1re Position (0–8q), 2e Position (4–12q) et 3e Position/Table (9–16q+) épouse l'anatomie du Oud : la ligne pointillée à 10q marque la jonction entre le manche et la caisse (Table), où l'angle d'appui de la main évolue.",
+        "temperament": "En montant vers les 2e et 3e positions, la longueur vibrante diminue de manière logarithmique : demi-tons et quarts de ton se rapprochent physiquement. L'oreille doit alors guider les doigts au-delà des repères fixes de 1re position, ouvrant un registre aigu plus chantant sans dépendre des bourdons graves.",
+        "pitfall": "Laisser le pouce ancré en 1re position tout en étirant les doigts vers la 2e position. Solution : déplacez le pouce et le doigt 1 ensemble d'un bloc fluide lors des pivots ⇄P2 et ⇄P3, sans crispation.",
         "repertoireListenFor": [
-          "Notice the seamless position shifts in the 2nd and 3rd Khanas as the line crosses the body joint smoothly."
+          "Observez la propreté des démanchés dans les 2e et 3e Khanas lorsque la mélodie franchit la jonction de la table sans perte de souplesse."
         ]
       },
       "les_12_modulation_ghammaz": {
         "tags": [
           "Intiqal (Modulation)",
-          "Ghammaz Pivot",
+          "Ghammaz comme Pivot",
           "Rast + Hijaz = Suznak",
-          "Return to Qarar"
+          "Retour au Qarar"
         ],
-        "structure": "Classic Arabic modulation (Intiqal / Tahwil) swaps the upper Jins while keeping the Ghammaz anchored. In Maqam Rast on C, swapping upper Jins Rast (G–A–B-–c) for Jins Hijaz (G–Ab–B–c) on G instantly produces Maqam Suznak.",
-        "temperament": "Notice the magic of the return (Qafla): after exploring the tension of Ab and natural B in Suznak, restoring natural A and E- on the way down creates an unmistakable feeling of homecoming. Modulating via the Ghammaz shows how to refresh color during improvisation without losing tonal gravity — useful in long solos and modal arrangements.",
-        "pitfall": "Modulating into a new Jins and failing to resolve back to the home mode. Fix: treat every modulation as a round-trip visit — anchor Ghammaz, color 2–3 phrases, then return home to Qarar. Do not shift color abruptly without guiding the oreille; link phrases with clear intent.",
+        "structure": "La modulation arabe classique (Intiqal ou Tahwil) s'opère en remplaçant le 2e Jins tout en gardant intact le Ghammaz. En Maqam Rast sur C, le 5e degré G est le Ghammaz : substituer Jins Hijaz (G–Ab–B–c) à Jins Rast (G–A–B-–c) sur ce même G engendre immédiatement le Maqam Suznak, l'un des modes les plus expressifs du répertoire.",
+        "temperament": "Appréciez la finesse du retour (Qafla) : après la tension dramatique de Ab et B bécarre en Suznak, retrouver A bécarre et Bb/E- à la descente redonne à l'auditeur la sensation physique de « rentrer à la maison » dans le Rast initial. Moduler par le Ghammaz renouvelle un long solo sans jamais perdre le centre modal.",
+        "pitfall": "Moduler vers le nouveau Jins et oublier de revenir au mode principal, brisant l'unité du Taqsim. Solution : concevez toute modulation comme une visite préparée — asseyez le Ghammaz, déployez la nouvelle couleur sur 2 ou 3 phrases reliées puis ramenez clairement la ligne au Qarar.",
         "repertoireListenFor": [
-          "Catch the exact moment Ab and natural B appear over Ghammaz G, igniting the Suznak color before resolving to C."
+          "Repérez l'instant exact où Ab et B bécarre surgissent sur le Ghammaz G, allumant l'intensité du Suznak avant la résolution sur C."
         ]
       },
       "les_13_bariolage_pedal": {
@@ -2848,75 +2848,75 @@ export const STUDY_CONTENT_LOCALES = {
     "lessons": {
       "les_01_open_first_pos": {
         "title": "الأوتار المطلقة والوضعية الأولى",
-        "summary": "The Oud الزند is fretless, yet its 6 courses follow a clear layout of perfect fourths (C–F–A–d–g–c) with a major third between F and A.",
-        "task": "Apply this preset and pluck only the jewels marked finger 0 (Open) at the الأنف (ANF). Then ascend note by note using fingers 1, 2, and 3 inside the الوضعية الأولى box.",
-        "earTip": "Keep your thumb behind the الزند aligned with the ▲ Thumb (3q) marker and use open strings as your pitch anchor."
+        "summary": "زند العود خالٍ من الدساتين، غير أن أوتاره الستة تنتظم وفق منطق واضح من الرابعـات التامة (C–F–A–d–g–c) مع فاصل ثالثة كبيرة واحد بين F وA.",
+        "task": "طبّق الإعداد واعزف أولاً النغمات الموسومة بالإصبع 0 (الوتر المطلق) عند الأنف (ANF). بعد ذلك اصعد نغمةً فنغمة باستخدام الأصابع 1 و2 و3 داخل الوضعية الأولى.",
+        "earTip": "أبقِ الإبهام خلف الزند بمحاذاة علامة ▲ الإبهام (3q)، واستمع إلى رنين الأوتار المطلقة كمرجع ثابت لضبط الدوزان."
       },
       "les_02_ajam_major": {
         "title": "مقام العجم (السلم الكبير العربي)",
-        "summary": "Maqam Ajam corresponds to the Western major سلم (12-TET). It lets you calibrate whole and half steps without the extra challenge of أرباع التون.",
-        "task": "Play the full سلم in الوضعية الأولى noticing the Ruby (Qarar / القرار C) and Amber (Ghammaz / Dominant G) jewels. Click notes on the staff to confirm their positions on the الزند.",
-        "earTip": "Click the ▶ button on the 'I · 1st Pos' pill to hear the full range reachable without shifting your left hand."
+        "summary": "يعادل مقام العجم السلم الكبير الغربي (12-TET)، مما يتيح لك معايرة أبعاد الأتون وأنصافها بدقة قبل الانتقال إلى أرباع الأتون.",
+        "task": "اعزف السلم كاملاً في الوضعية الأولى متتبعاً جوهرة الياقوت (القرار C) وجوهرة الكهرمان (الغمّاز G). انقر على النغمات في المدرّج الموسيقي لتأكيد موضع كل نغمة على الزند.",
+        "earTip": "اضغط زر ▶ في شريحة «I · الوضعية 1» للاستماع إلى كامل المجال الصوتي المتاح دون تحريك اليد اليسرى."
       },
       "les_03_nahawand_kurd": {
         "title": "مقام النهاوند وعالم الصغير",
-        "summary": "Nahawand (harmonic/natural minor) and Kurd (Phrygian) are the two 12-TET minor pillars. In Nahawand, the 7th degree ascends with a leading tone (7) and descends flat (b7).",
-        "task": "Practice degrees 1 – 2 – b3 – 4 – 5 in C in الوضعية الأولى. Then open 'Mode / Maqam' in the Command Bar and toggle ↑ الصعود vs ↓ الهبوط to see B change to Bb.",
-        "earTip": "Bonus tip: once comfortable with Nahawand in C, try Maqam Kurd in D — both rely strictly on 12-TET semitone guides."
+        "summary": "مقام النهاوند (الصغير الهارموني/الطبيعي) ومقام الكرد هما الركيزتان الصغيرتان في نظام 12-TET. في النهاوند تصعد الدرجة السابعة حسّاسة (7) وتهبط طبيعية (b7).",
+        "task": "تدرّب على الدرجات 1 – 2 – b3 – 4 – 5 من درجة C في الوضعية الأولى، ثم افتح «المقامية» في الشريط العلوي وبدّل بين ↑ الصعود و↓ الهبوط لملاحظة تحوّل B إلى Bb.",
+        "earTip": "نصيحة إضافية: بعد إتقان النهاوند من C، جرّب مقام الكرد من D؛ فكلاهما يعتمد على علامات أنصاف الأتون فقط (12-TET)."
       },
       "les_04_what_is_jins": {
         "title": "ما هو الجنس؟ (التفكير بالكتل)",
-        "summary": "In Arabic music, every Maqam is built by combining two or more blocks called Ajnas (plural of Jins). Mastering a 4- or 5-note Jins unlocks dozens of Maqamat.",
-        "task": "Inspect Jins Nahawand (1 – 2 – b3 – 4 – 5) isolated on the الزند. Instead of playing a full octave, improvise short motifs using only these 5 notes, resting on 1 (Ruby) or 5 (Amber).",
-        "earTip": "Sing each degree as you play: internalizing the gravity of the block removes guesswork during improvisation."
+        "summary": "في الموسيقى العربية ينشأ كل مقام من تآلف وحدتين أو أكثر تُسمّى الأجناس (مفردها جنس). إتقان جنس واحد من 4 أو 5 نغمات يفتح لك أبواب عشرات المقامات.",
+        "task": "تأمّل جنس النهاوند (1 – 2 – b3 – 4 – 5) منفرداً على الزند. بدلاً من عزف الديوان كاملاً، ارتجل جملاً قصيرة بهذه النغمات الخمس مع الاستقرار دائماً على 1 (الياقوت) أو 5 (الكهرمان).",
+        "earTip": "غنِّ كل درجة أثناء العزف؛ فالشعور بجاذبية الجنس يزيل التردد أثناء الارتجال."
       },
       "les_05_jins_rast": {
         "title": "جنس الراست — الثالثة المحايدة (3-)",
-        "summary": "Welcome to 24-TET. The plum star (۞) marks degree 3- (E-, Sikah): a pitch sitting right between Eb (minor) and E natural (major).",
-        "task": "Turn on the C القرار المستمر and slowly alternate between D (open 3rd course), E- (star on 3rd course, 3q guide), and F. Notice the half-flat accidental on the staff.",
-        "earTip": "If it sounds sad like minor, nudge finger 1 slightly forward; if it sounds too bright like major, pull slightly back."
+        "summary": "أهلاً بك في نظام 24-TET. تشير النجمة الأرجوانية (۞) إلى الدرجة 3- (E- سيكاه): وهي نغمة متوسطة تقع تماماً بين Eb (الصغيرة) وE الطبيعية (الكبيرة).",
+        "task": "شغّل وتر الارتكاز (Drone) على C وبدّل ببطء بين D (الوتر الثالث مطلقاً) وE- (النجمة على الوتر الثالث عند الدليل 3q) وF، وراقب علامة نصف البيمول على المدرّج.",
+        "earTip": "إذا بدت النغمة حزينة كالصغيرة فقدّم الإصبع 1 بضعة مليمترات؛ وإذا بدت مشرقة كالكبيرة فتراجع قليلاً."
       },
       "les_06_jins_bayati": {
         "title": "جنس البياتي — الثانية المحايدة (2-)",
-        "summary": "The most beloved Jins in Arabic music uses the same microtonal pitch E-, now acting as a الثانية المحايدة (2-) above القرار D (Dukah), creating an intimate, lyrical pull.",
-        "task": "Anchor open 3rd course (D) as القرار and play 1 – 2- – b3 – 4 (D – E- – F – G) with fingers 0 – 1 – 2 – 0 (open 2nd course).",
-        "earTip": "With the D القرار المستمر on, lean on F (b3) and descend to D passing gently through E- (2-)."
+        "summary": "يستخدم الجنس الأكثر شيوعاً في الموسيقى العربية نغمة E- الربع تونية نفسها، لكنها تعمل هنا كدرجة ثانية محايدة (2-) فوق قرار D (الدوكاه)، فتمنح اللحن شجناً حميماً.",
+        "task": "اجعل الوتر الثالث المطلق (D) قراراً واعزف الخلية 1 – 2- – b3 – 4 (D – E- – F – G) بالأصابع 0 – 1 – 2 – 0 (الوتر الثاني مطلقاً).",
+        "earTip": "مع تشغيل الارتكاز على D، استقرّ على F (b3) ثم اهبط نحو D مارّاً بتمهّل عبر E- (2-)."
       },
       "les_07_maqam_rast": {
         "title": "مقام الراست — الصعود والهبوط والسير",
-        "summary": "A Maqam is not just a سلم, but a melodic path (Sayr). Rast ascends with a neutral 7th (B-) and descends replacing it with a flat 7th (Bb).",
-        "task": "Follow the numbered arrows ①→②→③ drawn on the الزند (phrase 1. Istihlal). Click '▶ Play Example' to follow the phrase step by step on both staff and الزند.",
-        "earTip": "Explore all 3 Sayr stages: 1. Istihlal (opening), 2. Ghammaz (5th-degree climax), and 3. Qafla (closing descent)."
+        "summary": "المقام ليس مجرد سلم بل سلوك لحني متكامل (سير). يصعد الراست بالدرجة السابعة المحايدة (B- أوج) ويهبط مستبدلاً إياها بالسابعة الصغيرة (Bb عجم).",
+        "task": "تتبّع الأسهم المرقّمة ①→②→③ المرسومة على الزند (الجملة 1. الاستهلال)، واضغط «▶ استمع للمثال» لمتابعة الجملة نغمةً نغمة على المدرّج والزند.",
+        "earTip": "تدرّب على مراحل السير الثلاث: 1. الاستهلال (الافتتاح)، 2. الغمّاز (الذروة على الدرجة الخامسة)، و3. القفلة (الهبوط الختامي)."
       },
       "les_08_maqam_hijaz": {
         "title": "مقام الحجاز — قفزة b2–3",
-        "summary": "Maqam Hijaz in D is defined by the augmented second between Eb (b2) and F# (3). Traditionally, Eb leans slightly sharp and F# slightly flat compared to a piano.",
-        "task": "With finger numbers visible, practice the stretch between finger 1 (Eb at 2q) and finger 3 (F# at 8q) on the 3rd course (d), anchoring on the 4th degree G (Ghammaz).",
-        "earTip": "Avoid wrist strain: relax your thumb and use finger 3 instead of finger 2 to reach F# cleanly."
+        "summary": "يمتاز مقام الحجاز على D ببعد الثانية الزائدة بين Eb (b2) وF# (3). في الأداء الكلاسيكي ترتفع Eb قليلاً وتنخفض F# قليلاً مقارنة بالبيانو.",
+        "task": "مع إظهار أرقام الأصابع، درّب الامتداد بين الإصبع 1 (Eb عند 2q) والإصبع 3 (F# عند 8q) على الوتر الثالث (d)، مع الارتكاز الدائم على الدرجة الرابعة G (الغمّاز).",
+        "earTip": "لا تشدّ المعصم؛ أرخِ الإبهام واستخدم الإصبع 3 بدلاً من 2 للوصول إلى F# بثبات."
       },
       "les_09_sayr_maqsum": {
         "title": "القفلة على إيقاع المقسوم (4/4)",
-        "summary": "Iqa' Maqsum (D–T · T D · T ·) is the quintessential إيقاع of Arabic music. Practicing cadential phrases (Qafla) over the cycle builds rhythmic resolution onto beat 1.",
-        "task": "Start the Maqsum إيقاع at 86 BPM and play Bayati's phrase 3. Qafla, landing the final D (Qarar) right on the downbeat DUM.",
-        "earTip": "Align downstrokes (Risha) with heavy DUM beats and alternate picking on faster connecting notes."
+        "summary": "إيقاع المقسوم (دم–تك · تك دم · تك ·) هو العمود الفقري للإيقاع العربي. التمرّن على القفلات فوق الدورة الإيقاعية يرسّخ الإحساس بالهبوط على النبرة الأولى.",
+        "task": "شغّل إيقاع المقسوم بسرعة 86 BPM واعزف الجملة 3. القفلة لمقام البياتي بحيث تحطّ النغمة الختامية D (القرار) تماماً على أول «دم».",
+        "earTip": "استخدم ضربة الريشة الهابطة (صدّ) مع ضربات «الدم» الغليظة، والريشة المتبادلة في المقاطع السريعة."
       },
       "les_10_unison_bridges": {
         "title": "جسور التوحيد (=1، =2، =3)",
-        "summary": "The same pitch can be played open on one course or stopped on the adjacent lower course. These unison bridges double as الدوزان checks and timbre shifts.",
-        "task": "On the full الزند, click the '=1ª', '=2ª', or '=3ª' badges on the jewels to hear the unison pair and view the connecting arc.",
-        "earTip": "Playing the stopped note on the 2nd course instead of the open 1st yields a warmer tone and allows vibrato."
+        "summary": "يمكن عزف النغمة نفسها مطلقةً على وتر أو مغموزةً على الوتر الأغلظ المجاور له. تتيح جسور التوحيد هذه مراجعة الدوزان وتنويع اللون الصوتي.",
+        "task": "على كامل الزند، انقر على الشرائح المصغّرة «=1ª» أو «=2ª» أو «=3ª» فوق الجواهر للاستماع إلى التوحيد ومشاهدة قوس الوصل.",
+        "earTip": "عزف النغمة مغموزةً على الوتر الثاني بدلاً من الوتر الأول المطلق يمنح صوتاً مخملياً أدفأ ويسمح بالاهتزاز (الفيبراتو)."
       },
       "les_11_hand_shifts": {
         "title": "نقل الوضعية (الثانية الوسطى والثالثة الصدر)",
-        "summary": "Moving past الوضعية الأولى (toward the body joint at 10q), the hand shifts as a unit into الوضعية الثانية (II) and الوضعية الثالثة (III), keeping a relaxed 4-finger span.",
-        "task": "Click the '⇄P2' and '⇄P3' pivots or the 'II · 2nd Pos' and 'III · Body' pills to explore thumb shifting and audition the region.",
-        "earTip": "Glide your thumb smoothly alongside finger 1 without squeezing the الزند as you cross the dashed body-joint line (10q)."
+        "summary": "عند الصعود بعد الوضعية الأولى (حتى التقاء الزند بالوجه عند 10q)، تنزلق اليد ككتلة واحدة إلى الوضعية الثانية (II) والثالثة (III) محافظةً على توازن الأصابع الأربعة.",
+        "task": "انقر على محاور الانتقال «⇄P2» و«⇄P3» أو على شرائح «II · الوضعية 2» و«III · الوجه» لاستكشاف حركة الإبهام والاستماع إلى كل منطقة.",
+        "earTip": "أزلق الإبهام مع الإصبع الأول دون شدّ الزند أثناء الانتقال نحو الخط المتقطع لمفصل الوجه (10q)."
       },
       "les_12_modulation_ghammaz": {
         "title": "التحويل عبر الغماز (راست ← سوزناك)",
-        "summary": "The Ghammaz (amber note) is the hinge where the lower Jins meets the upper Jins. Swapping the upper Jins of Rast to Hijaz on the 5th degree (G) creates the famous Maqam Suznak color.",
-        "task": "Apply Maqam Rast in C, hear phrase 2. Ghammaz, and open the التحويل المقامي Radar to test Jins Hijaz on G before returning home.",
-        "earTip": "This round-trip arc (Qarar → Ghammaz → new Jins → Qarar) is the structural backbone of any traditional Taqsim."
+        "summary": "الغمّاز (الجوهرة الكهرمانية) هو المفصل الذي يلتقي عنده الجنس الأول بالثاني. تبديل الجنس العلوي من الراست إلى الحجاز على الدرجة الخامسة (G) يولّد فوراً مقام السوزناك الشهير.",
+        "task": "طبّق مقام الراست على C واستمع إلى الجملة 2. الغمّاز، ثم افتح رادار الانتقال المقامي لاختبار جنس الحجاز على G قبل العودة إلى القرار.",
+        "earTip": "هذه الرحلة ذهاباً وإياباً (القرار ← الغمّاز ← جنس جديد ← القرار) هي العمود الفقري لكل تقسيم تقليدي."
       },
       "les_13_bariolage_pedal": {
         "title": "البريولاج والقرار على الوتر المطلق",
@@ -3228,169 +3228,169 @@ export const STUDY_CONTENT_LOCALES = {
     "dossiers": {
       "les_01_open_first_pos": {
         "tags": [
-          "4ths Layout (C–F–A–d–g–c)",
-          "Nut (Anf)",
-          "Thumb at 3q",
-          "Fingers 1–2–3"
+          "أوتار بالرابعة التامة (C–F–A–d–g–c)",
+          "الأنف (Anf)",
+          "الإبهام عند 3q",
+          "الأصابع 1–2–3"
         ],
-        "structure": "The Oud الزند is mapped in stacked perfect fourths (A→d→g→c and C–F), with a single major-third break between the 5th course (F) and 4th course (A). Any 4-note pattern learned on one course mirrors identically across the upper courses.",
-        "temperament": "On a fretless double-course instrument, the left fingertip must press both strings of the pair evenly and perpendicularly. Tilting the finger stretches one string slightly sharper than its twin, causing a harsh beat. In cross-style ensembles, balancing الأوتار المطلقة against stopped notes helps pair natural resonance with rhythmic control and harmonic clarity.",
-        "pitfall": "Squeezing the الزند with the thumb or collapsing the left wrist. Fix: keep the thumb resting lightly opposite 3q and let the natural weight of the arm stop the courses. Avoid letting الأوتار المطلقة ring unchecked when bass or chording instruments already anchor the low end.",
+        "structure": "يُبنى زند العود على تتابع من الرابعـات التامة المتراكبة (A→d→g→c وC→F) مع فاصل ثالثة كبيرة وحيد بين الوتر الخامس (F) والوتر الرابع (A). يعني ذلك أن أي نموذج من أربع نغمات تتعلمه على وتر واحد يحتفظ بالهندسة نفسها على الأوتار الحادة المجاورة.",
+        "temperament": "في آلة مزدوجة الأوتار بلا دساتين، يجب أن يضغط الإصبع الأيسر على وترَي الزوج بقوة متساوية وبزاوية عمودية على الزند؛ فإذا مال الإصبع جانبياً ارتفعت طبقة أحد الوترين وظهر اهتزاز معدني. وفي الفرق متعددة الأساليب، يوازن التناوب بين الأوتار المطلقة والمغموزة بين الرنين الطبيعي والضبط الإيقاعي والوضوح الهارموني.",
+        "pitfall": "شدّ الزند بقوة مفرطة بالإبهام أو ثني المعصم إلى الداخل. الحل: اجعل الإبهام مرتكزاً خفيفاً عند 3q واعتمد على الوزن الطبيعي للذراع اليسرى دون سحق الخشب، وتجنّب ترك الأوتار المطلقة ترنّ دون ضبط حين تتكفّل آلات أخرى بدعم القرار.",
         "repertoireListenFor": [
-          "Notice the crisp attack on الأوتار المطلقة and the balanced volume between low bass strings and treble courses."
+          "لاحظ نقاء ضربة الريشة على كل وتر مطلق وتوازن الجهارة بين الأوتار الغليظة والأوتار الحادة."
         ]
       },
       "les_02_ajam_major": {
         "tags": [
-          "Jins Ajam (C–D–E–F–G)",
-          "Qarar C",
-          "Ghammaz G",
+          "جنس العجم (C–D–E–F–G)",
+          "قرار C",
+          "غمّاز G",
           "12-TET"
         ],
-        "structure": "Maqam Ajam pairs a lower Jins Ajam جنس خماسي (1–2–3–4–5) with an upper Jins Ajam or Nahawand. Unlike Western tonal major, Arabic Ajam avoids rigid V7–I cadences and often lingers on degree 3 (E) or descends via b7 (Bb) before resolving.",
-        "temperament": "Although Ajam belongs to the 12-TET group (no أرباع التون), traditional players often color the major 3rd (E) slightly flatter than a piano (closer to a pure 5:4 just third, -14¢), yielding a warmer blend against open C. In global folk or harmonic accompaniment, 12-TET major aligns the Oud with tempered references without giving up vocal phrasing.",
-        "pitfall": "Playing F (4th degree) too flat by crowding finger 3 next to finger 2. Fix: check stopped F on the 3rd course against the open 5th course (F2) to lock the E–F semitone. Do not treat Ajam merely as a سلم drill; shape pauses, motif repetition, and rests on the fifth.",
+        "structure": "يتألف مقام العجم من جنس عجم سفلي (1–2–3–4–5، خماسي كبير) وجنس عجم أو نهاوند في الجواب. وخلافاً للسلم الكبير الغربي، يتجنب العجم العربي قفلات V7–I الجامدة، وكثيراً ما يستريح على الدرجة الثالثة (E) أو يهبط عبر السابعة الصغيرة (b7 / Bb) قبل الرجوع إلى القرار.",
+        "temperament": "رغم انتماء العجم إلى مجموعة 12-TET (بلا أرباع أتون)، كثيراً ما يخفض العازف العربي الثالثة الكبيرة (E) بضعة سنتات عن البيانو (قريباً من الثالثة الخالصة 5:4 بـ -14¢) ليزداد رنينها عذوبةً مع الوتر المطلق C. وفي السياقات العالمية أو المرافقة الهارمونية يقرّب هذا المقام العود من المراجع المعدّلة دون فقدان الطابع الغنائي.",
+        "pitfall": "خفض نغمة F (الدرجة الرابعة) أكثر من اللازم بسبب تقريب الإصبع 3 من الإصبع 2. الحل: راجع نغمة F المغموزة على الوتر الثالث بمقارنتها مع جواب الوتر الخامس المطلق (F2) لضبط نصف البعد E–F، ولا تعامل العجم كتمرين سلم آلي بل اهتم بالوقفات وتكرار الموتيف والارتكاز على الخامسة.",
         "repertoireListenFor": [
-          "Listen to the bright, songful phrasing inside C–D–E–F–G and the expressive rests on the 5th degree (G)."
+          "انتبه للطابع المشرق الغنائي في خماسي C–D–E–F–G وللوقفات التعبيرية الدافئة على الدرجة الخامسة (G)."
         ]
       },
       "les_03_nahawand_kurd": {
         "tags": [
-          "Jins Nahawand (1–2–b3–4–5)",
-          "Leading B ↑ vs Bb ↓",
-          "Jins Kurd (1–b2–b3–4)"
+          "جنس النهاوند (1–2–b3–4–5)",
+          "الحسّاسة B ↑ مقابل Bb ↓",
+          "جنس الكرد (1–b2–b3–4)"
         ],
-        "structure": "Maqam Nahawand pairs lower Jins Nahawand (C–D–Eb–F–G) with upper Jins Hijaz on G (G–Ab–B–C) صعوداً and Jins Kurd (G–Ab–Bb–C) هبوطاً. Maqam Kurd lowers the 2nd degree to b2 (D–Eb–F–G), generating strong b2 → 1 gravity in pure 12-TET.",
-        "temperament": "In Nahawand, D–Eb is a tight semitone while Eb–F is a wide whole tone. On the descent, swapping natural B for Bb softens the pull and restores classic Middle Eastern modal lyricism. Minor and Phrygian colors in 12-TET connect naturally with Mediterranean, Balkan, Latin, and modal repertoires, easing bridges between tempered harmony and modal inflection.",
-        "pitfall": "الصعود and هبوطاً with an unchanging minor سلم, losing modal nuance. Fix: ascend pulling B → C and descend releasing C → Bb → Ab → G. Avoid mechanical up-and-down سلم habits; let musical context guide leading-tone vs. natural-degree choices.",
+        "structure": "يجمع مقام النهاوند بين جنس النهاوند (C–D–Eb–F–G) وجنس الحجاز على الدرجة الخامسة (G–Ab–B–C) في الصعود، وجنس الكرد (G–Ab–Bb–C) في الهبوط. أما مقام الكرد فيستبدل الثانية الكبيرة بثانية صغيرة (D–Eb–F–G)، مما يخلق جاذبية فورية من b2 نحو 1 دون أرباع أتون.",
+        "temperament": "في النهاوند يكون البعد بين Eb (b3) وF (4) توناً كاملاً واسعاً، بينما يشكل D–Eb نصف تون ضيق. وعند الهبوط يؤدي إبدال B الطبيعية بـ Bb إلى إذابة التوتر الهارموني واستعادة الشجن المقامي الشرقي، مما يسهل الجسر مع الموسيقى المتوسطية والبلقانية واللاتينية.",
+        "pitfall": "الصعود والهبوط دوماً بالسلم الصغير الطبيعي نفسه دون الحسّاسة B في الصعود، أو الإبقاء على B الطبيعية في الهبوط مما يجعل الجملة آلية. الحل: اصعد بجذب B نحو C واهبط بإرخاء C → Bb → Ab → G حسب السياق اللحني.",
         "repertoireListenFor": [
-          "Notice how the melody contrasts the bright leading tone B with flowing descents through Bb and Ab.",
-          "Hear how clearly the Nahawand جنس خماسي (1–2–b3–4–5) frames every phrase around the Ghammaz."
+          "لاحظ كيف يتناوب اللحن بين بريق الحسّاسة B الطبيعية والهبوط السلس عبر Bb وAb.",
+          "تأمل وضوح خماسي النهاوند (1–2–b3–4–5) والعودة المستمرة إلى الغمّاز."
         ]
       },
       "les_04_what_is_jins": {
         "tags": [
-          "Jins (القرار / Genus)",
-          "جنس رباعي & جنس خماسي",
-          "Ghammaz (Hinge)",
-          "Block Improvisation"
+          "الجنس (الأصل / العائلة)",
+          "رباعي وخماسي النغم",
+          "الغمّاز (المفصل)",
+          "الارتجال بالوحدات"
         ],
-        "structure": "The Arabic word Jins means 'genus' or 'kind'. Since medieval theorists like al-Kindi and al-Farabi, the octave has not been the primary mental unit: musicians improvise inside one 3-to-5 note Jins and shift color by pivoting through the Ghammaz into another.",
-        "temperament": "Each Jins carries a distinct emotional flavor (Taba') shaped by the subtle spacing of its 3–5 pitches. Mastering 9 foundational Ajnas unlocks the vocabulary of dozens of full Maqamat. Thinking in 3-to-5 note blocks makes it easier to improvise over grooves, drones, or repeating vamps in any style while keeping melodic shape clear.",
-        "pitfall": "Running up and down full 8-note scales mechanically. Fix: restrict yourself for 2 full minutes to just 4 notes of one Jins, varying إيقاع, rests, and direction. Do not rush across the full الزند at once; explore the character of the short block first.",
+        "structure": "يعني مصطلح «جنس» في النظرية الموسيقية العربية الكلاسيكية (من الكندي والفارابي) العائلة أو النوع اللحني. فالديوان ليس وحدة التفكير الأولى، بل يرتجل الموسيقي داخل جنس من 3 أو 4 أو 5 نغمات ولا يغيّر اللون إلا بالارتكاز على الغمّاز للانتقال إلى جنس ثانٍ.",
+        "temperament": "يحمل كل جنس مذاقه الشعوري الخاص (الطبع) النابع من النسب الدقيقة بين درجاته الأربع أو الخمس. إتقان تسعة أجناس أساسية يكافئ امتلاك معجم عشرات المقامات المركّبة، كما يسهّل التفكير بالوحدات القصيرة الارتجال فوق الإيقاعات والارتكازات المستمرة في أي أسلوب موسيقي.",
+        "pitfall": "صعود السلم الكامل ذي النغمات الثماني وهبوطه دون بناء جمل وموتيفات. الحل: اقتصر لمدة دقيقتين على أربع نغمات فقط من الجنس، منوّعاً الإيقاع والسكتات والتكرار قبل التوسّع عبر الزند.",
         "repertoireListenFor": [
-          "Notice how long the soloist lingers inside just the 5 lower Jins notes before opening the upper register."
+          "راقب كم يمكث العازف المنفرد مستكشفاً النغمات الخمس للجنس الأسفل فقط قبل أن يفتح الديوان."
         ]
       },
       "les_05_jins_rast": {
         "tags": [
-          "Neutral 3rd (E- / Sikah)",
+          "الثالثة المحايدة (E- / سيكاه)",
           "350¢ (24-TET)",
-          "Regional Nuance (-10¢ to +5¢)",
-          "D–E-–F Gravity"
+          "فروق إقليمية (-10¢ إلى +5¢)",
+          "جاذبية D–E-–F"
         ],
-        "structure": "Jins Rast (C–D–E-–F–G) is the cornerstone of Arabic music: a جنس خماسي spaced [Whole (4q) · 3/4-tone (3q) · 3/4-tone (3q) · Whole (4q)]. The twin 3/4-tone steps (D→E- and E-→F) create a noble, luminous balance.",
-        "temperament": "In theoretical 24-TET, E- sits at exactly 350 cents above C (50¢ below E natural). In living practice, Cairo players often lean slightly brighter (~355–360¢), whereas Syrian/Levantine players sit close to 350¢. Moving between microtonality and tempered styles, the الثالثة المحايدة shines when framed against clear القرار and fifth anchors.",
-        "pitfall": "Drifting E- too close to Eb (turning into Nahawand) or E natural (turning into Ajam). Fix: with the C القرار المستمر and Live Pitch 24-TET on, play D → F and place E- right in the acoustic midpoint. Avoid letting the الثالثة المحايدة drift aimlessly; aim for the pitch with steady ear control.",
+        "structure": "جنس الراست (C–D–E-–F–G) هو حجر الأساس في الموسيقى العربية: خماسي أبعاده [تون (4q) · ثلاثة أرباع تون (3q) · ثلاثة أرباع تون (3q) · تون (4q)]. ويمنح تماثل الخطوتين الوسطيين (D→E- وE-→F) طابعاً رصيناً نبيلاً ومشرقاً.",
+        "temperament": "في نظام 24-TET النظري تقع E- عند 350 سنتاً فوق C تماماً (أخفض بـ 50¢ من E الطبيعية). وفي الأداء الحي تميل المدرسة المصرية في القاهرة إلى رفع E- الراست قليلاً (~355–360¢ لإشراق أكبر)، بينما تبقيها المدرسة الشامية قريبة من 350¢. وتبرز قوة هذه الثالثة المحايدة بوضوح حين تُؤطَّر بين قرار وخامسة ثابتين.",
+        "pitfall": "تقريب E- أكثر من اللازم من Eb (فتبدو نهاونداً) أو من E الطبيعية (فتبدو عجماً). الحل: مع تشغيل الارتكاز على C والاستماع 24-TET، اعزف D → F وابحث عن المنتصف الدقيق بينهما بثبات سمعي دون تذبذب.",
         "repertoireListenFor": [
-          "Listen to the radiant stability of the الثالثة المحايدة E- whenever the line rises from C to G and leans on E-."
+          "استمع إلى الاستقرار المشرق للثالثة المحايدة E- كلما صعد اللحن من C إلى G واستراح عليها قبل القفل."
         ]
       },
       "les_06_jins_bayati": {
         "tags": [
-          "Neutral 2nd (E- / 150¢)",
-          "Qarar D (Dukah)",
-          "Lower E- than Rast",
-          "Lyricism"
+          "الثانية المحايدة (E- / 150¢)",
+          "قرار D (دوكاه)",
+          "E- أخفض من الراست",
+          "الشجن الغنائي"
         ],
-        "structure": "Jins Bayati (D–E-–F–G) is a جنس رباعي spaced [3/4-tone (3q) · 3/4-tone (3q) · Whole (4q)]. Though written with the same E- (Sikah) as Rast, its modal function shifts completely: E- now acts as a tender الثانية المحايدة pulling downward to Qarar D.",
-        "temperament": "A vital secret of Arabic الدوزان: E- in Bayati is typically played 10–20 cents FLATTER than E- in Rast (around 130–140¢ above D instead of a strict 150¢). That downward gravity toward D creates Bayati's signature tenderness. The الثانية المحايدة brings vocal intimacy that works in solo reflections as well as modal dialogue with strings, winds, or percussion.",
-        "pitfall": "Playing Bayati's E- too sharp (sounding stiff/Dorian) or too flat until it collapses into Eb (Kurd). Fix: anchor D–F and descend softly from F to D through a slightly low, relaxed E-. Do not let the الثانية المحايدة sound harsh or vague against the القرار المستمر; listen for its gentle pull home.",
+        "structure": "جنس البياتي (D–E-–F–G) رباعي أبعاده [ثلاثة أرباع تون (3q) · ثلاثة أرباع تون (3q) · تون (4q)]. ورغم كتابته بنغمة E- (سيكاه) نفسها الموجودة في الراست، فإن وظيفته تتبدل كلياً لتصبح ثانيةً محايدة عابرة تنجذب هبوطاً نحو قرار D.",
+        "temperament": "من أسرار التضبيط العربي الأصيل أن E- في البياتي تُعزف غالباً أخفض بـ 10 إلى 20 سنتاً من E- في الراست (نحو 130–140¢ فوق D بدلاً من 150¢). هذا الثقل الجاذب نحو القرار هو سرّ حلاوة البياتي الشجية وقربه من الصوت البشري في العزف المنفرد والحوارات المقامية.",
+        "pitfall": "عزف E- البياتي مرتفعةً جداً (فتقسو وتقترب من الصغير أو الدوريان) أو منخفضةً حتى تنقلب إلى Eb (كرد). الحل: اعزف D–F وانحدر بسلاسة من F إلى D مارّاً بـ E- مسترخية ومائلة قليلاً للانخفاض لتستقر بلطف نحو القرار.",
         "repertoireListenFor": [
-          "In the 1st Khana, hear how the motif pivots around D–E-–F–G with E- gently pulled downward into D."
+          "تأمّل في الخانة الأولى كيف يدور الموتيف حول D–E-–F–G مع انجذاب خفيّ لنغمة E- نحو الأسفل عند الاستقرار."
         ]
       },
       "les_07_maqam_rast": {
         "tags": [
-          "Sayr (Melodic Path)",
-          "B- ↑ (Awj) vs Bb ↓ (Ajam)",
-          "Istihlal → Ghammaz → Qafla"
+          "السير اللحني (Sayr)",
+          "B- ↑ (أوج) مقابل Bb ↓ (عجم)",
+          "استهلال → غمّاز → قفلة"
         ],
-        "structure": "Classical Maqam Rast proves why Maqam ≠ سلم: صعوداً from Ghammaz (G) to Jawab (c) uses upper Jins Rast (G–A–B-–c, neutral 7th Awj); هبوطاً toward the قفلة replaces B- with Bb (Jins Nahawand on G: c–Bb–A–G).",
-        "temperament": "Notice Rast's microtonal symmetry: E- (3-) in the lower Jins and B- (7-) in the upper Jins stand a pure perfect fifth apart (E- → B-). الدوزان B- as a pure fifth above E- locks both registers together. Contrasting صعوداً and هبوطاً Sayr paths teaches narrative direction even when adapting material to other tempos or grooves.",
-        "pitfall": "Mixing B- and Bb randomly on ascent and descent, blurring Rast's classic Sayr. Fix: associate B- with upward lift toward high c, and Bb with the relaxed cadential descent. Avoid repeating the exact same note sequence every time; vary phrase entry and arrival points.",
+        "structure": "يجسّد مقام الراست الكلاسيكي الفرق بين المقام والسلم: فعند الصعود من الغمّاز (G) إلى الجواب (c) يستعمل جنس الراست العلوي (G–A–B-–c بالسابعة المحايدة أوج)، أما في الهبوط الختامي نحو القرار فيستبدل B- بـ Bb (جنس نهاوند على G: c–Bb–A–G) لتنعيم القفلة.",
+        "temperament": "تأمّل التناظر الدقيق في الراست: تشكّل E- (3-) في الجنس الأول وB- (7-) في الجنس الثاني خامسةً تامة خالصة (E- → B-). ضبط B- سمعياً كخامسة تامة من E- يضمن اتساق الطبقتين، كما يعلّم تباين الصعود والهبوط بناء اتجاه سردي واضح للجملة في أي إيقاع.",
+        "pitfall": "الهبوط بـ B- أو الصعود بـ Bb عشوائياً مما يطمس هوية السير الكلاسيكي. الحل: اربط B- بطاقة الصعود نحو جواب c، وBb بحركة الارتخاء والرجوع نحو القفلة، مع تنويع نقاط البداية والوصول في كل جملة.",
         "repertoireListenFor": [
-          "Listen for the exact moment the line reaches high c via B- and immediately switches to Bb when turning back down to G."
+          "تتبّع اللحظة الدقيقة التي يبلغ فيها اللحن جواب c عبر B- ثم ينتقل فوراً إلى Bb في طريق العودة إلى G."
         ]
       },
       "les_08_maqam_hijaz": {
         "tags": [
-          "b2–3 Leap (Eb–F#)",
-          "Jins Hijaz (2q–6q–2q)",
-          "Ghammaz G",
-          "Traditional دقة الدوزان"
+          "قفزة b2–3 (Eb–F#)",
+          "جنس الحجاز (2q–6q–2q)",
+          "غمّاز G",
+          "التضبيط التقليدي"
         ],
-        "structure": "Maqam Hijaz in D joins lower Jins Hijaz (D–Eb–F#–G) with upper Jins Nahawand (G–A–Bb–c–d) or Jins Rast (G–A–B-–c) on Ghammaz G. Traditional Sayr often enters from Ghammaz G هبوطاً G → F# → Eb → D rather than jumping harshly upward.",
-        "temperament": "Crucial distinction between Arabic Hijaz and a piano's 'Phrygian dominant': traditional players subtly COMPRESS the augmented 2nd (300¢ in 12-TET) by raising Eb ~10–15¢ and lowering F# ~10–15¢ (~270–280¢), giving it a fluid, vocal sound. Hijaz color appears across Arabic, Ottoman, Balkan, klezmer, and Iberian traditions, calling for tailored tone and articulation to match the style's accent.",
-        "pitfall": "Over-stretching the augmented 2nd (flat Eb + sharp F#), producing a clichéd sound. Fix: nudge Eb slightly higher and let F# sit gently relaxed beneath G. Avoid sounding contrived or rushed across the signature step; give the phrase room to breathe.",
+        "structure": "يصل مقام الحجاز على D بين جنس الحجاز في الأسفل (D–Eb–F#–G) وجنس النهاوند (G–A–Bb–c–d) أو الراست (G–A–B-–c) على الغمّاز G. وفي التقاليد الكلاسيكية نادراً ما يقفز السير مباشرة من D إلى F# قبل تثبيت الغمّاز (G) أو الهبوط المتدرج G → F# → Eb → D.",
+        "temperament": "فرق جوهري بين الحجاز العربي و«السلم الإسباني» على البيانو: في الشام ومصر يُضغَط بعد الثانية الزائدة (300¢ في 12-TET) قليلاً؛ فترتفع Eb بنحو 10–15¢ وتنخفض F# بنحو 10–15¢ (قرابة 270–280¢ إجمالاً)، مما يمنحها طابعاً غنائياً عضوياً يتقاطع بمرونة مع التقاليد العثمانية والبلقانية والأندلسية.",
+        "pitfall": "المبالغة في توسيع الثانية الزائدة بخفض Eb ورفع F# أكثر من اللازم مما يجعل العزف مصطنعاً. الحل: أرخِ الإصبع 1 على Eb وقرّب الإصبع 3 برفق نحو F# دون توتر، وامنح الجملة متسعاً للتنفس.",
         "repertoireListenFor": [
-          "Hear how smoothly the Eb–F# interval flows in classic Levantine phrasing without sounding rigid."
+          "انتبه كيف تُغنّى وتُعزف الثانية الزائدة Eb–F# بانسيابية ونعومة بعيداً عن الجمود الآلي."
         ]
       },
       "les_09_sayr_maqsum": {
         "tags": [
-          "Iqa' Maqsum (4/4)",
+          "إيقاع المقسوم (4/4)",
           "D–T · T D · T ·",
-          "Risha on DUM (↓)",
-          "Qafla on Beat 1"
+          "الريشة على الدم (↓)",
+          "القفلة على النبرة 1"
         ],
-        "structure": "Iqa' Maqsum (DUM–TAK · rest · TAK–DUM · rest · TAK · rest) organizes an 8-subdivision (4/4) cycle. Its central syncopation — the second DUM on beat 3 preceded by an offbeat TAK — gives Arabic إيقاع its characteristic lift.",
-        "temperament": "In right-hand Risha technique, align downstrokes (↓ Sadda) with strong beats (especially DUM strokes) and reserve upstrokes (↑ Radda) for offbeats and swift passing notes. Practicing phrase arrival (Qafla) over Maqsum builds groove awareness and rhythmic resolution that carry over to any rhythmic cycle.",
-        "pitfall": "Ignoring the mid-bar DUM or landing the final Qafla off beat 1. Fix: pluck only the Qarar D on every DUM for 4 cycles to internalize the pocket before adding melody. Do not rush phrase endings past the downbeat; feel the rhythmic anchor before resolving.",
+        "structure": "ينتظم إيقاع المقسوم (دم–تك · سكتة · تك–دم · سكتة · تك · سكتة) في دورة من 8 تقسيمات (4/4). وتشكّل النبرة المتأخرة في الوسط — «الدم» الثاني في الزمن الثالث المسبوق بـ «تك» — المحرّك الحي الذي يميّز الإيقاع العربي عن ميزان 4/4 جامد.",
+        "temperament": "في تقنية اليد اليمنى (الريشة)، القاعدة الذهبية هي موافقة الضربات الهابطة (↓ الصدّ) للنبضات الرئيسية وخصوصاً ضربات «الدم»، وتخصيص الضربات الصاعدة (↑ الردّ) للنبر العكسي والنغمات السريعة. التدرب على هبوط القفلة فوق المقسوم يرسّخ الإحساس بالنبض والحلول الإيقاعي.",
+        "pitfall": "عزف الجملة كلها دون الإصغاء إلى «الدم» الثاني أو إنهاء القفلة خارج الزمن الأول. الحل: ابدأ بضرب القرار D وحده مع كل «دم» على الدربكة لأربع دورات قبل ملء اللحن، دون استعجال نهاية الجملة قبل النبرة القوية.",
         "repertoireListenFor": [
-          "Notice how melodic phrases breathe over the space after the second DUM and land squarely on the next bar's downbeat."
+          "لاحظ كيف تتنفّس الجمل اللحنية في الفراغ الذي يلي «الدم» الثاني ثم تحطّ بثقل واضح على أول «دم» في المازورة التالية."
         ]
       },
       "les_10_unison_bridges": {
         "tags": [
-          "Unison Bridges (=1st..3rd)",
-          "Stopped vs. Open Tone",
-          "Vibrato",
-          "Acoustic Check"
+          "جسور التوحيد (=1ª..3ª)",
+          "المغموز مقابل المطلق",
+          "الهزّة (Vibrato)",
+          "فحص سمعي"
         ],
-        "structure": "Each upper وتر مطلق (c, g, d, A) also exists as a stopped note at 10q (perfect fourth, 5 semitones) on the adjacent lower course — except between 5th (F) and 4th (A), where the unison sits at 8q (major third).",
-        "temperament": "Though sharing the same fundamental pitch, an open string rings brighter and longer, while the stopped unison on the lower course sounds warmer, darker, and allows vibrato (Hazzah) and glides (Zahfa). Mastering open-to-stopped unisons lets you shift tone and sustain seamlessly in chamber or fusion arrangements.",
-        "pitfall": "Letting an un-vibrated open string interrupt a lyrical stopped phrase, causing an abrupt tone jump. Fix: use the stopped unison on the lower course whenever you want vocal continuity. Avoid swapping unisons randomly; use timbre shifts purposefully to highlight phrases or echoes.",
+        "structure": "كل وتر مطلق في الأوتار الحادة (c، g، d، A) يوجد أيضاً كنغمة مغموزة عند 10q (رابعة تامة، 5 أنصاف أتون) على الوتر الأغلظ المجاور له مباشرة — باستثناء الوترين الخامس (F) والرابع (A) حيث يقع التوحيد عند 8q (ثالثة كبيرة، 4 أنصاف أتون).",
+        "temperament": "رغم تساوي التردد الأساسي، يرنّ الوتر المطلق بإشراق واتساع أطول، بينما تمنح النغمة نفسها مغموزةً على الوتر المجاور جرساً مخملياً أدفأ يقبل الهزّة (Hazzah) والزحفة (Zahfa). إتقان جسور التوحيد يتيح تلوين الجرس والتحكم في الامتداد دون كسر تواصل الخط اللحني.",
+        "pitfall": "استخدام وتر مطلق وسط جملة غنائية بطيئة مشبعة بالهزّة مما يحدث قفزة مفاجئة في اللون الصوتي. الحل: استبدل الوتر المطلق بنظيره المغموز على الوتر الأغلظ طلباً للاستمرارية الغنائية، واجعل التباين مقصوداً لإبراز الصدى أو الجواب.",
         "repertoireListenFor": [
-          "Hear how Munir Bashir deliberately alternates the exact same pitch between open and stopped courses for a call-and-response echo."
+          "لاحظ كيف يبدّل منير بشير عمداً بين النغمة نفسها على الوتر المطلق والمغموز ليصنع أثر الصدى والسؤال والجواب."
         ]
       },
       "les_11_hand_shifts": {
         "tags": [
-          "Positions I · II · III",
-          "Body Joint (10q)",
-          "⇄P2 & ⇄P3 Pivots",
-          "Unit Shifting"
+          "الوضعيات I · II · III",
+          "مفصل الوجه (10q)",
+          "محاور ⇄P2 و⇄P3",
+          "انتقال ككتلة واحدة"
         ],
-        "structure": "Dividing the الزند into الوضعية الأولى (0–8q), الوضعية الثانية (4–12q), and الوضعية الثالثة/Body (9–16q+) follows the instrument's anatomy: the dashed 10q line marks the الزند-to-body joint where left-hand posture adapts.",
-        "temperament": "As you climb into 2nd and 3rd positions, vibrating string length shrinks logarithmically: semitones and أرباع التون lie physically closer together, requiring your ear to guide finger spacing. Shifting into 2nd and 3rd positions expands melodic range and lets you play higher lines without relying on open bass courses.",
-        "pitfall": "Leaving the thumb stuck behind 1st position while stretching fingers up into 2nd. Fix: glide thumb and finger 1 together as a single relaxed unit at the ⇄P2 and ⇄P3 pivots. Do not lose thumb stability during shifts; keep the motion calm and continuous.",
+        "structure": "يتبع تقسيم الزند إلى الوضعية الأولى (0–8q) والثانية (4–12q) والثالثة على الوجه (9–16q+) تشريح الآلة: فالخط المتقطع عند 10q يشير إلى التقاء الزند بالصندوق الصوتي (الوجه)، حيث تتبدّل زاوية ارتكاز اليد اليسرى.",
+        "temperament": "كلما صعدت نحو الوضعيتين الثانية والثالثة يتقلّص الطول المهتز للوتر لوغاريتمياً، فتتقارب المسافات الفعلية لأنصاف الأتون وأرباعها. عندها تتولى الذاكرة السمعية القيادة بدلاً من المسافة الثابتة للوضعية الأولى، مما يوسّع المدى اللحني للعود في الجوابات.",
+        "pitfall": "ترك الإبهام عالقاً خلف الوضعية الأولى أثناء مدّ الأصابع لبلوغ الوضعية الثانية. الحل: حرّك الإبهام والإصبع الأول معاً كوحدة متماسكة عبر محاور ⇄P2 و⇄P3 بحركة هادئة ومستقرة.",
         "repertoireListenFor": [
-          "Notice the seamless position shifts in the 2nd and 3rd Khanas as the line crosses the body joint smoothly."
+          "تأمل سلاسة انتقالات اليد في الخانتين الثانية والثالثة حين يعبر اللحن مفصل الوجه دون فقدان الانسيابية."
         ]
       },
       "les_12_modulation_ghammaz": {
         "tags": [
-          "Intiqal (التحويل المقامي)",
-          "Ghammaz Pivot",
-          "Rast + Hijaz = Suznak",
-          "Return to Qarar"
+          "الانتقال المقامي (Intiqal)",
+          "الغمّاز كمحور",
+          "راست + حجاز = سوزناك",
+          "العودة للقرار"
         ],
-        "structure": "Classic Arabic تحويل مقامي (Intiqal / Tahwil) swaps the upper Jins while keeping the Ghammaz anchored. In Maqam Rast on C, swapping upper Jins Rast (G–A–B-–c) for Jins Hijaz (G–Ab–B–c) on G instantly produces Maqam Suznak.",
-        "temperament": "Notice the magic of the return (Qafla): after exploring the tension of Ab and natural B in Suznak, restoring natural A and E- on the way down creates an unmistakable feeling of homecoming. Modulating via the Ghammaz shows how to refresh color during improvisation without losing tonal gravity — useful in long solos and modal arrangements.",
-        "pitfall": "Modulating into a new Jins and failing to resolve back to the home mode. Fix: treat every تحويل مقامي as a round-trip visit — anchor Ghammaz, color 2–3 phrases, then return home to Qarar. Do not shift color abruptly without guiding the ear; link phrases with clear intent.",
+        "structure": "ينبع الانتقال المقامي الكلاسيكي (Intiqal / Tahwil) من تبديل الجنس الثاني مع الإبقاء على الغمّاز ثابتاً. في مقام الراست على C يكون G هو الغمّاز: وعندما نبدّل جنس الراست العلوي (G–A–B-–c) بجنس الحجاز (G–Ab–B–c) على G نفسها يولد فوراً مقام السوزناك، أحد أكثر المقامات درامية في التراث.",
+        "temperament": "تذوّق دقة العودة (القفلة): بعد إبراز التوتر الدرامي لنغمتَي Ab وB الطبيعية في السوزناك، يعيد استرجاع A الطبيعية وBb/E- في الهبوط شعوراً جسدياً بالعودة إلى البيت في الراست الأصلي، مما يجدّد لون التقسيم دون ضياع المركز المقامي.",
+        "pitfall": "الانتقال إلى الجنس الجديد ونسيان الرجوع إلى المقام الأصلي فتتشتت وحدة التقسيم. الحل: تعامل مع كل انتقال كزيارة مؤقتة — ثبّت الغمّاز، واعرض اللون الجديد في جملتين أو ثلاث مترابطة ثم ارجع بوضوح إلى القرار.",
         "repertoireListenFor": [
-          "Catch the exact moment Ab and natural B appear over Ghammaz G, igniting the Suznak color before resolving to C."
+          "التقط اللحظة الدقيقة التي تبرز فيها Ab وB الطبيعية فوق الغمّاز G، فتشتعل درامية السوزناك قبل الاستقرار على C."
         ]
       },
       "les_13_bariolage_pedal": {
@@ -4202,75 +4202,75 @@ export const STUDY_CONTENT_LOCALES = {
     "lessons": {
       "les_01_open_first_pos": {
         "title": "Açık Teller ve 1. Pozisyon",
-        "summary": "The Oud sap/klavye is fretless, yet its 6 courses follow a clear layout of perfect fourths (C–F–A–d–g–c) with a major third between F and A.",
-        "task": "Apply this preset and pluck only the jewels marked finger 0 (Open) at the üst eşik (ANF). Then ascend note by note using fingers 1, 2, and 3 inside the 1. Pozisyon box.",
-        "earTip": "Keep your thumb behind the sap/klavye aligned with the ▲ Thumb (3q) marker and use open strings as your pitch anchor."
+        "summary": "Ud sapı perdesizdir; ancak 6 tel çifti C–F–A–d–g–c düzeninde tam dörtlülerle (yalnızca F–A arasında büyük üçlüyle) son derece anlaşılır bir mantık izler.",
+        "task": "Senaryoyu uygulayın ve önce eşik (ANF) kenarında 0 parmakla gösterilen açık telleri çalın. Ardından 1. Pozisyon içinde 1, 2 ve 3. parmaklarla nota nota yukarı çıkın.",
+        "earTip": "Başparmağınızı sapın arkasında ▲ Başparmak (3q) işaretiyle hizalayın ve açık tellerin tınlamasını entonasyon referansı olarak dinleyin."
       },
       "les_02_ajam_major": {
         "title": "Acem Makamı (Arap Majör Dizisi)",
-        "summary": "Maqam Ajam corresponds to the Western major dizi (12-TET). It lets you calibrate whole and half steps without the extra challenge of çeyrek sesler.",
-        "task": "Play the full dizi in 1. Pozisyon noticing the Ruby (Qarar / Karar C) and Amber (Ghammaz / Dominant G) jewels. Click notes on the staff to confirm their positions on the sap/klavye.",
-        "earTip": "Click the ▶ button on the 'I · 1st Pos' pill to hear the full range reachable without shifting your left hand."
+        "summary": "Acem makamı Batı majör dizisine (12-TET) karşılık gelir. Çeyrek seslere geçmeden önce tam ve yarım perde aralıklarını kalibre etmenizi sağlar.",
+        "task": "1. Pozisyonda tüm diziyi Yakut (Karar C) ve Kehribar (Güçlü/Gammaz G) taşlarını izleyerek çalın. Her sesin saptaki yerini doğrulamak için portede notalara tıklayın.",
+        "earTip": "Sol eli kaydırmadan çalabileceğiniz tüm ses alanını duymak için «I · 1. Poz» kapsülündeki ▶ düğmesine basın."
       },
       "les_03_nahawand_kurd": {
         "title": "Nihavend Makamı ve Minör Evreni",
-        "summary": "Nahawand (harmonic/natural minor) and Kurd (Phrygian) are the two 12-TET minor pillars. In Nahawand, the 7th degree ascends with a leading tone (7) and descends flat (b7).",
-        "task": "Practice degrees 1 – 2 – b3 – 4 – 5 in C in 1. Pozisyon. Then open 'Mode / Maqam' in the Command Bar and toggle ↑ Çıkıcı vs ↓ İnici to see B change to Bb.",
-        "earTip": "Bonus tip: once comfortable with Nahawand in C, try Maqam Kurd in D — both rely strictly on 12-TET semitone guides."
+        "summary": "Nihavend (armonik/doğal minör) ve Kürdî (Frigyen), 12-TET içindeki iki temel minör sütundur. Nihavend'de 7. derece çıkarken yeden (7), inerken doğal (b7) duyulur.",
+        "task": "1. Pozisyonda C üzerinde 1 – 2 – b3 – 4 – 5 derecelerini çalışın. Ardından üst çubuktan «Modalite» menüsünü açıp ↑ Çıkıcı ve ↓ İnici arasında geçerek B'nin Bb'ye dönüşümünü dinleyin.",
+        "earTip": "Ek ipucu: C üzerinde Nihavend'e alıştıktan sonra D üzerinde Kürdî makamını deneyin; her ikisi de yalnızca yarım ses kılavuzları (12-TET) kullanır."
       },
       "les_04_what_is_jins": {
         "title": "Çeşni (Jins) Nedir? (Bloklarla Düşünmek)",
-        "summary": "In Arabic music, every Maqam is built by combining two or more blocks called Ajnas (plural of Jins). Mastering a 4- or 5-note Jins unlocks dozens of Maqamat.",
-        "task": "Inspect Jins Nahawand (1 – 2 – b3 – 4 – 5) isolated on the sap/klavye. Instead of playing a full octave, improvise short motifs using only these 5 notes, resting on 1 (Ruby) or 5 (Amber).",
-        "earTip": "Sing each degree as you play: internalizing the gravity of the block removes guesswork during improvisation."
+        "summary": "Arap ve makam müziğinde her makam, Cins (çoğulu Ecnas) denen iki veya daha fazla bloğun birleşiminden doğar. 4–5 seslik bir cinsi kavramak onlarca makamın kapısını açar.",
+        "task": "Klavyede izole edilmiş Nihavend cinsini (1 – 2 – b3 – 4 – 5) inceleyin. Tüm oktavı gezmek yerine yalnızca bu 5 sesle kısa cümleler doğaçlayın ve hep 1 (Yakut) ya da 5 (Kehribar) üzerinde karar kılın.",
+        "earTip": "Çalarken her dereceyi mırıldanın: bloğun çekim merkezini hissetmek doğaçlamada tereddüdü ortadan kaldırır."
       },
       "les_05_jins_rast": {
         "title": "Rast Çeşnisi — Nötr Üçlü (3-)",
-        "summary": "Welcome to 24-TET. The plum star (۞) marks degree 3- (E-, Sikah): a pitch sitting right between Eb (minor) and E natural (major).",
-        "task": "Turn on the C Dem sesi and slowly alternate between D (open 3rd course), E- (star on 3rd course, 3q guide), and F. Notice the half-flat accidental on the staff.",
-        "earTip": "If it sounds sad like minor, nudge finger 1 slightly forward; if it sounds too bright like major, pull slightly back."
+        "summary": "24-TET sistemine hoş geldiniz. Erik moru yıldız (۞) 3- (E-, Segâh) derecesini gösterir: Eb (minör) ile E natürel (majör) arasında tam ortada yer alan nötr üçlüdür.",
+        "task": "C üzerinde dem sesini (Drone) açın ve D (3. açık tel), E- (3. telde 3q kılavuzundaki yıldız) ve F arasında yavaşça gezinin. Portedeki yarım bemol işaretini izleyin.",
+        "earTip": "Minör gibi hüzünlü duyuluyorsa 1. parmağı birkaç milimetre ileri alın; majör gibi fazla parlaksa hafifçe geri çekin."
       },
       "les_06_jins_bayati": {
         "title": "Bayati Çeşnisi — Nötr İkili (2-)",
-        "summary": "The most beloved Jins in Arabic music uses the same microtonal pitch E-, now acting as a nötr ikili (2-) above karar D (Dukah), creating an intimate, lyrical pull.",
-        "task": "Anchor open 3rd course (D) as karar and play 1 – 2- – b3 – 4 (D – E- – F – G) with fingers 0 – 1 – 2 – 0 (open 2nd course).",
-        "earTip": "With the D Dem sesi on, lean on F (b3) and descend to D passing gently through E- (2-)."
+        "summary": "Arap müziğinin en sevilen cinsi aynı mikrotonal E- sesini kullanır; ancak bu kez D (Dügâh) kararı üzerinde nötr 2. derece (2-) olarak içten bir lirizm yaratır.",
+        "task": "3. açık teli (D) karar noktası yapın ve 1 – 2- – b3 – 4 (D – E- – F – G) hücresini 0 – 1 – 2 – 0 (2. açık tel) parmak düzeniyle çalın.",
+        "earTip": "D dem sesi açıkken F (b3) üzerinde dinlenin ve acele etmeden E- (2-) üzerinden D kararına inin."
       },
       "les_07_maqam_rast": {
         "title": "Rast Makamı — Çıkış, İniş ve Seyir",
-        "summary": "A Maqam is not just a dizi, but a melodic path (Sayr). Rast ascends with a neutral 7th (B-) and descends replacing it with a flat 7th (Bb).",
-        "task": "Follow the numbered arrows ①→②→③ drawn on the sap/klavye (phrase 1. Istihlal). Click '▶ Play Example' to follow the phrase step by step on both staff and sap/klavye.",
-        "earTip": "Explore all 3 Sayr stages: 1. Istihlal (opening), 2. Ghammaz (5th-degree climax), and 3. Qafla (closing descent)."
+        "summary": "Makam yalnızca bir dizi değil, melodik bir yürüyüştür (Seyir). Rast çıkarken nötr 7. dereceyi (B-, Evç) kullanır; inerken bunu küçük 7'liye (Bb, Acem) çevirir.",
+        "task": "Klavyedeki numaralı ①→②→③ oklarını (1. İstihlâl cümlesi) izleyin. Cümleyi porte ve sap üzerinde nota nota takip etmek için «▶ Örneği Dinle» düğmesine basın.",
+        "earTip": "Seyrin 3 evresini keşfedin: 1. İstihlâl (açılış), 2. Gammaz (5. derecede doruk) ve 3. Kafle (karara iniş)."
       },
       "les_08_maqam_hijaz": {
         "title": "Hicaz Makamı — b2–3 Atlaması",
-        "summary": "Maqam Hijaz in D is defined by the augmented second between Eb (b2) and F# (3). Traditionally, Eb leans slightly sharp and F# slightly flat compared to a piano.",
-        "task": "With finger numbers visible, practice the stretch between finger 1 (Eb at 2q) and finger 3 (F# at 8q) on the 3rd course (d), anchoring on the 4th degree G (Ghammaz).",
-        "earTip": "Avoid wrist strain: relax your thumb and use finger 3 instead of finger 2 to reach F# cleanly."
+        "summary": "D üzerinde Hicaz makamı, Eb (b2) ile F# (3) arasındaki artık ikiliyle öne çıkar. Klasik icrada Eb piyanodan biraz dik, F# ise biraz pes duyulur.",
+        "task": "Parmak numaraları açıkken 3. telde (d) 1. parmak (2q'da Eb) ile 3. parmak (8q'da F#) arasındaki açıklığı çalışın ve hep 4. derece G'ye (Gammaz) yaslanın.",
+        "earTip": "Bileğinizi germeyin: başparmağı gevşetin ve F# sesine sağlam basmak için 2 yerine 3. parmağı kullanın."
       },
       "les_09_sayr_maqsum": {
         "title": "Maksum Usulü (4/4) Üzerinde Kafla",
-        "summary": "Iqa' Maqsum (D–T · T D · T ·) is the quintessential usul of Arabic music. Practicing cadential phrases (Qafla) over the cycle builds rhythmic resolution onto beat 1.",
-        "task": "Start the Maqsum usul at 86 BPM and play Bayati's phrase 3. Qafla, landing the final D (Qarar) right on the downbeat DUM.",
-        "earTip": "Align downstrokes (Risha) with heavy DUM beats and alternate picking on faster connecting notes."
+        "summary": "Maksum usulü (D–T · T D · T ·) Arap repertuvarının en temel ritmik döngüsüdür. Usul üzerinde kafle (karar cümlesi) çalışmak güçlü zamana oturma duygusunu geliştirir.",
+        "task": "Maksum ritmini 86 BPM'de başlatın ve Beyati makamının 3. Kafle cümlesini son D (Karar) notası tam ilk DÜM vuruşuna düşecek biçimde çalın.",
+        "earTip": "Pes vuruşlarda (DÜM) aşağı mızrap (Rişe), hızlı geçitlerde ise üst-alt dönüşümlü mızrap kullanın."
       },
       "les_10_unison_bridges": {
         "title": "Ünison Köprüleri (=1., =2., =3.)",
-        "summary": "The same pitch can be played open on one course or stopped on the adjacent lower course. These unison bridges double as akort checks and timbre shifts.",
-        "task": "On the full sap/klavye, click the '=1ª', '=2ª', or '=3ª' badges on the jewels to hear the unison pair and view the connecting arc.",
-        "earTip": "Playing the stopped note on the 2nd course instead of the open 1st yields a warmer tone and allows vibrato."
+        "summary": "Aynı ses bir telde açık, komşu daha pes telde ise basılı olarak çalınabilir. Bu ünison köprüleri hem akort kontrolü hem de tını değişimi sağlar.",
+        "task": "Tam klavye görünümünde taşların üzerindeki «=1ª», «=2ª» veya «=3ª» mikrokapsüllerine tıklayarak ünisonu dinleyin ve bağlantı yayını izleyin.",
+        "earTip": "1. açık tel yerine 2. telde basılı çalmak daha kadifemsi bir tını verir ve vibrato yapmanıza imkân tanır."
       },
       "les_11_hand_shifts": {
         "title": "Pozisyon Geçişleri (II Orta ve III Göğüs)",
-        "summary": "Moving past 1. Pozisyon (toward the body joint at 10q), the hand shifts as a unit into 2. Pozisyon (II) and 3. Pozisyon (III), keeping a relaxed 4-finger span.",
-        "task": "Click the '⇄P2' and '⇄P3' pivots or the 'II · 2nd Pos' and 'III · Body' pills to explore thumb shifting and audition the region.",
-        "earTip": "Glide your thumb smoothly alongside finger 1 without squeezing the sap/klavye as you cross the dashed body-joint line (10q)."
+        "summary": "1. Pozisyonun ötesine (10q'daki göğüs birleşimine kadar) çıkarken el, 4 parmak ergonomisini koruyarak blok hâlinde 2. Pozisyona (II) ve 3. Pozisyona (III) kayar.",
+        "task": "Başparmak taşınmasını incelemek ve her bölgeyi duymak için «⇄P2» ve «⇄P3» pivotlarına ya da «II · 2. Poz» ve «III · Göğüs» kapsüllerine tıklayın.",
+        "earTip": "10q'daki kesikli birleşim çizgisine kayarken sapı sıkmadan başparmağı 1. parmakla birlikte hareket ettirin."
       },
       "les_12_modulation_ghammaz": {
         "title": "Güçlü (Gammaz) Üzerinden Geçki (Rast → Suznak)",
-        "summary": "The Ghammaz (amber note) is the hinge where the lower Jins meets the upper Jins. Swapping the upper Jins of Rast to Hijaz on the 5th degree (G) creates the famous Maqam Suznak color.",
-        "task": "Apply Maqam Rast in C, hear phrase 2. Ghammaz, and open the Geçki Radar to test Jins Hijaz on G before returning home.",
-        "earTip": "This round-trip arc (Qarar → Ghammaz → new Jins → Qarar) is the structural backbone of any traditional Taqsim."
+        "summary": "Gammaz (kehribar nota), alt ve üst cinsin buluştuğu menteşedir. 5. derece (G) üzerindeki üst Rast cinsini Hicaz'la değiştirmek ünlü Suzinak makamını doğurur.",
+        "task": "C üzerinde Rast makamını uygulayın, 2. Gammaz cümlesini dinleyin ve karara dönmeden önce Geçki Radarından G üzerinde Hicaz cinsini deneyin.",
+        "earTip": "Bu gidiş-dönüş (Karar → Gammaz → yeni Cins → Karar) her geleneksel taksimin omurgasıdır."
       },
       "les_13_bariolage_pedal": {
         "title": "Bariolaj ve Açık Tel Demi",
@@ -4582,169 +4582,169 @@ export const STUDY_CONTENT_LOCALES = {
     "dossiers": {
       "les_01_open_first_pos": {
         "tags": [
-          "4ths Layout (C–F–A–d–g–c)",
-          "Nut (Anf)",
-          "Thumb at 3q",
-          "Fingers 1–2–3"
+          "Dörtlü Tel Düzeni (C–F–A–d–g–c)",
+          "Üst Eşik (Anf)",
+          "3q'da Başparmak",
+          "1–2–3. Parmaklar"
         ],
-        "structure": "The Oud sap/klavye is mapped in stacked perfect fourths (A→d→g→c and C–F), with a single major-third break between the 5th course (F) and 4th course (A). Any 4-note pattern learned on one course mirrors identically across the upper courses.",
-        "temperament": "On a fretless double-course instrument, the left fingertip must press both strings of the pair evenly and perpendicularly. Tilting the finger stretches one string slightly sharper than its twin, causing a harsh beat. In cross-style ensembles, balancing açık teller against stopped notes helps pair natural resonance with rhythmic control and harmonic clarity.",
-        "pitfall": "Squeezing the sap/klavye with the thumb or collapsing the left wrist. Fix: keep the thumb resting lightly opposite 3q and let the natural weight of the arm stop the courses. Avoid letting açık teller ring unchecked when bass or chording instruments already anchor the low end.",
+        "structure": "Ud sapı üst üste binen tam dörtlüler (A→d→g→c ve C→F) biçiminde kurulur; yalnızca 5. tel (F) ile 4. tel (A) arasında büyük üçlü kırılması vardır. Bu sayede bir telde öğrendiğiniz 4 notalık herhangi bir kalıp komşu tiz tellerde aynı geometriyle tekrarlanır.",
+        "temperament": "Perdesiz ve çift telli bir çalgıda sol parmak, tel çiftinin iki teline de eşit basınçla ve klavyeye dik basmalıdır. Parmak yana yatarsa tellerden biri dikleşir ve metalik dalgalanma (vuru) oluşur. Farklı tarz topluluklarda açık tellerle basılı sesleri dengelemek doğal tınlamayı ritmik kontrol ve armonik berraklıkla buluşturur.",
+        "pitfall": "Başparmakla sapı aşırı sıkmak ya da sol bileği içe kırmak. Çözüm: başparmağı 3q noktasında hafif bir destek olarak tutun ve klavyeyi ezmeden sol kolun doğal ağırlığını kullanın. Bas bölgesi başka çalgılarca tutuluyorken açık tellerin kontrolsüz tınlamasına izin vermeyin.",
         "repertoireListenFor": [
-          "Notice the crisp attack on açık teller and the balanced volume between low bass strings and treble courses."
+          "Her açık teldeki mızrap atağının berraklığını ve pes dem telleri ile tiz teller arasındaki ses dengesini dinleyin."
         ]
       },
       "les_02_ajam_major": {
         "tags": [
-          "Jins Ajam (C–D–E–F–G)",
-          "Qarar C",
-          "Ghammaz G",
+          "Acem Cinsi (C–D–E–F–G)",
+          "Karar C",
+          "Gammaz G",
           "12-TET"
         ],
-        "structure": "Maqam Ajam pairs a lower Jins Ajam beşli çeşni (1–2–3–4–5) with an upper Jins Ajam or Nahawand. Unlike Western tonal major, Arabic Ajam avoids rigid V7–I cadences and often lingers on degree 3 (E) or descends via b7 (Bb) before resolving.",
-        "temperament": "Although Ajam belongs to the 12-TET group (no çeyrek sesler), traditional players often color the major 3rd (E) slightly flatter than a piano (closer to a pure 5:4 just third, -14¢), yielding a warmer blend against open C. In global folk or harmonic accompaniment, 12-TET major aligns the Oud with tempered references without giving up vocal phrasing.",
-        "pitfall": "Playing F (4th degree) too flat by crowding finger 3 next to finger 2. Fix: check stopped F on the 3rd course against the open 5th course (F2) to lock the E–F semitone. Do not treat Ajam merely as a dizi drill; shape pauses, motif repetition, and rests on the fifth.",
+        "structure": "Acem makamı altta Acem beşlisi (1–2–3–4–5) ile üst bölgede Acem veya Nihavend cinsini birleştirir. Batı tonal majöründen farklı olarak Arap Acem'i sert V7–I kadanslarından kaçınır; sıkça 3. derecede (E) asma kalış yapar veya karara dönmeden önce küçük 7. dereceden (b7 / Bb) iner.",
+        "temperament": "Acem 12-TET grubunda (çeyrek sessiz) yer alsa da geleneksel icracılar büyük 3'lüyü (E) piyanodan birkaç sent pes (saf 5:4 üçlüsüne yakın, -14¢) basarak açık C teline karşı daha tatlı bir tını elde eder. Dünya müziği, halk ezgileri ve eşliklerde 12-TET majör, şarkı söyler gibi cümleleme karakterini koruyarak tampere çalgılarla uyum sağlar.",
+        "pitfall": "3. parmağı 2. parmağa fazla yaklaştırıp F (4. derece) sesini pes basmak. Çözüm: E–F yarım sesini kalibre etmek için 3. teldeki F sesini 5. açık telin (F2) oktavıyla karşılaştırın. Acem'i kuru bir dizi alıştırması gibi çalmayın; nefesler, motif tekrarları ve beşli üzerindeki duraklarla şekillendirin.",
         "repertoireListenFor": [
-          "Listen to the bright, songful phrasing inside C–D–E–F–G and the expressive rests on the 5th degree (G)."
+          "C–D–E–F–G beşlisinin aydınlık ve ezgisel karakterine ve 5. derece (G) üzerindeki anlamlı kalışlara dikkat edin."
         ]
       },
       "les_03_nahawand_kurd": {
         "tags": [
-          "Jins Nahawand (1–2–b3–4–5)",
-          "Leading B ↑ vs Bb ↓",
-          "Jins Kurd (1–b2–b3–4)"
+          "Nihavend Cinsi (1–2–b3–4–5)",
+          "Çıkıcı B ↑ / İnici Bb ↓",
+          "Kürdî Cinsi (1–b2–b3–4)"
         ],
-        "structure": "Maqam Nahawand pairs lower Jins Nahawand (C–D–Eb–F–G) with upper Jins Hijaz on G (G–Ab–B–C) çıkıcı and Jins Kurd (G–Ab–Bb–C) inici. Maqam Kurd lowers the 2nd degree to b2 (D–Eb–F–G), generating strong b2 → 1 gravity in pure 12-TET.",
-        "temperament": "In Nahawand, D–Eb is a tight semitone while Eb–F is a wide whole tone. On the descent, swapping natural B for Bb softens the pull and restores classic Middle Eastern modal lyricism. Minor and Phrygian colors in 12-TET connect naturally with Mediterranean, Balkan, Latin, and modal repertoires, easing bridges between tempered harmony and modal inflection.",
-        "pitfall": "Çıkıcı and inici with an unchanging minor dizi, losing modal nuance. Fix: ascend pulling B → C and descend releasing C → Bb → Ab → G. Avoid mechanical up-and-down dizi habits; let musical context guide leading-tone vs. natural-degree choices.",
+        "structure": "Nihavend makamı altta Nihavend beşlisini (C–D–Eb–F–G), 5. derecede çıkarken Hicaz (G–Ab–B–C) ve inerken Kürdî (G–Ab–Bb–C) cinsiyle birleştirir. Kürdî makamı ise büyük 2'li yerine küçük 2'li (D–Eb–F–G) koyarak çeyrek sese gerek kalmadan b2 → 1 çekimi oluşturur.",
+        "temperament": "Nihavend'de Eb (b3) ile F (4) arası geniş bir tam ses, D–Eb ise dar bir yarım sestir. İnişte natürel B yerine Bb kullanmak armonik gerilimi çözer ve Orta Doğu'ya özgü modal melankoliyi geri getirir. 12-TET içindeki minör ve Frigyen renkler Akdeniz, Balkan, Latin ve modal repertuvarlarla doğal köprü kurar.",
+        "pitfall": "Her seferinde aynı doğal minör diziyle inip çıkmak (çıkarken B yedenini atlamak) ya da inerken de B natürel basıp cümleyi mekanikleştirmek. Çözüm: çıkarken B → C çekimini duyurun, inerken C → Bb → Ab → G hattıyla gevşeyin; seçimi melodik bağlama bırakın.",
         "repertoireListenFor": [
-          "Notice how the melody contrasts the bright leading tone B with flowing descents through Bb and Ab.",
-          "Hear how clearly the Nahawand beşli çeşni (1–2–b3–4–5) frames every phrase around the Ghammaz."
+          "Ezgide natürel B yedeninin parıltısıyla Bb ve Ab üzerindeki akıcı inişlerin nasıl nöbetleştiğini dinleyin.",
+          "Nihavend beşlisinin (1–2–b3–4–5) berraklığını ve Gammaz'a sürekli geri dönüşünü gözlemleyin."
         ]
       },
       "les_04_what_is_jins": {
         "tags": [
-          "Jins (Karar / Genus)",
-          "Dörtlü çeşni & Beşli çeşni",
-          "Ghammaz (Hinge)",
-          "Block Improvisation"
+          "Cins (Kök / Tür)",
+          "Dörtlü ve Beşli",
+          "Gammaz (Menteşe)",
+          "Blok Doğaçlama"
         ],
-        "structure": "The Arabic word Jins means 'genus' or 'kind'. Since medieval theorists like al-Kindi and al-Farabi, the octave has not been the primary mental unit: musicians improvise inside one 3-to-5 note Jins and shift color by pivoting through the Ghammaz into another.",
-        "temperament": "Each Jins carries a distinct emotional flavor (Taba') shaped by the subtle spacing of its 3–5 pitches. Mastering 9 foundational Ajnas unlocks the vocabulary of dozens of full Maqamat. Thinking in 3-to-5 note blocks makes it easier to improvise over grooves, drones, or repeating vamps in any style while keeping melodic shape clear.",
-        "pitfall": "Running up and down full 8-note scales mechanically. Fix: restrict yourself for 2 full minutes to just 4 notes of one Jins, varying usul, rests, and direction. Do not rush across the full sap/klavye at once; explore the character of the short block first.",
+        "structure": "Arapça «Cins» sözcüğü tür ya da aile anlamına gelir. Klasik makam kuramında (Kindî ve Farabî'den beri) temel düşünme birimi oktav değil cinstir: müzisyen 3, 4 veya 5 seslik bir cins içinde doğaçlar ve yalnızca Gammaz üzerinden dönerek ikinci bir cinse renk değiştirir.",
+        "temperament": "Her cins, 4–5 derecesi arasındaki mikro oranların belirlediği kendine özgü bir duygusal tat (Tab') taşır. 9 temel cinsi kavramak onlarca bileşik makamın sözlüğüne hâkim olmak demektir. Kısa 3–5 seslik bloklarla düşünmek her tarzda dem sesleri veya tekrarlı ritimler üzerinde net melodik şekillerle doğaçlamayı kolaylaştırır.",
+        "pitfall": "Motif kurmadan 8 seslik tüm diziyi baştan sona inip çıkmak. Çözüm: 2 dakika boyunca kendinizi yalnızca cinsin 4 sesiyle sınırlayın; genişlemeden önce ritim, sus ve tekrarlarla küçük bloğun karakterini derinleştirin.",
         "repertoireListenFor": [
-          "Notice how long the soloist lingers inside just the 5 lower Jins notes before opening the upper register."
+          "Solistin oktavı açmadan önce yalnızca alt cinsin 5 sesi üzerinde ne kadar uzun ve yaratıcı dolaştığına dikkat edin."
         ]
       },
       "les_05_jins_rast": {
         "tags": [
-          "Neutral 3rd (E- / Sikah)",
+          "Nötr 3'lü (E- / Segâh)",
           "350¢ (24-TET)",
-          "Regional Nuance (-10¢ to +5¢)",
-          "D–E-–F Gravity"
+          "Bölgesel Nüans (-10¢ / +5¢)",
+          "D–E-–F Çekimi"
         ],
-        "structure": "Jins Rast (C–D–E-–F–G) is the cornerstone of Arabic music: a beşli çeşni spaced [Whole (4q) · 3/4-tone (3q) · 3/4-tone (3q) · Whole (4q)]. The twin 3/4-tone steps (D→E- and E-→F) create a noble, luminous balance.",
-        "temperament": "In theoretical 24-TET, E- sits at exactly 350 cents above C (50¢ below E natural). In living practice, Cairo players often lean slightly brighter (~355–360¢), whereas Syrian/Levantine players sit close to 350¢. Moving between microtonality and tempered styles, the nötr üçlü shines when framed against clear karar and fifth anchors.",
-        "pitfall": "Drifting E- too close to Eb (turning into Nahawand) or E natural (turning into Ajam). Fix: with the C Dem sesi and Live Pitch 24-TET on, play D → F and place E- right in the acoustic midpoint. Avoid letting the nötr üçlü drift aimlessly; aim for the pitch with steady ear control.",
+        "structure": "Rast cinsi (C–D–E-–F–G) Arap müziğinin temel taşıdır: [Tam ses (4q) · 3/4 ses (3q) · 3/4 ses (3q) · Tam ses (4q)] aralıklarından oluşan bir beşlidir. İki 3/4 seslik adımın (D→E- ve E-→F) simetrisi soylu, dingin ve güneşli bir duygu doğurur.",
+        "temperament": "Kuramsal 24-TET'te E- sesi C'nin tam 350 sent üzerindedir (natürel E'den 50¢ pes). Canlı icrada Kahire (Mısır) ekolü Rast E-'sini biraz daha dik (~355–360¢, daha parlak) çalarken Suriye/Levant ekolü 350¢ civarında kalır. Mikrotonalite ile tampere tarzlar arasında geçiş yaparken 3- derecesi karar ve beşli direklerine karşı konumlandığında güçlü bir ifade kazanır.",
+        "pitfall": "E-'yi fazla pesleştirip Eb'ye (Nihavend) ya da fazla dikleştirip natürel E'ye (Acem) yaklaştırmak. Çözüm: C dem sesi ve 24-TET dinleme açıkken D → F çalın ve iki ses arasındaki tam geometrik ortayı kulak kararlılığıyla hedefleyin.",
         "repertoireListenFor": [
-          "Listen to the radiant stability of the nötr üçlü E- whenever the line rises from C to G and leans on E-."
+          "Ezgi C'den G'ye çıkıp karar öncesi E- üzerinde durakladığında nötr üçlünün güneşli dengesini dinleyin."
         ]
       },
       "les_06_jins_bayati": {
         "tags": [
-          "Neutral 2nd (E- / 150¢)",
-          "Qarar D (Dukah)",
-          "Lower E- than Rast",
-          "Lyricism"
+          "Nötr 2'li (E- / 150¢)",
+          "Karar D (Dügâh)",
+          "Rast'tan Daha Pes E-",
+          "Lirizm"
         ],
-        "structure": "Jins Bayati (D–E-–F–G) is a dörtlü çeşni spaced [3/4-tone (3q) · 3/4-tone (3q) · Whole (4q)]. Though written with the same E- (Sikah) as Rast, its modal function shifts completely: E- now acts as a tender nötr ikili pulling downward to Qarar D.",
-        "temperament": "A vital secret of Arabic entonasyon: E- in Bayati is typically played 10–20 cents FLATTER than E- in Rast (around 130–140¢ above D instead of a strict 150¢). That downward gravity toward D creates Bayati's signature tenderness. The nötr ikili brings vocal intimacy that works in solo reflections as well as modal dialogue with strings, winds, or percussion.",
-        "pitfall": "Playing Bayati's E- too sharp (sounding stiff/Dorian) or too flat until it collapses into Eb (Kurd). Fix: anchor D–F and descend softly from F to D through a slightly low, relaxed E-. Do not let the nötr ikili sound harsh or vague against the dem sesi; listen for its gentle pull home.",
+        "structure": "Beyati cinsi (D–E-–F–G) [3/4 ses (3q) · 3/4 ses (3q) · Tam ses (4q)] yapısında bir dörtlüdür. Rast cinsiyle aynı E- (Segâh) adıyla yazılsa da işlevi tamamen değişir: burada E-, D kararına doğru aşağı çekilen geçit niteliğinde bir nötr 2. derecedir.",
+        "temperament": "Arap entonasyonunun temel sırlarından biri: Beyati'deki E- genellikle Rast'taki E-'den 10–20 sent DAHA PES basılır (tam 150¢ yerine D üzerinde ~130–140¢). D'ye yönelik bu yerçekimi Beyati'nin hüzünlü tatlılığını doğurur ve hem solo taksimlerde hem de yaylı, nefesli veya vurmalılarla modal diyaloglarda vokal bir yakınlık kazandırır.",
+        "pitfall": "Beyati E-'sini fazla dik basmak (sert, minör/Doryen gibi) veya Eb'ye (Kürdî) düşecek kadar pesleştirmek. Çözüm: D–F çalın ve F'den D'ye gevşek, hafifçe pes bir E- üzerinden süzülerek dem sesine karşı yumuşak çözülüşü dinleyin.",
         "repertoireListenFor": [
-          "In the 1st Khana, hear how the motif pivots around D–E-–F–G with E- gently pulled downward into D."
+          "1. Hanede motifin D–E-–F–G çevresinde nasıl döndüğünü ve çözülüşte E-'nin ince bir biçimde aşağı çekildiğini fark edin."
         ]
       },
       "les_07_maqam_rast": {
         "tags": [
-          "Sayr (Melodic Path)",
-          "B- ↑ (Awj) vs Bb ↓ (Ajam)",
-          "Istihlal → Ghammaz → Qafla"
+          "Seyir (Melodik Yürüyüş)",
+          "B- ↑ (Evç) / Bb ↓ (Acem)",
+          "İstihlâl → Gammaz → Kafle"
         ],
-        "structure": "Classical Maqam Rast proves why Maqam ≠ dizi: çıkıcı from Ghammaz (G) to Jawab (c) uses upper Jins Rast (G–A–B-–c, neutral 7th Awj); inici toward the kadans replaces B- with Bb (Jins Nahawand on G: c–Bb–A–G).",
-        "temperament": "Notice Rast's microtonal symmetry: E- (3-) in the lower Jins and B- (7-) in the upper Jins stand a pure perfect fifth apart (E- → B-). Akort B- as a pure fifth above E- locks both registers together. Contrasting çıkıcı and inici Sayr paths teaches narrative direction even when adapting material to other tempos or grooves.",
-        "pitfall": "Mixing B- and Bb randomly on ascent and descent, blurring Rast's classic Sayr. Fix: associate B- with upward lift toward high c, and Bb with the relaxed cadential descent. Avoid repeating the exact same note sequence every time; vary phrase entry and arrival points.",
+        "structure": "Klasik Rast makamı, makamın neden yalnızca dizi olmadığını gösterir: Gammaz'dan (G) tiz karara (c) çıkarken üst Rast cinsini (G–A–B-–c, nötr 7'li Evç) kullanır; karara doğru kadans inişinde B- yerine Bb'ye (G üzerinde Nihavend: c–Bb–A–G) geçerek kapanışı yumuşatır.",
+        "temperament": "Rast'taki mikrotonal simetriye dikkat edin: alt cinsteki E- (3-) ile üst cinsteki B- (7-) aralarında tam bir beşli (E- → B-) oluşturur. B-'yi E-'den tam beşli duyarak akortlamak iki bölge arasında kusursuz tutarlılık sağlar; çıkıcı ve inici seyri ayırmak her tempoda cümleye anlatı yönü kazandırır.",
+        "pitfall": "Rastgele B- ile inmek ya da Bb ile çıkmak klasik seyir imzasını siler. Çözüm: B-'yi tiz c'ye yükselen enerjiyle, Bb'yi ise Kafle'ye inen gevşeme jestiyle özdeşleştirin; aynı kalıp dizilimi mekanik biçimde yinelemekten kaçının.",
         "repertoireListenFor": [
-          "Listen for the exact moment the line reaches high c via B- and immediately switches to Bb when turning back down to G."
+          "Ezginin B- üzerinden tiz c'ye ulaştığı ve G'ye dönerken hemen Bb'ye geçtiği anı dikkatle izleyin."
         ]
       },
       "les_08_maqam_hijaz": {
         "tags": [
-          "b2–3 Leap (Eb–F#)",
-          "Jins Hijaz (2q–6q–2q)",
-          "Ghammaz G",
-          "Traditional Entonasyon"
+          "b2–3 Atlaması (Eb–F#)",
+          "Hicaz Cinsi (2q–6q–2q)",
+          "Gammaz G",
+          "Geleneksel Entonasyon"
         ],
-        "structure": "Maqam Hijaz in D joins lower Jins Hijaz (D–Eb–F#–G) with upper Jins Nahawand (G–A–Bb–c–d) or Jins Rast (G–A–B-–c) on Ghammaz G. Traditional Sayr often enters from Ghammaz G inici G → F# → Eb → D rather than jumping harshly upward.",
-        "temperament": "Crucial distinction between Arabic Hijaz and a piano's 'Phrygian dominant': traditional players subtly COMPRESS the augmented 2nd (300¢ in 12-TET) by raising Eb ~10–15¢ and lowering F# ~10–15¢ (~270–280¢), giving it a fluid, vocal sound. Hijaz color appears across Arabic, Ottoman, Balkan, klezmer, and Iberian traditions, calling for tailored tone and articulation to match the style's accent.",
-        "pitfall": "Over-stretching the augmented 2nd (flat Eb + sharp F#), producing a clichéd sound. Fix: nudge Eb slightly higher and let F# sit gently relaxed beneath G. Avoid sounding contrived or rushed across the signature step; give the phrase room to breathe.",
+        "structure": "D üzerinde Hicaz makamı altta Hicaz cinsini (D–Eb–F#–G), Gammaz G üzerinde ise Nihavend (G–A–Bb–c–d) veya Rast (G–A–B-–c) cinsini birleştirir. Klasik icrada Hicaz seyri önce Gammaz'ı (G) yerleştirmeden ya da G → F# → Eb → D hattıyla inmeden doğrudan D'den F#'ye kuru bir sıçrama yapmaz.",
+        "temperament": "Piyanodaki «İspanyol/Çingene dizisi» ile kritik fark: Levant ve Mısır geleneğinde artık ikili (12-TET'te 300¢) hafifçe DARALTILIR — Eb ~10–15¢ dikleşir ve F# ~10–15¢ pesleşir (toplam ~270–280¢), böylece çok daha organik ve vokal duyulur. Hicaz rengi Arap, Osmanlı, Balkan, klezmer ve İber geleneklerinde görülür ve her üslupta tını ile artikülasyonun ince ayarını ister.",
+        "pitfall": "Eb'yi fazla pes ve F#'yi fazla dik basarak artık ikiliyi karikatürize etmek. Çözüm: 1. parmağı Eb üzerinde rahat bırakın ve eli zorlamadan 3. parmağı F#'ye hafifçe yaklaştırıp cümleye nefes alanı tanıyın.",
         "repertoireListenFor": [
-          "Hear how smoothly the Eb–F# interval flows in classic Levantine phrasing without sounding rigid."
+          "Eb–F# artık ikilisinin sert ya da mekanik olmadan nasıl akıcı ve yumuşatılmış biçimde söylendiğine ve çalındığına kulak verin."
         ]
       },
       "les_09_sayr_maqsum": {
         "tags": [
-          "Iqa' Maqsum (4/4)",
+          "Maksum Usulü (4/4)",
           "D–T · T D · T ·",
-          "Risha on DUM (↓)",
-          "Qafla on Beat 1"
+          "DÜM'de Rişe (↓)",
+          "1. Zamanda Kafle"
         ],
-        "structure": "Iqa' Maqsum (DUM–TAK · rest · TAK–DUM · rest · TAK · rest) organizes an 8-subdivision (4/4) cycle. Its central syncopation — the second DUM on beat 3 preceded by an offbeat TAK — gives Arabic usul its characteristic lift.",
-        "temperament": "In right-hand Risha technique, align downstrokes (↓ Sadda) with strong beats (especially DUM strokes) and reserve upstrokes (↑ Radda) for offbeats and swift passing notes. Practicing phrase arrival (Qafla) over Maqsum builds groove awareness and rhythmic resolution that carry over to any rhythmic cycle.",
-        "pitfall": "Ignoring the mid-bar DUM or landing the final Qafla off beat 1. Fix: pluck only the Qarar D on every DUM for 4 cycles to internalize the pocket before adding melody. Do not rush phrase endings past the downbeat; feel the rhythmic anchor before resolving.",
+        "structure": "Maksum usulü (DÜM–TEK · sus · TEK–DÜM · sus · TEK · sus) 8 alt bölümlü bir 4/4 döngüsü kurar. Ortadaki senkop — öncelenmiş TEK ardından 3. vuruşa gelen ikinci DÜM — Arap müziğini köşeli bir 4/4'ten ayıran salınımın motorudur.",
+        "temperament": "Sağ el (Rişe/mızrap) tekniğinde altın kural, aşağı vuruşları (↓ Sadde) ana darplara (özellikle DÜM'lere) hizalamak, yukarı vuruşları (↑ Radde) ise zayıf zamanlar ve hızlı geçitlerde kullanmaktır. Maksum üzerinde Kafle çalışmak her usulde geçerli ritmik yerleşim ve karar duygusu kazandırır.",
+        "pitfall": "Maksum'un ikinci DÜM'ünü duymadan tüm cümleyi çalmak ya da Kafle'yi 1. zamanın dışında bitirmek. Çözüm: ezgiye geçmeden önce 4 döngü boyunca yalnızca darbukadaki her DÜM'de D kararını vurun; cümle sonunu güçlü zamanın önüne itmeyin.",
         "repertoireListenFor": [
-          "Notice how melodic phrases breathe over the space after the second DUM and land squarely on the next bar's downbeat."
+          "Melodik cümlelerin ikinci DÜM'den sonraki boşlukta nasıl nefes aldığını ve sonraki ölçünün ilk DÜM'üne ağırlıkla oturduğunu izleyin."
         ]
       },
       "les_10_unison_bridges": {
         "tags": [
-          "Unison Bridges (=1st..3rd)",
-          "Stopped vs. Open Tone",
+          "Ünison Köprüleri (=1ª..3ª)",
+          "Basılı vs. Açık Tını",
           "Vibrato",
-          "Acoustic Check"
+          "Akustik Kontrol"
         ],
-        "structure": "Each upper açık tel (c, g, d, A) also exists as a stopped note at 10q (perfect fourth, 5 semitones) on the adjacent lower course — except between 5th (F) and 4th (A), where the unison sits at 8q (major third).",
-        "temperament": "Though sharing the same fundamental pitch, an open string rings brighter and longer, while the stopped unison on the lower course sounds warmer, darker, and allows vibrato (Hazzah) and glides (Zahfa). Mastering open-to-stopped unisons lets you shift tone and sustain seamlessly in chamber or fusion arrangements.",
-        "pitfall": "Letting an un-vibrated open string interrupt a lyrical stopped phrase, causing an abrupt tone jump. Fix: use the stopped unison on the lower course whenever you want vocal continuity. Avoid swapping unisons randomly; use timbre shifts purposefully to highlight phrases or echoes.",
+        "structure": "Tiz tellerdeki her açık ses (c, g, d, A), bir alttaki daha pes telde 10q noktasında (tam dörtlü, 5 yarım ses) basılı olarak da bulunur — yalnızca 5. tel (F) ile 4. tel (A) arasında ünison 8q noktasında (büyük üçlü, 4 yarım ses) yer alır.",
+        "temperament": "Temel frekans aynı olsa da açık tel daha parlak, uzun ve geniş tınlar; aynı ses komşu telde basıldığında daha koyu, kadifemsi bir tını sunar ve vibrato (Hazzah) ile kaydırmaya (Zahfa) izin verir. Ünisonlara hâkim olmak oda müziği ve füzyon düzenlemelerinde çizgiyi kırmadan renk değiştirmeyi sağlar.",
+        "pitfall": "Tüm notaların vibratolu çalındığı yavaş, lirik bir cümlenin ortasında açık tel bırakıp ani bir tını sıçraması yaratmak. Çözüm: vokal akış istediğinde açık tel yerine pes teldeki basılı ünisonu seç; tını farkını bilinçli yankı veya soru-cevap için kullan.",
         "repertoireListenFor": [
-          "Hear how Munir Bashir deliberately alternates the exact same pitch between open and stopped courses for a call-and-response echo."
+          "Münir Beşir'in yankı ve soru-cevap etkisi yaratmak için aynı sesi bilerek açık ve basılı tel arasında nasıl değiştirdiğine kulak verin."
         ]
       },
       "les_11_hand_shifts": {
         "tags": [
-          "Positions I · II · III",
-          "Body Joint (10q)",
-          "⇄P2 & ⇄P3 Pivots",
-          "Unit Shifting"
+          "I · II · III. Pozisyonlar",
+          "Göğüs Birleşimi (10q)",
+          "⇄P2 ve ⇄P3 Pivotları",
+          "Blok Kaydırma"
         ],
-        "structure": "Dividing the sap/klavye into 1. Pozisyon (0–8q), 2. Pozisyon (4–12q), and 3. Pozisyon/Body (9–16q+) follows the instrument's anatomy: the dashed 10q line marks the sap/klavye-to-body joint where left-hand posture adapts.",
-        "temperament": "As you climb into 2nd and 3rd positions, vibrating string length shrinks logarithmically: semitones and çeyrek sesler lie physically closer together, requiring your ear to guide finger spacing. Shifting into 2nd and 3rd positions expands melodic range and lets you play higher lines without relying on open bass courses.",
-        "pitfall": "Leaving the thumb stuck behind 1st position while stretching fingers up into 2nd. Fix: glide thumb and finger 1 together as a single relaxed unit at the ⇄P2 and ⇄P3 pivots. Do not lose thumb stability during shifts; keep the motion calm and continuous.",
+        "structure": "Sapın 1. Pozisyon (0–8q), 2. Pozisyon (4–12q) ve 3. Pozisyon/Göğüs (9–16q+) olarak ayrılması çalgının anatomisini izler: 10q'daki kesikli çizgi sapın tekneyle (Göğüs) birleştiği ve sol el destek açısının değiştiği noktayı gösterir.",
+        "temperament": "2. ve 3. pozisyonlara çıktıkça telin titreşen boyu logaritmik olarak kısalır; yarım sesler ve çeyrek sesler fiziksel olarak birbirine yaklaşır. Artık sabit 1. pozisyon kas hafızasının yerini kulak almalıdır; böylece pes açık tellere bağlı kalmadan tiz bölgede geniş ezgiler çalabilirsiniz.",
+        "pitfall": "Parmakları 2. pozisyona uzatırken başparmağı 1. pozisyon arkasında unutmak. Çözüm: ⇄P2 ve ⇄P3 geçişlerinde başparmağı ve 1. parmağı tek bir blok gibi sakin ve akıcı biçimde birlikte taşıyın.",
         "repertoireListenFor": [
-          "Notice the seamless position shifts in the 2nd and 3rd Khanas as the line crosses the body joint smoothly."
+          "Ezgi 2. ve 3. Hanelerde göğüs birleşimini geçerken pozisyon değişimlerinin akıcılığını kaybetmeden nasıl temiz kaldığını izleyin."
         ]
       },
       "les_12_modulation_ghammaz": {
         "tags": [
-          "Intiqal (Geçki)",
-          "Ghammaz Pivot",
-          "Rast + Hijaz = Suznak",
-          "Return to Qarar"
+          "Geçki (İntikal)",
+          "Pivot Olarak Gammaz",
+          "Rast + Hicaz = Suzinak",
+          "Karara Dönüş"
         ],
-        "structure": "Classic Arabic geçki (Intiqal / Tahwil) swaps the upper Jins while keeping the Ghammaz anchored. In Maqam Rast on C, swapping upper Jins Rast (G–A–B-–c) for Jins Hijaz (G–Ab–B–c) on G instantly produces Maqam Suznak.",
-        "temperament": "Notice the magic of the return (Qafla): after exploring the tension of Ab and natural B in Suznak, restoring natural A and E- on the way down creates an unmistakable feeling of homecoming. Modulating via the Ghammaz shows how to refresh color during improvisation without losing tonal gravity — useful in long solos and modal arrangements.",
-        "pitfall": "Modulating into a new Jins and failing to resolve back to the home mode. Fix: treat every geçki as a round-trip visit — anchor Ghammaz, color 2–3 phrases, then return home to Qarar. Do not shift color abruptly without guiding the ear; link phrases with clear intent.",
+        "structure": "Klasik Arap geçkisi (İntikal / Tahvil), Gammaz'ı sabit tutup üst cinsi değiştirmekle doğar. C üzerindeki Rast makamında 5. derece G Gammaz'dır: aynı G üzerinde Rast cinsini (G–A–B-–c) Hicaz cinsiyle (G–Ab–B–c) değiştirmek anında repertuvarın en dramatik makamlarından Suzinak'ı yaratır.",
+        "temperament": "Karara dönüşün (Kafle) inceliğine dikkat edin: Suzinak'taki Ab ve natürel B geriliminden sonra inişte natürel A ve Bb/E-'yi geri getirmek dinleyiciye ilk Rast'ta «eve dönme» hissini yaşatır. Gammaz üzerinden geçki, uzun doğaçlamalarda merkezi kaybetmeden rengi tazeler.",
+        "pitfall": "Yeni cinse geçip ana makama dönmeyi unutmak ve taksimin bütünlüğünü bozmak. Çözüm: her geçkiyi geçici bir ziyaret gibi kurgulayın — Gammaz'ı sabitleyin, yeni rengi 2–3 bağlantılı cümleyle sunun ve açık biçimde karara dönün.",
         "repertoireListenFor": [
-          "Catch the exact moment Ab and natural B appear over Ghammaz G, igniting the Suznak color before resolving to C."
+          "Gammaz G üzerinde Ab ve natürel B seslerinin belirip C'ye çözülmeden önce Suzinak dramını ateşlediği anı yakalayın."
         ]
       },
       "les_13_bariolage_pedal": {
