@@ -356,75 +356,75 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_37_ziryab_andalusian": {
         "title": "Cadencia Andaluza y Puente Histórico",
-        "summary": "Stepwise descendente cadences link Mediterranean modal roots with Andalusian and flamenco harmony.",
-        "task": "Follow the cadencia steps, tracking the descendente bass path into resolution.",
-        "earTip": "Keep bass motion clear across changes to carry cadential tension."
+        "summary": "La cadencia descendente por grado conjunto enlaza la tradición modal mediterránea con las progresiones andaluzas y flamencas.",
+        "task": "Acompaña los pasos de la cadencia siguiendo el descenso del bajo hasta su resolución.",
+        "earTip": "Da protagonismo y nitidez al bajo en cada cambio para sostener la tensión cadencial."
       },
       "les_38_phrygian_dom_picado": {
         "title": "Frigio Dominante y Articulación Nítida",
-        "summary": "Phrygian Dominant brings strong modal tension and calls for clean, articulate picking on fast runs.",
-        "task": "Practica short phrases and descendente runs keeping every note crisp and timed.",
-        "earTip": "Keep wrist motion compact for clarity before building speed."
+        "summary": "El modo Frigio Dominante aporta intensa tensión modal y pide una pulsación limpia y articulada en pasajes rápidos.",
+        "task": "Practica frases breves y escalas descendentes manteniendo cada nota nítida y a tiempo.",
+        "earTip": "Economiza el movimiento de la muñeca para ganar definición antes de buscar velocidad."
       },
       "les_39_rebetiko_tsifteteli": {
         "title": "Rebetiko, Smyrneika y Ciclo Tsifteteli",
-        "summary": "Tsifteteli's broad 8/4 sway pairs with expressive melodies, brief ornaments, and breathing space.",
-        "task": "Toca phrases over Tsifteteli noticing groove anchors and leaving room between lines.",
-        "earTip": "Avoid overfilling beats; space lets the 8/4 sway breathe."
+        "summary": "El balanceo amplio del Tsifteteli (8/4) se presta a melodías expresivas, ornamentos breves y espacios de respiración.",
+        "task": "Toca frases sobre el Tsifteteli atendiendo a los apoyos rítmicos y dejando aire entre ideas.",
+        "earTip": "No rellenes todos los pulsos; el espacio realza el vaivén del 8/4."
       },
       "les_40_modal_jazz_dorian": {
         "title": "Improvisar sobre un Centro Dórico",
-        "summary": "Staying on a modal center calls for rhythmic variety, expressive intervals, and ensemble listening.",
-        "task": "Shape Dorian motifs by varying ritmo, register, and rests.",
-        "earTip": "Use space and register shifts to keep lines fresh."
+        "summary": "Sostener un solo centro modal exige variedad rítmica, intervalos expresivos y escucha del conjunto más que cambios rápidos de acorde.",
+        "task": "Desarrolla motivos en modo Dórico variando ritmo, registro y silencios.",
+        "earTip": "Emplea el silencio y el cambio de registro para renovar el discurso."
       },
       "les_41_seventh_chords_arpeggios": {
         "title": "Arpegios de Séptima y Color Armónico",
-        "summary": "Arpeggiating seventh chords highlights guide tones and opens harmonic color in jazz and fusion.",
-        "task": "Arpeggiate cleanly, hearing each degree and keeping string resonance open.",
-        "earTip": "Accurate 3rds and 7ths clearly shape acorde color."
+        "summary": "Arpegiar acordes con séptima destaca las notas guía y amplía el horizonte armónico en contextos de jazz y fusión.",
+        "task": "Arpegia el acorde con nitidez escuchando cada grado y preservando la resonancia de las cuerdas.",
+        "earTip": "La precisión en la 3ª y la 7ª define con claridad la cualidad del acorde."
       },
       "les_42_contemporary_oud_trio": {
         "title": "Dinámica y Escucha en Formato Trío",
-        "summary": "In trio or chamber settings, shifting between lead lines, light support, and silence balances group texture.",
-        "task": "Practica phrases shifting between intimate spots and fuller projection over the groove.",
-        "earTip": "Listen to fellow players to decide when to lead or leave space."
+        "summary": "En tríos o música de cámara, alternar entre protagonismo melódico, apoyo discreto y silencio equilibra la textura grupal.",
+        "task": "Practica frases combinando pasajes íntimos y contenidos con otros de mayor proyección sobre el pulso.",
+        "earTip": "Escucha al resto de los instrumentos para decidir cuándo ocupar espacio y cuándo cederlo."
       },
       "les_43_nordestino_lydian_b7_baiao": {
         "title": "Lidio b7 y Groove del Nordeste",
-        "summary": "Lydian b7 fits lively melodies and Northeastern grooves when played with bounce and clarity.",
-        "task": "Toca Lydian b7 phrases feeling the rhythmic pulse and metric accents.",
-        "earTip": "Groove feel comes from balancing accents against light notes."
+        "summary": "El modo Lidio b7 cobra vida en melodías vibrantes y ritmos nordestinos cuando se articula con balanceo y precisión.",
+        "task": "Toca frases en Lidio b7 sintiendo el pulso del Baião y la acentuación característica del compás.",
+        "earTip": "El balanceo rítmico depende del equilibrio entre acentos definidos y notas ligeras."
       },
       "les_44_choro_bass_counterpoint": {
         "title": "Articulación, Bajos y Contrapunto",
-        "summary": "Eighth-note lines and bass counterpoint link registers on the Oud and echo choro fluency.",
-        "task": "Practica passages linking low and high registers with steady timing and clean afinación.",
-        "earTip": "Hear the bass line as its own singing melody guiding harmony."
+        "summary": "Líneas ágiles en corcheas y contrapunto grave (baixarias) enlazan registros en el Oud y dialogan con la fluidez del choro.",
+        "task": "Practica pasajes conectando notas graves y agudas con continuidad rítmica y afinación impecable.",
+        "earTip": "Escucha la línea grave como una melodía autónoma que conduce la armonía."
       },
       "les_45_bossa_nova_open_harmony": {
         "title": "Bossa Nova, Séptimas y Toque Sutil",
-        "summary": "Bossa Nova's light pulse and sevenths call for understated touch and care for natural resonance.",
-        "task": "Arpeggiate gently while keeping tempo calm and balanced.",
-        "earTip": "Lighter Risha touch lets seventh colors shine."
+        "summary": "La ligereza rítmica y las séptimas de la bossa nova requieren toque contenido y cuidado por la resonancia natural del Oud.",
+        "task": "Arpegia el acorde con suavidad manteniendo un pulso sereno y equilibrado.",
+        "earTip": "Menor presión en la Risha realza el color sutil de las séptimas."
       },
       "les_46_oud_to_renaissance_lute": {
         "title": "Oud y Laúd: Contrapunto a Dos Voces",
-        "summary": "Shared history between Oud and lute shines when leading two independent voices on one instrument.",
-        "task": "Notice how bass and upper voices converse and practice keeping both lines clear.",
-        "earTip": "Sustain bass support without masking the upper line."
+        "summary": "El linaje compartido entre el Oud y el laúd europeo se manifiesta al conducir dos voces independientes con claridad.",
+        "task": "Observa cómo dialogan el bajo y la voz superior y entrena la nitidez de ambos planos.",
+        "earTip": "Sostén el apoyo grave sin apagar el dibujo de la melodía aguda."
       },
       "les_47_polyphonic_preludes": {
         "title": "Preludios Arpegiados y Resonancia",
-        "summary": "Steady arpeggios build left-hand control and highlight the instrument's natural ring.",
-        "task": "Toca the arpeggio evenly, aiming for smooth continuity across notes.",
-        "earTip": "Even timing and clean afinación make arpeggios sing."
+        "summary": "Los preludios arpegiados fortalecen la precisión de la mano izquierda y aprovechan la resonancia prolongada del instrumento.",
+        "task": "Ejecuta el arpegio con regularidad buscando continuidad sonora entre las cuerdas.",
+        "earTip": "La uniformidad rítmica y la afinación limpia multiplican la expresividad del arpegio."
       },
       "les_48_universal_oud_synthesis": {
         "title": "Síntesis Global: Maqam, Groove y Voz",
-        "summary": "Bring modes, scales, grooves, and mástil awareness together to improvise with clear identity across styles.",
-        "task": "Aplica the preset and improvise uniting modal phrasing, rhythmic pulse, and tone intent.",
-        "earTip": "Musical identity grows from attentive listening and clear intent in every phrase."
+        "summary": "Integra modos, escalas, ciclos rítmicos y dominio del mástil para improvisar con claridad y voz propia en cualquier estilo.",
+        "task": "Aplica el escenario e improvisa uniendo el fraseo modal al pulso activo y a una intención tímbrica consciente.",
+        "earTip": "La identidad musical nace de la escucha profunda y de la intención detrás de cada frase."
       },
       "les_49_timbre_textural_role_by_style": {
         "title": "Rol Textural y Timbre en Ensambles Multi-Estilo",
@@ -1023,170 +1023,170 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_37_ziryab_andalusian": {
         "tags": [
-          "Ziryab (Córdoba, 9th c.)",
-          "Andalusian Cadencia (iv–bIII–bII–I)",
-          "Al-Andalus",
+          "Ziryab (Córdoba, s. IX)",
+          "Cadencia Andaluza (iv–bIII–bII–I)",
+          "Al-Ándalus",
           "Rumba / Tangos"
         ],
-        "structure": "The Andalusian Cadencia (in D: Gm – F – Eb – D) is the living link between medieval Al-Andalus Oud music and modern Flamenco guitar. The bass walks stepwise downward (G → F → Eb → D), ending with the magnetic bII → I half-step drop.",
-        "temperament": "In the Andalusian Nuba preserved across Morocco, Algeria, and Tunisia, the Oud drives vocal ensembles with rhythmic strums and arpeggios closely related to Spanish compás. When playing the Andalusian cadencia alongside guitar, percussion, or voice, a clear descendente bass line (G–F–Eb–D) and firm pulse carry the harmonic tension.",
-        "pitfall": "Losing the 4/4 groove while switching chords in the sequencer. Fix: first pluck only the descendente bass line (G – F – Eb – D) over Rumba Flamenca before adding full voicings. Do not drop the pulse across acorde changes; keep rhythmic continuity even through expressive turns.",
+        "structure": "La Cadencia Andaluza (en D: Gm – F – Eb – D) es el puente vivo entre el Oud medieval de Al-Ándalus y la guitarra flamenca moderna. Desciende grado por grado en el bajo (G → F → Eb → D) culminando en la caída magnética de semitono bII → I.",
+        "temperament": "En Al-Ándalus — y en la tradición andalusí preservada en Marruecos, Argelia y Túnez (la Nuba) — el Oud acompaña melodías corales con rasgueos rítmicos firmes y arpejos que anticipan el compás español. En diálogo con guitarra, percusión o voz, la nitidez del bajo descendente sostiene toda la tensión.",
+        "pitfall": "Perder el pulso de 4/4 al cambiar de acorde en el secuenciador. Solución: practica primero solo la línea de bajo (G – F – Eb – D) sobre la Rumba Flamenca antes de llenar los acordes completos, manteniendo el compás sin fracturas.",
         "repertoireListenFor": [
-          "Listen to the historic dialogue between Andalusian compás, the descendente cadencia, and Hijaz/Phrygian modal fire."
+          "Escucha el diálogo histórico entre el compás andaluz, la cadencia descendente y el color modal Hijaz/Frigio."
         ]
       },
       "les_38_phrygian_dom_picado": {
         "tags": [
-          "Phrygian Dominant (Por Medio)",
-          "Risha Picado (↓↑)",
-          "Crisp Syrian Tone",
-          "Descendente Runs"
+          "Frigio Dominante (Por Medio)",
+          "Picado de Risha (↓↑)",
+          "Timbre Sirio Seco",
+          "Escalas Descendentes"
         ],
-        "structure": "While traditional Maqam Hijaz subtly compresses its augmented 2nd and often ascends with a neutral 6th, Flamenco Phrygian Dominant operates in razor-sharp 12-TET with b6 (Bb) and b7 (C), favoring blazing runs and incisive downbeat landings.",
-        "temperament": "To achieve flamenco 'picado' speed on the Oud, choke up slightly on the Risha, pluck nearer the bridge, and minimize wrist travel — economy of motion unlocks crisp velocity. In Phrygian Dominant with bridge-side attack and Syrian tone, brisk ↓↑ picking highlights rhythmic drive while keeping every afinación distinct.",
-        "pitfall": "Speeding up before left and right hands sync, causing muted notes. Fix: start at 76 BPM with crystal-clear articulation and raise tempo to 108 BPM only once ↓↑ feels automatic. Do not sacrifice note clarity for speed; crisp picado comes from small, economical motion.",
+        "structure": "Mientras el Maqam Hijaz tradicional comprime suavemente la segunda aumentada (Eb algo alto, F# algo bajo) y asciende por 6º grado neutro (B-), el Frigio Dominante flamenco trabaja en 12-TET brillante con b6 (Bb) y b7 (C), privilegiando escalas veloces y remates incisivos en el tiempo fuerte.",
+        "temperament": "Para lograr un picado limpio en el Oud, sujeta la Risha corta entre los dedos, ataca cerca del puente con perfil Sirio y minimiza el recorrido de la muñeca: la economía de gesto aporta definición y velocidad en alternancia ↓↑.",
+        "pitfall": "Acelerar antes de sincronizar ambas manos y apagar notas por el camino. Solución: empieza a 76 BPM con claridad cristalina en cada ataque y sube gradualmente hasta 108 BPM solo cuando la alternancia ↓↑ fluya sin esfuerzo.",
         "repertoireListenFor": [
-          "Notice the biting bridge-side attack and tight motifs exploding into rapid descendente runs to the tónica."
+          "Observa el ataque incisivo junto al puente y las frases cortas que estallan en corridas descendentes hacia la tónica."
         ]
       },
       "les_39_rebetiko_tsifteteli": {
         "tags": [
-          "Rebetiko & Smyrneika",
+          "Rebetiko y Smyrneika",
           "Dromoi (Hitzaz / Ousak)",
           "Tsifteteli (8/4)",
-          "Turkish/Greek Afinación (D–a)"
+          "Afinación Turco-Griega (D–a)"
         ],
-        "structure": "The 'Dromoi' (roads) of Greek Rebetiko are direct cousins of Arabic Maqamat and Ottoman Makamlar — Hitzaz (Hijaz), Ousak (Bayati/Uşşak), Sabah (Saba), Rast, and Houzam. In Smyrneika music, the Outi opens with a free Taximi before the swaying Tsifteteli (8/4) enters.",
-        "temperament": "Tsifteteli (Chiftetelli in 8/4: DUM · · TAK · · TAK · DUM · DUM · TAK · · ·) has a wide, swaying groove. The twin DUM strokes in the second half act as a springboard for ornamented melodic turns. In Greek and Eastern Mediterranean repertoires, singing phrases over Tsifteteli (8/4) calls for breathing room and well-placed ornaments.",
-        "pitfall": "Overplaying through the spacious rests of 8/4. Fix: let the first DUM breathe and weave your melodic answer around the syncopated TAKs. Avoid filling every eighth note of 8/4 nonstop; let the swaying groove breathe.",
+        "structure": "Los «Dromoi» (caminos) del Rebetiko griego son parientes directos de los Maqamat árabes y Makamlar otomanos: Hitzaz (Hijaz), Ousak (Bayati/Uşşak), Sabah (Saba), Rast y Houzam. En la tradición de Esmirna (Smyrneika), el Outi abre la pieza con un Taximi improvisado antes del Tsifteteli (8/4).",
+        "temperament": "El ciclo Tsifteteli (en 8/4: DUM · · TAK · · TAK · DUM · DUM · TAK · · ·) tiene un balanceo amplio y sensual. Los dos DUM de la segunda mitad impulsan frases cantadas con mordentes breves y pausas expresivas.",
+        "pitfall": "Saturar el 8/4 con notas ininterrumpidas sin respetar sus huecos largos. Solución: deja aire tras el primer DUM y entra respondiendo a los dos TAK sincopados para que el ritmo respire.",
         "repertoireListenFor": [
-          "Enjoy the interplay of bright D–a afinación, brief tremolo accents, and the unmistakable Tsifteteli sway."
+          "Disfruta el diálogo entre la afinación brillante (D–a), los trémolos breves y el vaivén inconfundible del Tsifteteli."
         ]
       },
       "les_40_modal_jazz_dorian": {
         "tags": [
-          "Modal Jazz",
-          "Dorian Modal Center",
-          "Fourths & Major 6th",
-          "Space & Silence"
+          "Jazz Modal",
+          "Centro Modal Dórico",
+          "Cuartas y 6ª Mayor",
+          "Espacio y Silencio"
         ],
-        "structure": "In Modal Jazz, a single mode anchors extended sections (like D Dorian in 'So What'). Harmony avoids obvious V–I closures and favors melodies built from fourths and natural sixths.",
-        "temperament": "In Modal Jazz, the Oud offers a rare dual voice: clean 12-TET to lock with piano and bass, or subtle cuarto de tono inflections when blending modal jazz with Maqam color. In Modal Jazz contexts, the Oud shines by shaping varied rhythmic motifs, open intervals, and space in conversation with bass, piano, or horns.",
-        "pitfall": "Adding excessive chromatic runs that blur the Dorian modal center. Fix: stay inside the 7 Dorian notes and vary ritmo, register, and phrasing. Avoid autopilot licks or excessive chromaticism that pull focus away from the section's modal color.",
+        "structure": "En el Jazz modal, una única escala o modo sostiene varios compases o toda una sección (como D Dórico en «So What»). La armonía elude cadencias tonales previsibles y favorece líneas construidas con cuartas justas y sextas mayores.",
+        "temperament": "En contextos de Jazz modal, el Oud aporta una identidad híbrida singular: puede entonar un 12-TET cristalino junto a piano y contrabajo, o insinuar microinflexiones de cuarto de tono cuando dialoga con el Maqam mediante motivos rítmicos y silencios.",
+        "pitfall": "Recargar el solo con cromatismos automáticos que desdibujan el centro Dórico. Solución: apóyate en las 7 notas del modo y renueva el interés mediante ritmo, articulación e intervalos abiertos.",
         "repertoireListenFor": [
-          "Notice how long stretches over one tónica stay fresh through ritmo, tone color, and breathing room."
+          "Observa cómo secciones largas sobre una misma tónica cobran vida gracias al ritmo, el timbre y la respiración."
         ]
       },
       "les_41_seventh_chords_arpeggios": {
         "tags": [
-          "Seventh Chords (Maj7 · m7 · 7)",
-          "Guide Tones (3rd & 7th)",
-          "Legato Arpeggio",
-          "Harmonic Color"
+          "Tétradas (Maj7 · m7 · 7)",
+          "Notas Guía (3ª y 7ª)",
+          "Arpegio Legato",
+          "Color Armónico"
         ],
-        "structure": "Beyond 3-note triads, seventh chords add a 7th (major on Maj7, minor on m7 and Dominant 7). The 3rd and 7th act as 'guide tones' that immediately define harmonic character.",
-        "temperament": "When arpeggiating seventh chords on a fretless Oud, major 7ths (11 semitones) and minor 7ths (10 semitones) require careful oído check so they do not sag or pull sharp against the root. When blending seventh chords (Maj7, m7, 7) into Jazz or fusion arrangements, legato arpeggios bring out the 3rd and 7th clearly on a fretless mástil.",
-        "pitfall": "Rushing arpeggios so notes cut off abruptly. Fix: slow down and keep left-hand fingers planted so pitches overlap naturally. Do not rush arpeggios at the expense of accurate 7th entonación or natural string resonance.",
+        "structure": "Mientras las tríadas reúnen 3 notas, las tétradas suman la 7ª (mayor en Maj7, menor en m7 y en Dominante 7). La 3ª y la 7ª actúan como notas guía: basta oír su enlace para identificar al instante la función armónica.",
+        "temperament": "Al arpegiar tétradas en un mástil sin trastes, tanto la 7ª mayor (11 semitonos) como la 7ª menor (10 semitonos) exigen escucha fina respecto a la tónica; el arpegio legato deja brillar ambas notas guía con nitidez.",
+        "pitfall": "Arpegiar con demasiada prisa sin dejar que las notas se superpongan en resonancia. Solución: baja el tempo y mantén los dedos apoyados sobre las cuerdas mientras suenan para asegurar afinación y sostén.",
         "repertoireListenFor": [
-          "Hear how rolled arpeggios create harmonic shimmer without weighing down the texture."
+          "Escucha cómo los arpegios encadenados generan transparencia armónica sin volver pesada la textura."
         ]
       },
       "les_42_contemporary_oud_trio": {
         "tags": [
-          "Oud Trio",
-          "Melodic Minor",
-          "Chamber Dialogue",
-          "Dynamics & Tone"
+          "Trío de Oud",
+          "Menor Melódica",
+          "Diálogo Camerístico",
+          "Dinámica y Timbre"
         ],
-        "structure": "Melodic Minor (1–2–b3–4–5–6–7) pairs a minor base with a bright ascendente 6th and 7th, bridging contemporary Jazz, modern chamber music, and modal phrasing.",
-        "temperament": "In a trio with bass and percussion, the Oud has room for subtle tone shifts — moving smoothly between warm rosette strokes and more articulate attack when a motif leads. In trio or chamber settings, balancing soft rosette plucking, light counterpoint, and silence lets the Oud converse naturally with fellow players.",
-        "pitfall": "Playing at one flat volume throughout. Fix: shape phrases with soft hushed openings and singing dynamic peaks. Avoid staying at one dynamic level; shift naturally between intimate phrases and fuller projection.",
+        "structure": "La escala Menor Melódica (1–2–b3–4–5–6–7) enlaza una base menor con un ascenso luminoso de 6ª y 7ª mayores, tendiendo un puente natural entre el Jazz contemporáneo, la música de cámara moderna y el fraseo modal.",
+        "temperament": "En formación de trío junto a bajo y percusión, el Oud puede desplegar toda su paleta dinámica — alternando un toque aterciopelado junto a la roseta, contrapuntos ligeros y silencios elocuentes cuando conversan los demás instrumentos.",
+        "pitfall": "Mantener siempre el mismo volumen medio formando una pared sonora plana. Solución: contrasta deliberadamente frases susurradas con culminaciones cantadas y proyectadas.",
         "repertoireListenFor": [
-          "Notice the intimate ensemble listening and the poise of every phrase entrance and release."
+          "Repara en la escucha mutua del grupo y en la elegancia con que cada frase se abre y se cierra."
         ]
       },
       "les_43_nordestino_lydian_b7_baiao": {
         "tags": [
-          "Northeastern Mode (Lydian b7)",
-          "Baião & Zabumba (2/4)",
-          "Rabeca & Viola",
-          "Brazilian Swing"
+          "Modo Nordestino (Lidio b7)",
+          "Baião y Zabumba (2/4)",
+          "Rabeca y Viola",
+          "Swing Brasileño"
         ],
-        "structure": "Lydian b7 (1–2–3–#4–5–6–b7) pairs the acoustic/Northeastern #4 with a Mixolydian b7. On the Oud, it feels remarkably at home in Baião and Northeastern folk while echoing modal colors.",
-        "temperament": "Baião / Zabumba (2/4) thrives on rhythmic bounce and clarity: low strokes ground the floor while intermediate accents propel the melody forward. When pairing Lydian b7 with Baião and Northeastern rhythms, light Risha feel and respect for 2/4 accents keep the groove idiomatic.",
-        "pitfall": "Playing stiff, square phrasing over a bouncy ritmo. Fix: sing the Baião swing first and lock accents naturally onto the low pulse. Avoid rigid metric stiffness that flattens the characteristic bounce of Baião and zabumba.",
+        "structure": "El modo Lidio b7 (1–2–3–#4–5–6–b7) reúne la #4 brillante de la escala acústica nordestina con la b7 mixolidia. En el Oud suena sorprendentemente orgánico tanto en el Baião y el forró como en diálogos con modos orientales.",
+        "temperament": "El ritmo de Baião / Zabumba (2/4) pide elasticidad y precisión: los graves marcan el pulso mientras los acentos internos impulsan la melodía con una Risha ágil y ligera que preserva el balanceo idiomático.",
+        "pitfall": "Tocar la melodía con rigidez métrica sobre un ritmo que vive del balanceo. Solución: canta primero el vaivén del Baião y subraya los encuentros con los golpes graves de la zabumba.",
         "repertoireListenFor": [
-          "Feel the unmistakable Northeastern 2/4 bounce and the warm lift of #4 and b7 in the melody."
+          "Siente el balanceo característico del 2/4 nordestino y el destello inconfundible de la #4 y la b7 en la melodía."
         ]
       },
       "les_44_choro_bass_counterpoint": {
         "tags": [
-          "Brazilian Choro",
-          "Bass Counterpoint",
-          "Eighth-Note Clarity",
-          "Full Fingerboard"
+          "Choro Brasileño",
+          "Baixarias en Bordones",
+          "Articulación en Corcheas",
+          "Diapasón Completo"
         ],
-        "structure": "Choro relies on articulate melodic lines, singing bass counterpoint (baixarias), and smooth register links. On the Oud, low courses and full-mástil reach connect expressive bass lines to upper phrases.",
-        "temperament": "In brisk Choro passages, accurate fretless finger placement and tight left/right-hand coordination keep fast eighth notes clean and singing. In Choro settings, clean eighth-note articulation and expressive use of low courses link singing bass lines with upper melodies.",
-        "pitfall": "Drifting out of tune when crossing fast from bass to treble courses. Fix: practice short cells slowly, hearing each afinación clearly before increasing tempo. Do not let brisk eighth-note passages lose afinación accuracy or steady pulse.",
+        "structure": "El Choro se sostiene sobre líneas melódicas ágiles, contrapunto en los graves (baixarias) y gran movilidad entre registros. En el Oud, combinar las órdenes graves con todo el diapasón permite unir bajos cantantes con respuestas agudas.",
+        "temperament": "En pasajes veloces de Choro, la colocación exacta del dedo en el mástil sin trastes y la sincronía limpia entre Risha y mano izquierda mantienen las corcheas transparentes y bien afinadas.",
+        "pitfall": "Perder precisión de afinación al saltar rápido de las órdenes graves a las agudas. Solución: estudia frases cortas a tempo lento verificando cada nota antes de acelerar.",
         "repertoireListenFor": [
-          "Notice how bass lines walk with their own singing melody rather than merely marking roots."
+          "Observa cómo las líneas graves caminan con voluntad melódica propia en lugar de limitarse a marcar acordes."
         ]
       },
       "les_45_bossa_nova_open_harmony": {
         "tags": [
           "Bossa Nova",
-          "Maj7 & m7 Chords",
-          "Understated Touch",
-          "Rosette Plucking"
+          "Acordes Maj7 y m7",
+          "Dinámica Contenida",
+          "Toque en la Roseta"
         ],
-        "structure": "Bossa Nova pairs gentle melodies with seventh-rich harmonies and understated tension. On the Oud, open arpeggios and sparse, well-chosen notes highlight the warm wood tone.",
-        "temperament": "Clean 12-TET afinación lets major and minor sevenths ring clearly over the root without unwanted beating. In Bossa Nova settings, understated plucking near the rosette and natural string resonance highlight seventh chords without weighing down the groove.",
-        "pitfall": "Overplaying volume or Risha speed and losing Bossa Nova's ease. Fix: play with light touch and let notes breathe naturally. Avoid heavy attack or rushing; Bossa Nova relies on lightness, restraint, and space.",
+        "structure": "La Bossa Nova entrelaza melodías serenas con acordes ricos en séptimas y tensión sutil. En el Oud, arpejos abiertos y economía de notas realzan el timbre cálido de la madera.",
+        "temperament": "Una afinación 12-TET limpia permite que las séptimas mayores y menores resuenen sin batimientos sobre la tónica; pulsar suavemente junto a la roseta protege la levedad del pulso.",
+        "pitfall": "Tocar demasiado fuerte o deprisa con la Risha, destruyendo la intimidad de la Bossa Nova. Solución: modera la dinámica, suelta el pulso y deja que las cuerdas respiren.",
         "repertoireListenFor": [
-          "Listen to the rhythmic restraint, balance between bass and harmony, and effortless pulse."
+          "Nota la sobriedad rítmica, el equilibrio entre bajo y armonía y la naturalidad de la pulsación."
         ]
       },
       "les_46_oud_to_renaissance_lute": {
         "tags": [
-          "Oud → Lute",
-          "2-Voice Counterpoint",
-          "Triple Pulse (3/4)",
-          "Voice Independence"
+          "Oud → Laúd",
+          "Contrapunto a 2 Voces",
+          "Pulso Ternario (3/4)",
+          "Independencia de Voces"
         ],
-        "structure": "Two-voice counterpoint balances a steadier bass line against a more mobile upper voice. On the Oud, this texture connects directly to the shared history of the Oud and European lute.",
-        "temperament": "Keeping two voices clear on the Oud takes touch and duration control: the bass anchors the meter while the upper voice shapes the melody. Bridging Oud aesthetics and lute counterpoint, differentiating bass weight from upper-voice agility keeps both lines clear.",
-        "pitfall": "Letting the upper voice drown out the bass or cutting the bass short. Fix: sustain beat 1's bass and articulate following beats lightly. Avoid letting the upper line drown out the bass or blending the two voices into an indistinct wash.",
+        "structure": "El contrapunto a dos voces combina un bajo estable con una línea superior más móvil. En el Oud, esta escritura conecta directamente con el parentesco histórico entre el Oud árabe y el laúd renacentista europeo.",
+        "temperament": "Hacer audibles dos planos simultáneos en el Oud exige control de timbre y duración: diferenciar el peso sostenido del bajo frente a la agilidad de la voz aguda deja ambas líneas nítidas.",
+        "pitfall": "Dejar que la voz aguda tape al bajo o apagar el bajo antes de tiempo. Solución: apoya el bajo en el tiempo 1 dejándolo vibrar mientras articulas con ligereza los pulsos siguientes.",
         "repertoireListenFor": [
-          "Notice how two independent lines weave together while keeping both melodies clear."
+          "Observa cómo dos líneas independientes se entrelazan conservando claridad melódica en ambos planos."
         ]
       },
       "les_47_polyphonic_preludes": {
         "tags": [
-          "Polyphonic Preludes",
-          "Overlapping Arpeggios",
-          "Sustain",
-          "Fretless Precision"
+          "Preludios Polifónicos",
+          "Arpegios Superpuestos",
+          "Sustentación",
+          "Precisión sin Trastes"
         ],
-        "structure": "Arpeggiated preludes build harmonic fluency and right-hand poise by unfolding chords (such as Sus4 and Maj7) into smooth ascendente and descendente lines.",
-        "temperament": "The Oud's natural sustain lets arpeggio notes ring together in the air — demanding accurate finger placement on every afinación. In arpeggiated preludes, holding left-hand fingers down while strings ring creates the overlapping polyphonic texture of lute and solo Oud.",
-        "pitfall": "Rushing arpeggios and losing even timing across courses. Fix: keep a steady, even pulse on every arpeggiated note. Do not lift fingers hastily between notes of a acorde, which cuts off overlapping resonance.",
+        "structure": "Los preludios arpegiados cultivan fluidez armónica y dominio de la mano derecha al desplegar acordes (como Sus4 y Maj7) en líneas continuas ascendentes y descendentes.",
+        "temperament": "La resonancia abierta del Oud hace que varias notas del mismo arpegio convivan en el aire: dejar puestos los dedos de la mano izquierda mientras las cuerdas vibran produce el efecto polifónico típico del laúd y el Oud solista.",
+        "pitfall": "Acelerar el arpegio perdiendo la igualdad rítmica o levantar demasiado pronto los dedos cortando la resonancia. Solución: sostén un pulso uniforme y conserva la mano armada sobre cada acorde.",
         "repertoireListenFor": [
-          "Hear how the arpeggio outlines harmony while top notes suggest a singing melody."
+          "Escucha cómo el arpegio dibuja el fondo armónico mientras las notas más agudas sugieren una línea cantada."
         ]
       },
       "les_48_universal_oud_synthesis": {
         "tags": [
-          "48-Lesson Synthesis",
-          "Maqam + Groove + World",
-          "Zen Stage",
-          "Personal Oud Voice"
+          "Síntesis de las 48 Lecciones",
+          "Maqam + Groove + Mundo",
+          "Escenario Zen",
+          "Voz Propia en el Oud"
         ],
-        "structure": "Lesson 48 brings together everything you have built: Arabic modes and Ajnas, Ghammaz modulación, varied rhythmic cycles, open harmony, and fretless microtonal freedom.",
-        "temperament": "Whatever style you explore — classical Arabic, blues, Mediterranean, jazz, or Brazilian — the heart of the Oud remains deep listening, intentional afinación, and honest expression. In uniting Maqam, ritmo, and global styles, steady afinación intent, tone quality, and clear phrasing unify any Oud improvisation.",
-        "pitfall": "Thinking there is only one rigid way to play the Oud. Fix: honor the roots deeply and use that mastery as a springboard for your own voice. Avoid combining ideas without musical purpose; let every shift in color, ritmo, or position serve the phrase.",
+        "structure": "La lección 48 reúne todo lo construido hasta aquí: Maqamat árabes y sus Ajnas, modulación por el Ghammaz, ciclos rítmicos diversos, armonía abierta y la libertad microtonal del mástil sin trastes.",
+        "temperament": "Sea cual sea el lenguaje elegido — árabe clásico, blues, mediterráneo, jazz o brasileño — el corazón del Oud sigue siendo escuchar con atención, afinar con intención y frasear con alma.",
+        "pitfall": "Suponer que existe una única receta rígida fuera de la tradición estricta o mezclar recursos sin rumbo. Solución: domina las raíces y deja que cada cambio de color, ritmo o posición responda a una intención musical clara.",
         "repertoireListenFor": [
-          "Notice how seasoned players balance technical rigor, listening, and expressive freedom with unmistakable identity."
+          "Observa cómo grandes maestros transitan entre rigor técnico, escucha atenta y libertad creativa sin perder jamás su identidad."
         ]
       },
       "les_49_timbre_textural_role_by_style": {
@@ -1691,7 +1691,7 @@ export const STUDY_CONTENT_LOCALES = {
         "earTip": "Visez une justesse parfaite sur la quinte pour éliminer tout battement acoustique."
       },
       "les_34_pentatonics_fretless": {
-        "title": "Pentatonique Mineure sur Manche Fretless",
+        "title": "Pentatonique Mineure sur Manche sans Frettes",
         "summary": "La pentatonique mineure fournit des motifs directs et expressifs pour l'improvisation rythmique, le blues et les fusions.",
         "task": "Jouez de courtes cellules pentatoniques en variant rythmes, articulations et reprises.",
         "earTip": "Répétez des motifs brefs avec de subtiles variantes au lieu de parcourir la gamme mécaniquement."
@@ -1710,75 +1710,75 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_37_ziryab_andalusian": {
         "title": "Cadence Andalouse & Pont Historique",
-        "summary": "Stepwise descendant cadences link Mediterranean modal roots with Andalusian and flamenco harmony.",
-        "task": "Follow the cadence steps, tracking the descendant bass path into resolution.",
-        "earTip": "Keep bass motion clear across changes to carry cadential tension."
+        "summary": "La cadence descendante par degrés conjoints relie la tradition modale méditerranéenne aux progressions andalouses et flamencas.",
+        "task": "Suivez chaque étape de la cadence en observant la ligne de basse descendante jusqu'à la résolution.",
+        "earTip": "Affirmez clairement la basse à chaque changement pour entretenir la tension cadentielle."
       },
       "les_38_phrygian_dom_picado": {
         "title": "Phrygien Dominant & Articulation Vive",
-        "summary": "Phrygian Dominant brings strong modal tension and calls for clean, articulate picking on fast runs.",
-        "task": "Pratiquez short phrases and descendant runs keeping every note crisp and timed.",
-        "earTip": "Keep wrist motion compact for clarity before building speed."
+        "summary": "Le mode Phrygien Dominant porte une vive tension modale et demande une attaque nette et précise dans les traits véloces.",
+        "task": "Travaillez de courts motifs et des traits descendants en gardant chaque hauteur limpide et en place.",
+        "earTip": "Économisez l'amplitude du poignet pour sécuriser la netteté avant d'accélérer."
       },
       "les_39_rebetiko_tsifteteli": {
         "title": "Rebetiko, Smyrneika & Cycle Tsifteteli",
-        "summary": "Tsifteteli's broad 8/4 sway pairs with expressive melodies, brief ornaments, and breathing space.",
-        "task": "Jouez phrases over Tsifteteli noticing groove anchors and leaving room between lines.",
-        "earTip": "Avoid overfilling beats; space lets the 8/4 sway breathe."
+        "summary": "Le balancement ample du Tsifteteli (8/4) s'accorde aux mélodies expressives, aux brefs ornements et aux respirations larges.",
+        "task": "Jouez des phrases sur le Tsifteteli en respectant les appuis du cycle et en laissant de l'air entre vos idées.",
+        "earTip": "Ne remplissez pas tous les temps : le silence met en valeur le balancement du 8/4."
       },
       "les_40_modal_jazz_dorian": {
         "title": "Improviser sur un Centre Dorien",
-        "summary": "Staying on a modal center calls for rhythmic variety, expressive intervals, and ensemble listening.",
-        "task": "Shape Dorian motifs by varying rythme, register, and rests.",
-        "earTip": "Use space and register shifts to keep lines fresh."
+        "summary": "Tenir un unique centre modal appelle variété rythmique, intervalles choisis et écoute collective plutôt que changements d'accords rapides.",
+        "task": "Développez des motifs en Dorien en faisant varier rythmes, registres et silences.",
+        "earTip": "Servez-vous des pauses et des changements de registre pour relancer le discours."
       },
       "les_41_seventh_chords_arpeggios": {
         "title": "Arpèges de Septième & Couleur Harmonique",
-        "summary": "Arpeggiating seventh chords highlights guide tones and opens harmonic color in jazz and fusion.",
-        "task": "Arpeggiate cleanly, hearing each degree and keeping string resonance open.",
-        "earTip": "Accurate 3rds and 7ths clearly shape accord color."
+        "summary": "Arpéger les accords de septième éclaire les notes guides et élargit le vocabulaire harmonique en jazz et fusion.",
+        "task": "Arpégez l'accord avec clarté en écoutant chaque degré et en préservant la résonance des chœurs.",
+        "earTip": "La justesse de la 3ce et de la 7e définit nettement la couleur de l'accord."
       },
       "les_42_contemporary_oud_trio": {
         "title": "Dynamique & Écoute en Format Trio",
-        "summary": "In trio or chamber settings, shifting between lead lines, light support, and silence balances group texture.",
-        "task": "Pratiquez phrases shifting between intimate spots and fuller projection over the groove.",
-        "earTip": "Listen to fellow players to decide when to lead or leave space."
+        "summary": "En trio ou musique de chambre, alterner chant principal, soutien discret et silence équilibre la texture de l'ensemble.",
+        "task": "Exercez des phrases alternant passages feutrés et moments plus projetés au-dessus du rythme.",
+        "earTip": "Écoutez les autres musiciens pour choisir quand prendre la parole et quand laisser l'espace."
       },
       "les_43_nordestino_lydian_b7_baiao": {
         "title": "Lydien b7 & Groove du Nordeste",
-        "summary": "Lydian b7 fits lively melodies and Northeastern grooves when played with bounce and clarity.",
-        "task": "Jouez Lydian b7 phrases feeling the rhythmic pulse and metric accents.",
-        "earTip": "Groove feel comes from balancing accents against light notes."
+        "summary": "Le mode Lydien b7 s'épanouit sur des mélodies vivantes et des rythmes du Nordeste dès qu'il est articulé avec rebond et clarté.",
+        "task": "Jouez des phrases en Lydien b7 en ressentant la pulsation et les appuis caractéristiques du Baião.",
+        "earTip": "Le balancement repose sur l'équilibre entre accents marqués et notes légères."
       },
       "les_44_choro_bass_counterpoint": {
         "title": "Articulation, Lignes de Basse & Contrepoint",
-        "summary": "Eighth-note lines and bass counterpoint link registers on the Oud and echo choro fluency.",
-        "task": "Pratiquez passages linking low and high registers with steady timing and clean justesse.",
-        "earTip": "Hear the bass line as its own singing melody guiding harmony."
+        "summary": "Les lignes en croches et le contrepoint de basse (baixarias) unissent les registres du Oud dans l'esprit fluide du choro.",
+        "task": "Travaillez des traits reliant graves et aigus avec continuité rythmique et justesse rigoureuse.",
+        "earTip": "Écoutez la basse comme une mélodie à part entière qui conduit l'harmonie."
       },
       "les_45_bossa_nova_open_harmony": {
         "title": "Bossa Nova, Septièmes & Toucher Subtil",
-        "summary": "Bossa Nova's light pulse and sevenths call for understated touch and care for natural resonance.",
-        "task": "Arpeggiate gently while keeping tempo calm and balanced.",
-        "earTip": "Lighter Risha touch lets seventh colors shine."
+        "summary": "La finesse rythmique et les septièmes de la bossa nova réclament un toucher mesuré qui laisse chanter le bois du Oud.",
+        "task": "Arpégez l'accord avec douceur tout en maintenant un tempo posé et régulier.",
+        "earTip": "Alléger la Risha révèle toute la nuance harmonique des septièmes."
       },
       "les_46_oud_to_renaissance_lute": {
         "title": "Oud & Luth : Contrepoint à Deux Voix",
-        "summary": "Shared history between Oud and lute shines when leading two independent voices on one instrument.",
-        "task": "Notice how bass and upper voices converse and practice keeping both lines clear.",
-        "earTip": "Sustain bass support without masking the upper line."
+        "summary": "La parenté historique entre le Oud et le luth européen s'illustre dans l'art de mener deux voix indépendantes avec clarté.",
+        "task": "Observez le dialogue entre la voix grave et la ligne supérieure et soignez la lisibilité de chacune.",
+        "earTip": "Soutenez la basse sans couvrir le contour de la voix aiguë."
       },
       "les_47_polyphonic_preludes": {
         "title": "Préludes Arpégés & Résonance",
-        "summary": "Steady arpeggios build left-hand control and highlight the instrument's natural ring.",
-        "task": "Jouez the arpeggio evenly, aiming for smooth continuity across notes.",
-        "earTip": "Even timing and clean justesse make arpeggios sing."
+        "summary": "Les préludes arpégés affinent le contrôle de la main gauche tout en tirant parti de la résonance naturelle de la caisse.",
+        "task": "Jouez l'arpège de manière régulière en veillant à la continuité sonore d'un chœur à l'autre.",
+        "earTip": "Régularité rythmique et justesse irréprochable rendent l'arpège pleinement expressif."
       },
       "les_48_universal_oud_synthesis": {
         "title": "Synthèse Globale : Maqam, Groove & Voix",
-        "summary": "Bring modes, scales, grooves, and manche awareness together to improvise with clear identity across styles.",
-        "task": "Appliquez the preset and improvise uniting modal phrasing, rhythmic pulse, and tone intent.",
-        "earTip": "Musical identity grows from attentive listening and clear intent in every phrase."
+        "summary": "Réunissez modes, gammes, rythmes et maîtrise du manche pour improviser avec clarté et identité propre dans tout répertoire.",
+        "task": "Appliquez le scénario et improvisez en unissant phrasé modal, pulsation active et intention de timbre.",
+        "earTip": "Votre signature musicale naît d'une écoute attentive et de l'intention portée à chaque phrase."
       },
       "les_49_timbre_textural_role_by_style": {
         "title": "Rôle Textural & Timbre en Ensembles Multi-Styles",
@@ -2377,30 +2377,30 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_37_ziryab_andalusian": {
         "tags": [
-          "Ziryab (Córdoba, 9th c.)",
-          "Andalusian Cadence (iv–bIII–bII–I)",
+          "Ziryab (Cordoue, IXe s.)",
+          "Cadence Andalouse (iv–bIII–bII–I)",
           "Al-Andalus",
           "Rumba / Tangos"
         ],
-        "structure": "The Andalusian Cadence (in D: Gm – F – Eb – D) is the living link between medieval Al-Andalus Oud music and modern Flamenco guitar. The bass walks stepwise downward (G → F → Eb → D), ending with the magnetic bII → I half-step drop.",
-        "temperament": "In the Andalusian Nuba preserved across Morocco, Algeria, and Tunisia, the Oud drives vocal ensembles with rhythmic strums and arpeggios closely related to Spanish compás. When playing the Andalusian cadence alongside guitar, percussion, or voice, a clear descendant bass line (G–F–Eb–D) and firm pulse carry the harmonic tension.",
-        "pitfall": "Losing the 4/4 groove while switching chords in the sequencer. Fix: first pluck only the descendant bass line (G – F – Eb – D) over Rumba Flamenca before adding full voicings. Do not drop the pulse across accord changes; keep rhythmic continuity even through expressive turns.",
+        "structure": "La Cadence Andalouse (en D : Gm – F – Eb – D) forme le trait d'union vivant entre le Oud médiéval d'Al-Andalus et la guitare flamenca moderne. Sa basse descend par degrés conjoints (G → F → Eb → D) jusqu'à la chute magnétique de demi-ton bII → I.",
+        "temperament": "En Al-Andalus — et dans la Nuba préservée au Maroc, en Algérie et en Tunisie — le Oud accompagne les chœurs par des brossés rythmiques fermes et des arpèges qui annoncent le compás espagnol. La netteté de la basse descendante soutient toute la tension.",
+        "pitfall": "Perdre la pulsation à 4/4 lors des changements d'accords. Solution : travaillez d'abord la seule basse descendante (G – F – Eb – D) sur la Rumba Flamenca avant d'enrichir les accords complets.",
         "repertoireListenFor": [
-          "Listen to the historic dialogue between Andalusian compás, the descendant cadence, and Hijaz/Phrygian modal fire."
+          "Écoutez le dialogue historique entre le compás andalou, la cadence descendante et la teinte modale Hijaz/Phrygienne."
         ]
       },
       "les_38_phrygian_dom_picado": {
         "tags": [
-          "Phrygian Dominant (Por Medio)",
-          "Risha Picado (↓↑)",
-          "Crisp Syrian Tone",
-          "Descendant Runs"
+          "Phrygien Dominant (Por Medio)",
+          "Picado à la Risha (↓↑)",
+          "Timbre Syrien Sec",
+          "Traits Descendants"
         ],
-        "structure": "While traditional Maqam Hijaz subtly compresses its augmented 2nd and often ascends with a neutral 6th, Flamenco Phrygian Dominant operates in razor-sharp 12-TET with b6 (Bb) and b7 (C), favoring blazing runs and incisive downbeat landings.",
-        "temperament": "To achieve flamenco 'picado' speed on the Oud, choke up slightly on the Risha, pluck nearer the bridge, and minimize wrist travel — economy of motion unlocks crisp velocity. In Phrygian Dominant with bridge-side attack and Syrian tone, brisk ↓↑ picking highlights rhythmic drive while keeping every justesse distinct.",
-        "pitfall": "Speeding up before left and right hands sync, causing muted notes. Fix: start at 76 BPM with crystal-clear articulation and raise tempo to 108 BPM only once ↓↑ feels automatic. Do not sacrifice note clarity for speed; crisp picado comes from small, economical motion.",
+        "structure": "Tandis que le Maqam Hijaz traditionnel resserre légèrement la seconde augmentée (Eb un peu haut, F# un peu bas) et monte par le 6e degré neutre (B-), le Phrygien Dominant flamenco évolue en 12-TET lumineux avec b6 (Bb) et b7 (C), privilégiant traits rapides et fins tranchantes.",
+        "temperament": "Pour obtenir un picado incisif au Oud, tenez la Risha courte entre les doigts, attaquez près du chevalet avec le profil syrien et réduisez au minimum l'amplitude du poignet : l'économie de geste assure netteté et vitesse en ↓↑.",
+        "pitfall": "Accélérer avant de synchroniser les deux mains au risque d'étouffer des notes. Solution : démarrez à 76 BPM avec une clarté cristalline et n'atteignez 108 BPM que lorsque l'aller-retour ↓↑ devient réflexe.",
         "repertoireListenFor": [
-          "Notice the biting bridge-side attack and tight motifs exploding into rapid descendant runs to the tonique."
+          "Notez l'attaque incisive près du chevalet et les brèves incises qui fusent en traits descendants vers la tonique."
         ]
       },
       "les_39_rebetiko_tsifteteli": {
@@ -2408,139 +2408,139 @@ export const STUDY_CONTENT_LOCALES = {
           "Rebetiko & Smyrneika",
           "Dromoi (Hitzaz / Ousak)",
           "Tsifteteli (8/4)",
-          "Turkish/Greek Accordage (D–a)"
+          "Accordage Turco-Grec (D–a)"
         ],
-        "structure": "The 'Dromoi' (roads) of Greek Rebetiko are direct cousins of Arabic Maqamat and Ottoman Makamlar — Hitzaz (Hijaz), Ousak (Bayati/Uşşak), Sabah (Saba), Rast, and Houzam. In Smyrneika music, the Outi opens with a free Taximi before the swaying Tsifteteli (8/4) enters.",
-        "temperament": "Tsifteteli (Chiftetelli in 8/4: DUM · · TAK · · TAK · DUM · DUM · TAK · · ·) has a wide, swaying groove. The twin DUM strokes in the second half act as a springboard for ornamented melodic turns. In Greek and Eastern Mediterranean repertoires, singing phrases over Tsifteteli (8/4) calls for breathing room and well-placed ornaments.",
-        "pitfall": "Overplaying through the spacious rests of 8/4. Fix: let the first DUM breathe and weave your melodic answer around the syncopated TAKs. Avoid filling every eighth note of 8/4 nonstop; let the swaying groove breathe.",
+        "structure": "Les « Dromoi » (chemins) du Rebetiko grec sont cousins directs des Maqamat arabes et Makamlar ottomans : Hitzaz (Hijaz), Ousak (Bayati/Uşşak), Sabah (Saba), Rast et Houzam. Dans la tradition de Smyrne (Smyrneika), l'Outi ouvre le chant par un Taximi improvisé avant le Tsifteteli (8/4).",
+        "temperament": "Le cycle Tsifteteli (en 8/4 : DUM · · TAK · · TAK · DUM · DUM · TAK · · ·) déploie un balancement ample et sensuel ; les deux DUM de la seconde moitié servent de tremplin à des phrases ornées de brefs mordants.",
+        "pitfall": "Charger tous les temps du 8/4 de notes continues sans respecter ses larges respirations. Solution : laissez passer le premier DUM et entrez en réponse aux deux TAK syncopés.",
         "repertoireListenFor": [
-          "Enjoy the interplay of bright D–a accordage, brief tremolo accents, and the unmistakable Tsifteteli sway."
+          "Savourez l'alliance de l'accordage brillant (D–a), des brefs trémolos et du balancement unique du Tsifteteli."
         ]
       },
       "les_40_modal_jazz_dorian": {
         "tags": [
-          "Modal Jazz",
-          "Dorian Modal Center",
-          "Fourths & Major 6th",
-          "Space & Silence"
+          "Jazz Modal",
+          "Centre Modal Dorien",
+          "Quartes & 6te Majeure",
+          "Espace & Silence"
         ],
-        "structure": "In Modal Jazz, a single mode anchors extended sections (like D Dorian in 'So What'). Harmony avoids obvious V–I closures and favors melodies built from fourths and natural sixths.",
-        "temperament": "In Modal Jazz, the Oud offers a rare dual voice: clean 12-TET to lock with piano and bass, or subtle quart de ton inflections when blending modal jazz with Maqam color. In Modal Jazz contexts, the Oud shines by shaping varied rhythmic motifs, open intervals, and space in conversation with bass, piano, or horns.",
-        "pitfall": "Adding excessive chromatic runs that blur the Dorian modal center. Fix: stay inside the 7 Dorian notes and vary rythme, register, and phrasing. Avoid autopilot licks or excessive chromaticism that pull focus away from the section's modal color.",
+        "structure": "Dans le Jazz modal, un seul mode soutient plusieurs mesures ou toute une section (tel D Dorien dans « So What »). L'harmonie évite les cadences tonales convenues et valorise les contours bâtis sur des quartes justes et des sixtes majeures.",
+        "temperament": "En Jazz modal, le Oud offre une couleur hybride unique : justesse 12-TET limpide face au piano et à la contrebasse, ou subtiles inflexions microtonales quand le soliste rapproche le discours du Maqam par motifs rythmiques et silences.",
+        "pitfall": "Multiplier les chromatismes rapides automatiques qui brouillent le centre Dorien. Solution : restez fidèle aux 7 degrés du mode en renouvelant le phrasé par le rythme, l'articulation et les intervalles ouverts.",
         "repertoireListenFor": [
-          "Notice how long stretches over one tonique stay fresh through rythme, tone color, and breathing room."
+          "Observez comment de longues plages sur une même tonique s'animent par le rythme, le grain et le silence."
         ]
       },
       "les_41_seventh_chords_arpeggios": {
         "tags": [
-          "Seventh Chords (Maj7 · m7 · 7)",
-          "Guide Tones (3rd & 7th)",
-          "Legato Arpeggio",
-          "Harmonic Color"
+          "Accords de 7e (Maj7 · m7 · 7)",
+          "Notes Guides (3ce & 7e)",
+          "Arpège Legato",
+          "Couleur Harmonique"
         ],
-        "structure": "Beyond 3-note triads, seventh chords add a 7th (major on Maj7, minor on m7 and Dominant 7). The 3rd and 7th act as 'guide tones' that immediately define harmonic character.",
-        "temperament": "When arpeggiating seventh chords on a fretless Oud, major 7ths (11 semitones) and minor 7ths (10 semitones) require careful oreille check so they do not sag or pull sharp against the root. When blending seventh chords (Maj7, m7, 7) into Jazz or fusion arrangements, legato arpeggios bring out the 3rd and 7th clearly on a fretless manche.",
-        "pitfall": "Rushing arpeggios so notes cut off abruptly. Fix: slow down and keep left-hand fingers planted so pitches overlap naturally. Do not rush arpeggios at the expense of accurate 7th intonation or natural string resonance.",
+        "structure": "Là où la triade réunit 3 sons, l'accord de quatre sons ajoute la 7e (majeure pour Maj7, mineure pour m7 et Dominante 7). La 3ce et la 7e jouent le rôle de notes guides : leur enchaînement suffit à révéler la fonction harmonique.",
+        "temperament": "Sur une touche sans frettes, la 7e majeure (11 demi-tons) comme la 7e mineure (10 demi-tons) réclament une oreille vigilante par rapport à la fondamentale ; l'arpège legato met en lumière leur justesse.",
+        "pitfall": "Arpéger trop vite sans laisser les cordes résonner ensemble. Solution : ralentissez et gardez les doigts posés pendant que les sons se fondent afin de soigner la justesse de la 7e.",
         "repertoireListenFor": [
-          "Hear how rolled arpeggios create harmonic shimmer without weighing down the texture."
+          "Écoutez comment des arpèges enchaînés tissent une transparence harmonique sans alourdir l'ensemble."
         ]
       },
       "les_42_contemporary_oud_trio": {
         "tags": [
-          "Oud Trio",
-          "Melodic Minor",
-          "Chamber Dialogue",
-          "Dynamics & Tone"
+          "Trio de Oud",
+          "Mineur Mélodique",
+          "Dialogue de Chambre",
+          "Dynamique & Timbre"
         ],
-        "structure": "Melodic Minor (1–2–b3–4–5–6–7) pairs a minor base with a bright ascendant 6th and 7th, bridging contemporary Jazz, modern chamber music, and modal phrasing.",
-        "temperament": "In a trio with bass and percussion, the Oud has room for subtle tone shifts — moving smoothly between warm rosette strokes and more articulate attack when a motif leads. In trio or chamber settings, balancing soft rosette plucking, light counterpoint, and silence lets the Oud converse naturally with fellow players.",
-        "pitfall": "Playing at one flat volume throughout. Fix: shape phrases with soft hushed openings and singing dynamic peaks. Avoid staying at one dynamic level; shift naturally between intimate phrases and fuller projection.",
+        "structure": "La gamme Mineure Mélodique (1–2–b3–4–5–6–7) marie une assise mineure à une montée lumineuse dotée de 6te et 7e majeures, créant un pont naturel entre Jazz contemporain, musique de chambre et jeu modal.",
+        "temperament": "Dans un trio avec basse et percussions, le Oud déploie toute sa finesse dynamique — alternant toucher doux près de la rosace, contrepoint léger et silences habités à l'écoute des partenaires.",
+        "pitfall": "Jouer en permanence au même volume moyen tel un mur sonore uniforme. Solution : sculptez des contrastes nets entre phrases murmurées et élans chantés.",
         "repertoireListenFor": [
-          "Notice the intimate ensemble listening and the poise of every phrase entrance and release."
+          "Remarquez l'écoute mutuelle entre les musiciens et l'élégance avec laquelle chaque phrase s'ouvre et s'éteint."
         ]
       },
       "les_43_nordestino_lydian_b7_baiao": {
         "tags": [
-          "Northeastern Mode (Lydian b7)",
+          "Mode Nordestino (Lydien b7)",
           "Baião & Zabumba (2/4)",
           "Rabeca & Viola",
-          "Brazilian Swing"
+          "Swing Brésilien"
         ],
-        "structure": "Lydian b7 (1–2–3–#4–5–6–b7) pairs the acoustic/Northeastern #4 with a Mixolydian b7. On the Oud, it feels remarkably at home in Baião and Northeastern folk while echoing modal colors.",
-        "temperament": "Baião / Zabumba (2/4) thrives on rhythmic bounce and clarity: low strokes ground the floor while intermediate accents propel the melody forward. When pairing Lydian b7 with Baião and Northeastern rhythms, light Risha feel and respect for 2/4 accents keep the groove idiomatic.",
-        "pitfall": "Playing stiff, square phrasing over a bouncy rythme. Fix: sing the Baião swing first and lock accents naturally onto the low pulse. Avoid rigid metric stiffness that flattens the characteristic bounce of Baião and zabumba.",
+        "structure": "Le mode Lydien b7 (1–2–3–#4–5–6–b7) unit la #4 lumineuse de l'échelle acoustique du Nordeste à la b7 mixolydienne. Sur le Oud, ce mélange sonne avec un naturel étonnant aussi bien en Baião qu'en dialogue avec les modes orientaux.",
+        "temperament": "Le Baião / Zabumba (2/4) demande souplesse et précision : les basses posent l'assise tandis que les appuis internes propulsent la mélodie grâce à une Risha légère et rebondissante.",
+        "pitfall": "Jouer la ligne de manière raide et carrée sur un rythme vivant du balancement. Solution : chantez d'abord le swing du Baião et marquez les appuis partagés avec la zabumba.",
         "repertoireListenFor": [
-          "Feel the unmistakable Northeastern 2/4 bounce and the warm lift of #4 and b7 in the melody."
+          "Ressentez le rebond typique du 2/4 nordestino et l'éclat particulier de la #4 et de la b7 dans le chant."
         ]
       },
       "les_44_choro_bass_counterpoint": {
         "tags": [
-          "Brazilian Choro",
-          "Bass Counterpoint",
-          "Eighth-Note Clarity",
-          "Full Fingerboard"
+          "Choro Brésilien",
+          "Baixarias aux Bourdons",
+          "Articulation en Croches",
+          "Manche Complet"
         ],
-        "structure": "Choro relies on articulate melodic lines, singing bass counterpoint (baixarias), and smooth register links. On the Oud, low courses and full-manche reach connect expressive bass lines to upper phrases.",
-        "temperament": "In brisk Choro passages, accurate fretless finger placement and tight left/right-hand coordination keep fast eighth notes clean and singing. In Choro settings, clean eighth-note articulation and expressive use of low courses link singing bass lines with upper melodies.",
-        "pitfall": "Drifting out of tune when crossing fast from bass to treble courses. Fix: practice short cells slowly, hearing each justesse clearly before increasing tempo. Do not let brisk eighth-note passages lose justesse accuracy or steady pulse.",
+        "structure": "Le Choro repose sur des mélodies ciselées, un contrepoint de basse mobile (baixarias) et une circulation aisée entre registres. Sur le Oud, mobiliser les bourdons et tout le manche relie basses chantantes et phrases aiguës.",
+        "temperament": "Dans les traits vifs du Choro, le placement précis des doigts sur la touche sans frettes et la synchronisation Risha/main gauche gardent les croches nettes et parfaitement justes.",
+        "pitfall": "Perdre la justesse en passant rapidement des chœurs graves aux aigus. Solution : travaillez de courts fragments lentement en contrôlant chaque hauteur avant d'augmenter le tempo.",
         "repertoireListenFor": [
-          "Notice how bass lines walk with their own singing melody rather than merely marking roots."
+          "Observez comment les lignes de basse avancent avec leur propre intention mélodique au lieu de simplement marquer les accords."
         ]
       },
       "les_45_bossa_nova_open_harmony": {
         "tags": [
           "Bossa Nova",
-          "Maj7 & m7 Chords",
-          "Understated Touch",
-          "Rosette Plucking"
+          "Accords Maj7 & m7",
+          "Dynamique Retenue",
+          "Jeu à la Rosace"
         ],
-        "structure": "Bossa Nova pairs gentle melodies with seventh-rich harmonies and understated tension. On the Oud, open arpeggios and sparse, well-chosen notes highlight the warm wood tone.",
-        "temperament": "Clean 12-TET accordage lets major and minor sevenths ring clearly over the root without unwanted beating. In Bossa Nova settings, understated plucking near the rosette and natural string resonance highlight seventh chords without weighing down the groove.",
-        "pitfall": "Overplaying volume or Risha speed and losing Bossa Nova's ease. Fix: play with light touch and let notes breathe naturally. Avoid heavy attack or rushing; Bossa Nova relies on lightness, restraint, and space.",
+        "structure": "La Bossa Nova conjugue mélodies douces, accords riches en septièmes et tension retenue. Au Oud, des arpèges aérés et choisis mettent en valeur toute la chaleur boisée de la caisse.",
+        "temperament": "Une justesse 12-TET soignée permet aux septièmes majeures et mineures de vibrer sans battements sur la tonique ; un jeu feutré près de la rosace préserve l'aisance du tempo.",
+        "pitfall": "Forcer le volume ou précipiter la Risha, brisant la légèreté propre à la Bossa Nova. Solution : allégez l'attaque et laissez respirer chaque résonance.",
         "repertoireListenFor": [
-          "Listen to the rhythmic restraint, balance between bass and harmony, and effortless pulse."
+          "Remarquez la retenue rythmique, l'équilibre basse/harmonie et le naturel de la pulsation."
         ]
       },
       "les_46_oud_to_renaissance_lute": {
         "tags": [
-          "Oud → Lute",
-          "2-Voice Counterpoint",
-          "Triple Pulse (3/4)",
-          "Voice Independence"
+          "Oud → Luth",
+          "Contrepoint à 2 Voix",
+          "Mesure Ternaire (3/4)",
+          "Indépendance des Voix"
         ],
-        "structure": "Two-voice counterpoint balances a steadier bass line against a more mobile upper voice. On the Oud, this texture connects directly to the shared history of the Oud and European lute.",
-        "temperament": "Keeping two voices clear on the Oud takes touch and duration control: the bass anchors the meter while the upper voice shapes the melody. Bridging Oud aesthetics and lute counterpoint, differentiating bass weight from upper-voice agility keeps both lines clear.",
-        "pitfall": "Letting the upper voice drown out the bass or cutting the bass short. Fix: sustain beat 1's bass and articulate following beats lightly. Avoid letting the upper line drown out the bass or blending the two voices into an indistinct wash.",
+        "structure": "Le contrepoint à deux voix associe une ligne grave posée et une voix supérieure plus mobile. Au Oud, cette écriture renvoie directement à la filiation historique entre le Oud et le luth européen.",
+        "temperament": "Rendre deux voix lisibles simultanément demande maîtrise du timbre et des durées : distinguer l'assise de la basse de la souplesse de la voix aiguë clarifie les deux plans.",
+        "pitfall": "Laisser la voix supérieure étouffer la basse ou couper la basse trop tôt. Solution : tenez la basse sur le temps 1 et jouez les temps suivants avec légèreté.",
         "repertoireListenFor": [
-          "Notice how two independent lines weave together while keeping both melodies clear."
+          "Observez comment deux lignes autonomes s'entrelacent tout en gardant chacune sa clarté mélodique."
         ]
       },
       "les_47_polyphonic_preludes": {
         "tags": [
-          "Polyphonic Preludes",
-          "Overlapping Arpeggios",
-          "Sustain",
-          "Fretless Precision"
+          "Préludes Polyphoniques",
+          "Arpèges Superposés",
+          "Résonance",
+          "Précision sans Frettes"
         ],
-        "structure": "Arpeggiated preludes build harmonic fluency and right-hand poise by unfolding chords (such as Sus4 and Maj7) into smooth ascendant and descendant lines.",
-        "temperament": "The Oud's natural sustain lets arpeggio notes ring together in the air — demanding accurate finger placement on every justesse. In arpeggiated preludes, holding left-hand fingers down while strings ring creates the overlapping polyphonic texture of lute and solo Oud.",
-        "pitfall": "Rushing arpeggios and losing even timing across courses. Fix: keep a steady, even pulse on every arpeggiated note. Do not lift fingers hastily between notes of a accord, which cuts off overlapping resonance.",
+        "structure": "Les préludes arpégés développent aisance harmonique et souplesse de main droite en déployant des accords (Sus4, Maj7) en guirlandes continues montantes et descendantes.",
+        "temperament": "La résonance naturelle du Oud laisse les sons d'un même arpège se mêler dans l'air : garder les doigts posés pendant la vibration crée l'écriture polyphonique caractéristique du luth et du Oud solo.",
+        "pitfall": "Accélérer l'arpège au détriment de l'égalité rythmique ou lever les doigts trop tôt en coupant la résonance. Solution : maintenez une pulsation régulière et laissez les doigts en place sur l'accord.",
         "repertoireListenFor": [
-          "Hear how the arpeggio outlines harmony while top notes suggest a singing melody."
+          "Écoutez l'arpège tisser l'harmonie tandis que les notes culminantes esquissent une ligne chantée."
         ]
       },
       "les_48_universal_oud_synthesis": {
         "tags": [
-          "48-Lesson Synthesis",
-          "Maqam + Groove + World",
-          "Zen Stage",
-          "Personal Oud Voice"
+          "Synthèse des 48 Leçons",
+          "Maqam + Groove + Monde",
+          "Scène Zen",
+          "Voix Personnelle au Oud"
         ],
-        "structure": "Lesson 48 brings together everything you have built: Arabic modes and Ajnas, Ghammaz modulation, varied rhythmic cycles, open harmony, and fretless microtonal freedom.",
-        "temperament": "Whatever style you explore — classical Arabic, blues, Mediterranean, jazz, or Brazilian — the heart of the Oud remains deep listening, intentional justesse, and honest expression. In uniting Maqam, rythme, and global styles, steady justesse intent, tone quality, and clear phrasing unify any Oud improvisation.",
-        "pitfall": "Thinking there is only one rigid way to play the Oud. Fix: honor the roots deeply and use that mastery as a springboard for your own voice. Avoid combining ideas without musical purpose; let every shift in color, rythme, or position serve the phrase.",
+        "structure": "La leçon 48 rassemble tout votre parcours : Maqamat arabes et Ajnas, modulation par le Ghammaz, cycles rythmiques variés, harmonie ouverte et liberté microtonale du manche sans frettes.",
+        "temperament": "Quel que soit le style abordé — arabe classique, blues, méditerranéen, jazz ou brésilien — l'essentiel reste d'écouter profondément, d'accorder avec intention et de phraser avec sincérité.",
+        "pitfall": "Croire à une recette unique hors tradition stricte ou mêler des éléments sans fil conducteur. Solution : appuyez-vous sur des racines solides pour que chaque changement de couleur, de rythme ou de position ait un sens.",
         "repertoireListenFor": [
-          "Notice how seasoned players balance technical rigor, listening, and expressive freedom with unmistakable identity."
+          "Voyez comment les grands musiciens conjuguent exigence technique, écoute fine et liberté créatrice sans jamais perdre leur signature."
         ]
       },
       "les_49_timbre_textural_role_by_style": {
@@ -3064,75 +3064,75 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_37_ziryab_andalusian": {
         "title": "القفلة الأندلسية والجسر التاريخي",
-        "summary": "Stepwise هبوطاً cadences link Mediterranean modal roots with Andalusian and flamenco harmony.",
-        "task": "Follow the قفلة steps, tracking the هبوطاً bass path into resolution.",
-        "earTip": "Keep bass motion clear across changes to carry cadential tension."
+        "summary": "تصل القفلة الهابطة بالدرجة المتصلة التراث المقامي المتوسطي بالتتابعات الأندلسية والفلامنكو.",
+        "task": "تابع خطوات القفلة مراقباً الهبوط المتدرّج في خط القرار حتى الاستقرار الختامي.",
+        "earTip": "أوضح نغمة القرار عند كل انتقال لإسناد التوتر التعبيري للقفلة."
       },
       "les_38_phrygian_dom_picado": {
         "title": "الفريجي السائد والنطق الحاد",
-        "summary": "Phrygian Dominant brings strong modal tension and calls for clean, articulate picking on fast runs.",
-        "task": "Practice short phrases and هبوطاً runs keeping every note crisp and timed.",
-        "earTip": "Keep wrist motion compact for clarity before building speed."
+        "summary": "يمنح النمط الفريجي السائد توتراً مقامياً قوياً ويتطلب ريشة نظيفة واضحة النطق في المقاطع السريعة.",
+        "task": "تدرّب على جمل قصيرة وسلالم هابطة مع إبقاء كل نغمة صافية ومنضبطة مع الزمن.",
+        "earTip": "اقتصد في حركة المعصم لتحقيق النقاء قبل السعي نحو السرعة."
       },
       "les_39_rebetiko_tsifteteli": {
         "title": "الريبيتيكو وإيقاع الشفتتلي",
-        "summary": "Tsifteteli's broad 8/4 sway pairs with expressive melodies, brief ornaments, and breathing space.",
-        "task": "Play phrases over Tsifteteli noticing groove anchors and leaving room between lines.",
-        "earTip": "Avoid overfilling beats; space lets the 8/4 sway breathe."
+        "summary": "ينسجم التأرجح الرحب لإيقاع الجفتتلي (8/4) مع الألحان التعبيرية والزخارف القصيرة ومساحات التنفس.",
+        "task": "اعزف جملاً فوق الجفتتلي مستشعراً مرتكزات الإيقاع مع ترك فراغ واضح بين الأفكار اللحنية.",
+        "earTip": "لا تملأ جميع الأزمنة؛ فالفراغ يُبرز جاذبية التأرجح في ميزان 8/4."
       },
       "les_40_modal_jazz_dorian": {
         "title": "الارتجال فوق مركز دوري",
-        "summary": "Staying on a modal center calls for rhythmic variety, expressive intervals, and ensemble listening.",
-        "task": "Shape Dorian motifs by varying إيقاع, register, and rests.",
-        "earTip": "Use space and register shifts to keep lines fresh."
+        "summary": "البقاء على مركز مقامي واحد يتطلب تنوّعاً إيقاعياً وأبعاداً معبّرة وإنصاتاً للفرقة بدلاً من تبدّل التآلفات السريع.",
+        "task": "طوّر موتيفات فوق الدوريان مع تنويع الإيقاع والطبقة والسكتات.",
+        "earTip": "استثمر الصمت وتغيير الطبقة لتجديد الجملة اللحنية."
       },
       "les_41_seventh_chords_arpeggios": {
         "title": "أربيجات السابعة والتلوين الهارموني",
-        "summary": "Arpeggiating seventh chords highlights guide tones and opens harmonic color in jazz and fusion.",
-        "task": "Arpeggiate cleanly, hearing each degree and keeping string resonance open.",
-        "earTip": "Accurate 3rds and 7ths clearly shape تآلف color."
+        "summary": "تفكيك التآلفات الرباعية ذات السابعة يُبرز النغمات الدليلية ويفتح آفاقاً هارمونية في الجاز والأنماط المعاصرة.",
+        "task": "اعزف التآلف مفككاً بوضوح مع الإصغاء لكل درجة والحفاظ على استمرار رنين الأوتار.",
+        "earTip": "دقة ضبط الثالثة والسابعة تحدّد لون التآلف بوضوح تام."
       },
       "les_42_contemporary_oud_trio": {
         "title": "الديناميكية والإنصات في ثلاثي العود",
-        "summary": "In trio or chamber settings, shifting between lead lines, light support, and silence balances group texture.",
-        "task": "Practice phrases shifting between intimate spots and fuller projection over the groove.",
-        "earTip": "Listen to fellow players to decide when to lead or leave space."
+        "summary": "في الثلاثيات وموسيقى الحجرة يخلق التناوب بين اللحن والإسناد الهادئ والصمت توازناً راقياً في نسيج الفرقة.",
+        "task": "تدرّب على جمل تناوب بين لحظات خافتة حميمة وأخرى أكثر حضوراً فوق النبض.",
+        "earTip": "أصغِ للآلات الأخرى لتختار بوعي متى تشغل المساحة ومتى تفسح المجال."
       },
       "les_43_nordestino_lydian_b7_baiao": {
         "title": "الليدي b7 وإيقاع الباياو البرازيلي",
-        "summary": "Lydian b7 fits lively melodies and Northeastern grooves when played with bounce and clarity.",
-        "task": "Play Lydian b7 phrases feeling the rhythmic pulse and metric accents.",
-        "earTip": "Groove feel comes from balancing accents against light notes."
+        "summary": "يتألق نمط الليديان b7 في الألحان النابضة وإيقاعات شمال شرق البرازيل حين يُعزف بمرونة ونطق واضح.",
+        "task": "اعزف جملاً في الليديان b7 مستشعراً نبض الباياو ونبراته الإيقاعية المميّزة.",
+        "earTip": "رشاقة الإيقاع تعتمد على التوازن بين النبرات القوية والنغمات الخفيفة."
       },
       "les_44_choro_bass_counterpoint": {
         "title": "النطق وخطوط الباص والكونترابنط",
-        "summary": "Eighth-note lines and bass counterpoint link registers on the Oud and echo choro fluency.",
-        "task": "Practice passages linking low and high registers with steady timing and clean pitch.",
-        "earTip": "Hear the bass line as its own singing melody guiding harmony."
+        "summary": "تصل خطوط الكروش والكونترابوينت في القرار (البايشارياس) بين طبقات العود وتتحاور مع انسيابية الشورو البرازيلي.",
+        "task": "تدرّب على مقاطع تربط النغمات الغليظة بالحادة باستمرارية إيقاعية وضبط نقي.",
+        "earTip": "اسمع خط القرار كلحن مستقل يقود الحركة الهارمونية."
       },
       "les_45_bossa_nova_open_harmony": {
         "title": "البوسا نوفا والسابعات واللمسة الهادئة",
-        "summary": "Bossa Nova's light pulse and sevenths call for understated touch and care for natural resonance.",
-        "task": "Arpeggiate gently while keeping tempo calm and balanced.",
-        "earTip": "Lighter Risha touch lets seventh colors shine."
+        "summary": "تتطلب رقة البوسا نوفا وتآلفاتها ذات السابعة لمسةً هادئةً وعنايةً بالرنين الطبيعي لصندوق العود.",
+        "task": "فكّك التآلف بنعومة وحافظ على سرعة هادئة ونبض متزن.",
+        "earTip": "تخفيف قوة الريشة يُبرز اللون الدافئ والشفاف للسابعة."
       },
       "les_46_oud_to_renaissance_lute": {
         "title": "العود واللوت: كونترابنط بصوتين",
-        "summary": "Shared history between Oud and lute shines when leading two independent voices on one instrument.",
-        "task": "Notice how bass and upper voices converse and practice keeping both lines clear.",
-        "earTip": "Sustain bass support without masking the upper line."
+        "summary": "يتجلى التاريخ المشترك بين العود العربي واللوت الأوروبي في قيادة صوتين مستقلين بوضوح على آلة واحدة.",
+        "task": "راقب الحوار بين صوت القرار والخط العلوي وتدرّب على إبراز صفاء كل منهما.",
+        "earTip": "أبقِ دعم القرار ممتداً دون أن يطغى على رسم الصوت العلوي."
       },
       "les_47_polyphonic_preludes": {
         "title": "المقدمات المتفرقة والرنين",
-        "summary": "Steady arpeggios build left-hand control and highlight the instrument's natural ring.",
-        "task": "Play the arpeggio evenly, aiming for smooth continuity across notes.",
-        "earTip": "Even timing and clean pitch make arpeggios sing."
+        "summary": "تطوّر المقدمات المفككة (الأربيج) انضباط اليد اليسرى وتستثمر الرنين الطبيعي المتواصل للآلة.",
+        "task": "اعزف الأربيج بانتظام باحثاً عن اتصال صوتي سلس بين الأوتار.",
+        "earTip": "الانتظام الإيقاعي ونقاء الضبط يمنحان الأربيج تعبيراً أعمق."
       },
       "les_48_universal_oud_synthesis": {
         "title": "التركيب العالمي: المقام والإيقاع والصوت",
-        "summary": "Bring modes, scales, grooves, and الزند awareness together to improvise with clear identity across styles.",
-        "task": "Apply the preset and improvise uniting modal phrasing, rhythmic pulse, and tone intent.",
-        "earTip": "Musical identity grows from attentive listening and clear intent in every phrase."
+        "summary": "اجمع المقامات والسلالم والإيقاعات والإنصات للزند لترتجل بوضوح وهوية خاصة في أي أسلوب موسيقي.",
+        "task": "طبّق الإعداد وارتجل جامعاً بين صياغة المقام والنبض الإيقاعي ووعي الجرس.",
+        "earTip": "تولد الهوية الموسيقية من الإصغاء العميق والقصد الواضح في كل جملة."
       },
       "les_49_timbre_textural_role_by_style": {
         "title": "الدور النسيجي والنبرة في الفرق متعددة الأنماط",
@@ -3731,170 +3731,170 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_37_ziryab_andalusian": {
         "tags": [
-          "Ziryab (Córdoba, 9th c.)",
-          "Andalusian القفلة (iv–bIII–bII–I)",
-          "Al-Andalus",
-          "Rumba / Tangos"
+          "زرياب (قرطبة، ق. 9)",
+          "القفلة الأندلسية (iv–bIII–bII–I)",
+          "الأندلس",
+          "رومبا / تانغوس"
         ],
-        "structure": "The Andalusian القفلة (in D: Gm – F – Eb – D) is the living link between medieval Al-Andalus Oud music and modern Flamenco guitar. The bass walks stepwise downward (G → F → Eb → D), ending with the magnetic bII → I half-step drop.",
-        "temperament": "In the Andalusian Nuba preserved across Morocco, Algeria, and Tunisia, the Oud drives vocal ensembles with rhythmic strums and arpeggios closely related to Spanish compás. When playing the Andalusian قفلة alongside guitar, percussion, or voice, a clear هبوطاً bass line (G–F–Eb–D) and firm pulse carry the harmonic tension.",
-        "pitfall": "Losing the 4/4 groove while switching chords in the sequencer. Fix: first pluck only the هبوطاً bass line (G – F – Eb – D) over Rumba Flamenca before adding full voicings. Do not drop the pulse across تآلف changes; keep rhythmic continuity even through expressive turns.",
+        "structure": "تمثل القفلة الأندلسية (على D: Gm – F – Eb – D) الصلة الحية بين عود الأندلس الوسيط وغيتار الفلامنكو الحديث؛ إذ تهبط درجةً بعد درجة في القرار (G → F → Eb → D) لتنتهي بانحدار نصف تون مغناطيسي bII → I.",
+        "temperament": "في الأندلس — وفي فن النوبة المحفوظ في المغرب والجزائر وتونس — يرافق العود الغناء الجماعي بضربات إيقاعية متماسكة وتفكيكات تمهّد لجمالية «الكومباس» الإسباني، حيث يحمل وضوح القرار الهابط توتر الجملة كلها.",
+        "pitfall": "إضاعة نبض 4/4 عند تبديل التآلفات في المتسلسل. الحل: تدرّب أولاً على خط القرار الهابط وحده (G – F – Eb – D) فوق إيقاع الرومبا قبل ملء التآلفات الكاملة دون كسر الاستمرارية الإيقاعية.",
         "repertoireListenFor": [
-          "Listen to the historic dialogue between Andalusian compás, the هبوطاً قفلة, and Hijaz/Phrygian modal fire."
+          "اصغِ إلى الحوار التاريخي بين الكومباس الأندلسي والقفلة الهابطة واللون المقامي للحجاز والفريجي."
         ]
       },
       "les_38_phrygian_dom_picado": {
         "tags": [
-          "Phrygian Dominant (Por Medio)",
-          "Risha Picado (↓↑)",
-          "Crisp Syrian Tone",
-          "الهبوط Runs"
+          "الفريجي السائد (Por Medio)",
+          "بيكادو بالريشة (↓↑)",
+          "جرس شامي جاف",
+          "سلالم هابطة"
         ],
-        "structure": "While traditional Maqam Hijaz subtly compresses its augmented 2nd and often ascends with a neutral 6th, Flamenco Phrygian Dominant operates in razor-sharp 12-TET with b6 (Bb) and b7 (C), favoring blazing runs and incisive downbeat landings.",
-        "temperament": "To achieve flamenco 'picado' speed on the Oud, choke up slightly on the Risha, pluck nearer the bridge, and minimize wrist travel — economy of motion unlocks crisp velocity. In Phrygian Dominant with bridge-side attack and Syrian tone, brisk ↓↑ picking highlights rhythmic drive while keeping every pitch distinct.",
-        "pitfall": "Speeding up before left and right hands sync, causing muted notes. Fix: start at 76 BPM with crystal-clear articulation and raise tempo to 108 BPM only once ↓↑ feels automatic. Do not sacrifice note clarity for speed; crisp picado comes from small, economical motion.",
+        "structure": "بينما يضغط مقام الحجاز التقليدي الثانية الزائدة قليلاً (Eb أعلى وF# أخفض) ويصعد بسادسة محايدة (B-)، يعمل الفريجي السائد في الفلامنكو بنظام 12-TET مشرق مع b6 (Bb) وb7 (C)، مفضّلاً الجري السريع والنهايات الحاسمة على النبرة القوية.",
+        "temperament": "لبلوغ سرعة «البيكادو» بنقاء على العود، أمسك الريشة قصيرة بين الأصابع واضرب قرب الفرس بالطابع الشامي مع تقليص حركة المعصم إلى أدنى مدى؛ فالاقتصاد في الحركة يولّد الوضوح والسرعة في الريشة المتبادلة ↓↑.",
+        "pitfall": "التسرّع قبل تزامن اليدين فتخرج نغمات مكتومة. الحل: ابدأ عند 76 BPM بوضوح بلوري لكل ضربة ولا تصعد نحو 108 BPM إلا بعد أن تصبح حركة ↓↑ تلقائية ونظيفة.",
         "repertoireListenFor": [
-          "Notice the biting bridge-side attack and tight motifs exploding into rapid هبوطاً runs to the القرار."
+          "لاحظ الضربة الحادة قرب الفرس والجمل القصيرة التي تنفجر في جري هابط نحو القرار."
         ]
       },
       "les_39_rebetiko_tsifteteli": {
         "tags": [
-          "Rebetiko & Smyrneika",
-          "Dromoi (Hitzaz / Ousak)",
-          "Tsifteteli (8/4)",
-          "Turkish/Greek الدوزان (D–a)"
+          "الريبتيكو وإزمير (Smyrneika)",
+          "الدوروموي (حجاز / عشاق)",
+          "الجفتتلي (8/4)",
+          "دوزان تركي–يوناني (D–a)"
         ],
-        "structure": "The 'Dromoi' (roads) of Greek Rebetiko are direct cousins of Arabic Maqamat and Ottoman Makamlar — Hitzaz (Hijaz), Ousak (Bayati/Uşşak), Sabah (Saba), Rast, and Houzam. In Smyrneika music, the Outi opens with a free Taximi before the swaying Tsifteteli (8/4) enters.",
-        "temperament": "Tsifteteli (Chiftetelli in 8/4: DUM · · TAK · · TAK · DUM · DUM · TAK · · ·) has a wide, swaying groove. The twin DUM strokes in the second half act as a springboard for ornamented melodic turns. In Greek and Eastern Mediterranean repertoires, singing phrases over Tsifteteli (8/4) calls for breathing room and well-placed ornaments.",
-        "pitfall": "Overplaying through the spacious rests of 8/4. Fix: let the first DUM breathe and weave your melodic answer around the syncopated TAKs. Avoid filling every eighth note of 8/4 nonstop; let the swaying groove breathe.",
+        "structure": "تُعد «الدوروموي» (المسالك) في موسيقى الريبتيكو اليونانية قريبةً مباشرةً للمقامات العربية والعثمانية: هيتزاز (حجاز) وأوساك (بياتي/عشاق) وصباح (صبا) وراست وهزام. وفي تراث إزمير يفتتح العود اليوناني (أوتي) الأغنية بتقسيم مرتجل قبل دخول الجفتتلي (8/4).",
+        "temperament": "يحمل إيقاع الجفتتلي (في 8/4: دم · · تك · · تك · دم · دم · تك · · ·) تأرجحاً رحباً وحسياً، وتعمل ضربتا «الدم» في النصف الثاني كمنصة انطلاق لجمل غنائية مزخرفة بلمسات سريعة.",
+        "pitfall": "حشو جميع أزمنة 8/4 بنغمات متواصلة دون احترام الفراغات الطويلة. الحل: اترك فراغاً بعد أول «دم» وادخل باللحن مجيباً لضربتَي «التك» المتأرجحتين.",
         "repertoireListenFor": [
-          "Enjoy the interplay of bright D–a الدوزان, brief tremolo accents, and the unmistakable Tsifteteli sway."
+          "تذوّق التآلف بين الدوزان المشرق (D–a) والفرْدَش القصير والتأرجح الفريد للجفتتلي."
         ]
       },
       "les_40_modal_jazz_dorian": {
         "tags": [
-          "Modal Jazz",
-          "Dorian Modal Center",
-          "Fourths & Major 6th",
-          "Space & Silence"
+          "الجاز المقامي",
+          "مركز الدوريان المقامي",
+          "الرابعات والسادسة الكبيرة",
+          "الفراغ والصمت"
         ],
-        "structure": "In Modal Jazz, a single mode anchors extended sections (like D Dorian in 'So What'). Harmony avoids obvious V–I closures and favors melodies built from fourths and natural sixths.",
-        "temperament": "In Modal Jazz, the Oud offers a rare dual voice: clean 12-TET to lock with piano and bass, or subtle ربع تون inflections when blending modal jazz with Maqam color. In Modal Jazz contexts, the Oud shines by shaping varied rhythmic motifs, open intervals, and space in conversation with bass, piano, or horns.",
-        "pitfall": "Adding excessive chromatic runs that blur the Dorian modal center. Fix: stay inside the 7 Dorian notes and vary إيقاع, register, and phrasing. Avoid autopilot licks or excessive chromaticism that pull focus away from the section's modal color.",
+        "structure": "في الجاز المقامي يحمل سلم واحد عدة موازير أو مقطعاً كاملاً (مثل D دوريان في «So What»)، وتتجنب الهارموني القفلات التونالية المتوقعة مفضّلةً خطوطاً مبنية على الرابعـات التامة والسادسة الكبيرة.",
+        "temperament": "يضيف العود إلى الجاز المقامي لوناً هجيناً فريداً: إما بضبط 12-TET نقي يتحاور مع البيانو والكونتراباص، أو بانعطافات ربع تونية دقيقة تقرّب الخط من روح المقام عبر موتيفات إيقاعية وسكتات واعية.",
+        "pitfall": "ملء الارتجال بكروماتيكيات سريعة آلية تشتّت مركز الدوريان. الحل: التزم بنغمات الدوريان السبع وجدّد الجمل عبر الإيقاع والتقطيع والأبعاد المفتوحة.",
         "repertoireListenFor": [
-          "Notice how long stretches over one القرار stay fresh through إيقاع, tone color, and breathing room."
+          "راقب كيف تنبض المقاطع الطويلة فوق قرار واحد بالحياة بفضل الإيقاع والجرس والتنفس."
         ]
       },
       "les_41_seventh_chords_arpeggios": {
         "tags": [
-          "Seventh Chords (Maj7 · m7 · 7)",
-          "Guide Tones (3rd & 7th)",
-          "Legato Arpeggio",
-          "Harmonic Color"
+          "تآلفات السابعة (Maj7 · m7 · 7)",
+          "النغمات الدليلية (3 و7)",
+          "أربيج متصل",
+          "اللون الهارموني"
         ],
-        "structure": "Beyond 3-note triads, seventh chords add a 7th (major on Maj7, minor on m7 and Dominant 7). The 3rd and 7th act as 'guide tones' that immediately define harmonic character.",
-        "temperament": "When arpeggiating seventh chords on a fretless Oud, major 7ths (11 semitones) and minor 7ths (10 semitones) require careful ear check so they do not sag or pull sharp against the root. When blending seventh chords (Maj7, m7, 7) into Jazz or fusion arrangements, legato arpeggios bring out the 3rd and 7th clearly on a fretless الزند.",
-        "pitfall": "Rushing arpeggios so notes cut off abruptly. Fix: slow down and keep left-hand fingers planted so pitches overlap naturally. Do not rush arpeggios at the expense of accurate 7th الدوزان or natural string resonance.",
+        "structure": "بينما تتألف الثواليث من 3 نغمات، تضيف التآلفات الرباعية السابعة (كبيرة في Maj7 وصغيرة في m7 والسائدة 7). وتعمل الثالثة والسابعة كنغمات دليلية يكفي سماع انتقالها لتمييز الوظيفة الهارمونية فوراً.",
+        "temperament": "عند تفكيك الرباعيات على زند بلا دساتين تتطلب السابعة الكبيرة (11 نصف تون) والسابعة الصغيرة (10 أنصاف أتون) إصغاءً دقيقاً مقابل القرار، ويُبرز الأربيج المتصل صفاءهما بوضوح.",
+        "pitfall": "التسرّع في الأربيج دون إتاحة تداخل رنين النغمات. الحل: خفّض السرعة وأبقِ الأصابع على الزند بينما ترنّ الأوتار لصون دقة السابعة والامتداد الطبيعي.",
         "repertoireListenFor": [
-          "Hear how rolled arpeggios create harmonic shimmer without weighing down the texture."
+          "اصغِ إلى الأربيجات المتتابعة وهي ترسم شفافية هارمونية رشيقة دون إثقال النسيج."
         ]
       },
       "les_42_contemporary_oud_trio": {
         "tags": [
-          "Oud Trio",
-          "Melodic Minor",
-          "Chamber Dialogue",
-          "Dynamics & Tone"
+          "ثلاثي العود",
+          "الصغير اللحني",
+          "حوار موسيقى الحجرة",
+          "الديناميك والجرس"
         ],
-        "structure": "Melodic Minor (1–2–b3–4–5–6–7) pairs a minor base with a bright صعوداً 6th and 7th, bridging contemporary Jazz, modern chamber music, and modal phrasing.",
-        "temperament": "In a trio with bass and percussion, the Oud has room for subtle tone shifts — moving smoothly between warm rosette strokes and more articulate attack when a motif leads. In trio or chamber settings, balancing soft rosette plucking, light counterpoint, and silence lets the Oud converse naturally with fellow players.",
-        "pitfall": "Playing at one flat volume throughout. Fix: shape phrases with soft hushed openings and singing dynamic peaks. Avoid staying at one dynamic level; shift naturally between intimate phrases and fuller projection.",
+        "structure": "يجمع السلم الصغير اللحني (1–2–b3–4–5–6–7) بين القاعدة الصغيرة والصعود المشرق بسادسة وسابعة كبيرتين، فيبني جسراً طبيعياً بين الجاز المعاصر وموسيقى الحجرة والارتجال المقامي.",
+        "temperament": "في ثلاثي يضم الباص والإيقاع تتسع مساحة العود لتنويع الجرس والديناميك — بين لمسة ناعمة قرب الشمسية وكونترابوينت خفيف وصمت بليغ يمنح الشركاء مجالاً للتعبير.",
+        "pitfall": "العزف طوال الوقت بمستوى جهارة واحد يصنع جداراً صوتياً جامداً. الحل: اصنع تبايناً مقصوداً بين جمل هامسة ولحظات غنائية بارزة.",
         "repertoireListenFor": [
-          "Notice the intimate ensemble listening and the poise of every phrase entrance and release."
+          "تأمل الإصغاء المتبادل بين العازفين والأناقة التي تبدأ بها كل جملة وتنتهي."
         ]
       },
       "les_43_nordestino_lydian_b7_baiao": {
         "tags": [
-          "Northeastern Mode (Lydian b7)",
-          "Baião & Zabumba (2/4)",
-          "Rabeca & Viola",
-          "Brazilian Swing"
+          "النمط الشمالي الشرقي (ليديان b7)",
+          "الباياو والزابومبا (2/4)",
+          "الرابيكا والفيولا",
+          "التأرجح البرازيلي"
         ],
-        "structure": "Lydian b7 (1–2–3–#4–5–6–b7) pairs the acoustic/Northeastern #4 with a Mixolydian b7. On the Oud, it feels remarkably at home in Baião and Northeastern folk while echoing modal colors.",
-        "temperament": "Baião / Zabumba (2/4) thrives on rhythmic bounce and clarity: low strokes ground the floor while intermediate accents propel the melody forward. When pairing Lydian b7 with Baião and Northeastern rhythms, light Risha feel and respect for 2/4 accents keep the groove idiomatic.",
-        "pitfall": "Playing stiff, square phrasing over a bouncy إيقاع. Fix: sing the Baião swing first and lock accents naturally onto the low pulse. Avoid rigid metric stiffness that flattens the characteristic bounce of Baião and zabumba.",
+        "structure": "يجمع الليديان b7 (1–2–3–#4–5–6–b7) بين #4 المميّزة للتراث البرازيلي الشمالي الشرقي وb7 الميكسوليدية، ويبدو على العود طبيعياً بشكل لافت سواء في الباياو والفورو أو في الحوار مع المقامات الشرقية.",
+        "temperament": "يتطلب إيقاع الباياو والزابومبا (2/4) مرونةً ووضوحاً: ترسم القرارات الأرضية بثبات بينما تدفع النبرات الوسطى الجملة بريشة خفيفة تحفظ روح التأرجح.",
+        "pitfall": "عزف اللحن بصرامة آلية تقتل ليونة الباياو. الحل: غنِّ تأرجح الباياو أولاً وأبرز نقاط الالتقاء مع الضربات الغليظة للزابومبا.",
         "repertoireListenFor": [
-          "Feel the unmistakable Northeastern 2/4 bounce and the warm lift of #4 and b7 in the melody."
+          "استشعر التأرجح المميّز لميزان 2/4 البرازيلي وبريق #4 وb7 داخل اللحن."
         ]
       },
       "les_44_choro_bass_counterpoint": {
         "tags": [
-          "Brazilian Choro",
-          "Bass Counterpoint",
-          "Eighth-Note Clarity",
-          "Full Fingerboard"
+          "الشورو البرازيلي",
+          "البايشارياس على القرارات",
+          "نطق الكروش",
+          "الزند الكامل"
         ],
-        "structure": "Choro relies on articulate melodic lines, singing bass counterpoint (baixarias), and smooth register links. On the Oud, low courses and full-الزند reach connect expressive bass lines to upper phrases.",
-        "temperament": "In brisk Choro passages, accurate fretless finger placement and tight left/right-hand coordination keep fast eighth notes clean and singing. In Choro settings, clean eighth-note articulation and expressive use of low courses link singing bass lines with upper melodies.",
-        "pitfall": "Drifting out of tune when crossing fast from bass to treble courses. Fix: practice short cells slowly, hearing each pitch clearly before increasing tempo. Do not let brisk eighth-note passages lose pitch accuracy or steady pulse.",
+        "structure": "يقوم فن الشورو على خطوط لحنية رشيقة وكونترابوينت غني في القرار (البايشارياس) وتنقل سلس بين الطبقات؛ ويتيح توظيف الأوتار الغليظة وكامل الزند في العود وصل القرارات الغنائية بالجمل الحادة.",
+        "temperament": "في جمل الشورو السريعة يحمي التموضع الدقيق للأصابع على الزند بلا دساتين والتزامن المحكم بين الريشة واليد اليسرى خطوط الكروش من الاختلاط أو النشاز.",
+        "pitfall": "فقدان دقة الضبط عند القفز السريع من الأوتار الغليظة إلى الحادة. الحل: تدرّب على مقاطع وجيزة بسرعة بطيئة مع التحقق من كل نغمة قبل التسريع.",
         "repertoireListenFor": [
-          "Notice how bass lines walk with their own singing melody rather than merely marking roots."
+          "لاحظ كيف تسير خطوط القرار بإرادة لحنية مستقلة بدلاً من الاكتفاء بترقيم التآلفات."
         ]
       },
       "les_45_bossa_nova_open_harmony": {
         "tags": [
-          "Bossa Nova",
-          "Maj7 & m7 Chords",
-          "Understated Touch",
-          "Rosette Plucking"
+          "البوسا نوفا",
+          "تآلفات Maj7 وm7",
+          "ديناميك هادئ",
+          "العزف قرب الشمسية"
         ],
-        "structure": "Bossa Nova pairs gentle melodies with seventh-rich harmonies and understated tension. On the Oud, open arpeggios and sparse, well-chosen notes highlight the warm wood tone.",
-        "temperament": "Clean 12-TET الدوزان lets major and minor sevenths ring clearly over the root without unwanted beating. In Bossa Nova settings, understated plucking near the rosette and natural string resonance highlight seventh chords without weighing down the groove.",
-        "pitfall": "Overplaying volume or Risha speed and losing Bossa Nova's ease. Fix: play with light touch and let notes breathe naturally. Avoid heavy attack or rushing; Bossa Nova relies on lightness, restraint, and space.",
+        "structure": "تمزج البوسا نوفا بين ألحان رقيقة وتآلفات غنية بالسابعات وتوتر متزن، وفي العود يُبرز التفكيك المفتوح والاقتصاد في النغمات دفء الخشب الطبيعي.",
+        "temperament": "يتيح ضبط 12-TET النقي رنين السابعات الكبيرة والصغيرة بصفاء فوق القرار دون اهتزازات، فيما تحفظ اللمسة الخفيفة قرب الشمسية رشاقة البوسا نوفا.",
+        "pitfall": "المبالغة في قوة الريشة أو سرعتها مما يُفقد البوسا نوفا خفتها. الحل: خفّف الضرب واترك النغمات تتنفّس بهدوء.",
         "repertoireListenFor": [
-          "Listen to the rhythmic restraint, balance between bass and harmony, and effortless pulse."
+          "تأمّل الاتزان الإيقاعي والتكافؤ بين القرار والهارموني وانسيابية النبض."
         ]
       },
       "les_46_oud_to_renaissance_lute": {
         "tags": [
-          "Oud → Lute",
-          "2-Voice Counterpoint",
-          "Triple Pulse (3/4)",
-          "Voice Independence"
+          "من العود إلى اللوت",
+          "كونترابوينت لصوتين",
+          "نبض ثلاثي (3/4)",
+          "استقلالية الأصوات"
         ],
-        "structure": "Two-voice counterpoint balances a steadier bass line against a more mobile upper voice. On the Oud, this texture connects directly to the shared history of the Oud and European lute.",
-        "temperament": "Keeping two voices clear on the Oud takes touch and duration control: the bass anchors the meter while the upper voice shapes the melody. Bridging Oud aesthetics and lute counterpoint, differentiating bass weight from upper-voice agility keeps both lines clear.",
-        "pitfall": "Letting the upper voice drown out the bass or cutting the bass short. Fix: sustain beat 1's bass and articulate following beats lightly. Avoid letting the upper line drown out the bass or blending the two voices into an indistinct wash.",
+        "structure": "ينظّم الكونترابوينت لصوتين خط قرار أكثر ثباتاً وصوتاً علوياً أكثر حركة، وهي كتابة تعانق مباشرةً القرابة التاريخية بين العود العربي واللوت الأوروبي في عصر النهضة.",
+        "temperament": "يتطلب إبراز صوتين مسموعين معاً على العود ضبط الجرس والمدة: التمييز بين ثقل القرار الممتد وخفة الصوت الحاد يبقي الخطين واضحين.",
+        "pitfall": "طغيان الصوت العلوي على القرار أو قطع القرار مبكراً جداً. الحل: ثبّت القرار على الزمن الأول واتركه يرنّ بينما تعزف الأزمنة التالية بخفة.",
         "repertoireListenFor": [
-          "Notice how two independent lines weave together while keeping both melodies clear."
+          "لاحظ كيف يتشابك خطّان مستقلان مع الحفاظ على الوضوح اللحني لكليهما."
         ]
       },
       "les_47_polyphonic_preludes": {
         "tags": [
-          "Polyphonic Preludes",
-          "Overlapping Arpeggios",
-          "Sustain",
-          "Fretless Precision"
+          "مقدمات بوليفونية",
+          "أربيجات متداخلة",
+          "استمرار الرنين",
+          "دقة بلا دساتين"
         ],
-        "structure": "Arpeggiated preludes build harmonic fluency and right-hand poise by unfolding chords (such as Sus4 and Maj7) into smooth صعوداً and هبوطاً lines.",
-        "temperament": "The Oud's natural sustain lets arpeggio notes ring together in the air — demanding accurate finger placement on every pitch. In arpeggiated preludes, holding left-hand fingers down while strings ring creates the overlapping polyphonic texture of lute and solo Oud.",
-        "pitfall": "Rushing arpeggios and losing even timing across courses. Fix: keep a steady, even pulse on every arpeggiated note. Do not lift fingers hastily between notes of a تآلف, which cuts off overlapping resonance.",
+        "structure": "تنمّي المقدمات المفككة السلاسة الهارمونية وانضباط اليد اليمنى عبر بسط التآلفات (مثل Sus4 وMaj7) في خطوط متصلة صاعدة وهابطة.",
+        "temperament": "يجعل الرنين الممتد للعود نغمات الأربيج الواحد تتعانق في الهواء؛ وإبقاء أصابع اليد اليسرى ثابتة أثناء اهتزاز الأوتار يولّد الأثر البوليفوني المميّز لمؤلفات اللوت والعود المنفرد.",
+        "pitfall": "تسريع الأربيج مع فقدان الانتظام الإيقاعي أو رفع الأصابع مبكراً مما يقطع الرنين المتراكب. الحل: حافظ على نبض متساوٍ وثبّت اليد على شكل التآلف.",
         "repertoireListenFor": [
-          "Hear how the arpeggio outlines harmony while top notes suggest a singing melody."
+          "استمع كيف يرسم الأربيج الخلفية الهارمونية بينما توحي النغمات العليا بخط غنائي."
         ]
       },
       "les_48_universal_oud_synthesis": {
         "tags": [
-          "48-Lesson Synthesis",
-          "Maqam + Groove + World",
-          "Zen Stage",
-          "Personal Oud Voice"
+          "خلاصة الدروس الـ48",
+          "مقام + إيقاع + عالم",
+          "منصة زِن (Zen)",
+          "هوية العازف على العود"
         ],
-        "structure": "Lesson 48 brings together everything you have built: Arabic modes and Ajnas, Ghammaz تحويل مقامي, varied rhythmic cycles, open harmony, and fretless microtonal freedom.",
-        "temperament": "Whatever style you explore — classical Arabic, blues, Mediterranean, jazz, or Brazilian — the heart of the Oud remains deep listening, intentional pitch, and honest expression. In uniting Maqam, إيقاع, and global styles, steady pitch intent, tone quality, and clear phrasing unify any Oud improvisation.",
-        "pitfall": "Thinking there is only one rigid way to play the Oud. Fix: honor the roots deeply and use that mastery as a springboard for your own voice. Avoid combining ideas without musical purpose; let every shift in color, إيقاع, or position serve the phrase.",
+        "structure": "يدعوك الدرس 48 إلى جمع كل ما بنيته: المقامات العربية وأجناسها، والانتقال عبر الغمّاز، والدورات الإيقاعية المتنوعة، والهارموني المفتوح، وحرية الزند الربع توني.",
+        "temperament": "أياً كان الأسلوب المختار — عربياً كلاسيكياً أو بلوز أو متوسطياً أو جازاً أو برازيلياً — يبقى جوهر العود هو الإصغاء الدقيق، والضبط الواعي، والعزف بصدق وروح.",
+        "pitfall": "الظن بوجود قالب واحد جامد خارج التراث أو خلط العناصر بلا هدف موسيقي. الحل: امتلك الجذور بعمق واجعل كل انتقال في اللون أو الإيقاع أو الوضعية يخدم قصدك التعبيري.",
         "repertoireListenFor": [
-          "Notice how seasoned players balance technical rigor, listening, and expressive freedom with unmistakable identity."
+          "شاهد كيف يجمع كبار العازفين بين الإتقان التقني والإصغاء العميق والحرية الإبداعية دون التفريط في هويتهم."
         ]
       },
       "les_49_timbre_textural_role_by_style": {
@@ -4418,75 +4418,75 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_37_ziryab_andalusian": {
         "title": "Endülüs Kadansı ve Tarihsel Köprü",
-        "summary": "Stepwise inici cadences link Mediterranean modal roots with Andalusian and flamenco harmony.",
-        "task": "Follow the kadans steps, tracking the inici bass path into resolution.",
-        "earTip": "Keep bass motion clear across changes to carry cadential tension."
+        "summary": "Yanaşık derecelerle inen kadans, Akdeniz modal geleneğini Endülüs ve flamenko yürüyüşleriyle buluşturur.",
+        "task": "Kadans adımlarını izlerken bas çizgisinin karara doğru inişini dikkatle takip edin.",
+        "earTip": "Kadans gerilimini taşımak için her değişimde bas sesine berraklık verin."
       },
       "les_38_phrygian_dom_picado": {
         "title": "Frigyen Dominant ve Keskin Artikülasyon",
-        "summary": "Phrygian Dominant brings strong modal tension and calls for clean, articulate picking on fast runs.",
-        "task": "Practice short phrases and inici runs keeping every note crisp and timed.",
-        "earTip": "Keep wrist motion compact for clarity before building speed."
+        "summary": "Frigyen Dominant güçlü bir modal gerilim taşır ve hızlı geçitlerde temiz, keskin bir mızrap artikülasyonu ister.",
+        "task": "Her notayı berrak ve zamanda tutarak kısa cümleler ve inici koşular çalışın.",
+        "earTip": "Hız aramadan önce netlik kazanmak için sağ bilekteki hareketi olabildiğince ekonomik tutun."
       },
       "les_39_rebetiko_tsifteteli": {
         "title": "Rebetiko, İzmir Üslubu ve Çiftetelli",
-        "summary": "Tsifteteli's broad 8/4 sway pairs with expressive melodies, brief ornaments, and breathing space.",
-        "task": "Play phrases over Tsifteteli noticing groove anchors and leaving room between lines.",
-        "earTip": "Avoid overfilling beats; space lets the 8/4 sway breathe."
+        "summary": "Çiftetellinin (8/4) geniş salınımı ifadeli ezgiler, kısa süslemeler ve nefes boşluklarıyla kusursuz örtüşür.",
+        "task": "Ritmin dayanaklarını dinleyerek ve fikirler arasında boşluk bırakarak Çiftetelli üzerinde cümleler kurun.",
+        "earTip": "Tüm zamanları doldurmayın; boşluk 8/4'ün salınımını öne çıkarır."
       },
       "les_40_modal_jazz_dorian": {
         "title": "Doryen Merkezi Üzerinde Doğaçlama",
-        "summary": "Staying on a modal center calls for rhythmic variety, expressive intervals, and ensemble listening.",
-        "task": "Shape Dorian motifs by varying usul, register, and rests.",
-        "earTip": "Use space and register shifts to keep lines fresh."
+        "summary": "Tek bir modal merkezi sürdürmek hızlı akor değişimleri yerine ritmik çeşitlilik, ifadeli aralıklar ve topluluk dinleyişi ister.",
+        "task": "Ritim, ses alanı ve susları çeşitlendirerek Doryen üzerinde motifler geliştirin.",
+        "earTip": "Cümleyi tazelemek için sessizliği ve bölge değişimlerini kullanın."
       },
       "les_41_seventh_chords_arpeggios": {
         "title": "Yedili Arpejler ve Armonik Renk",
-        "summary": "Arpeggiating seventh chords highlights guide tones and opens harmonic color in jazz and fusion.",
-        "task": "Arpeggiate cleanly, hearing each degree and keeping string resonance open.",
-        "earTip": "Accurate 3rds and 7ths clearly shape akor color."
+        "summary": "Yedili akorları arpejlemek kılavuz sesleri öne çıkarır ve caz ile füzyon bağlamlarında yeni armonik ufuklar açar.",
+        "task": "Her dereceyi duyup tellerin tınlamasını koruyarak akoru berrakça arpejleyin.",
+        "earTip": "3'lü ve 7'linin temiz entonasyonu akorun rengini kesin biçimde belirler."
       },
       "les_42_contemporary_oud_trio": {
         "title": "Üçlü Formatında Dinamikler ve Dinleme",
-        "summary": "In trio or chamber settings, shifting between lead lines, light support, and silence balances group texture.",
-        "task": "Practice phrases shifting between intimate spots and fuller projection over the groove.",
-        "earTip": "Listen to fellow players to decide when to lead or leave space."
+        "summary": "Üçlü veya oda müziği topluluklarında ezgi, ölçülü destek ve sessizlik arasında geçiş yapmak grubun dokusunu dengeler.",
+        "task": "Ritim üzerinde daha içe dönük anlarla daha belirgin çıkılan pasajları nöbetleştirerek çalışın.",
+        "earTip": "Ne zaman alan açıp ne zaman öne çıkacağınıza karar vermek için diğer çalgıları dinleyin."
       },
       "les_43_nordestino_lydian_b7_baiao": {
         "title": "Lidyen b7 ve Kuzeydoğu Brezilya Ritmi",
-        "summary": "Lydian b7 fits lively melodies and Northeastern grooves when played with bounce and clarity.",
-        "task": "Play Lydian b7 phrases feeling the rhythmic pulse and metric accents.",
-        "earTip": "Groove feel comes from balancing accents against light notes."
+        "summary": "Lidyen b7 modu, salınım ve berrak artikülasyonla çalındığında canlı ezgiler ve Kuzeydoğu Brezilya ritimleriyle bütünleşir.",
+        "task": "Ölçünün ritmik nabzını ve vurgularını hissederek Lidyen b7 cümleleri çalın.",
+        "earTip": "Ritmik salınım, güçlü vurgularla hafif notalar arasındaki dengeye dayanır."
       },
       "les_44_choro_bass_counterpoint": {
         "title": "Artikülasyon, Bas Yürüyüşü ve Kontrpuan",
-        "summary": "Eighth-note lines and bass counterpoint link registers on the Oud and echo choro fluency.",
-        "task": "Practice passages linking low and high registers with steady timing and clean pitch.",
-        "earTip": "Hear the bass line as its own singing melody guiding harmony."
+        "summary": "Sekizlik hatlar ve bas kontrpuanı (baixarias), Udda bölgeleri birbirine bağlar ve Choro'nun akıcılığıyla söyleşir.",
+        "task": "Ritmik süreklilik ve temiz entonasyonla pes ve tiz sesleri bağlayan geçitler çalışın.",
+        "earTip": "Bas çizgisini armoniyi yönlendiren bağımsız bir ezgi gibi dinleyin."
       },
       "les_45_bossa_nova_open_harmony": {
         "title": "Bossa Nova, Yedililer ve İnce Dokunuş",
-        "summary": "Bossa Nova's light pulse and sevenths call for understated touch and care for natural resonance.",
-        "task": "Arpeggiate gently while keeping tempo calm and balanced.",
-        "earTip": "Lighter Risha touch lets seventh colors shine."
+        "summary": "Bossa Nova'nın ritmik hafifliği ve yedilileri, ölçülü bir dokunuş ve Udun doğal tınlamasına özen ister.",
+        "task": "Sakin ve dengeli bir tempoyu koruyarak akoru yumuşakça arpejleyin.",
+        "earTip": "Rişede daha az baskı kullanmak yedili renklerini zarifçe öne çıkarır."
       },
       "les_46_oud_to_renaissance_lute": {
         "title": "Ud ve Lavta: İki Sesli Kontrpuan",
-        "summary": "Shared history between Oud and lute shines when leading two independent voices on one instrument.",
-        "task": "Notice how bass and upper voices converse and practice keeping both lines clear.",
-        "earTip": "Sustain bass support without masking the upper line."
+        "summary": "Ud ile Avrupa lavtasının ortak tarihi, tek çalgıda iki bağımsız sesi berrakça yürütme sanatında yansır.",
+        "task": "Pes ses ile üst çizginin diyalogunu gözlemleyin ve iki katmanı da net duyurmaya çalışın.",
+        "earTip": "Üst sesin ezgi çizgisini bastırmadan pes desteği sürdürün."
       },
       "les_47_polyphonic_preludes": {
         "title": "Arpejli Prelüdler ve Rezonans",
-        "summary": "Steady arpeggios build left-hand control and highlight the instrument's natural ring.",
-        "task": "Play the arpeggio evenly, aiming for smooth continuity across notes.",
-        "earTip": "Even timing and clean pitch make arpeggios sing."
+        "summary": "Arpejli prelüdler sol el kontrolünü güçlendirir ve çalgının doğal tınlama zenginliğinden yararlanır.",
+        "task": "Sesler arasında kesintisiz bir akış arayarak arpeji eşit zamanlarla çalın.",
+        "earTip": "Ritmik düzenlilik ve temiz entonasyon arpeji çok daha etkileyici kılar."
       },
       "les_48_universal_oud_synthesis": {
         "title": "Küresel Sentez: Makam, Ritim ve Ses",
-        "summary": "Bring modes, scales, grooves, and sap/klavye awareness together to improvise with clear identity across styles.",
-        "task": "Apply the preset and improvise uniting modal phrasing, rhythmic pulse, and tone intent.",
-        "earTip": "Musical identity grows from attentive listening and clear intent in every phrase."
+        "summary": "Her tarzda berraklık ve özgün kimlikle doğaçlamak için makamları, dizileri, usulleri ve klavye duyumunu birleştirin.",
+        "task": "Ön ayarı uygulayın; modal cümlelemeyi aktif ritmik nabız ve bilinçli tını seçimiyle harmanlayarak doğaçlayın.",
+        "earTip": "Müzikal kimlik, dikkatli dinleyişten ve her cümledeki içten niyetten doğar."
       },
       "les_49_timbre_textural_role_by_style": {
         "title": "Çok Stilli Topluluklarda Doku Rolü ve Tını",
@@ -5085,170 +5085,170 @@ export const STUDY_CONTENT_LOCALES = {
       },
       "les_37_ziryab_andalusian": {
         "tags": [
-          "Ziryab (Córdoba, 9th c.)",
-          "Andalusian Kadans (iv–bIII–bII–I)",
-          "Al-Andalus",
+          "Ziryab (Kurtuba, 9. yy)",
+          "Endülüs Kadansı (iv–bIII–bII–I)",
+          "Endülüs",
           "Rumba / Tangos"
         ],
-        "structure": "The Andalusian Kadans (in D: Gm – F – Eb – D) is the living link between medieval Al-Andalus Oud music and modern Flamenco guitar. The bass walks stepwise downward (G → F → Eb → D), ending with the magnetic bII → I half-step drop.",
-        "temperament": "In the Andalusian Nuba preserved across Morocco, Algeria, and Tunisia, the Oud drives vocal ensembles with rhythmic strums and arpeggios closely related to Spanish compás. When playing the Andalusian kadans alongside guitar, percussion, or voice, a clear inici bass line (G–F–Eb–D) and firm pulse carry the harmonic tension.",
-        "pitfall": "Losing the 4/4 groove while switching chords in the sequencer. Fix: first pluck only the inici bass line (G – F – Eb – D) over Rumba Flamenca before adding full voicings. Do not drop the pulse across akor changes; keep rhythmic continuity even through expressive turns.",
+        "structure": "Endülüs Kadansı (D'de Gm – F – Eb – D), Orta Çağ Endülüs udu ile çağdaş flamenko gitarı arasındaki canlı köprüdür. Bas çizgisi yanaşık derecelerle iner (G → F → Eb → D) ve çekici bII → I yarım ses düşüşüyle sonlanır.",
+        "temperament": "Endülüs'te ve bugün Fas, Cezayir ile Tunus'ta yaşayan Nuba geleneğinde Ud, koro ezgilerine İspanyol compás estetiğini haber veren kararlı taramalar ve arpejlerle eşlik eder; inen basın berraklığı tüm gerilimi taşır.",
+        "pitfall": "Sıralayıcıda akor değiştirirken 4/4 nabzını kaçırmak. Çözüm: tam akorları doldurmadan önce Flamenko Rumbası üzerinde yalnızca inen bas hattını (G – F – Eb – D) kesintisiz ritimle çalışın.",
         "repertoireListenFor": [
-          "Listen to the historic dialogue between Andalusian compás, the inici kadans, and Hijaz/Phrygian modal fire."
+          "Endülüs compás'ı, inici kadans ve Hicaz/Frigyen modal rengi arasındaki tarihsel diyalogu dinleyin."
         ]
       },
       "les_38_phrygian_dom_picado": {
         "tags": [
-          "Phrygian Dominant (Por Medio)",
-          "Risha Picado (↓↑)",
-          "Crisp Syrian Tone",
-          "İnici Runs"
+          "Frigyen Dominant (Por Medio)",
+          "Rişe Picado'su (↓↑)",
+          "Kuru Suriye Tınısı",
+          "İnici Koşular"
         ],
-        "structure": "While traditional Maqam Hijaz subtly compresses its augmented 2nd and often ascends with a neutral 6th, Flamenco Phrygian Dominant operates in razor-sharp 12-TET with b6 (Bb) and b7 (C), favoring blazing runs and incisive downbeat landings.",
-        "temperament": "To achieve flamenco 'picado' speed on the Oud, choke up slightly on the Risha, pluck nearer the bridge, and minimize wrist travel — economy of motion unlocks crisp velocity. In Phrygian Dominant with bridge-side attack and Syrian tone, brisk ↓↑ picking highlights rhythmic drive while keeping every pitch distinct.",
-        "pitfall": "Speeding up before left and right hands sync, causing muted notes. Fix: start at 76 BPM with crystal-clear articulation and raise tempo to 108 BPM only once ↓↑ feels automatic. Do not sacrifice note clarity for speed; crisp picado comes from small, economical motion.",
+        "structure": "Geleneksel Hicaz makamı artık ikiliyi hafifçe daraltır (Eb biraz dik, F# biraz pes) ve çıkarken nötr 6'lı (B-) kullanırken, Flamenkonun Frigyen Dominantı b6 (Bb) ve b7 (C) ile parlak 12-TET'te hızlı koşular ve güçlü zaman bitişlerini öne çıkarır.",
+        "temperament": "Udda keskin bir picado için mızrabı parmaklar arasında kısa tutun, Suriye profiliyle köprüye yakın vurun ve bilek hareketini en aza indirin — hareket ekonomisi ↓↑ dönüşümünde hem netlik hem hız kazandırır.",
+        "pitfall": "İki eli eşitlemeden hızlanıp boğuk sesler çıkarmak. Çözüm: her ses kristal berraklığında çıkacak biçimde 76 BPM'de başlayın ve ↓↑ otomatikleşince 108 BPM'ye çıkın.",
         "repertoireListenFor": [
-          "Notice the biting bridge-side attack and tight motifs exploding into rapid inici runs to the karar."
+          "Köprü yanındaki keskin atağa ve karara doğru inici koşularla patlayan kısa cümlelere kulak verin."
         ]
       },
       "les_39_rebetiko_tsifteteli": {
         "tags": [
-          "Rebetiko & Smyrneika",
-          "Dromoi (Hitzaz / Ousak)",
-          "Tsifteteli (8/4)",
-          "Turkish/Greek Akort (D–a)"
+          "Rebetiko & İzmir (Smyrneika)",
+          "Dromoi (Hicaz / Uşşak)",
+          "Çiftetelli (8/4)",
+          "Türk–Yunan Akordu (D–a)"
         ],
-        "structure": "The 'Dromoi' (roads) of Greek Rebetiko are direct cousins of Arabic Maqamat and Ottoman Makamlar — Hitzaz (Hijaz), Ousak (Bayati/Uşşak), Sabah (Saba), Rast, and Houzam. In Smyrneika music, the Outi opens with a free Taximi before the swaying Tsifteteli (8/4) enters.",
-        "temperament": "Tsifteteli (Chiftetelli in 8/4: DUM · · TAK · · TAK · DUM · DUM · TAK · · ·) has a wide, swaying groove. The twin DUM strokes in the second half act as a springboard for ornamented melodic turns. In Greek and Eastern Mediterranean repertoires, singing phrases over Tsifteteli (8/4) calls for breathing room and well-placed ornaments.",
-        "pitfall": "Overplaying through the spacious rests of 8/4. Fix: let the first DUM breathe and weave your melodic answer around the syncopated TAKs. Avoid filling every eighth note of 8/4 nonstop; let the swaying groove breathe.",
+        "structure": "Yunan Rebetiko'sunun «Dromoi» (yollar) sistemi Arap makamları ve Osmanlı makamlarının doğrudan akrabasıdır: Hitzaz (Hicaz), Ousak (Beyati/Uşşak), Sabah (Saba), Rast ve Hüzzam. İzmir (Smyrneika) geleneğinde Outi şarkıyı 8/4 Çiftetelli öncesi doğaçlama bir Taksim ile açar.",
+        "temperament": "Çiftetelli döngüsü (8/4: DÜM · · TEK · · TEK · DÜM · DÜM · TEK · · ·) geniş ve kıvrak bir salınım taşır; ikinci yarıdaki çift DÜM, kısa çarpma süslemeli şarkılı cümleler için sıçrama tahtası olur.",
+        "pitfall": "8/4'ün geniş boşluklarını hiçe sayıp her vuruşu aralıksız notayla doldurmak. Çözüm: ilk DÜM'den sonra nefes verin ve senkoplu iki TEK'e yanıt vererek ezgiye girin.",
         "repertoireListenFor": [
-          "Enjoy the interplay of bright D–a akort, brief tremolo accents, and the unmistakable Tsifteteli sway."
+          "Parlak D–a akordu, kısa tremololar ve Çiftetellinin kendine özgü salınımı arasındaki uyumu tadın."
         ]
       },
       "les_40_modal_jazz_dorian": {
         "tags": [
-          "Modal Jazz",
-          "Dorian Modal Center",
-          "Fourths & Major 6th",
-          "Space & Silence"
+          "Modal Caz",
+          "Doryen Modal Merkezi",
+          "Dörtlüler & Büyük 6'lı",
+          "Boşluk & Sessizlik"
         ],
-        "structure": "In Modal Jazz, a single mode anchors extended sections (like D Dorian in 'So What'). Harmony avoids obvious V–I closures and favors melodies built from fourths and natural sixths.",
-        "temperament": "In Modal Jazz, the Oud offers a rare dual voice: clean 12-TET to lock with piano and bass, or subtle çeyrek ses inflections when blending modal jazz with Maqam color. In Modal Jazz contexts, the Oud shines by shaping varied rhythmic motifs, open intervals, and space in conversation with bass, piano, or horns.",
-        "pitfall": "Adding excessive chromatic runs that blur the Dorian modal center. Fix: stay inside the 7 Dorian notes and vary usul, register, and phrasing. Avoid autopilot licks or excessive chromaticism that pull focus away from the section's modal color.",
+        "structure": "Modal cazda tek bir dizi veya mod onlarca ölçüyü ya da tüm bir bölümü taşır («So What»taki D Doryen gibi). Armoni bilindik tonal kadanslardan kaçınır; tam dörtlü ve büyük altılılarla örülen ezgileri öne çıkarır.",
+        "temperament": "Modal cazda Ud eşsiz bir melez renk sunar: piyano ve kontrbasla temiz 12-TET konuşabileceği gibi, ritmik motifler ve sessizlikler içinde makama yakın ince çeyrek ses bükülmeleri de katabilir.",
+        "pitfall": "Doryen merkezinden koparan otomatik kromatik koşulara saplanmak. Çözüm: Doryen'in 7 sesine sadık kalıp ritim, artikülasyon ve açık aralıklarla çeşitlilik yaratın.",
         "repertoireListenFor": [
-          "Notice how long stretches over one karar stay fresh through usul, tone color, and breathing room."
+          "Aynı karar üzerinde uzanan bölümlerin ritim, tını ve nefesle nasıl canlılık kazandığını gözlemleyin."
         ]
       },
       "les_41_seventh_chords_arpeggios": {
         "tags": [
-          "Seventh Chords (Maj7 · m7 · 7)",
-          "Guide Tones (3rd & 7th)",
-          "Legato Arpeggio",
-          "Harmonic Color"
+          "Dörtlü Akorlar (Maj7 · m7 · 7)",
+          "Kılavuz Sesler (3'lü & 7'li)",
+          "Legato Arpej",
+          "Armonik Renk"
         ],
-        "structure": "Beyond 3-note triads, seventh chords add a 7th (major on Maj7, minor on m7 and Dominant 7). The 3rd and 7th act as 'guide tones' that immediately define harmonic character.",
-        "temperament": "When arpeggiating seventh chords on a fretless Oud, major 7ths (11 semitones) and minor 7ths (10 semitones) require careful ear check so they do not sag or pull sharp against the root. When blending seventh chords (Maj7, m7, 7) into Jazz or fusion arrangements, legato arpeggios bring out the 3rd and 7th clearly on a fretless sap/klavye.",
-        "pitfall": "Rushing arpeggios so notes cut off abruptly. Fix: slow down and keep left-hand fingers planted so pitches overlap naturally. Do not rush arpeggios at the expense of accurate 7th entonasyon or natural string resonance.",
+        "structure": "Üçlü akorlar 3 sesten oluşurken dörtlü akorlar 7'liyi ekler (Maj7'de büyük, m7 ve Dominant 7'de küçük). 3'lü ve 7'li kılavuz seslerdir; aralarındaki geçişi duymak armonik işlevi anında tanıtır.",
+        "temperament": "Perdesiz Udda dörtlü akor arpejlerken büyük 7'li (11 yarım ses) ve küçük 7'li (10 yarım ses) karara göre hassas kulak kontrolü ister; legato arpej bu iki kılavuz sesi berrakça parlatır.",
+        "pitfall": "Önceki notanın tınlaması bir sonrakine katılmadan arpeji aceleyle geçmek. Çözüm: tempoyu düşürün ve sesler tınlarken parmakları klavyede tutarak 7'li entonasyonunu sağlamlaştırın.",
         "repertoireListenFor": [
-          "Hear how rolled arpeggios create harmonic shimmer without weighing down the texture."
+          "Ardı ardına çizilen arpejlerin dokuyu ağırlaştırmadan nasıl armonik şeffaflık yarattığını dinleyin."
         ]
       },
       "les_42_contemporary_oud_trio": {
         "tags": [
-          "Oud Trio",
-          "Melodic Minor",
-          "Chamber Dialogue",
-          "Dynamics & Tone"
+          "Ud Üçlüsü",
+          "Melodik Minör",
+          "Oda Müziği Diyalogu",
+          "Dinamik & Tını"
         ],
-        "structure": "Melodic Minor (1–2–b3–4–5–6–7) pairs a minor base with a bright çıkıcı 6th and 7th, bridging contemporary Jazz, modern chamber music, and modal phrasing.",
-        "temperament": "In a trio with bass and percussion, the Oud has room for subtle tone shifts — moving smoothly between warm rosette strokes and more articulate attack when a motif leads. In trio or chamber settings, balancing soft rosette plucking, light counterpoint, and silence lets the Oud converse naturally with fellow players.",
-        "pitfall": "Playing at one flat volume throughout. Fix: shape phrases with soft hushed openings and singing dynamic peaks. Avoid staying at one dynamic level; shift naturally between intimate phrases and fuller projection.",
+        "structure": "Melodik Minör dizisi (1–2–b3–4–5–6–7), minör tabanı büyük 6'lı ve büyük 7'li aydınlık çıkışla birleştirerek çağdaş caz, modern oda müziği ve modal cümleleme arasında doğal bir köprü kurar.",
+        "temperament": "Bas ve vurmalılarla üçlü düzende Ud, kafes yanında yumuşak atak, hafif kontrpuan ve anlamlı sessizlikler arasında geniş bir dinamik yelpazeyle eşit diyalog kurar.",
+        "pitfall": "Tüm parça boyunca tekdüze orta gürlükte («ses duvarı») çalmak. Çözüm: fısıltılı samimi cümlelerle güçlü, şarkılı doruklar arasında bilinçli zıtlık kurun.",
         "repertoireListenFor": [
-          "Notice the intimate ensemble listening and the poise of every phrase entrance and release."
+          "Çalgılar arasındaki karşılıklı dinleyişe ve her cümlenin başlayıp bitişindeki zarafete dikkat edin."
         ]
       },
       "les_43_nordestino_lydian_b7_baiao": {
         "tags": [
-          "Northeastern Mode (Lydian b7)",
+          "Kuzeydoğu Modu (Lidyen b7)",
           "Baião & Zabumba (2/4)",
           "Rabeca & Viola",
-          "Brazilian Swing"
+          "Brezilya Salınımı"
         ],
-        "structure": "Lydian b7 (1–2–3–#4–5–6–b7) pairs the acoustic/Northeastern #4 with a Mixolydian b7. On the Oud, it feels remarkably at home in Baião and Northeastern folk while echoing modal colors.",
-        "temperament": "Baião / Zabumba (2/4) thrives on rhythmic bounce and clarity: low strokes ground the floor while intermediate accents propel the melody forward. When pairing Lydian b7 with Baião and Northeastern rhythms, light Risha feel and respect for 2/4 accents keep the groove idiomatic.",
-        "pitfall": "Playing stiff, square phrasing over a bouncy usul. Fix: sing the Baião swing first and lock accents naturally onto the low pulse. Avoid rigid metric stiffness that flattens the characteristic bounce of Baião and zabumba.",
+        "structure": "Lidyen b7 (1–2–3–#4–5–6–b7), akustik Kuzeydoğu Brezilya dizisinin karakteristik #4'ünü Miksolidyen b7 ile birleştirir. Udda hem Baião ve Forró içinde hem de Doğu makamlarıyla diyalogda şaşırtıcı biçimde doğal tınlar.",
+        "temperament": "Baião / Zabumba (2/4) ritmi esneklik ve netlik ister: pes vuruşlar zemini sağlam tutarken ara vurgular hafif, kıvrak bir Rişe ile ezgiye salınım verir.",
+        "pitfall": "Salınım isteyen ritmin üzerinde ezgiyi köşeli ve sert çalmak. Çözüm: çalmadan önce Baião salınımını mırıldanın ve zabumbanın pes vuruşlarıyla buluşan vurguları belirginleştirin.",
         "repertoireListenFor": [
-          "Feel the unmistakable Northeastern 2/4 bounce and the warm lift of #4 and b7 in the melody."
+          "Kuzeydoğu 2/4'ünün karakteristik salınımını ve ezgideki #4 ile b7 parıltısını hissedin."
         ]
       },
       "les_44_choro_bass_counterpoint": {
         "tags": [
-          "Brazilian Choro",
-          "Bass Counterpoint",
-          "Eighth-Note Clarity",
-          "Full Fingerboard"
+          "Brezilya Choro'su",
+          "Dem Tellerinde Baixarias",
+          "Sekizlik Artikülasyon",
+          "Tam Klavye"
         ],
-        "structure": "Choro relies on articulate melodic lines, singing bass counterpoint (baixarias), and smooth register links. On the Oud, low courses and full-sap/klavye reach connect expressive bass lines to upper phrases.",
-        "temperament": "In brisk Choro passages, accurate fretless finger placement and tight left/right-hand coordination keep fast eighth notes clean and singing. In Choro settings, clean eighth-note articulation and expressive use of low courses link singing bass lines with upper melodies.",
-        "pitfall": "Drifting out of tune when crossing fast from bass to treble courses. Fix: practice short cells slowly, hearing each pitch clearly before increasing tempo. Do not let brisk eighth-note passages lose pitch accuracy or steady pulse.",
+        "structure": "Choro, kıvrak melodik çizgilere, bas kontrpuanına (baixarias) ve bölgeler arası akıcı geçişlere dayanır. Udda pes telleri ve tam klavyeyi kullanmak şarkılı basları tiz cümlelere bağlar.",
+        "temperament": "Hızlı Choro cümlelerinde perdesiz sapta kesin parmak yerleşimi ve Rişe–sol el eşzamanlılığı sekizliklerin çamurlanmadan berrak tınlamasını sağlar.",
+        "pitfall": "Pes tellerden tizlere hızla geçerken entonasyon kaybetmek. Çözüm: hızlanmadan önce kısa bölümleri yavaş tempoda her sesi dinleyerek çalışın.",
         "repertoireListenFor": [
-          "Notice how bass lines walk with their own singing melody rather than merely marking roots."
+          "Bas çizgilerinin yalnızca akor işaretlemek yerine kendi melodik iradesiyle nasıl yürüdüğünü izleyin."
         ]
       },
       "les_45_bossa_nova_open_harmony": {
         "tags": [
           "Bossa Nova",
-          "Maj7 & m7 Chords",
-          "Understated Touch",
-          "Rosette Plucking"
+          "Maj7 & m7 Akorları",
+          "Ölçülü Dinamik",
+          "Kafes Yanı Dokunuş"
         ],
-        "structure": "Bossa Nova pairs gentle melodies with seventh-rich harmonies and understated tension. On the Oud, open arpeggios and sparse, well-chosen notes highlight the warm wood tone.",
-        "temperament": "Clean 12-TET akort lets major and minor sevenths ring clearly over the root without unwanted beating. In Bossa Nova settings, understated plucking near the rosette and natural string resonance highlight seventh chords without weighing down the groove.",
-        "pitfall": "Overplaying volume or Risha speed and losing Bossa Nova's ease. Fix: play with light touch and let notes breathe naturally. Avoid heavy attack or rushing; Bossa Nova relies on lightness, restraint, and space.",
+        "structure": "Bossa Nova, yumuşak ezgileri yedililerle zenginleştirilmiş sakin armonilerle birleştirir. Udda ekonomik ve açık arpejler ahşabın sıcak sesini öne çıkarır.",
+        "temperament": "Temiz 12-TET entonasyon, büyük ve küçük yedililerin karar üzerinde vuru olmadan tınlamasını sağlar; kafes yanında ölçülü dokunuş Bossa Nova'nın hafifliğini korur.",
+        "pitfall": "Mızrapta fazla güç ya da hız kullanarak Bossa Nova'nın zarafetini bozmak. Çözüm: hafif çalın ve seslerin nefes almasına izin verin.",
         "repertoireListenFor": [
-          "Listen to the rhythmic restraint, balance between bass and harmony, and effortless pulse."
+          "Ritmik ölçülülüğe, bas–armoni dengesine ve nabzın doğallığına dikkat edin."
         ]
       },
       "les_46_oud_to_renaissance_lute": {
         "tags": [
-          "Oud → Lute",
-          "2-Voice Counterpoint",
-          "Triple Pulse (3/4)",
-          "Voice Independence"
+          "Ud → Lavta",
+          "2 Sesli Kontrpuan",
+          "Üçlü Ölçü (3/4)",
+          "Ses Bağımsızlığı"
         ],
-        "structure": "Two-voice counterpoint balances a steadier bass line against a more mobile upper voice. On the Oud, this texture connects directly to the shared history of the Oud and European lute.",
-        "temperament": "Keeping two voices clear on the Oud takes touch and duration control: the bass anchors the meter while the upper voice shapes the melody. Bridging Oud aesthetics and lute counterpoint, differentiating bass weight from upper-voice agility keeps both lines clear.",
-        "pitfall": "Letting the upper voice drown out the bass or cutting the bass short. Fix: sustain beat 1's bass and articulate following beats lightly. Avoid letting the upper line drown out the bass or blending the two voices into an indistinct wash.",
+        "structure": "İki sesli kontrpuan, daha dingin bir bas çizgisi ile daha hareketli bir üst sesi örgütler. Udda bu yazım, Arap Udu ile Rönesans Avrupa lavtası arasındaki ortak mirasa doğrudan bağlanır.",
+        "temperament": "Udda iki sesi aynı anda duyulur kılmak tını ve süre denetimi ister: basın ağırlığını üst sesin çevikliğinden ayırmak iki katmanı da berraklaştırır.",
+        "pitfall": "Üst sesin bası bastırması veya basın erken kesilmesi. Çözüm: 1. zamanda bası tutup tınlatırken sonraki zamanları hafifçe çalın.",
         "repertoireListenFor": [
-          "Notice how two independent lines weave together while keeping both melodies clear."
+          "İki bağımsız çizginin ikisi de melodik berraklığını koruyarak nasıl örüldüğünü dinleyin."
         ]
       },
       "les_47_polyphonic_preludes": {
         "tags": [
-          "Polyphonic Preludes",
-          "Overlapping Arpeggios",
-          "Sustain",
-          "Fretless Precision"
+          "Polifonik Prelüdler",
+          "Üst Üste Arpejler",
+          "Tınlama Süresi",
+          "Perdesiz Kesinlik"
         ],
-        "structure": "Arpeggiated preludes build harmonic fluency and right-hand poise by unfolding chords (such as Sus4 and Maj7) into smooth çıkıcı and inici lines.",
-        "temperament": "The Oud's natural sustain lets arpeggio notes ring together in the air — demanding accurate finger placement on every pitch. In arpeggiated preludes, holding left-hand fingers down while strings ring creates the overlapping polyphonic texture of lute and solo Oud.",
-        "pitfall": "Rushing arpeggios and losing even timing across courses. Fix: keep a steady, even pulse on every arpeggiated note. Do not lift fingers hastily between notes of a akor, which cuts off overlapping resonance.",
+        "structure": "Arpejli prelüdler, Sus4 ve Maj7 gibi akorları kesintisiz çıkıcı ve inici hatlara açarak armonik akıcılık ve sağ el denetimi geliştirir.",
+        "temperament": "Udun doğal tınlaması aynı arpejin seslerini havada buluşturur: teller tınlarken sol el parmaklarını basılı tutmak, lavta ve solo Ud yazımının karakteristik polifonik etkisini doğurur.",
+        "pitfall": "Arpeji hızlandırıp ritmik eşitliği bozmak veya parmakları erken kaldırıp tınlamayı kesmek. Çözüm: sabit nabız koruyun ve akor boyunca parmakları yerinden oynatmayın.",
         "repertoireListenFor": [
-          "Hear how the arpeggio outlines harmony while top notes suggest a singing melody."
+          "Arpej arka planda armoniyi örerken en tiz notaların nasıl şarkılı bir çizgi sezdirişini dinleyin."
         ]
       },
       "les_48_universal_oud_synthesis": {
         "tags": [
-          "48-Lesson Synthesis",
-          "Maqam + Groove + World",
-          "Zen Stage",
-          "Personal Oud Voice"
+          "48 Dersin Sentezi",
+          "Makam + Ritim + Dünya",
+          "Zen Sahnesi",
+          "Udda Özgün Kimlik"
         ],
-        "structure": "Lesson 48 brings together everything you have built: Arabic modes and Ajnas, Ghammaz geçki, varied rhythmic cycles, open harmony, and fretless microtonal freedom.",
-        "temperament": "Whatever style you explore — classical Arabic, blues, Mediterranean, jazz, or Brazilian — the heart of the Oud remains deep listening, intentional pitch, and honest expression. In uniting Maqam, usul, and global styles, steady pitch intent, tone quality, and clear phrasing unify any Oud improvisation.",
-        "pitfall": "Thinking there is only one rigid way to play the Oud. Fix: honor the roots deeply and use that mastery as a springboard for your own voice. Avoid combining ideas without musical purpose; let every shift in color, usul, or position serve the phrase.",
+        "structure": "48. ders şimdiye dek kurduğunuz her şeyi birleştirir: Arap makamları ve cinsleri, Gammaz geçkisi, çeşitli usuller, açık armoni ve perdesiz klavyenin mikrotonal özgürlüğü.",
+        "temperament": "Seçilen üslup ister klasik Arap, blues, Akdeniz, caz ister Brezilya müziği olsun, Udun sırrı hep aynıdır: dikkatle dinlemek, niyetle akortlamak ve ruhla cümlelemek.",
+        "pitfall": "Gelenek dışında tek bir katı doğru olduğunu sanmak veya öğeleri müzikal amaçsız karıştırmak. Çözüm: kökleri sağlam öğrenin ve her renk, ritim veya pozisyon değişimine açık bir anlam verin.",
         "repertoireListenFor": [
-          "Notice how seasoned players balance technical rigor, listening, and expressive freedom with unmistakable identity."
+          "Büyük ustaların teknik titizlik, derin dinleyiş ve yaratıcı özgürlük arasında kimliklerini yitirmeden nasıl gezindiklerini gözlemleyin."
         ]
       },
       "les_49_timbre_textural_role_by_style": {
