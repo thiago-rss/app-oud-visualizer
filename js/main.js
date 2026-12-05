@@ -1765,6 +1765,10 @@ function setActiveDeckTab(tabName) {
     el.classList.toggle("active-pane", normalizeDeckTab(el.dataset.deckPane) === activeDeckTab);
   });
 
+  if (activeDeckTab === "study") {
+    renderStudyGuidePane();
+  }
+
   syncControlsWithState();
 }
 
@@ -2504,25 +2508,30 @@ function initApp() {
   }
 
   let wasMobile = isMobileViewport();
+  let resizeRafId = 0;
   window.addEventListener("resize", () => {
-    const nowMobile = isMobileViewport();
-    if (nowMobile && !wasMobile) {
-      setActivePopover(null);
-      setActiveHeaderMenu(null);
-      commitStatePatch({ orientation: "VERTICAL" }, { syncControls: false, refresh: false });
-      if (!userOverrodeSidebar) isSidebarCollapsed = true;
-      syncControlsWithState();
-      refreshAll();
-    } else if (!nowMobile && wasMobile) {
-      setActivePopover(null);
-      setActiveHeaderMenu(null);
-      commitStatePatch({ orientation: desktopPreferredOrientation }, { syncControls: false, refresh: false });
-      if (!userOverrodeSidebar) isSidebarCollapsed = false;
-      syncControlsWithState();
-      refreshAll();
-    }
-    wasMobile = nowMobile;
-  });
+    if (resizeRafId) return;
+    resizeRafId = window.requestAnimationFrame(() => {
+      resizeRafId = 0;
+      const nowMobile = isMobileViewport();
+      if (nowMobile && !wasMobile) {
+        setActivePopover(null);
+        setActiveHeaderMenu(null);
+        commitStatePatch({ orientation: "VERTICAL" }, { syncControls: false, refresh: false });
+        if (!userOverrodeSidebar) isSidebarCollapsed = true;
+        syncControlsWithState();
+        refreshAll();
+      } else if (!nowMobile && wasMobile) {
+        setActivePopover(null);
+        setActiveHeaderMenu(null);
+        commitStatePatch({ orientation: desktopPreferredOrientation }, { syncControls: false, refresh: false });
+        if (!userOverrodeSidebar) isSidebarCollapsed = false;
+        syncControlsWithState();
+        refreshAll();
+      }
+      wasMobile = nowMobile;
+    });
+  }, { passive: true });
 
   document.addEventListener("click", (e) => {
     const rawTarget = e.target;

@@ -427,16 +427,23 @@ function renderStudyGuidePane() {
   const allLessons = getAllStudyLessons();
   const totalCount = allLessons.length;
   const doneCount = completedStudyLessons.size;
-  const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
-  const practiceStatsMap = loadPracticeStats();
-  const masteryStageMap = loadMasteryMap();
-  const dueReviews = getDueReviews(allLessons, practiceStatsMap, masteryStageMap, completedStudyLessons);
 
   const studyCountBadge =
     document.getElementById("deck-study-count");
   if (studyCountBadge) {
     studyCountBadge.textContent = `${doneCount}/${totalCount}`;
   }
+
+  if (!pane.classList.contains("active-pane")) {
+    pane.dataset.studyDirty = "1";
+    return;
+  }
+  delete pane.dataset.studyDirty;
+
+  const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+  const practiceStatsMap = loadPracticeStats();
+  const masteryStageMap = loadMasteryMap();
+  const dueReviews = getDueReviews(allLessons, practiceStatsMap, masteryStageMap, completedStudyLessons);
 
   const currentMod = STUDY_MODULES.find(m => m.id === activeStudyModuleId) || STUDY_MODULES[0];
   const locMod = localizeStudyModule(state.lang, currentMod);

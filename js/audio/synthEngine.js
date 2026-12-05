@@ -245,10 +245,7 @@ let rishaScrapeBuffer = null;
  *   input: GainNode,
  *   dryGain: GainNode,
  *   wetGain: GainNode,
- *   convolverSyrian: ConvolverNode,
- *   convolverEgyptian: ConvolverNode,
- *   convolverTurkish: ConvolverNode,
- *   convolverIraqi: ConvolverNode,
+ *   convolvers: Partial<Record<OudTimbreProfile, ConvolverNode>>,
  *   connectedConvolver: ConvolverNode,
  *   highpass: BiquadFilterNode,
  *   lowWarmth: BiquadFilterNode,
@@ -633,15 +630,9 @@ function applyTimbreProfileToBodyBus() {
 
   bodyBusNodes.harshTrim.frequency.setTargetAtTime(cfg.harshTrimHz, now, 0.02);
 
-  const desiredConvolver = activeTimbreProfile === "egyptian"
-    ? bodyBusNodes.convolverEgyptian
-    : (activeTimbreProfile === "turkish"
-      ? bodyBusNodes.convolverTurkish
-      : (activeTimbreProfile === "iraqi"
-        ? bodyBusNodes.convolverIraqi
-        : bodyBusNodes.convolverSyrian));
+  const desiredConvolver = getOrCreateBodyConvolver(audioCtx, bodyBusNodes, activeTimbreProfile);
 
-  if (bodyBusNodes.connectedConvolver !== desiredConvolver) {
+  if (desiredConvolver && bodyBusNodes.connectedConvolver !== desiredConvolver) {
     try {
       bodyBusNodes.input.disconnect(bodyBusNodes.connectedConvolver);
     } catch {
@@ -771,6 +762,25 @@ function syncRoomReverbToProfile() {
   roomReverbBus.toneFilter.frequency.setTargetAtTime(cfg.roomCutoffHz, now, 0.04);
 }
 
+/**
+ * Instancia e conecta o ConvolverNode de uma escola acústica apenas na 1ª vez que ela for usada.
+ * @param {AudioContext} ctx
+ * @param {NonNullable<typeof bodyBusNodes>} bus
+ * @param {OudTimbreProfile} profile
+ * @returns {ConvolverNode}
+ */
+function getOrCreateBodyConvolver(ctx, bus, profile) {
+  const norm = normalizeTimbreProfile(profile);
+  const existing = bus.convolvers[norm];
+  if (existing) return existing;
+  const conv = ctx.createConvolver();
+  conv.normalize = false;
+  conv.buffer = createAcousticOudBodyIR(ctx, norm);
+  conv.connect(bus.wetGain);
+  bus.convolvers[norm] = conv;
+  return conv;
+}
+
 function createOudAcousticBodyBus(ctx, dest) {
   const cfg = TIMBRE_PROFILES[activeTimbreProfile] || TIMBRE_PROFILES.syrian;
   const now = ctx.currentTime;
@@ -814,46 +824,25 @@ function createOudAcousticBodyBus(ctx, dest) {
   input.connect(dryGain);
   dryGain.connect(busOut);
 
-  const convolverSyrian = ctx.createConvolver();
-  convolverSyrian.normalize = false;
-  convolverSyrian.buffer = createAcousticOudBodyIR(ctx, "syrian");
-
-  const convolverEgyptian = ctx.createConvolver();
-  convolverEgyptian.normalize = false;
-  convolverEgyptian.buffer = createAcousticOudBodyIR(ctx, "egyptian");
-
-  const convolverTurkish = ctx.createConvolver();
-  convolverTurkish.normalize = false;
-  convolverTurkish.buffer = createAcousticOudBodyIR(ctx, "turkish");
-
-  const convolverIraqi = ctx.createConvolver();
-  convolverIraqi.normalize = false;
-  convolverIraqi.buffer = createAcousticOudBodyIR(ctx, "iraqi");
-
   const wetGain = ctx.createGain();
   wetGain.gain.setValueAtTime(cfg.wetGain, now);
-
-  convolverSyrian.connect(wetGain);
-  convolverEgyptian.connect(wetGain);
-  convolverTurkish.connect(wetGain);
-  convolverIraqi.connect(wetGain);
   wetGain.connect(busOut);
 
-  const initialConvolver = activeTimbreProfile === "egyptian"
-    ? convolverEgyptian
-    : (activeTimbreProfile === "turkish"
-      ? convolverTurkish
-      : (activeTimbreProfile === "iraqi" ? convolverIraqi : convolverSyrian));
+  /** @type {Partial<Record<OudTimbreProfile, ConvolverNode>>} */
+  const convolvers = {};
+  const initialProfile = normalizeTimbreProfile(activeTimbreProfile);
+  const initialConvolver = ctx.createConvolver();
+  initialConvolver.normalize = false;
+  initialConvolver.buffer = createAcousticOudBodyIR(ctx, initialProfile);
+  initialConvolver.connect(wetGain);
+  convolvers[initialProfile] = initialConvolver;
   input.connect(initialConvolver);
 
   bodyBusNodes = {
     input,
     dryGain,
     wetGain,
-    convolverSyrian,
-    convolverEgyptian,
-    convolverTurkish,
-    convolverIraqi,
+    convolvers,
     connectedConvolver: initialConvolver,
     highpass,
     lowWarmth,
@@ -949,9 +938,9 @@ function teardownAudioGraphReferences() {
     safeDisconnectNode(bodyBusNodes.input);
     safeDisconnectNode(bodyBusNodes.dryGain);
     safeDisconnectNode(bodyBusNodes.wetGain);
-    safeDisconnectNode(bodyBusNodes.convolverSyrian);
-    safeDisconnectNode(bodyBusNodes.convolverEgyptian);
-    safeDisconnectNode(bodyBusNodes.convolverTurkish);
+    Object.values(bodyBusNodes.convolvers || {}).forEach((conv) => {
+      safeDisconnectNode(conv);
+    });
     safeDisconnectNode(bodyBusNodes.highpass);
     safeDisconnectNode(bodyBusNodes.lowWarmth);
     safeDisconnectNode(bodyBusNodes.nasalPresence);

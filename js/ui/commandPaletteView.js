@@ -829,6 +829,8 @@ export function createCommandPaletteController(deps) {
     document.getElementById("sa-shortcuts-modal")?.remove();
   }
 
+  let lastDockRenderKey = "";
+
   function updateAudioTransportDock() {
     if (typeof document === "undefined" || !document.body) return;
     const act = deps.getAudioActivity?.() || { drone: false, iqa: false, mic: false };
@@ -836,6 +838,7 @@ export function createCommandPaletteController(deps) {
 
     let dock = document.getElementById("sa-audio-transport-dock");
     if (!hasAny) {
+      lastDockRenderKey = "";
       if (dock) dock.hidden = true;
       return;
     }
@@ -850,7 +853,9 @@ export function createCommandPaletteController(deps) {
     }
 
     const lg = getLang();
-    const en = lg !== "pt";
+    const dockKey = `${act.drone ? 1 : 0}|${act.iqa ? 1 : 0}|${act.mic ? 1 : 0}|${lg}`;
+    if (!dock.hidden && lastDockRenderKey === dockKey) return;
+    lastDockRenderKey = dockKey;
     const badges = [];
     if (act.drone) {
       badges.push(`<button type="button" class="sa-dock-pill is-on" data-dock-act="drone"> Drone</button>`);
@@ -978,8 +983,23 @@ export function createCommandPaletteController(deps) {
   bindGlobalShortcuts();
   updateAudioTransportDock();
 
+  function setPollingPaused(paused) {
+    if (typeof window === "undefined") return;
+    if (paused) {
+      if (dockPollTimer !== null) {
+        window.clearInterval(dockPollTimer);
+        dockPollTimer = null;
+      }
+      return;
+    }
+    updateAudioTransportDock();
+    if (dockPollTimer === null) {
+      dockPollTimer = window.setInterval(updateAudioTransportDock, 600);
+    }
+  }
+
   if (typeof window !== "undefined") {
-    dockPollTimer = window.setInterval(updateAudioTransportDock, 600);
+    setPollingPaused(typeof document !== "undefined" && document.visibilityState === "hidden");
   }
 
   return {
@@ -990,8 +1010,9 @@ export function createCommandPaletteController(deps) {
     closeShortcutsModal,
     triggerPanicStop,
     updateAudioTransportDock,
+    setPollingPaused,
     destroy: () => {
-      if (dockPollTimer !== null) window.clearInterval(dockPollTimer);
+      setPollingPaused(true);
     }
   };
 }

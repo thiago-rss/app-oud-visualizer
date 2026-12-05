@@ -143,9 +143,16 @@ export function createOverlaysAndModals(deps) {
   /**
    * @param {string | undefined} [focusTermId]
    */
-  function renderGlossaryList(focusTermId) {
+  function renderGlossaryList(focusTermId, opts = {}) {
     const listEl = document.getElementById("glossary-list");
     if (!listEl) return;
+    const drawer = document.getElementById("glossary-drawer");
+    const isDrawerOpen = Boolean(drawer?.classList.contains("open"));
+    if (!opts?.force && !focusTermId && !isDrawerOpen) {
+      listEl.dataset.glossaryDirty = "1";
+      return;
+    }
+    delete listEl.dataset.glossaryDirty;
     listEl.innerHTML = "";
 
     const st = deps.getState();
@@ -221,7 +228,7 @@ export function createOverlaysAndModals(deps) {
       });
     }
 
-    renderGlossaryList(termId);
+    renderGlossaryList(termId, { force: true });
     drawer.classList.add("open");
     setOverlayAriaHidden(drawer, false);
     backdrop.classList.add("open");

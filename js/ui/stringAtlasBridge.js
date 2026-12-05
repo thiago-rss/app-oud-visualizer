@@ -40,13 +40,9 @@ import { showToast, showActionToast } from "./toastView.js";
 import { getBassSubHarmonicBias, setBassSubHarmonicBias } from "../audio/pitchEngine.js";
 import { getLivePitchOverlayPrefs, setLivePitchOverlayPrefs } from "./neckLivePitchOverlay.js";
 import { createOnboardingController } from "./onboardingView.js";
-import { createManualModalController } from "./manualModalView.js";
-import { createModalLabController } from "./modalLabView.js";
 import { createMotifStudioController } from "./motifStudioView.js";
-import { createChordBuilderController } from "./chordBuilderView.js";
 import { createMobileSessionGuard } from "../core/mobileAudioGuard.js";
 import { createCommandPaletteController } from "./commandPaletteView.js";
-import { createEarTrainerController } from "./earTrainerView.js";
 import { buildMicrotonalMidiBytes, buildMidiEventsFromEntity, downloadMidiFile } from "../core/midiExporter.js";
 import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlExporter.js";
 import { createStudyCoachController } from "./studyCoachView.js";
@@ -54,7 +50,6 @@ import { createMelographController } from "./melographView.js";
 import { createHandsFreePedalController, HANDS_FREE_ACTIONS } from "../core/handsFreePedal.js";
 import { createTaqsimCoachController } from "./taqsimCoachView.js";
 import { createSetlistStageController } from "./setlistStageView.js";
-import { createHandsFreeModalController } from "./handsFreeModalView.js";
 import { getActiveStructure } from "../core/modalEngine.js";
 import { t } from "../core/i18n.js";
 import { toolT } from "../core/i18nToolsLocales.js";
@@ -132,6 +127,7 @@ export function initStringAtlasBridge(deps) {
         liveFxCtrl?.renderInspectorStrip?.();
         coachCtrl?.renderCoachStrip?.();
         meloCtrl?.renderMelographBar?.();
+        paletteCtrl?.setPollingPaused?.(false);
       }, 120);
     };
 
@@ -140,6 +136,7 @@ export function initStringAtlasBridge(deps) {
         cancelResumeUiTimer();
         sessionGuard.releaseWakeLock();
         syncRosettePulseTimerState?.();
+        paletteCtrl?.setPollingPaused?.(true);
       } else if (document.visibilityState === "visible") {
         resumeSessionUi(false);
       }
@@ -150,6 +147,7 @@ export function initStringAtlasBridge(deps) {
         cancelResumeUiTimer();
         sessionGuard.releaseWakeLock();
         syncRosettePulseTimerState?.();
+        paletteCtrl?.setPollingPaused?.(true);
       });
       window.addEventListener("pageshow", (ev) => {
         resumeSessionUi(Boolean(ev && ev.persisted));
@@ -724,11 +722,11 @@ export function initStringAtlasBridge(deps) {
 
     hubPop.querySelector("#sa-btn-chord-builder")?.addEventListener("click", () => {
       closeStudioHub();
-      chordBuilderCtrl?.openModal?.();
+      openChordBuilderModal();
     });
     hubPop.querySelector("#sa-btn-hub-ear")?.addEventListener("click", () => {
       closeStudioHub();
-      earCtrl?.openModal?.();
+      openEarTrainerModal();
     });
     hubPop.querySelector("#sa-btn-hub-melo")?.addEventListener("click", () => {
       closeStudioHub();
@@ -736,7 +734,7 @@ export function initStringAtlasBridge(deps) {
     });
     hubPop.querySelector("#sa-btn-hub-pedal")?.addEventListener("click", () => {
       closeStudioHub();
-      handsFreeModalCtrl?.openModal?.();
+      openHandsFreeModal();
     });
     document.getElementById("sa-btn-hub-taqsim")?.addEventListener("click", () => {
       studioHubOpen = false;
@@ -772,12 +770,18 @@ export function initStringAtlasBridge(deps) {
     });
     if (typeof window !== "undefined" && document.body && document.body.dataset.saHubPosBound !== "1") {
       document.body.dataset.saHubPosBound = "1";
-      window.addEventListener("resize", () => {
-        if (studioHubOpen) positionStudioHubPopover();
-      }, { passive: true });
-      window.addEventListener("scroll", () => {
-        if (studioHubOpen && window.innerWidth > 768) positionStudioHubPopover();
-      }, { passive: true });
+      let hubPosRafId = 0;
+      const scheduleHubPosition = (desktopOnly) => {
+        if (!studioHubOpen) return;
+        if (desktopOnly && window.innerWidth <= 768) return;
+        if (hubPosRafId) return;
+        hubPosRafId = window.requestAnimationFrame(() => {
+          hubPosRafId = 0;
+          if (studioHubOpen) positionStudioHubPopover();
+        });
+      };
+      window.addEventListener("resize", () => scheduleHubPosition(false), { passive: true });
+      window.addEventListener("scroll", () => scheduleHubPosition(true), { passive: true });
     }
     if (document.body && document.body.dataset.saMenuUtilsBound !== "1") {
       document.body.dataset.saMenuUtilsBound = "1";
@@ -785,7 +789,7 @@ export function initStringAtlasBridge(deps) {
         deps.onTapTempo?.();
       });
       document.getElementById("btn-open-chord-builder")?.addEventListener("click", () => {
-        chordBuilderCtrl?.openModal?.();
+        openChordBuilderModal();
       });
       document.getElementById("btn-menu-diagnostics")?.addEventListener("click", () => {
         openDiagnosticsModal();
@@ -807,7 +811,7 @@ export function initStringAtlasBridge(deps) {
         if (headerDrop?.classList.contains("open")) {
           headerBtn?.click();
         }
-        manualCtrl?.openModal?.();
+        openManualModal();
       });
       document.getElementById("btn-menu-tutorial")?.addEventListener("click", () => {
         const headerDrop = document.getElementById("header-menu-popover");
@@ -925,7 +929,7 @@ export function initStringAtlasBridge(deps) {
     }
     const btnModalLab = document.getElementById("sa-btn-modal-lab");
     if (btnModalLab) {
-      btnModalLab.addEventListener("click", () => modalLabCtrl?.openModal?.());
+      btnModalLab.addEventListener("click", () => openModalLab());
     }
     const btnSaveTuning = document.getElementById("sa-btn-save-tuning");
     if (btnSaveTuning) {
@@ -1912,10 +1916,29 @@ export function initStringAtlasBridge(deps) {
     }
   });
 
-  handsFreeModalCtrl = createHandsFreeModalController({
-    getLang,
-    pedalCtrl
-  });
+  /** @type {Promise<any> | null} */
+  let handsFreeModalLoadPromise = null;
+  function ensureHandsFreeModalCtrl() {
+    if (handsFreeModalCtrl) return Promise.resolve(handsFreeModalCtrl);
+    if (!handsFreeModalLoadPromise) {
+      handsFreeModalLoadPromise = import("./handsFreeModalView.js")
+        .then((mod) => {
+          handsFreeModalCtrl = mod.createHandsFreeModalController({
+            getLang,
+            pedalCtrl
+          });
+          return handsFreeModalCtrl;
+        })
+        .catch((err) => {
+          handsFreeModalLoadPromise = null;
+          throw err;
+        });
+    }
+    return handsFreeModalLoadPromise;
+  }
+  function openHandsFreeModal() {
+    ensureHandsFreeModalCtrl().then((ctrl) => ctrl?.openModal?.()).catch(() => {});
+  }
 
   if (typeof window !== "undefined" && !/** @type {any} */ (window).__oudZahfaLiveBridgeBound) {
     /** @type {any} */ (window).__oudZahfaLiveBridgeBound = true;
@@ -1943,15 +1966,34 @@ export function initStringAtlasBridge(deps) {
     onApplyLesson: (lessonId) => deps.onApplyLesson?.(lessonId)
   });
 
-  chordBuilderCtrl = createChordBuilderController({
-    getState: deps.getState,
-    DB: deps.DB,
-    getPitchClasses24: deps.getPitchClasses24,
-    getA4Hz: () => currentA4,
-    playFreq: (freqHz, durSec = 1.0) => deps.onPlayFreq?.(freqHz, durSec),
-    onSuspendPitch: (ms) => deps.onSuspendPitch?.(ms),
-    onApplyBuiltChord: (chordId, rQ) => deps.onApplyBuiltChord?.(chordId, rQ)
-  });
+  /** @type {Promise<any> | null} */
+  let chordBuilderLoadPromise = null;
+  function ensureChordBuilderCtrl() {
+    if (chordBuilderCtrl) return Promise.resolve(chordBuilderCtrl);
+    if (!chordBuilderLoadPromise) {
+      chordBuilderLoadPromise = import("./chordBuilderView.js")
+        .then((mod) => {
+          chordBuilderCtrl = mod.createChordBuilderController({
+            getState: deps.getState,
+            DB: deps.DB,
+            getPitchClasses24: deps.getPitchClasses24,
+            getA4Hz: () => currentA4,
+            playFreq: (freqHz, durSec = 1.0) => deps.onPlayFreq?.(freqHz, durSec),
+            onSuspendPitch: (ms) => deps.onSuspendPitch?.(ms),
+            onApplyBuiltChord: (chordId, rQ) => deps.onApplyBuiltChord?.(chordId, rQ)
+          });
+          return chordBuilderCtrl;
+        })
+        .catch((err) => {
+          chordBuilderLoadPromise = null;
+          throw err;
+        });
+    }
+    return chordBuilderLoadPromise;
+  }
+  function openChordBuilderModal() {
+    ensureChordBuilderCtrl().then((ctrl) => ctrl?.openModal?.()).catch(() => {});
+  }
 
   motifCtrl = createMotifStudioController({
     onLoadScoreOnStaff: (payload) => deps.onLoadScoreOnStaff?.(payload),
@@ -1976,32 +2018,70 @@ export function initStringAtlasBridge(deps) {
     onCopyMotifLink: (motifParam) => deps.onCopyMotifLink?.(motifParam)
   });
 
-  modalLabCtrl = createModalLabController({
-    getState: deps.getState,
-    DB: deps.DB,
-    getPitchClasses24: deps.getPitchClasses24,
-    getA4Hz: () => currentA4,
-    playFreq: (freqHz, durSec = 0.7) => deps.onPlayFreq?.(freqHz, durSec),
-    onApplyMaqam: (maqamId) => {
-      if (currentClarity === NECK_CLARITY_MODES.FREE) {
-        setClarityProgrammatically(NECK_CLARITY_MODES.POSITION);
-      }
-      deps.onApplyEntity?.("MAQAM", maqamId);
-    },
-    onCustomMaqamatChanged: (selectedId) => {
-      if (selectedId && currentClarity === NECK_CLARITY_MODES.FREE) {
-        setClarityProgrammatically(NECK_CLARITY_MODES.POSITION);
-      }
-      deps.onCustomMaqamatChanged?.(selectedId);
-    },
-    onCopyCustomMaqamLink: (maqamObj) => deps.onCopyCustomMaqamLink?.(maqamObj),
-    onTemperamentChanged: () => deps.onRequestRefresh?.()
-  });
+  /** @type {Promise<any> | null} */
+  let modalLabLoadPromise = null;
+  function ensureModalLabCtrl() {
+    if (modalLabCtrl) return Promise.resolve(modalLabCtrl);
+    if (!modalLabLoadPromise) {
+      modalLabLoadPromise = import("./modalLabView.js")
+        .then((mod) => {
+          modalLabCtrl = mod.createModalLabController({
+            getState: deps.getState,
+            DB: deps.DB,
+            getPitchClasses24: deps.getPitchClasses24,
+            getA4Hz: () => currentA4,
+            playFreq: (freqHz, durSec = 0.7) => deps.onPlayFreq?.(freqHz, durSec),
+            onApplyMaqam: (maqamId) => {
+              if (currentClarity === NECK_CLARITY_MODES.FREE) {
+                setClarityProgrammatically(NECK_CLARITY_MODES.POSITION);
+              }
+              deps.onApplyEntity?.("MAQAM", maqamId);
+            },
+            onCustomMaqamatChanged: (selectedId) => {
+              if (selectedId && currentClarity === NECK_CLARITY_MODES.FREE) {
+                setClarityProgrammatically(NECK_CLARITY_MODES.POSITION);
+              }
+              deps.onCustomMaqamatChanged?.(selectedId);
+            },
+            onCopyCustomMaqamLink: (maqamObj) => deps.onCopyCustomMaqamLink?.(maqamObj),
+            onTemperamentChanged: () => deps.onRequestRefresh?.()
+          });
+          return modalLabCtrl;
+        })
+        .catch((err) => {
+          modalLabLoadPromise = null;
+          throw err;
+        });
+    }
+    return modalLabLoadPromise;
+  }
+  function openModalLab(tab) {
+    ensureModalLabCtrl().then((ctrl) => ctrl?.openModal?.(tab)).catch(() => {});
+  }
 
-  manualCtrl = createManualModalController({
-    getState: deps.getState,
-    DB: deps.DB
-  });
+  /** @type {Promise<any> | null} */
+  let manualLoadPromise = null;
+  function ensureManualCtrl() {
+    if (manualCtrl) return Promise.resolve(manualCtrl);
+    if (!manualLoadPromise) {
+      manualLoadPromise = import("./manualModalView.js")
+        .then((mod) => {
+          manualCtrl = mod.createManualModalController({
+            getState: deps.getState,
+            DB: deps.DB
+          });
+          return manualCtrl;
+        })
+        .catch((err) => {
+          manualLoadPromise = null;
+          throw err;
+        });
+    }
+    return manualLoadPromise;
+  }
+  function openManualModal(chapterId) {
+    ensureManualCtrl().then((ctrl) => ctrl?.openModal?.(chapterId)).catch(() => {});
+  }
 
   onboardingCtrl = createOnboardingController({
     getState: deps.getState,
@@ -2010,14 +2090,33 @@ export function initStringAtlasBridge(deps) {
     onOpenPalette: () => paletteCtrl?.openPalette?.()
   });
 
-  earCtrl = createEarTrainerController({
-    getState: deps.getState,
-    getPitchClasses24: deps.getPitchClasses24,
-    getA4Hz: () => currentA4,
-    playFreq: (freqHz, durSec = 0.8) => deps.onPlayFreq?.(freqHz, durSec),
-    onSuspendPitch: (ms) => deps.onSuspendPitch?.(ms),
-    onEnsureLivePitch: () => deps.onOpenLivePitch?.()
-  });
+  /** @type {Promise<any> | null} */
+  let earLoadPromise = null;
+  function ensureEarCtrl() {
+    if (earCtrl) return Promise.resolve(earCtrl);
+    if (!earLoadPromise) {
+      earLoadPromise = import("./earTrainerView.js")
+        .then((mod) => {
+          earCtrl = mod.createEarTrainerController({
+            getState: deps.getState,
+            getPitchClasses24: deps.getPitchClasses24,
+            getA4Hz: () => currentA4,
+            playFreq: (freqHz, durSec = 0.8) => deps.onPlayFreq?.(freqHz, durSec),
+            onSuspendPitch: (ms) => deps.onSuspendPitch?.(ms),
+            onEnsureLivePitch: () => deps.onOpenLivePitch?.()
+          });
+          return earCtrl;
+        })
+        .catch((err) => {
+          earLoadPromise = null;
+          throw err;
+        });
+    }
+    return earLoadPromise;
+  }
+  function openEarTrainerModal() {
+    ensureEarCtrl().then((ctrl) => ctrl?.openModal?.()).catch(() => {});
+  }
 
   taqsimCtrl = createTaqsimCoachController({
     getState: deps.getState,
@@ -2107,7 +2206,7 @@ export function initStringAtlasBridge(deps) {
   }
 
   paletteCtrl = createCommandPaletteController({
-    onOpenManual: () => manualCtrl?.openModal?.(),
+    onOpenManual: (ch) => openManualModal(ch),
     onToggleZahfaSnap: () => document.getElementById("btn-zahfa-snap")?.click(),
     getState: deps.getState,
     DB: deps.DB,
@@ -2141,18 +2240,18 @@ export function initStringAtlasBridge(deps) {
     onApplyWorkflowPreset: (profileId) => applyWorkflowFromBridge(profileId),
     onOpenMotifStudio: (tab) => motifCtrl?.openModal?.(tab),
     onOpenMotifRecorder: () => motifCtrl?.openRecorderDock?.(),
-    onOpenModalLab: (tab) => modalLabCtrl?.openModal?.(tab),
+    onOpenModalLab: (tab) => openModalLab(tab),
     onOpenOnboarding: () => onboardingCtrl?.open(0),
     onOpenDiagnostics: openStudioDiagnosticsModal,
     onOpenCustomTunings: openCustomTuningsDrawer,
     onOpenExportSnapshots: openExportAndSnapshotsModal,
     onExportMidi24: () => triggerExportMidi(false),
     onExportMusicXml: () => triggerExportMusicXml(),
-    onOpenEarTrainer: () => earCtrl?.openModal(),
-    onOpenChordBuilder: () => chordBuilderCtrl?.openModal(),
+    onOpenEarTrainer: () => openEarTrainerModal(),
+    onOpenChordBuilder: () => openChordBuilderModal(),
     onStartWarmup10Min: () => coachCtrl?.startWarmup10Min(),
     onToggleMelograph: () => meloCtrl?.toggleRecording(),
-    onOpenHandsFreePedal: () => handsFreeModalCtrl?.openModal?.(),
+    onOpenHandsFreePedal: () => openHandsFreeModal(),
     onOpenRepertoirePieces: () => motifCtrl?.openModal?.("repertoire"),
     onOpenMusicXmlImport: () => motifCtrl?.openMusicXmlImport?.(),
     onToggleTaqsimCoach: () => { taqsimCtrl?.togglePanel?.(); mountStageClarityBar(); },

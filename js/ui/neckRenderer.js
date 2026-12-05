@@ -56,6 +56,75 @@ export { clearLivePitchOverlayOnNeck, updateLivePitchOverlayOnNeck };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+/** @type {WeakMap<Element, any>} */
+const neckNodePayloads = new WeakMap();
+/** @type {WeakSet<Element>} */
+const boundNeckSvgs = new WeakSet();
+
+/**
+ * Registra delegação única de click/dblclick no SVG raiz do braço, evitando
+ * criar e destruir centenas de listeners individuais a cada redesenho.
+ * @param {Element | null | undefined} hostEl
+ */
+function ensureNeckDelegationBound(hostEl) {
+  if (!hostEl) return;
+  const svgRoot = /** @type {any} */ (hostEl).ownerSVGElement || hostEl;
+  if (!svgRoot || boundNeckSvgs.has(svgRoot)) return;
+  boundNeckSvgs.add(svgRoot);
+
+  svgRoot.addEventListener("click", (ev) => {
+    const target = /** @type {Element | null} */ (ev.target);
+    const node = target?.closest?.(".note-node");
+    if (!node) return;
+    const payload = neckNodePayloads.get(node);
+    if (!payload) return;
+    if (isRecentZahfaDrag(260)) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      return;
+    }
+    if (payload.isFree) ev.stopPropagation();
+    playPluckedNote(payload.freq, 1.35);
+    if (payload.a11yNoteLabel && typeof document !== "undefined") {
+      const liveEl = document.getElementById("oud-a11y-announcer");
+      if (liveEl) liveEl.textContent = payload.a11yNoteLabel;
+    }
+    if (payload.onNeckJewelSelect) {
+      payload.onNeckJewelSelect({
+        absQ: payload.absQ,
+        pitchClassQ: payload.pitchClassQ,
+        qFromNut: payload.qFromNut,
+        course: payload.course,
+        finger: payload.finger,
+        freq: payload.freq,
+        makeRoot: Boolean(/** @type {MouseEvent} */ (ev).shiftKey)
+      });
+    }
+  });
+
+  svgRoot.addEventListener("dblclick", (ev) => {
+    const target = /** @type {Element | null} */ (ev.target);
+    const node = target?.closest?.(".note-node");
+    if (!node) return;
+    const payload = neckNodePayloads.get(node);
+    if (!payload) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    playPluckedNote(payload.freq, 1.5);
+    if (payload.onNeckJewelSelect) {
+      payload.onNeckJewelSelect({
+        absQ: payload.absQ,
+        pitchClassQ: payload.pitchClassQ,
+        qFromNut: payload.qFromNut,
+        course: payload.course,
+        finger: payload.finger,
+        freq: payload.freq,
+        makeRoot: true
+      });
+    }
+  });
+}
+
 /** @type {{ selectedPitch: any, onNeckJewelSelect: any, labelMode: string, highlightedStep: number }} */
 let lastFreeExploreMeta = { selectedPitch: null, onNeckJewelSelect: null, labelMode: "NOTE_NAME", highlightedStep: -1 };
 
@@ -104,11 +173,17 @@ function appendNoteJewel(
 
   const isFreeMode = clarityMode === "FREE";
 
+  // Modo Livre ("FREE"): sem viés de Maqam — todas as notas 24-TET ficam clicáveis em #free-chromatic-layer
+  if (isFreeMode && !isPlaybackStepHit) {
+    return;
+  }
+
   // Em "1ª Oitava" (acima de q=12), oculta notas agudas preservando playback/inspeção
   if (!isFreeMode && !tierInfo.visible && !forceShow) {
     return;
   }
 
+  ensureNeckDelegationBound(svg);
   const group = document.createElementNS(SVG_NS, "g");
   group.setAttribute("class", "note-node");
   group.setAttribute("data-jewel-tier", String(tierInfo.tier));
@@ -132,51 +207,17 @@ function appendNoteJewel(
   const a11yNoteLabel = `${displayText} · ${roleDesc} · ${t(_nLang, `courseOrd${courseNumber}`)} ${t(_nLang, "courseWord")}`;
   group.setAttribute("aria-label", a11yNoteLabel);
 
-  group.addEventListener("click", (ev) => {
-    if (isRecentZahfaDrag(260)) {
-      ev.preventDefault();
-      ev.stopPropagation();
-      return;
-    }
-    playPluckedNote(noteFreq, 1.35);
-    const liveEl = typeof document !== "undefined" ? document.getElementById("oud-a11y-announcer") : null;
-    if (liveEl) {
-      liveEl.textContent = a11yNoteLabel;
-    }
-    if (onNeckJewelSelect) {
-      onNeckJewelSelect({
-        absQ,
-        pitchClassQ,
-        qFromNut,
-        course: courseNumber,
-        finger: fingerLabel,
-        freq: noteFreq,
-        makeRoot: Boolean(ev.shiftKey)
-      });
-    }
+  neckNodePayloads.set(group, {
+    isFree: false,
+    absQ,
+    pitchClassQ,
+    qFromNut,
+    course: courseNumber,
+    finger: fingerLabel,
+    freq: noteFreq,
+    a11yNoteLabel,
+    onNeckJewelSelect
   });
-
-  group.addEventListener("dblclick", (ev) => {
-    ev.preventDefault();
-    ev.stopPropagation();
-    playPluckedNote(noteFreq, 1.5);
-    if (onNeckJewelSelect) {
-      onNeckJewelSelect({
-        absQ,
-        pitchClassQ,
-        qFromNut,
-        course: courseNumber,
-        finger: fingerLabel,
-        freq: noteFreq,
-        makeRoot: true
-      });
-    }
-  });
-
-  // Modo Livre ("FREE"): sem viés de Maqam — todas as notas 24-TET ficam clicáveis em #free-chromatic-layer
-  if (isFreeMode && !isPlaybackStepHit) {
-    return;
-  }
 
   // Pontos-fantasma mínimos fora da posição ativa (conceito String Atlas v8.9)
   if ((tierInfo.isGhost || !isSelectedActiveNote) && !forceShow) {
@@ -569,6 +610,7 @@ function renderFreeChromaticLayer(svg, ctx) {
 
   const { selectedPitch, onNeckJewelSelect, labelMode } = lastFreeExploreMeta;
 
+  ensureNeckDelegationBound(svg);
   const layer = document.createElementNS(SVG_NS, "g");
   layer.setAttribute("id", "free-chromatic-layer");
 
@@ -727,42 +769,16 @@ function renderFreeChromaticLayer(svg, ctx) {
 
       const fingerEst = qFromNut === 0 ? 0 : Math.min(4, Math.max(1, Math.ceil(qFromNut / 2)));
 
-      g.addEventListener("click", (ev) => {
-        if (isRecentZahfaDrag(260)) {
-          ev.preventDefault();
-          ev.stopPropagation();
-          return;
-        }
-        ev.stopPropagation();
-        playPluckedNote(noteFreq, 1.35);
-        if (onNeckJewelSelect) {
-          onNeckJewelSelect({
-            absQ,
-            pitchClassQ,
-            qFromNut,
-            course: cObj.course,
-            finger: fingerEst,
-            freq: noteFreq,
-            makeRoot: Boolean(ev.shiftKey)
-          });
-        }
-      });
-
-      g.addEventListener("dblclick", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        playPluckedNote(noteFreq, 1.5);
-        if (onNeckJewelSelect) {
-          onNeckJewelSelect({
-            absQ,
-            pitchClassQ,
-            qFromNut,
-            course: cObj.course,
-            finger: fingerEst,
-            freq: noteFreq,
-            makeRoot: true
-          });
-        }
+      neckNodePayloads.set(g, {
+        isFree: true,
+        absQ,
+        pitchClassQ,
+        qFromNut,
+        course: cObj.course,
+        finger: fingerEst,
+        freq: noteFreq,
+        a11yNoteLabel: "",
+        onNeckJewelSelect
       });
 
       layer.appendChild(g);

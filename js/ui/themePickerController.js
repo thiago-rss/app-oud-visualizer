@@ -67,6 +67,15 @@ export function createThemePickerController(deps) {
     if (!host) return;
     const st = deps.getState?.() || {};
     const lang = st.lang || "pt";
+    if (host.dataset.renderedLang === lang && host.children.length > 0) {
+      host.querySelectorAll("[data-select-palette]").forEach((btn) => {
+        const isSel = btn.getAttribute("data-select-palette") === activeThemePalette.id;
+        btn.classList.toggle("selected", isSel);
+        btn.setAttribute("aria-checked", isSel ? "true" : "false");
+      });
+      return;
+    }
+    host.dataset.renderedLang = lang;
     const darks = STUDIO_THEMES.filter((th) => th.mode === "dark");
     const lights = STUDIO_THEMES.filter((th) => th.mode === "light");
     const renderItem = (th) => {
