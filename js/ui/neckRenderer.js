@@ -2025,33 +2025,25 @@ export function renderOudNeckSVG(
   const isLight = state.theme === "light";
   const showPegbox = /** @type {any} */ (state).showPegbox !== false;
 
-  const traditionKey = String(state.tradition || "damascus");
   const studioTheme = getActiveStudioTheme();
   const luth = studioTheme?.luthier;
-  const isThemeSync = traditionKey === "theme_sync";
   const themeDefaultSchool = studioTheme?.id === "bosphorus"
     ? "istanbul"
-    : (studioTheme?.id === "oled" ? "digital" : (studioTheme?.id === "baghdad" ? "cairo" : (studioTheme?.id === "andalus" ? "andalus" : "damascus")));
-  const baseTradPalette = isThemeSync
-    ? (luth?.palette || TRADITION_PALETTES.damascus)
-    : (TRADITION_PALETTES[traditionKey] || TRADITION_PALETTES.damascus);
-  const baseTradPeg = isThemeSync
-    ? { ...(PEGBOX_STYLES[themeDefaultSchool] || PEGBOX_STYLES.damascus), ...(luth?.pegbox || {}), schoolKey: themeDefaultSchool }
-    : (PEGBOX_STYLES[traditionKey] || PEGBOX_STYLES.damascus);
-  const palette = isThemeSync
-    ? { ...TRADITION_PALETTES.damascus, ...baseTradPalette }
-    : (luth?.palette ? { ...luth.palette, ...baseTradPalette } : baseTradPalette);
-  const pegStyle = isThemeSync
-    ? baseTradPeg
-    : (luth?.pegbox ? { ...luth.pegbox, ...baseTradPeg } : baseTradPeg);
-  const surfaceStyle = isThemeSync
-    ? (studioTheme?.id === "oled" ? "digital" : "wood")
-    : (palette.surfaceStyle || "wood");
+    : (studioTheme?.id === "oled"
+      ? "digital"
+      : (studioTheme?.id === "baghdad" ? "cairo" : (studioTheme?.id === "andalus" ? "andalus" : "damascus")));
+  const palette = { ...TRADITION_PALETTES.damascus, ...(luth?.palette || {}) };
+  const pegStyle = {
+    ...(PEGBOX_STYLES[themeDefaultSchool] || PEGBOX_STYLES.damascus),
+    ...(luth?.pegbox || {}),
+    schoolKey: themeDefaultSchool
+  };
+  const surfaceStyle = palette.surfaceStyle || (studioTheme?.id === "oled" ? "digital" : "wood");
   const isDigitalSurface = surfaceStyle === "digital" || surfaceStyle === "blueprint";
   const isBlueprintSurface = surfaceStyle === "blueprint";
-  const pegTraditionKey = isThemeSync ? themeDefaultSchool : traditionKey;
+  const pegTraditionKey = themeDefaultSchool;
   const artisticForm = resolveEffectiveArtisticForm(/** @type {any} */ (state).artisticForm, studioTheme);
-  svg.setAttribute("data-tradition", traditionKey);
+  svg.setAttribute("data-palette", studioTheme?.id || "layl");
   svg.setAttribute("data-surface-style", surfaceStyle);
   svg.setAttribute("data-artistic-form", artisticForm);
   const gemSet = luth?.gems || {
@@ -2097,10 +2089,10 @@ export function renderOudNeckSVG(
       <stop offset="100%" stop-color="${palette.soundboardEdge}" />
     </linearGradient>
     <radialGradient id="soundboardDome" cx="38%" cy="28%" r="76%">
-      <stop offset="0%" stop-color="${isBlueprintSurface ? "#7cd4fa" : "#fff4da"}" stop-opacity="${traditionKey === "alabaster" ? "0.42" : (isDigitalSurface ? "0.22" : "0.34")}" />
+      <stop offset="0%" stop-color="${isBlueprintSurface ? "#7cd4fa" : "#fff4da"}" stop-opacity="${isLight ? "0.38" : (isDigitalSurface ? "0.22" : "0.34")}" />
       <stop offset="38%" stop-color="${isBlueprintSurface ? "#3fa7dc" : "#fff0cf"}" stop-opacity="0.06" />
-      <stop offset="72%" stop-color="${traditionKey === "alabaster" ? "#5d4c36" : "#1a0b03"}" stop-opacity="${traditionKey === "alabaster" ? "0.08" : "0.18"}" />
-      <stop offset="100%" stop-color="${traditionKey === "alabaster" ? "#463726" : "#090301"}" stop-opacity="${traditionKey === "alabaster" ? "0.22" : (isDigitalSurface ? "0.42" : "0.52")}" />
+      <stop offset="72%" stop-color="${isLight ? "#5d4c36" : "#1a0b03"}" stop-opacity="${isLight ? "0.10" : "0.18"}" />
+      <stop offset="100%" stop-color="${isLight ? "#463726" : "#090301"}" stop-opacity="${isLight ? "0.26" : (isDigitalSurface ? "0.42" : "0.52")}" />
     </radialGradient>
     <pattern id="blueprintGrid" width="18" height="18" patternUnits="userSpaceOnUse">
       <path d="M 18 0 L 0 0 0 18" fill="none" stroke="${palette.rosetteRing}" stroke-opacity="0.16" stroke-width="0.7" />

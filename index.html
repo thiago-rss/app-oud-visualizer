@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="./styles/string-atlas-addons.css" />
   <link rel="stylesheet" href="./styles/atelier-organic.css" />
 </head>
-<body data-theme="dark" data-tradition="damascus" data-orientation="HORIZONTAL" data-zen="false" data-sidebar="expanded">
+<body data-theme="dark" data-orientation="HORIZONTAL" data-zen="false" data-sidebar="expanded">
 
   <!-- Cabeçalho Ultralimpo: Marca + Cápsula de Áudio + Menu (⋯) -->
   <header class="studio-header">
@@ -42,7 +42,7 @@
         <h1>Oud Visualizer</h1>
         <div class="brand-subtitle">
           <span data-i18n="appSubtitle">Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação</span>
-          <span class="badge">v5.9.0</span>
+          <span class="badge">v5.10.0</span>
         </div>
       </div>
     </div>
@@ -310,22 +310,14 @@
         </div>
 
         <div class="field-block">
-          <label for="select-tradition">
- <span> <span data-i18n="lblTradition">Escola de Luthieria</span> <button data-ui-icon="luthierie" data-ui-icon-size="14" type="button" class="term-help-btn" data-term="sadaf_khatem">ⓘ</button></span>
+          <label for="select-timbre">
+            <span><span data-i18n="lblTimbre">Timbre Acústico do Oud</span> <button data-ui-icon="oud" data-ui-icon-size="14" type="button" class="term-help-btn" data-term="risha">ⓘ</button></span>
           </label>
-          <select id="select-tradition">
-            <optgroup label="Luthieria Clássica" data-i18n-label="tradGroupClassic">
-              <option value="damascus" data-i18n="traditionDamascus">Damasco (Nogueira & Madrepérola)</option>
-              <option value="cairo" data-i18n="traditionCairo">Cairo / Bagdá (Cedro & Raqma)</option>
-              <option value="istanbul" data-i18n="traditionIstanbul">Istambul (Abeto & Ébano)</option>
-              <option value="andalus" data-i18n="traditionAndalus">Al-Andalus · Córdoba (Cipreste & Turquesa)</option>
-            </optgroup>
-            <optgroup label="Estúdio Digital & Tema" data-i18n-label="tradGroupDigital">
-              <option value="theme_sync" data-i18n="traditionThemeSync">Sincronizar com o Tema Ativo</option>
-              <option value="obsidian" data-i18n="traditionObsidian">Obsidian Glass (Grafite Fumê & Latão)</option>
-              <option value="alabaster" data-i18n="traditionAlabaster">Alabaster Studio (Marfim & Ardósia)</option>
-              <option value="blueprint" data-i18n="traditionBlueprint">Blueprint 24-TET (Vetorial Técnico)</option>
-            </optgroup>
+          <select id="select-timbre">
+            <option value="syrian" data-i18n="timbreOptSyrian">Sírio · Damasco (Seco &amp; Articulado)</option>
+            <option value="egyptian" data-i18n="timbreOptEgyptian">Egípcio · Cairo (Quente &amp; Encorpado)</option>
+            <option value="turkish" data-i18n="timbreOptTurkish">Turco · Istambul (Brilhante &amp; Cristalino)</option>
+            <option value="iraqi" data-i18n="timbreOptIraqi">Iraquiano · Bagdá (Ponte Flutuante &amp; Íntimo)</option>
           </select>
         </div>
 
@@ -345,6 +337,12 @@
             <option value="vanguarda" data-i18n="artFormVanguarda">Vanguardas Brasileiras · Neoconcreto</option>
             <option value="ukiyoe" data-i18n="artFormUkiyoe">Kumiko &amp; Torii Japonês</option>
             <option value="bauhaus" data-i18n="artFormBauhaus">Bauhaus &amp; Construtivismo</option>
+            <option value="safavid" data-i18n="artFormSafavid">Arco Safávida · Barbat &amp; Shamsa</option>
+            <option value="khatam" data-i18n="artFormKhatam">Marchetaria Girih · Sadaf de Alepo</option>
+            <option value="baroque" data-i18n="artFormBaroque">Alaúde Barroco · Chiaroscuro &amp; Voluta</option>
+            <option value="zellij" data-i18n="artFormZellij">Mosaico Zellij · Arco Magrebino</option>
+            <option value="tezhip" data-i18n="artFormTezhip">Iluminura Tezhip · Tulipa Lale</option>
+            <option value="kufic" data-i18n="artFormKufic">Caligrafia Kufic · Pórtico em Pedra</option>
           </select>
         </div>
 

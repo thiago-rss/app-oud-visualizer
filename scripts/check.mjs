@@ -450,7 +450,7 @@ async function runCoreAndCurriculumTests() {
     ok("musicXmlExporter.js (24-TET MusicXML <alter>) & Repertório Clássico OK");
   }
 
-  // 5.5j themes.js & artisticFormRenderer.js (10 Temas × 10 Formas Artísticas · v5.8.0)
+  // 5.5j themes.js & artisticFormRenderer.js (16 Temas × 16 Formas Artísticas · v5.10.0)
   const { STUDIO_THEMES, resolveStudioTheme } =
     await import(`file://${path.join(ROOT, "js/core/themes.js")}`);
   const { ARTISTIC_FORMS, resolveEffectiveArtisticForm } =
@@ -461,17 +461,30 @@ async function runCoreAndCurriculumTests() {
     resolveEffectiveArtisticForm("auto", resolveStudioTheme("brasilia")) === "vanguarda" &&
     resolveEffectiveArtisticForm("auto", resolveStudioTheme("timbuktu")) === "african" &&
     resolveEffectiveArtisticForm("auto", resolveStudioTheme("ukiyoe")) === "ukiyoe" &&
+    resolveEffectiveArtisticForm("auto", resolveStudioTheme("isfahan")) === "safavid" &&
+    resolveEffectiveArtisticForm("auto", resolveStudioTheme("aleppo")) === "khatam" &&
+    resolveEffectiveArtisticForm("auto", resolveStudioTheme("chiaroscuro")) === "baroque" &&
+    resolveEffectiveArtisticForm("auto", resolveStudioTheme("fez")) === "zellij" &&
+    resolveEffectiveArtisticForm("auto", resolveStudioTheme("tezhip")) === "tezhip" &&
+    resolveEffectiveArtisticForm("auto", resolveStudioTheme("kufic")) === "kufic" &&
     resolveEffectiveArtisticForm("artdeco", resolveStudioTheme("nahar")) === "artdeco";
+  const mainCssCheck = fs.readFileSync(path.join(ROOT, "styles/main.css"), "utf8");
+  const htmlCheck = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  const noTradConflict =
+    !mainCssCheck.includes("body[data-tradition=") &&
+    !htmlCheck.includes('id="select-tradition"') &&
+    htmlCheck.includes('id="select-timbre"');
   if (
-    STUDIO_THEMES.length !== 10 ||
-    darkCount !== 5 ||
-    lightCount !== 5 ||
-    ARTISTIC_FORMS.length !== 10 ||
-    !autoResOk
+    STUDIO_THEMES.length !== 16 ||
+    darkCount !== 8 ||
+    lightCount !== 8 ||
+    ARTISTIC_FORMS.length !== 16 ||
+    !autoResOk ||
+    !noTradConflict
   ) {
-    fail(`themes.js/artisticFormRenderer.js falhou (themes=${STUDIO_THEMES.length}, forms=${ARTISTIC_FORMS.length}, autoResOk=${autoResOk})`);
+    fail(`themes.js/artisticFormRenderer.js falhou (themes=${STUDIO_THEMES.length}, forms=${ARTISTIC_FORMS.length}, autoResOk=${autoResOk}, noTradConflict=${noTradConflict})`);
   } else {
-    ok("themes.js & artisticFormRenderer.js (10 temas: 5 escuros + 5 claros × 10 formas artísticas híbridas) OK");
+    ok("themes.js & artisticFormRenderer.js (16 temas: 8 escuros + 8 claros × 16 formas artísticas + 0 conflito de tradição) OK");
   }
 
   // 5.5k chordBuilder.js & Dicionário Expandido (27 acordes)
@@ -649,7 +662,7 @@ async function runEngineeringAndMobileGuards() {
   if (undefinedCssVars.length > 0) {
     fail(`Variáveis CSS indefinidas em string-atlas-addons.css: ${undefinedCssVars.join(", ")}`);
   } else {
-    ok(`Auditoria de variáveis CSS: 100% das variáveis em string-atlas-addons.css definidas nos 10 temas`);
+    ok(`Auditoria de variáveis CSS: 100% das variáveis em string-atlas-addons.css definidas nos 16 temas`);
   }
 
   // 7.2 Integridade de getElementById() contra index.html + IDs criados dinamicamente em js/
@@ -864,6 +877,12 @@ async function runAestheticsAndContrastGuards() {
       { id: "brasilia", vars: extractBlock(/body\[data-palette="brasilia"\]\s*\{([\s\S]*?)\n\}/) },
       { id: "ukiyoe", vars: extractBlock(/body\[data-palette="ukiyoe"\]\s*\{([\s\S]*?)\n\}/) },
       { id: "manuscript", vars: extractBlock(/body\[data-palette="manuscript"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "isfahan", vars: extractBlock(/body\[data-palette="isfahan"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "aleppo", vars: extractBlock(/body\[data-palette="aleppo"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "chiaroscuro", vars: extractBlock(/body\[data-palette="chiaroscuro"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "fez", vars: extractBlock(/body\[data-palette="fez"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "tezhip", vars: extractBlock(/body\[data-palette="tezhip"\]\s*\{([\s\S]*?)\n\}/) },
+      { id: "kufic", vars: extractBlock(/body\[data-palette="kufic"\]\s*\{([\s\S]*?)\n\}/) },
     ];
 
     const contrastErrors = [];
@@ -885,7 +904,7 @@ async function runAestheticsAndContrastGuards() {
     if (contrastErrors.length > 0) {
       fail(`Contraste WCAG insuficiente: ${contrastErrors.join(", ")}`);
     } else {
-      ok("Auditoria WCAG 2.1 AA/AAA aprovada nas 10 paletas (text-main >= 7:1, secondary/muted/accent >= 4.5:1)");
+      ok("Auditoria WCAG 2.1 AA/AAA aprovada nas 16 paletas (text-main >= 7:1, secondary/muted/accent >= 4.5:1)");
     }
   } catch (e) {
     fail(`Auditoria de contraste WCAG falhou: ${e.message}`);
@@ -1366,36 +1385,43 @@ async function runAudioExpressivityV560Tests() {
   console.log("\n=== 15. Motor de Áudio & Expressividade do Oud v5.6.0 (Fase 6) ===");
   const synth = await import(pathToFileURL(path.join(ROOT, "js/audio/synthEngine.js")).href);
 
-  // 1) 3 Escolas Acústicas (Damasco / Cairo / Istambul) + mapeamento de tradição
+  // 1) 4 Escolas Acústicas (Damasco / Cairo / Istambul / Bagdá) + mapeamento
   const profiles = synth.OUD_TIMBRE_PROFILES;
   const specSy = synth.getOudTimbreProfileSpec("syrian");
   const specEg = synth.getOudTimbreProfileSpec("egyptian");
   const specTr = synth.getOudTimbreProfileSpec("turkish");
+  const specIr = synth.getOudTimbreProfileSpec("iraqi");
   const mappedOk =
     synth.mapTraditionToTimbreProfile("damascus") === "syrian" &&
     synth.mapTraditionToTimbreProfile("cairo") === "egyptian" &&
     synth.mapTraditionToTimbreProfile("istanbul") === "turkish" &&
+    synth.mapTraditionToTimbreProfile("baghdad") === "iraqi" &&
     synth.mapTraditionToTimbreProfile("obsidian") === null;
 
+  synth.setOudTimbreProfile("iraqi");
+  const appliedIr = synth.getOudTimbreProfile();
   synth.setOudTimbreProfile("turkish");
   const appliedTr = synth.getOudTimbreProfile();
   synth.setOudTimbreProfile("syrian");
 
   const acousticContrastOk =
-    profiles.length === 3 &&
+    profiles.length === 4 &&
     specTr.irDurationSec < specSy.irDurationSec &&
     specSy.irDurationSec < specEg.irDurationSec &&
+    specEg.irDurationSec < specIr.irDurationSec &&
+    specIr.sympatheticGain > specEg.sympatheticGain &&
     specEg.lowWarmthGain > specSy.lowWarmthGain &&
     specSy.lowWarmthGain > specTr.lowWarmthGain &&
     specTr.harshTrimHz > specSy.harshTrimHz &&
     specSy.harshTrimHz > specEg.harshTrimHz &&
+    appliedIr === "iraqi" &&
     appliedTr === "turkish" &&
     mappedOk;
 
   if (!acousticContrastOk) {
-    fail(`Perfis acústicos das 3 escolas falharam: sy=${JSON.stringify(specSy)} eg=${JSON.stringify(specEg)} tr=${JSON.stringify(specTr)}`);
+    fail(`Perfis acústicos das 4 escolas falharam: sy=${JSON.stringify(specSy)} eg=${JSON.stringify(specEg)} tr=${JSON.stringify(specTr)} ir=${JSON.stringify(specIr)}`);
   } else {
-    ok("Motor de Áudio v5.6.0 (3 escolas acústicas reais: Damasco, Cairo e Istambul + mapeamento) OK");
+    ok("Motor de Áudio v5.10.0 (4 escolas acústicas reais: Damasco, Cairo, Istambul e Bagdá) OK");
   }
 
   // 2) Ressonância Simpática de Cordas Soltas

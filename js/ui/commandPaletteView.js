@@ -111,7 +111,7 @@ export function createCommandPaletteController(deps) {
         icon: "oud",
         title: toolT(lg, "cpActTimbre"),
         subtitle: toolT(lg, "cpActTimbreSub"),
-        keywords: "timbre som sirio egipcio syrian egyptian karplus",
+        keywords: "timbre som sirio egipcio turco iraquiano bagda damasco cairo istambul syrian egyptian turkish iraqi karplus",
         run: () => deps.onToggleTimbre?.()
       },
       {

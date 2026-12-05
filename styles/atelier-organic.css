@@ -1111,6 +1111,72 @@ html body[data-palette="ukiyoe"] .live-tuner-bar {
   border-color: rgba(33, 69, 110, 0.22) !important;
 }
 
+html body[data-palette="isfahan"] .sa-modal-card,
+html body[data-palette="isfahan"] .sa-palette-card,
+html body[data-palette="isfahan"] .glossary-drawer,
+html body[data-palette="isfahan"] .header-dropdown-popover,
+html body[data-palette="isfahan"] .sa-studio-hub-popover,
+html body[data-palette="isfahan"] .cmd-popover,
+html body[data-palette="isfahan"] .live-tuner-bar {
+  background: rgba(15, 22, 38, 0.82) !important;
+  border-color: rgba(223, 177, 82, 0.28) !important;
+}
+
+html body[data-palette="aleppo"] .sa-modal-card,
+html body[data-palette="aleppo"] .sa-palette-card,
+html body[data-palette="aleppo"] .glossary-drawer,
+html body[data-palette="aleppo"] .header-dropdown-popover,
+html body[data-palette="aleppo"] .sa-studio-hub-popover,
+html body[data-palette="aleppo"] .cmd-popover,
+html body[data-palette="aleppo"] .live-tuner-bar {
+  background: rgba(25, 17, 23, 0.82) !important;
+  border-color: rgba(217, 167, 106, 0.28) !important;
+}
+
+html body[data-palette="chiaroscuro"] .sa-modal-card,
+html body[data-palette="chiaroscuro"] .sa-palette-card,
+html body[data-palette="chiaroscuro"] .glossary-drawer,
+html body[data-palette="chiaroscuro"] .header-dropdown-popover,
+html body[data-palette="chiaroscuro"] .sa-studio-hub-popover,
+html body[data-palette="chiaroscuro"] .cmd-popover,
+html body[data-palette="chiaroscuro"] .live-tuner-bar {
+  background: rgba(23, 16, 12, 0.82) !important;
+  border-color: rgba(216, 155, 68, 0.28) !important;
+}
+
+html body[data-palette="fez"] .sa-modal-card,
+html body[data-palette="fez"] .sa-palette-card,
+html body[data-palette="fez"] .glossary-drawer,
+html body[data-palette="fez"] .header-dropdown-popover,
+html body[data-palette="fez"] .sa-studio-hub-popover,
+html body[data-palette="fez"] .cmd-popover,
+html body[data-palette="fez"] .live-tuner-bar {
+  background: rgba(251, 249, 243, 0.86) !important;
+  border-color: rgba(15, 107, 86, 0.22) !important;
+}
+
+html body[data-palette="tezhip"] .sa-modal-card,
+html body[data-palette="tezhip"] .sa-palette-card,
+html body[data-palette="tezhip"] .glossary-drawer,
+html body[data-palette="tezhip"] .header-dropdown-popover,
+html body[data-palette="tezhip"] .sa-studio-hub-popover,
+html body[data-palette="tezhip"] .cmd-popover,
+html body[data-palette="tezhip"] .live-tuner-bar {
+  background: rgba(252, 248, 240, 0.86) !important;
+  border-color: rgba(156, 47, 47, 0.22) !important;
+}
+
+html body[data-palette="kufic"] .sa-modal-card,
+html body[data-palette="kufic"] .sa-palette-card,
+html body[data-palette="kufic"] .glossary-drawer,
+html body[data-palette="kufic"] .header-dropdown-popover,
+html body[data-palette="kufic"] .sa-studio-hub-popover,
+html body[data-palette="kufic"] .cmd-popover,
+html body[data-palette="kufic"] .live-tuner-bar {
+  background: rgba(249, 248, 245, 0.86) !important;
+  border-color: rgba(29, 93, 102, 0.22) !important;
+}
+
 @media (prefers-reduced-transparency: reduce) {
   html body nav.unified-command-bar,
   html body .neck-showcase > .sa-stage-toolbar,

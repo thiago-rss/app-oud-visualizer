@@ -90,20 +90,7 @@ body[data-theme="light"] {
   --shadow-popover: 0 16px 38px rgba(45, 29, 12, 0.16);
 }
 
-/* Nuances sutis por escola de luthieria */
-body[data-tradition="cairo"][data-theme="dark"] {
-  --accent: #d49b42;
-}
-body[data-tradition="istanbul"][data-theme="dark"] {
-  --bg-deep: #100e11;
-  --bg-surface: #171418;
-  --bg-popover: #1c181d;
-}
-body[data-tradition="istanbul"][data-theme="light"] {
-  --bg-deep: #f2f1f4;
-  --bg-page-grad: linear-gradient(180deg, #f6f5f8 0%, #e9e6ee 100%);
-  --bg-surface: #fdfcfd;
-}
+/* Cores integralmente governadas pelo Tema Estético ativo (data-palette / data-theme) */
 
 /* Reset & Base */
 *,
@@ -3012,6 +2999,180 @@ body[data-palette="ukiyoe"] {
   --border-strong: rgba(168, 55, 36, 0.44);
 }
 
+/* 10. Isfahan — Miniatura & Lápis (Lápis-Lazúli Safávida, Ouro 24k & Turquesa Firuze) */
+html[data-palette="isfahan"],
+body[data-palette="isfahan"] {
+  --bg-deep: #0b101c;
+  --bg-page-grad: linear-gradient(180deg, #0f172a 0%, #080c16 100%);
+  --bg-surface: #111829;
+  --bg-elevated: #172136;
+  --bg-popover: #141d30;
+  --bg-input: #1b2740;
+  --bg-hover: #21304d;
+  --bg-stage: radial-gradient(circle at 50% 42%, #19243d 0%, #0b101c 88%);
+  --bg-dock: #0e1524;
+  --text-main: #f3ecdd;
+  --text-secondary: #cfd8ea;
+  --text-muted: #9aa9c4;
+  --accent: #dfb152;
+  --accent-bright: #f0ca72;
+  --accent-strong: #c49435;
+  --accent-soft: rgba(223, 177, 82, 0.15);
+  --accent-text: #120d05;
+  --plum: #56c2c6;
+  --plum-strong: #3aa4a8;
+  --plum-soft: rgba(86, 194, 198, 0.15);
+  --plum-border: rgba(86, 194, 198, 0.42);
+  --border-subtle: rgba(215, 226, 244, 0.10);
+  --border-warm: rgba(223, 177, 82, 0.28);
+  --border-strong: rgba(223, 177, 82, 0.50);
+}
+
+/* 11. Alepo — Marchetaria & Sadaf (Jacarandá-Violeta, Nogueira & Madrepérola) */
+html[data-palette="aleppo"],
+body[data-palette="aleppo"] {
+  --bg-deep: #120d11;
+  --bg-page-grad: linear-gradient(180deg, #1b1319 0%, #0d090c 100%);
+  --bg-surface: #1b1319;
+  --bg-elevated: #251b23;
+  --bg-popover: #20171e;
+  --bg-input: #2b2028;
+  --bg-hover: #352732;
+  --bg-stage: radial-gradient(circle at 50% 42%, #291c26 0%, #120d11 88%);
+  --bg-dock: #161015;
+  --text-main: #f4eef2;
+  --text-secondary: #d7cad3;
+  --text-muted: #ab9aa6;
+  --accent: #d9a76a;
+  --accent-bright: #ebc088;
+  --accent-strong: #bd8b4e;
+  --accent-soft: rgba(217, 167, 106, 0.15);
+  --accent-text: #19100a;
+  --plum: #c8a2d6;
+  --plum-strong: #ad7ec2;
+  --plum-soft: rgba(200, 162, 214, 0.15);
+  --plum-border: rgba(200, 162, 214, 0.40);
+  --border-subtle: rgba(235, 224, 240, 0.10);
+  --border-warm: rgba(217, 167, 106, 0.28);
+  --border-strong: rgba(217, 167, 106, 0.48);
+}
+
+/* 12. Chiaroscuro — Alaúde Barroco (Sombra Queimada, Ouro Pictórico & Carmim) */
+html[data-palette="chiaroscuro"],
+body[data-palette="chiaroscuro"] {
+  --bg-deep: #0f0b09;
+  --bg-page-grad: linear-gradient(180deg, #1a120d 0%, #0b0806 100%);
+  --bg-surface: #19120e;
+  --bg-elevated: #241b15;
+  --bg-popover: #1f1611;
+  --bg-input: #2b2019;
+  --bg-hover: #36281f;
+  --bg-stage: radial-gradient(circle at 50% 42%, #291d15 0%, #0f0b09 88%);
+  --bg-dock: #140e0b;
+  --text-main: #f5eadb;
+  --text-secondary: #d8c6b2;
+  --text-muted: #ae9a85;
+  --accent: #d89b44;
+  --accent-bright: #ebb663;
+  --accent-strong: #b87e2d;
+  --accent-soft: rgba(216, 155, 68, 0.15);
+  --accent-text: #160e06;
+  --plum: #d4756a;
+  --plum-strong: #b8584e;
+  --plum-soft: rgba(212, 117, 106, 0.15);
+  --plum-border: rgba(212, 117, 106, 0.40);
+  --border-subtle: rgba(242, 224, 198, 0.10);
+  --border-warm: rgba(216, 155, 68, 0.28);
+  --border-strong: rgba(216, 155, 68, 0.50);
+}
+
+/* 13. Fez — Zellij & Cedro (Estuque Marfim Tadelakt, Esmeralda Zellij & Azul-Fez) */
+html[data-palette="fez"],
+body[data-palette="fez"] {
+  --bg-deep: #f2efe6;
+  --bg-page-grad: linear-gradient(180deg, #f8f6ef 0%, #e7e2d5 100%);
+  --bg-surface: #fbf9f3;
+  --bg-elevated: #f1ede2;
+  --bg-popover: #fdfcf8;
+  --bg-input: #eae5d7;
+  --bg-hover: #dfd9c8;
+  --bg-stage: radial-gradient(circle at 50% 42%, #fdfcf8 0%, #e6e1d3 92%);
+  --bg-dock: #ede8dc;
+  --text-main: #132520;
+  --text-secondary: #2d473f;
+  --text-muted: #4b655c;
+  --accent: #0f6b56;
+  --accent-bright: #16846b;
+  --accent-strong: #0a4f3f;
+  --accent-soft: rgba(15, 107, 86, 0.11);
+  --accent-text: #ffffff;
+  --plum: #214e8a;
+  --plum-strong: #173a69;
+  --plum-soft: rgba(33, 78, 138, 0.11);
+  --plum-border: rgba(33, 78, 138, 0.36);
+  --border-subtle: rgba(19, 37, 32, 0.11);
+  --border-warm: rgba(15, 107, 86, 0.25);
+  --border-strong: rgba(15, 107, 86, 0.45);
+}
+
+/* 14. Tezhip — Ouro & Tulipa (Papel Ahar Creme, Sépia Caligráfica & Tulipa Lale) */
+html[data-palette="tezhip"],
+body[data-palette="tezhip"] {
+  --bg-deep: #f5efe4;
+  --bg-page-grad: linear-gradient(180deg, #faf6ed 0%, #eae0cf 100%);
+  --bg-surface: #fcf8f0;
+  --bg-elevated: #f3ece0;
+  --bg-popover: #fefcf7;
+  --bg-input: #ece3d4;
+  --bg-hover: #e2d7c5;
+  --bg-stage: radial-gradient(circle at 50% 42%, #fefcf7 0%, #e9dfd0 92%);
+  --bg-dock: #efe7da;
+  --text-main: #241914;
+  --text-secondary: #4a372c;
+  --text-muted: #685244;
+  --accent: #9c2f2f;
+  --accent-bright: #b83c3c;
+  --accent-strong: #7a2121;
+  --accent-soft: rgba(156, 47, 47, 0.11);
+  --accent-text: #ffffff;
+  --plum: #7d5818;
+  --plum-strong: #5f4210;
+  --plum-soft: rgba(125, 88, 24, 0.12);
+  --plum-border: rgba(125, 88, 24, 0.36);
+  --border-subtle: rgba(36, 25, 20, 0.11);
+  --border-warm: rgba(156, 47, 47, 0.24);
+  --border-strong: rgba(156, 47, 47, 0.44);
+}
+
+/* 15. Kufic — Caligrafia & Pedra (Travertino Claro, Nanquim Carvão & Turquesa Mineral) */
+html[data-palette="kufic"],
+body[data-palette="kufic"] {
+  --bg-deep: #efede8;
+  --bg-page-grad: linear-gradient(180deg, #f6f5f1 0%, #e4e1d9 100%);
+  --bg-surface: #f9f8f5;
+  --bg-elevated: #eeece6;
+  --bg-popover: #fdfcfa;
+  --bg-input: #e6e3dc;
+  --bg-hover: #dcd8cf;
+  --bg-stage: radial-gradient(circle at 50% 42%, #fdfcfa 0%, #e5e2da 92%);
+  --bg-dock: #eae8e1;
+  --text-main: #181a1c;
+  --text-secondary: #373c42;
+  --text-muted: #545b63;
+  --accent: #1d5d66;
+  --accent-bright: #267580;
+  --accent-strong: #14454c;
+  --accent-soft: rgba(29, 93, 102, 0.11);
+  --accent-text: #ffffff;
+  --plum: #7a572c;
+  --plum-strong: #5c401e;
+  --plum-soft: rgba(122, 87, 44, 0.12);
+  --plum-border: rgba(122, 87, 44, 0.36);
+  --border-subtle: rgba(24, 26, 28, 0.11);
+  --border-warm: rgba(29, 93, 102, 0.25);
+  --border-strong: rgba(29, 93, 102, 0.45);
+}
+
 /* Seletor Visual de Temas no Cabeçalho */
 .theme-picker-shell {
   position: relative;
@@ -3019,7 +3180,9 @@ body[data-palette="ukiyoe"] {
   align-items: center;
 }
 .theme-picker-popover {
-  min-width: 268px;
+  min-width: 280px;
+  max-height: min(74vh, 560px);
+  overflow-y: auto;
   padding: 8px;
 }
 .theme-swatch-item {

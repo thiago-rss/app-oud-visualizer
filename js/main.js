@@ -143,7 +143,7 @@ try {
 
 try {
   const savedTimbre = localStorage.getItem("oud_timbre_pref");
-  if (savedTimbre === "syrian" || savedTimbre === "egyptian" || savedTimbre === "turkish") {
+  if (savedTimbre === "syrian" || savedTimbre === "egyptian" || savedTimbre === "turkish" || savedTimbre === "iraqi") {
     setOudTimbreProfile(savedTimbre);
   }
 } catch {
@@ -793,13 +793,10 @@ function syncSympatheticOpenCoursesFromState() {
   }
 }
 
-function toggleOudTimbreProfileWithPreview() {
-  const cur = getOudTimbreProfile();
-  const curIdx = OUD_TIMBRE_PROFILES.indexOf(cur);
-  const nextProfile = OUD_TIMBRE_PROFILES[(curIdx + 1) % OUD_TIMBRE_PROFILES.length] || "syrian";
-  setOudTimbreProfile(nextProfile);
+function applyOudTimbreProfileWithPreview(targetProfile) {
+  const applied = setOudTimbreProfile(/** @type {any} */ (targetProfile));
   try {
-    localStorage.setItem("oud_timbre_pref", nextProfile);
+    localStorage.setItem("oud_timbre_pref", applied);
   } catch {
     // Ignora
   }
@@ -808,6 +805,13 @@ function toggleOudTimbreProfileWithPreview() {
   suspendPitchDetection(750);
   const previewFreq = 130.81278 * Math.pow(2, ((state.rootQ % 24) + 24) % 24 / 24);
   playPluckedNote(previewFreq, 1.35, 0.36, { risha: "DOWN" });
+}
+
+function toggleOudTimbreProfileWithPreview() {
+  const cur = getOudTimbreProfile();
+  const curIdx = OUD_TIMBRE_PROFILES.indexOf(cur);
+  const nextProfile = OUD_TIMBRE_PROFILES[(curIdx + 1) % OUD_TIMBRE_PROFILES.length] || "syrian";
+  applyOudTimbreProfileWithPreview(nextProfile);
 }
 
 function toggleSympatheticResonanceWithPreview() {
@@ -1013,7 +1017,8 @@ function applyStudyLessonPreset(lessonId, opts = {}) {
   commitStatePatch(patch, { syncControls: false, refresh: false });
 
   if (p.tradition) {
-    document.body.setAttribute("data-tradition", state.tradition);
+    const mappedTimbre = mapTraditionToTimbreProfile(p.tradition);
+    if (mappedTimbre) setOudTimbreProfile(mappedTimbre);
   }
 
   if (typeof p.bpm === "number") {
@@ -2147,7 +2152,6 @@ function syncControlsWithState() {
   document.documentElement.setAttribute("data-palette", themePickerCtrl.getActivePalette().id);
   document.body.setAttribute("data-palette", themePickerCtrl.getActivePalette().id);
   renderThemePickerMenu();
-  document.body.setAttribute("data-tradition", state.tradition);
   document.body.setAttribute("data-orientation", state.orientation);
   document.body.setAttribute("data-zen", isZenMode ? "true" : "false");
   document.body.setAttribute("data-sidebar", isSidebarCollapsed ? "collapsed" : "expanded");
@@ -2163,13 +2167,9 @@ function syncControlsWithState() {
     el.classList.toggle("active-pane", normalizeDeckTab(el.dataset.deckPane) === activeDeckTab);
   });
 
-  const selTrad = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-tradition"));
-  if (selTrad) {
-    selTrad.value = state.tradition;
-    selTrad.querySelectorAll("optgroup[data-i18n-label]").forEach((og) => {
-      const k = og.getAttribute("data-i18n-label");
-      if (k) og.setAttribute("label", t(state.lang, k));
-    });
+  const selTimbre = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-timbre"));
+  if (selTimbre) {
+    selTimbre.value = getOudTimbreProfile();
   }
 
   const selArtForm = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-artistic-form"));
@@ -2244,7 +2244,9 @@ function syncControlsWithState() {
     const profile = getOudTimbreProfile();
     const timbreKey = profile === "egyptian"
       ? "btnTimbreEgyptian"
-      : (profile === "turkish" ? "btnTimbreTurkish" : "btnTimbreSyrian");
+      : (profile === "turkish"
+        ? "btnTimbreTurkish"
+        : (profile === "iraqi" ? "btnTimbreIraqi" : "btnTimbreSyrian"));
     const timbreTxt = t(state.lang, timbreKey);
     setIconButtonContent(btnTimbre, "oud", " " + timbreTxt.trim(), 14);
   }
@@ -2911,18 +2913,10 @@ function initApp() {
     startMicCalibration();
   });
 
-  const selTradition = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-tradition"));
-  selTradition?.addEventListener("change", (e) => {
-    const nextTrad = /** @type {HTMLSelectElement} */ (e.target).value;
-    commitStatePatch({ tradition: nextTrad }, { syncControls: false, refresh: false });
-    document.body.setAttribute("data-tradition", state.tradition);
-    const mappedProfile = mapTraditionToTimbreProfile(nextTrad);
-    if (mappedProfile) {
-      setOudTimbreProfile(mappedProfile);
-      try { localStorage.setItem("oud_timbre_pref", mappedProfile); } catch { /* Ignora */ }
-      syncControlsWithState();
-    }
-    refreshAll();
+  const selTimbre = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-timbre"));
+  selTimbre?.addEventListener("change", (e) => {
+    const nextProfile = /** @type {HTMLSelectElement} */ (e.target).value;
+    applyOudTimbreProfileWithPreview(nextProfile);
   });
 
   const selArtisticForm = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-artistic-form"));

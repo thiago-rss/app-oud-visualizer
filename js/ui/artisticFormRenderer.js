@@ -97,6 +97,54 @@ export const ARTISTIC_FORMS = Object.freeze([
     nameEn: "Bauhaus · Kandinsky & Jean Arp",
     subtitlePt: "Formas primárias e biomórficas flutuantes com escala construtiva diagonal",
     subtitleEn: "Floating primary & biomorphic forms with diagonal constructive scale"
+  }),
+  Object.freeze({
+    id: "safavid",
+    defaultTheme: "isfahan",
+    namePt: "Arco Safávida · Barbat & Shamsa",
+    nameEn: "Safavid Arch · Barbat & Shamsa",
+    subtitlePt: "Arco ogival persa Iwan, medalhão Shamsa de 12 lóbulos e cúpula aberta",
+    subtitleEn: "Persian Iwan ogival arch, 12-lobed Shamsa medallion & open dome"
+  }),
+  Object.freeze({
+    id: "khatam",
+    defaultTheme: "aleppo",
+    namePt: "Marchetaria Girih · Sadaf de Alepo",
+    nameEn: "Girih Marquetry · Aleppo Sadaf",
+    subtitlePt: "Planos facetados em losangos de madrepérola, estrela Girih de 16 pontas e gotas peroladas",
+    subtitleEn: "Faceted mother-of-pearl diamond inlays, 16-point Girih star & pearl drops"
+  }),
+  Object.freeze({
+    id: "baroque",
+    defaultTheme: "chiaroscuro",
+    namePt: "Alaúde Barroco · Chiaroscuro & Voluta",
+    nameEn: "Baroque Lute · Chiaroscuro & Scroll",
+    subtitlePt: "Bojo periforme esculpido, renda acústica barroca e cabeçote em voluta dupla",
+    subtitleEn: "Sculpted pear-shaped body, baroque filigree rose & double-scroll pegbox"
+  }),
+  Object.freeze({
+    id: "zellij",
+    defaultTheme: "fez",
+    namePt: "Mosaico Zellij · Arco Magrebino",
+    nameEn: "Zellij Mosaic · Maghrebi Arch",
+    subtitlePt: "Arco ferradura de Fez, estrela octogonal Rub el Hizb e azulejaria geométrica",
+    subtitleEn: "Fez horseshoe arch, octagonal Rub el Hizb star & geometric tilework"
+  }),
+  Object.freeze({
+    id: "tezhip",
+    defaultTheme: "tezhip",
+    namePt: "Iluminura Tezhip · Tulipa Lale",
+    nameEn: "Tezhip Illumination · Lale Tulip",
+    subtitlePt: "Arabescos Rumi orgânicos, roseta em tulipa otomana e coroa caligráfica",
+    subtitleEn: "Organic Rumi arabesques, Ottoman tulip rosette & calligraphic crown"
+  }),
+  Object.freeze({
+    id: "kufic",
+    defaultTheme: "kufic",
+    namePt: "Caligrafia Kufic · Pórtico em Pedra",
+    nameEn: "Kufic Calligraphy · Carved Stone",
+    subtitlePt: "Chanfros arquitetônicos ortogonais, labirinto Kufic quadrado e pórtico monolítico",
+    subtitleEn: "Orthogonal architectural chamfers, square Kufic labyrinth & monolithic portal"
   })
 ]);
 
@@ -339,6 +387,52 @@ function evalCourseTunerUV(formId, slotIndex, openRel, availAxis) {
     return { u, v, topology: "whiplash_scroll", straight: false };
   }
 
+  if (formId === "safavid") {
+    // Arco ogival persa convergindo em cúpula elevada no centro
+    const u = availAxis * (0.46 + 0.46 * (1 - Math.pow(Math.abs(norm), 1.45)));
+    const v = openRel * 1.24;
+    return { u, v, topology: "solar_crescent", straight: false };
+  }
+
+  if (formId === "khatam") {
+    // Facetação Girih em degraus alternados de diamante
+    const zig = (slotIndex % 2 === 0 ? 0.10 : -0.06);
+    const tierU = tier === 0 ? 0.86 : (tier === 1 ? 0.64 : 0.44);
+    const u = availAxis * Math.min(0.95, Math.max(0.36, tierU + zig));
+    const v = openRel * 1.25;
+    return { u, v, topology: "chevron_wing", straight: false };
+  }
+
+  if (formId === "baroque") {
+    // Voluta barroca suave em S alongado com recuo gracioso
+    const u = availAxis * (0.60 + 0.26 * Math.cos(norm * Math.PI * 0.72) - 0.08 * norm);
+    const v = openRel * 1.18;
+    return { u, v, topology: "whiplash_scroll", straight: false };
+  }
+
+  if (formId === "zellij") {
+    // Arco ferradura magrebino expandido lateralmente
+    const u = availAxis * (0.44 + 0.48 * Math.pow(Math.abs(norm), 0.85));
+    const v = openRel * 1.30;
+    return { u, v, topology: "solar_crescent", straight: false };
+  }
+
+  if (formId === "tezhip") {
+    // Coroa de tulipa Lale em três pétalas ascendentes
+    const petal = tier === 0 ? 0.88 : (tier === 1 ? 0.56 : 0.78);
+    const u = availAxis * petal;
+    const v = openRel * 1.22;
+    return { u, v, topology: "whiplash_scroll", straight: false };
+  }
+
+  if (formId === "kufic") {
+    // Pórtico Kufic escalonado em matriz ortogonal exata
+    const stepU = slotIndex < 3 ? (0.40 + slotIndex * 0.24) : (0.88 - (slotIndex - 3) * 0.24);
+    const u = availAxis * stepU;
+    const v = openRel * 1.12;
+    return { u, v, topology: "diagonal_cascade", straight: true };
+  }
+
   // iznik — TOPOLOGIA D2: Lira Otomana Aberta (duas asas curvas em folha Saz)
   const tierU = tier === 0 ? 0.90 : (tier === 1 ? 0.64 : 0.40);
   const u = availAxis * tierU;
@@ -507,6 +601,117 @@ export function renderArtisticPegboxBody(svg, cfg) {
       d: `M ${pt(A * 1.02, -(H * 1.18))} L ${pt(A * 0.30, H * 1.18)}`,
       fill: "none", stroke: "url(#artRibbonStroke)", "stroke-width": "2.2"
     }));
+  } else if (formId === "safavid") {
+    // Cúpula persa Iwan em arco ogival pontiagudo + arcos turquesa internos
+    mainSculptD = [
+      `M ${pt(A * 0.14, -(H * 0.88))}`,
+      `C ${pt(A * 0.56, -(H * 1.22))} ${pt(A * 0.86, -(H * 0.62))} ${pt(A * 1.06, 0)}`,
+      `C ${pt(A * 0.86, H * 0.62)} ${pt(A * 0.56, H * 1.22)} ${pt(A * 0.14, H * 0.88)}`,
+      `C ${pt(A * 0.44, H * 0.66)} ${pt(A * 0.54, H * 0.28)} ${pt(A * 0.62, 0)}`,
+      `C ${pt(A * 0.54, -(H * 0.28))} ${pt(A * 0.44, -(H * 0.66))} ${pt(A * 0.14, -(H * 0.88))} Z`
+    ].join(" ");
+    fillOpacity = "0.70";
+    layers.push(
+      el("path", {
+        d: `M ${pt(A * 0.24, -(H * 0.72))} Q ${pt(A * 0.78, 0)} ${pt(A * 0.24, H * 0.72)}`,
+        fill: "none", stroke: eye, "stroke-width": "1.2", "stroke-opacity": "0.68"
+      }),
+      el("path", {
+        d: `M ${pt(A * 0.36, -(H * 0.96))} Q ${pt(A * 0.94, 0)} ${pt(A * 0.36, H * 0.96)}`,
+        fill: "none", stroke: accent, "stroke-width": "1.0", "stroke-opacity": "0.62"
+      })
+    );
+  } else if (formId === "khatam") {
+    // Moldura facetada Girih em losangos de madrepérola Sadaf
+    mainSculptD = [
+      `M ${pt(A * 0.16, -(H * 0.94))}`,
+      `L ${pt(A * 0.64, -(H * 1.24))}`,
+      `L ${pt(A * 1.04, -(H * 0.52))}`,
+      `L ${pt(A * 0.84, 0)}`,
+      `L ${pt(A * 1.04, H * 0.52)}`,
+      `L ${pt(A * 0.64, H * 1.24)}`,
+      `L ${pt(A * 0.16, H * 0.94)}`,
+      `L ${pt(A * 0.46, H * 0.46)}`,
+      `L ${pt(A * 0.32, 0)}`,
+      `L ${pt(A * 0.46, -(H * 0.46))} Z`
+    ].join(" ");
+    fillOpacity = "0.68";
+    layers.push(
+      el("path", {
+        d: `M ${pt(A * 0.52, -(H * 0.88))} L ${pt(A * 0.82, 0)} L ${pt(A * 0.52, H * 0.88)} L ${pt(A * 0.38, 0)} Z`,
+        fill: "none", stroke: eye, "stroke-width": "1.25", "stroke-opacity": "0.78"
+      })
+    );
+  } else if (formId === "baroque") {
+    // Voluta barroca esculpida de alaúde renascentista/barroco
+    mainSculptD = [
+      `M ${pt(A * 0.12, -(H * 0.82))}`,
+      `C ${pt(A * 0.44, -(H * 1.26))} ${pt(A * 0.98, -(H * 1.04))} ${pt(A * 1.02, -(H * 0.24))}`,
+      `C ${pt(A * 1.06, H * 0.46)} ${pt(A * 0.82, H * 1.24)} ${pt(A * 0.24, H * 1.04)}`,
+      `C ${pt(A * 0.52, H * 0.78)} ${pt(A * 0.66, H * 0.24)} ${pt(A * 0.56, -(H * 0.18))}`,
+      `C ${pt(A * 0.48, -(H * 0.54))} ${pt(A * 0.30, -(H * 0.72))} ${pt(A * 0.12, -(H * 0.82))} Z`
+    ].join(" ");
+    fillOpacity = "0.74";
+    layers.push(
+      el("path", {
+        d: `M ${pt(A * 0.26, -(H * 0.86))} C ${pt(A * 0.74, -(H * 0.76))} ${pt(A * 0.88, H * 0.58)} ${pt(A * 0.36, H * 0.86)}`,
+        fill: "none", stroke: accent, "stroke-width": "1.35", "stroke-opacity": "0.76"
+      })
+    );
+  } else if (formId === "zellij") {
+    // Arco ferradura magrebino de Fez com recortes geométricos
+    mainSculptD = [
+      `M ${pt(A * 0.96, -(H * 1.28))}`,
+      `C ${pt(A * 0.36, -(H * 1.26))} ${pt(A * 0.12, -(H * 0.58))} ${pt(A * 0.28, 0)}`,
+      `C ${pt(A * 0.12, H * 0.58)} ${pt(A * 0.36, H * 1.26)} ${pt(A * 0.96, H * 1.28)}`,
+      `L ${pt(A * 0.78, H * 0.94)}`,
+      `C ${pt(A * 0.48, H * 0.86)} ${pt(A * 0.42, H * 0.34)} ${pt(A * 0.52, 0)}`,
+      `C ${pt(A * 0.42, -(H * 0.34))} ${pt(A * 0.48, -(H * 0.86))} ${pt(A * 0.78, -(H * 0.94))} Z`
+    ].join(" ");
+    fillOpacity = "0.68";
+    layers.push(
+      el("path", {
+        d: `M ${pt(A * 0.86, -(H * 1.12))} L ${pt(A * 0.46, -(H * 0.54))} L ${pt(A * 0.46, H * 0.54)} L ${pt(A * 0.86, H * 1.12)}`,
+        fill: "none", stroke: eye, "stroke-width": "1.15", "stroke-opacity": "0.72"
+      })
+    );
+  } else if (formId === "tezhip") {
+    // Coroa de tulipa Lale otomana com pétala central apontada
+    mainSculptD = [
+      `M ${pt(A * 0.16, -(H * 0.96))}`,
+      `C ${pt(A * 0.58, -(H * 1.28))} ${pt(A * 0.98, -(H * 0.92))} ${pt(A * 0.92, -(H * 0.38))}`,
+      `L ${pt(A * 1.08, 0)}`,
+      `L ${pt(A * 0.92, H * 0.38)}`,
+      `C ${pt(A * 0.98, H * 0.92)} ${pt(A * 0.58, H * 1.28)} ${pt(A * 0.16, H * 0.96)}`,
+      `C ${pt(A * 0.48, H * 0.70)} ${pt(A * 0.58, H * 0.24)} ${pt(A * 0.42, 0)}`,
+      `C ${pt(A * 0.58, -(H * 0.24))} ${pt(A * 0.48, -(H * 0.70))} ${pt(A * 0.16, -(H * 0.96))} Z`
+    ].join(" ");
+    fillOpacity = "0.70";
+    layers.push(
+      el("path", {
+        d: `M ${pt(A * 0.28, -(H * 0.78))} Q ${pt(A * 0.84, -(H * 0.48))} ${pt(A * 0.98, 0)} Q ${pt(A * 0.84, H * 0.48)} ${pt(A * 0.28, H * 0.78)}`,
+        fill: "none", stroke: accent, "stroke-width": "1.3", "stroke-opacity": "0.76"
+      })
+    );
+  } else if (formId === "kufic") {
+    // Pórtico Kufic quadrado em bloco arquitetônico chanfrado
+    mainSculptD = [
+      `M ${pt(A * 0.14, -(H * 1.10))}`,
+      `L ${pt(A * 0.96, -(H * 1.10))}`,
+      `L ${pt(A * 0.96, -(H * 0.78))}`,
+      `L ${pt(A * 0.42, -(H * 0.78))}`,
+      `L ${pt(A * 0.42, H * 0.78)}`,
+      `L ${pt(A * 0.96, H * 0.78)}`,
+      `L ${pt(A * 0.96, H * 1.10)}`,
+      `L ${pt(A * 0.14, H * 1.10)} Z`
+    ].join(" ");
+    fillOpacity = "0.68";
+    layers.push(
+      el("path", {
+        d: `M ${pt(A * 0.62, -(H * 0.56))} L ${pt(A * 0.88, -(H * 0.56))} L ${pt(A * 0.88, H * 0.56)} L ${pt(A * 0.62, H * 0.56)}`,
+        fill: "none", stroke: eye, "stroke-width": "1.4", "stroke-opacity": "0.74"
+      })
+    );
   } else if (formId === "bauhaus") {
     // Composição construtiva Kandinsky: barra diagonal + arco vazado excêntrico
     mainSculptD = [
@@ -819,6 +1024,67 @@ export function renderArtisticTuningNode(parent, opts) {
       cx: "0", cy: "0", r: f1(r * 0.98),
       fill: "url(#artNodeCore)", stroke: accent, "stroke-width": "1.2", filter: "url(#artSoftShadow)"
     }));
+  } else if (formId === "safavid") {
+    // Medalhão persa lobulado com halo dourado
+    shapeG.appendChild(el("polygon", {
+      points: starPoints(0, 0, 6, r * 1.18, r * 0.88),
+      fill: "url(#artNodeFill)", stroke: accent, "stroke-width": "1.2", filter: "url(#artSoftShadow)"
+    }));
+    shapeG.appendChild(el("circle", {
+      cx: "0", cy: "0", r: f1(r * 0.74),
+      fill: "url(#artNodeCore)", stroke: eye, "stroke-width": "0.7", "stroke-opacity": "0.58"
+    }));
+  } else if (formId === "khatam") {
+    // Losango de madrepérola Sadaf em estrela de 8 pontas
+    shapeG.appendChild(el("polygon", {
+      points: starPoints(0, 0, 8, r * 1.16, r * 0.86, Math.PI / 8),
+      fill: "url(#artNodeFill)", stroke: eye, "stroke-width": "1.15", filter: "url(#artSoftShadow)"
+    }));
+    shapeG.appendChild(el("circle", {
+      cx: "0", cy: "0", r: f1(r * 0.72),
+      fill: "url(#artNodeCore)", stroke: accent, "stroke-width": "0.75"
+    }));
+  } else if (formId === "baroque") {
+    // Camafeu oval barroco com moldura dupla dourada
+    shapeG.appendChild(el("ellipse", {
+      cx: "0", cy: "0", rx: f1(r * 1.10), ry: f1(r * 0.94),
+      fill: "url(#artNodeFill)", stroke: accent, "stroke-width": "1.35", filter: "url(#artSoftShadow)"
+    }));
+    shapeG.appendChild(el("ellipse", {
+      cx: "0", cy: "0", rx: f1(r * 0.82), ry: f1(r * 0.70),
+      fill: "url(#artNodeCore)", stroke: collar, "stroke-width": "0.8"
+    }));
+  } else if (formId === "zellij") {
+    // Estrela octogonal Rub el Hizb de azulejo Zellij
+    shapeG.appendChild(el("rect", {
+      x: f1(-r * 0.86), y: f1(-r * 0.86), width: f1(r * 1.72), height: f1(r * 1.72), rx: "1.6",
+      fill: "url(#artNodeFill)", stroke: accent, "stroke-width": "1.15", filter: "url(#artSoftShadow)"
+    }));
+    shapeG.appendChild(el("rect", {
+      x: f1(-r * 0.86), y: f1(-r * 0.86), width: f1(r * 1.72), height: f1(r * 1.72), rx: "1.6",
+      transform: "rotate(45)",
+      fill: "url(#artNodeCore)", stroke: eye, "stroke-width": "0.95"
+    }));
+  } else if (formId === "tezhip") {
+    // Flor de tulipa Lale estilizada
+    shapeG.appendChild(el("path", {
+      d: `M 0,${f1(-r * 1.18)} C ${f1(r * 0.95)},${f1(-r * 0.75)} ${f1(r * 1.05)},${f1(r * 0.55)} 0,${f1(r * 1.12)} C ${f1(-r * 1.05)},${f1(r * 0.55)} ${f1(-r * 0.95)},${f1(-r * 0.75)} 0,${f1(-r * 1.18)} Z`,
+      fill: "url(#artNodeFill)", stroke: accent, "stroke-width": "1.2", filter: "url(#artSoftShadow)"
+    }));
+    shapeG.appendChild(el("circle", {
+      cx: "0", cy: "0", r: f1(r * 0.72),
+      fill: "url(#artNodeCore)", stroke: collar, "stroke-width": "0.75"
+    }));
+  } else if (formId === "kufic") {
+    // Quadrado arquitetônico Kufic chanfrado
+    shapeG.appendChild(el("rect", {
+      x: f1(-r * 0.96), y: f1(-r * 0.96), width: f1(r * 1.92), height: f1(r * 1.92), rx: "2.2",
+      fill: "url(#artNodeFill)", stroke: accent, "stroke-width": "1.25", filter: "url(#artSoftShadow)"
+    }));
+    shapeG.appendChild(el("rect", {
+      x: f1(-r * 0.74), y: f1(-r * 0.74), width: f1(r * 1.48), height: f1(r * 1.48), rx: "1.2",
+      fill: "url(#artNodeCore)", stroke: eye, "stroke-width": "0.75", "stroke-opacity": "0.65"
+    }));
   } else if (formId === "bauhaus") {
     // Anel duplo Kandinsky com ponto de eixo geométrico
     shapeG.appendChild(el("circle", {
@@ -1017,6 +1283,143 @@ export function renderArtisticSoundboard(svg, cfg) {
         fill: "none", stroke: inlay, "stroke-width": "1.1", "stroke-opacity": "0.62"
       })
     );
+  } else if (formId === "safavid") {
+    // ARCO OGIVAL SAFÁVIDA (BARBAT PERSA): portal apontado com planos em lápis e filetes dourados
+    primarySculptD = [
+      `M ${pt(-4, -(hE * 0.92))}`,
+      `C ${pt(24, -(W * 1.02))} ${pt(88, -(W * 1.04))} ${pt(farU, -(W * 0.42))}`,
+      `L ${pt(farU, W * 0.42)}`,
+      `C ${pt(88, W * 1.04)} ${pt(24, W * 1.02)} ${pt(-4, hE * 0.92)}`,
+      `C ${pt(20, W * 0.44)} ${pt(20, -(W * 0.44))} ${pt(-4, -(hE * 0.92))} Z`
+    ].join(" ");
+    primaryOpacity = "0.84";
+    floatingPlanes.push({
+      d: `M ${pt(22, -(W * 0.78))} C ${pt(64, -(W * 0.96))} ${pt(112, -(W * 0.76))} ${pt(farU, -(W * 0.24))} L ${pt(farU, -(W * 0.56))} C ${pt(108, -(W * 0.94))} ${pt(58, -(W * 1.06))} ${pt(22, -(W * 0.78))} Z`,
+      fill: "url(#artGlassPlaneB)", opacity: "0.76", stroke: accent, sw: "1.05"
+    });
+    floatingPlanes.push({
+      d: `M ${pt(22, W * 0.78)} C ${pt(64, W * 0.96)} ${pt(112, W * 0.76)} ${pt(farU, W * 0.24)} L ${pt(farU, W * 0.56)} C ${pt(108, W * 0.94)} ${pt(58, W * 1.06)} ${pt(22, W * 0.78)} Z`,
+      fill: "url(#artGlassPlaneB)", opacity: "0.76", stroke: accent, sw: "1.05"
+    });
+    graphicLines.push(el("path", {
+      d: `M ${pt(14, -(W * 0.64))} C ${pt(56, -(W * 0.82))} ${pt(102, -(W * 0.58))} ${pt(farU - 4, -(W * 0.16))}`,
+      fill: "none", stroke: inlay, "stroke-width": "1.1", "stroke-opacity": "0.62"
+    }));
+  } else if (formId === "khatam") {
+    // MARCHETARIA GIRIH DE ALEPO: silhueta facetada em diamantes e faixas de madrepérola Sadaf
+    primarySculptD = [
+      `M ${pt(-2, -(hE * 0.94))}`,
+      `L ${pt(38, -(W * 0.94))}`,
+      `L ${pt(98, -(W * 1.02))}`,
+      `L ${pt(farU, -(W * 0.54))}`,
+      `L ${pt(farU, W * 0.54)}`,
+      `L ${pt(98, W * 1.02)}`,
+      `L ${pt(38, W * 0.94)}`,
+      `L ${pt(-2, hE * 0.94)} Z`
+    ].join(" ");
+    primaryOpacity = "0.84";
+    floatingPlanes.push({
+      d: `M ${pt(42, -(W * 0.86))} L ${pt(96, -(W * 0.94))} L ${pt(132, -(W * 0.62))} L ${pt(80, -(W * 0.54))} Z`,
+      fill: "url(#artGlassPlaneB)", opacity: "0.78", stroke: inlay, sw: "1.0"
+    });
+    floatingPlanes.push({
+      d: `M ${pt(42, W * 0.86)} L ${pt(96, W * 0.94)} L ${pt(132, W * 0.62)} L ${pt(80, W * 0.54)} Z`,
+      fill: "url(#artGlassPlaneB)", opacity: "0.78", stroke: inlay, sw: "1.0"
+    });
+    graphicLines.push(el("path", {
+      d: `M ${pt(18, -(W * 0.72))} L ${pt(92, -(W * 0.86))} L ${pt(farU - 6, -(W * 0.44))} M ${pt(18, W * 0.72)} L ${pt(92, W * 0.86)} L ${pt(farU - 6, W * 0.44)}`,
+      fill: "none", stroke: accent, "stroke-width": "1.15", "stroke-opacity": "0.66"
+    }));
+  } else if (formId === "baroque") {
+    // ALAÚDE BARROCO (CHIAROSCURO): bojo periforme orgânico com nervuras douradas e sombra profunda
+    primarySculptD = [
+      `M ${pt(-6, -(hE * 0.86))}`,
+      `C ${pt(28, -(W * 0.82))} ${pt(74, -(W * 1.08))} ${pt(farU, -(W * 0.72))}`,
+      `L ${pt(farU, W * 0.72)}`,
+      `C ${pt(74, W * 1.08)} ${pt(28, W * 0.82)} ${pt(-6, hE * 0.86)} Z`
+    ].join(" ");
+    primaryOpacity = "0.86";
+    floatingPlanes.push({
+      d: `M ${pt(16, -(W * 0.64))} C ${pt(62, -(W * 0.92))} ${pt(114, -(W * 0.94))} ${pt(farU, -(W * 0.60))} L ${pt(farU, -(W * 0.78))} C ${pt(108, -(W * 1.08))} ${pt(54, -(W * 0.98))} ${pt(16, -(W * 0.64))} Z`,
+      fill: "url(#artGlassPlaneB)", opacity: "0.80", stroke: accent, sw: "1.1"
+    });
+    graphicLines.push(
+      el("path", {
+        d: `M ${pt(6, -(hE * 0.64))} C ${pt(52, -(W * 0.78))} ${pt(104, -(W * 0.84))} ${pt(farU - 4, -(W * 0.56))}`,
+        fill: "none", stroke: inlay, "stroke-width": "1.0", "stroke-opacity": "0.52"
+      }),
+      el("path", {
+        d: `M ${pt(6, hE * 0.64)} C ${pt(52, W * 0.78)} ${pt(104, W * 0.84)} ${pt(farU - 4, W * 0.56)}`,
+        fill: "none", stroke: inlay, "stroke-width": "1.0", "stroke-opacity": "0.52"
+      })
+    );
+  } else if (formId === "zellij") {
+    // ARCO FERRADURA MAGREBINO & ZELLIJ DE FEZ: abas recortadas em azulejo geométrico
+    primarySculptD = [
+      `M ${pt(-2, -(hE * 0.88))}`,
+      `C ${pt(16, -(W * 1.08))} ${pt(78, -(W * 1.06))} ${pt(118, -(W * 0.76))}`,
+      `L ${pt(farU, -(W * 0.66))}`,
+      `L ${pt(farU, W * 0.66)}`,
+      `L ${pt(118, W * 0.76)}`,
+      `C ${pt(78, W * 1.06)} ${pt(16, W * 1.08)} ${pt(-2, hE * 0.88)} Z`
+    ].join(" ");
+    primaryOpacity = "0.82";
+    floatingPlanes.push({
+      d: `M ${pt(24, -(W * 0.92))} L ${pt(72, -(W * 0.98))} L ${pt(102, -(W * 0.78))} L ${pt(54, -(W * 0.72))} Z`,
+      fill: "url(#artGlassPlaneB)", opacity: "0.80", stroke: accent, sw: "1.0"
+    });
+    floatingPlanes.push({
+      d: `M ${pt(24, W * 0.92)} L ${pt(72, W * 0.98)} L ${pt(102, W * 0.78)} L ${pt(54, W * 0.72)} Z`,
+      fill: "url(#artGlassPlaneB)", opacity: "0.80", stroke: accent, sw: "1.0"
+    });
+    graphicLines.push(el("path", {
+      d: `M ${pt(10, -(W * 0.80))} L ${pt(62, -(W * 0.90))} L ${pt(114, -(W * 0.68))} M ${pt(10, W * 0.80)} L ${pt(62, W * 0.90)} L ${pt(114, W * 0.68)}`,
+      fill: "none", stroke: inlay, "stroke-width": "1.1", "stroke-opacity": "0.58"
+    }));
+  } else if (formId === "tezhip") {
+    // ILUMINURA TEZHIP & TULIPA LALE: curvas botânicas em folha Rumi com arabesco dourado
+    primarySculptD = [
+      `M ${pt(-4, -(hE * 0.90))}`,
+      `C ${pt(34, -(W * 1.04))} ${pt(86, -(W * 0.90))} ${pt(126, -(W * 0.98))}`,
+      `L ${pt(farU, -(W * 0.48))}`,
+      `L ${pt(farU, W * 0.48)}`,
+      `L ${pt(126, W * 0.98)}`,
+      `C ${pt(86, W * 0.90)} ${pt(34, W * 1.04)} ${pt(-4, hE * 0.90)} Z`
+    ].join(" ");
+    primaryOpacity = "0.82";
+    floatingPlanes.push({
+      d: `M ${pt(20, -(W * 0.84))} C ${pt(66, -(W * 0.70))} ${pt(106, -(W * 0.92))} ${pt(farU, -(W * 0.68))} L ${pt(farU, -(W * 0.44))} C ${pt(102, -(W * 0.68))} ${pt(64, -(W * 0.56))} ${pt(20, -(W * 0.84))} Z`,
+      fill: "url(#artGlassPlaneB)", opacity: "0.78", stroke: accent, sw: "1.0"
+    });
+    graphicLines.push(el("path", {
+      d: `M ${pt(14, -(W * 0.74))} C ${pt(58, -(W * 0.92))} ${pt(98, -(W * 0.68))} ${pt(farU - 4, -(W * 0.52))} M ${pt(14, W * 0.74)} C ${pt(58, W * 0.92)} ${pt(98, W * 0.68)} ${pt(farU - 4, W * 0.52)}`,
+      fill: "none", stroke: accent, "stroke-width": "1.2", "stroke-opacity": "0.64"
+    }));
+  } else if (formId === "kufic") {
+    // CALIGRAFIA KUFIC QUADRADA: planos monolíticos ortogonais em travertino chanfrado
+    primarySculptD = [
+      `M ${pt(2, -(W * 0.88))}`,
+      `L ${pt(farU, -(W * 0.88))}`,
+      `L ${pt(farU, W * 0.88)}`,
+      `L ${pt(2, W * 0.88)}`,
+      `L ${pt(2, W * 0.54)}`,
+      `L ${pt(28, W * 0.54)}`,
+      `L ${pt(28, -(W * 0.54))}`,
+      `L ${pt(2, -(W * 0.54))} Z`
+    ].join(" ");
+    primaryOpacity = "0.78";
+    floatingPlanes.push({
+      d: `M ${pt(38, -(W * 0.78))} L ${pt(farU - 8, -(W * 0.78))} L ${pt(farU - 8, -(W * 0.56))} L ${pt(38, -(W * 0.56))} Z`,
+      fill: "url(#artGlassPlaneB)", opacity: "0.82", stroke: accent, sw: "1.1"
+    });
+    floatingPlanes.push({
+      d: `M ${pt(38, W * 0.56)} L ${pt(farU - 8, W * 0.56)} L ${pt(farU - 8, W * 0.78)} L ${pt(38, W * 0.78)} Z`,
+      fill: "url(#artGlassPlaneB)", opacity: "0.82", stroke: accent, sw: "1.1"
+    });
+    graphicLines.push(el("path", {
+      d: `M ${pt(14, -(W * 0.68))} L ${pt(farU - 4, -(W * 0.68))} M ${pt(14, W * 0.68)} L ${pt(farU - 4, W * 0.68)}`,
+      fill: "none", stroke: inlay, "stroke-width": "1.1", "stroke-opacity": "0.60"
+    }));
   } else if (formId === "bauhaus") {
     // KANDINSKY & JEAN ARP: formas primárias e biomórficas independentes em equilíbrio puro
     primarySculptD = [
@@ -1399,6 +1802,100 @@ export function renderArtisticAcousticFocal(svg, cfg) {
       d: `M ${pt(fU + 22, W * 0.44)} C ${pt(fU - 14, W * 0.54)} ${pt(fU - 14, W * 0.80)} ${pt(fU + 24, W * 0.84)} C ${pt(fU + 4, W * 0.72)} ${pt(fU + 4, W * 0.56)} ${pt(fU + 22, W * 0.44)} Z`,
       fill: "url(#artApertureCavity)", stroke: accent, "stroke-width": "1.15"
     }));
+  } else if (formId === "safavid") {
+    // Roseta Shamsa safávida de 12 lóbulos com estrela interna turquesa
+    g.appendChild(el("polygon", {
+      points: starPoints(focalX, focalY, 12, R * 1.16, R * 0.86),
+      fill: "url(#artApertureCavity)", stroke: accent, "stroke-width": "1.5"
+    }));
+    g.appendChild(el("polygon", {
+      points: starPoints(focalX, focalY, 12, R * 0.72, R * 0.44, Math.PI / 12),
+      fill: "none", stroke: inlay, "stroke-width": "1.05", "stroke-opacity": "0.82"
+    }));
+    g.appendChild(el("circle", {
+      cx: f1(focalX), cy: f1(focalY), r: f1(R * 0.34),
+      fill: "none", stroke: accent, "stroke-width": "0.95"
+    }));
+  } else if (formId === "khatam") {
+    // Estrela Girih de 16 pontas em marchetaria Sadaf
+    g.appendChild(el("polygon", {
+      points: starPoints(focalX, focalY, 16, R * 1.18, R * 0.82),
+      fill: "url(#artApertureCavity)", stroke: inlay, "stroke-width": "1.35"
+    }));
+    g.appendChild(el("polygon", {
+      points: starPoints(focalX, focalY, 8, R * 0.78, R * 0.46),
+      fill: "none", stroke: accent, "stroke-width": "1.15"
+    }));
+    g.appendChild(el("polygon", {
+      points: starPoints(focalX, focalY, 8, R * 0.78, R * 0.46, Math.PI / 8),
+      fill: "none", stroke: inlay, "stroke-width": "0.9", "stroke-opacity": "0.75"
+    }));
+  } else if (formId === "baroque") {
+    // Renda acústica barroca concêntrica em filigrana de alaúde
+    g.appendChild(el("circle", {
+      cx: f1(focalX), cy: f1(focalY), r: f1(R * 1.14),
+      fill: "url(#artApertureCavity)", stroke: accent, "stroke-width": "1.65"
+    }));
+    g.appendChild(el("circle", {
+      cx: f1(focalX), cy: f1(focalY), r: f1(R * 0.92),
+      fill: "none", stroke: inlay, "stroke-width": "1.0", "stroke-dasharray": "4,3"
+    }));
+    g.appendChild(el("polygon", {
+      points: starPoints(focalX, focalY, 6, R * 0.78, R * 0.36),
+      fill: "none", stroke: accent, "stroke-width": "1.1"
+    }));
+    g.appendChild(el("polygon", {
+      points: starPoints(focalX, focalY, 6, R * 0.78, R * 0.36, Math.PI / 6),
+      fill: "none", stroke: inlay, "stroke-width": "0.9", "stroke-opacity": "0.78"
+    }));
+  } else if (formId === "zellij") {
+    // Estrela octogonal Rub el Hizb de mosaico Zellij
+    const sq = R * 1.44;
+    const hq = sq * 0.5;
+    g.appendChild(el("rect", {
+      x: f1(focalX - hq), y: f1(focalY - hq), width: f1(sq), height: f1(sq), rx: "2.5",
+      fill: "url(#artApertureCavity)", stroke: accent, "stroke-width": "1.45"
+    }));
+    g.appendChild(el("rect", {
+      x: f1(focalX - hq), y: f1(focalY - hq), width: f1(sq), height: f1(sq), rx: "2.5",
+      transform: `rotate(45 ${f1(focalX)} ${f1(focalY)})`,
+      fill: "url(#artApertureCavity)", stroke: accent, "stroke-width": "1.45"
+    }));
+    g.appendChild(el("polygon", {
+      points: starPoints(focalX, focalY, 8, R * 0.62, R * 0.38),
+      fill: "none", stroke: inlay, "stroke-width": "1.05"
+    }));
+  } else if (formId === "tezhip") {
+    // Roseta em Tulipa Lale otomana + halo caligráfico Rumi
+    g.appendChild(el("circle", {
+      cx: f1(focalX), cy: f1(focalY), r: f1(R * 1.12),
+      fill: "url(#artApertureCavity)", stroke: accent, "stroke-width": "1.45"
+    }));
+    g.appendChild(el("path", {
+      d: `M ${pt(fU - R * 0.82, 0)} C ${pt(fU - R * 0.24, -R * 0.92)} ${pt(fU + R * 0.54, -R * 0.76)} ${pt(fU + R * 0.88, 0)} C ${pt(fU + R * 0.54, R * 0.76)} ${pt(fU - R * 0.24, R * 0.92)} ${pt(fU - R * 0.82, 0)} Z`,
+      fill: "none", stroke: inlay, "stroke-width": "1.3"
+    }));
+    g.appendChild(el("path", {
+      d: `M ${pt(fU - R * 0.46, 0)} Q ${pt(fU + R * 0.10, -R * 0.48)} ${pt(fU + R * 0.62, 0)} Q ${pt(fU + R * 0.10, R * 0.48)} ${pt(fU - R * 0.46, 0)} Z`,
+      fill: accent, "fill-opacity": "0.22", stroke: accent, "stroke-width": "1.05"
+    }));
+  } else if (formId === "kufic") {
+    // Labirinto Kufic quadrado em espiral ortogonal
+    const s1 = R * 1.88;
+    const s2 = R * 1.32;
+    const s3 = R * 0.76;
+    g.appendChild(el("rect", {
+      x: f1(focalX - s1 * 0.5), y: f1(focalY - s1 * 0.5), width: f1(s1), height: f1(s1), rx: "2",
+      fill: "url(#artApertureCavity)", stroke: accent, "stroke-width": "1.55"
+    }));
+    g.appendChild(el("rect", {
+      x: f1(focalX - s2 * 0.5), y: f1(focalY - s2 * 0.5), width: f1(s2), height: f1(s2), rx: "1.2",
+      fill: "none", stroke: inlay, "stroke-width": "1.2"
+    }));
+    g.appendChild(el("rect", {
+      x: f1(focalX - s3 * 0.5), y: f1(focalY - s3 * 0.5), width: f1(s3), height: f1(s3), rx: "1",
+      fill: "none", stroke: accent, "stroke-width": "1.1"
+    }));
   } else {
     const [cx1, cy1] = xy(fU + 6, -16);
     g.appendChild(el("circle", {
@@ -1478,7 +1975,7 @@ export function renderArtisticNeckDress(svg, cfg) {
   const b2 = endPerpB - inset;
   const midAx = nutAxis + d * (axLen * 0.52);
 
-  if (formId === "artnouveau" || formId === "vanguarda" || formId === "ukiyoe" || formId === "bauhaus") {
+  if (formId === "artnouveau" || formId === "vanguarda" || formId === "ukiyoe" || formId === "bauhaus" || formId === "tezhip" || formId === "baroque") {
     g.appendChild(el("path", {
       d: `M ${pt(nutAxis, a1)} Q ${pt(midAx, (a1 + a2) * 0.5 - 2.2)} ${pt(endAxis, a2)}`,
       fill: "none", stroke: accent, "stroke-width": "1.25", opacity: "0.68"

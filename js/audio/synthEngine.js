@@ -3,9 +3,9 @@ import { clampA4Hz, scaleFreqToA4, loadSavedA4Hz } from "../core/pitchStabilizer
 import { PITCH_CLASSES_24 } from "../core/database.js";
 import { computeHumanizedIqaStep } from "../core/rhythmTransport.js";
 
-/** @typedef {"syrian"|"egyptian"|"turkish"} OudTimbreProfile */
+/** @typedef {"syrian"|"egyptian"|"turkish"|"iraqi"} OudTimbreProfile */
 
-export const OUD_TIMBRE_PROFILES = Object.freeze(["syrian", "egyptian", "turkish"]);
+export const OUD_TIMBRE_PROFILES = Object.freeze(["syrian", "egyptian", "turkish", "iraqi"]);
 
 /** @type {OudTimbreProfile} */
 let activeTimbreProfile = "syrian";
@@ -115,16 +115,51 @@ const TIMBRE_PROFILES = {
     roomCutoffHz: 3250,
     roomDurSec: 0.98,
     roomDecayRate: 5.4
+  },
+  iraqi: {
+    school: "baghdad",
+    pluckPosMin: 0.172,
+    pluckPosRange: 0.030,
+    pluckPairOffset: 0.013,
+    combDepth: 0.68,
+    lpG: { bass: 0.34, mid: 0.40, high: 0.45 },
+    smoothCoeff: { bass: 0.62, mid: 0.55, high: 0.47 },
+    triWeight: { bass: 0.46, other: 0.34 },
+    decayMult: 1.22,
+    rishaLevel: 0.20,
+    rishaScrapeLevel: 0.16,
+    rishaBridgeLevel: 0.22,
+    rishaFreqMult: 4.5,
+    rishaFreqMin: 980,
+    rishaFreqMax: 2050,
+    rishaQ: 1.05,
+    dryGain: 0.36,
+    wetGain: 0.84,
+    highpassHz: 46,
+    lowWarmthHz: 196,
+    lowWarmthQ: 1.15,
+    lowWarmthGain: 2.8,
+    nasalHz: 680,
+    nasalQ: 1.35,
+    nasalGain: 1.6,
+    harshTrimHz: 4350,
+    irDurationSec: 0.212,
+    sympatheticGain: 0.40,
+    rashRateHz: 8.8,
+    roomWet: 0.22,
+    roomCutoffHz: 2150,
+    roomDurSec: 1.52,
+    roomDecayRate: 3.6
   }
 };
 
 /**
- * Normaliza qualquer entrada de perfil para uma das 3 escolas acústicas.
+ * Normaliza qualquer entrada de perfil para uma das 4 escolas acústicas.
  * @param {string | null | undefined} profile
  * @returns {OudTimbreProfile}
  */
 function normalizeTimbreProfile(profile) {
-  if (profile === "egyptian" || profile === "turkish" || profile === "syrian") return profile;
+  if (profile === "egyptian" || profile === "turkish" || profile === "iraqi" || profile === "syrian") return profile;
   return "syrian";
 }
 
@@ -138,6 +173,7 @@ export function mapTraditionToTimbreProfile(tradition) {
   if (key === "cairo") return "egyptian";
   if (key === "istanbul") return "turkish";
   if (key === "damascus") return "syrian";
+  if (key === "baghdad" || key === "iraqi" || key === "iraq") return "iraqi";
   return null;
 }
 
@@ -204,7 +240,7 @@ let rishaScrapeBuffer = null;
 
 /**
  * Referências do barramento de corpo para chavear instantaneamente entre Sírio (Damasco),
- * Egípcio (Cairo) e Turco (Istambul).
+ * Egípcio (Cairo), Turco (Istambul) e Iraquiano (Bagdá · Ponte Flutuante).
  * @type {{
  *   input: GainNode,
  *   dryGain: GainNode,
@@ -212,6 +248,7 @@ let rishaScrapeBuffer = null;
  *   convolverSyrian: ConvolverNode,
  *   convolverEgyptian: ConvolverNode,
  *   convolverTurkish: ConvolverNode,
+ *   convolverIraqi: ConvolverNode,
  *   connectedConvolver: ConvolverNode,
  *   highpass: BiquadFilterNode,
  *   lowWarmth: BiquadFilterNode,
@@ -414,16 +451,35 @@ function createAcousticOudBodyIR(ctx, profile) {
   const cfg = TIMBRE_PROFILES[normProfile] || TIMBRE_PROFILES.syrian;
   const isSyrian = normProfile === "syrian";
   const isTurkish = normProfile === "turkish";
+  const isIraqi = normProfile === "iraqi";
   const durationSec = cfg.irDurationSec;
   const length = Math.floor(sampleRate * durationSec);
   const irBuffer = ctx.createBuffer(1, length, sampleRate);
   const data = irBuffer.getChannelData(0);
 
-  data[0] = isTurkish ? 0.48 : (isSyrian ? 0.44 : 0.34);
-  data[1] = isTurkish ? 0.20 : (isSyrian ? 0.22 : 0.25);
-  data[2] = isTurkish ? 0.06 : (isSyrian ? 0.08 : 0.13);
+  data[0] = isTurkish ? 0.48 : (isSyrian ? 0.44 : (isIraqi ? 0.38 : 0.34));
+  data[1] = isTurkish ? 0.20 : (isSyrian ? 0.22 : (isIraqi ? 0.24 : 0.25));
+  data[2] = isTurkish ? 0.06 : (isSyrian ? 0.08 : (isIraqi ? 0.11 : 0.13));
 
-  const modes = isTurkish
+  const modes = isIraqi
+    ? [
+        { freq: 96,   decay: 0.122, amp: 0.34, phase: 0.30 },
+        { freq: 118,  decay: 0.106, amp: 0.28, phase: 1.55 },
+        { freq: 198,  decay: 0.134, amp: 0.46, phase: 0.75 },
+        { freq: 252,  decay: 0.122, amp: 0.42, phase: 2.25 },
+        { freq: 332,  decay: 0.108, amp: 0.38, phase: 3.65 },
+        { freq: 432,  decay: 0.096, amp: 0.40, phase: 1.05 },
+        { freq: 548,  decay: 0.086, amp: 0.42, phase: 4.30 },
+        { freq: 690,  decay: 0.075, amp: 0.34, phase: 2.60 },
+        { freq: 865,  decay: 0.064, amp: 0.26, phase: 0.95 },
+        { freq: 1085, decay: 0.054, amp: 0.20, phase: 4.95 },
+        { freq: 1360, decay: 0.045, amp: 0.15, phase: 1.80 },
+        { freq: 1710, decay: 0.037, amp: 0.11, phase: 3.15 },
+        { freq: 2150, decay: 0.029, amp: 0.07, phase: 0.45 },
+        { freq: 2680, decay: 0.023, amp: 0.05, phase: 2.40 },
+        { freq: 3320, decay: 0.017, amp: 0.03, phase: 4.05 }
+      ]
+    : (isTurkish
     ? [
         { freq: 118,  decay: 0.048, amp: 0.15, phase: 0.35 },
         { freq: 146,  decay: 0.045, amp: 0.14, phase: 1.70 },
@@ -475,9 +531,9 @@ function createAcousticOudBodyIR(ctx, profile) {
           { freq: 2020, decay: 0.028, amp: 0.07, phase: 0.40 },
           { freq: 2560, decay: 0.022, amp: 0.04, phase: 2.55 },
           { freq: 3200, decay: 0.016, amp: 0.03, phase: 4.20 }
-        ]);
+        ]));
 
-  let seed = isTurkish ? 419431 : (isSyrian ? 133791 : 271828);
+  let seed = isIraqi ? 582113 : (isTurkish ? 419431 : (isSyrian ? 133791 : 271828));
   const nextRand = () => {
     seed = (seed * 16807) % 2147483647;
     return (seed / 1073741823.5) - 1;
@@ -485,9 +541,9 @@ function createAcousticOudBodyIR(ctx, profile) {
 
   let woodNoiseLP = 0;
   const twoPi = Math.PI * 2;
-  const noiseAlpha = isTurkish ? 0.32 : (isSyrian ? 0.26 : 0.18);
-  const noiseLevel = isTurkish ? 0.055 : (isSyrian ? 0.065 : 0.090);
-  const noiseDecay = isTurkish ? 0.017 : (isSyrian ? 0.022 : 0.032);
+  const noiseAlpha = isTurkish ? 0.32 : (isSyrian ? 0.26 : (isIraqi ? 0.21 : 0.18));
+  const noiseLevel = isTurkish ? 0.055 : (isSyrian ? 0.065 : (isIraqi ? 0.078 : 0.090));
+  const noiseDecay = isTurkish ? 0.017 : (isSyrian ? 0.022 : (isIraqi ? 0.029 : 0.032));
 
   for (let i = 0; i < length; i++) {
     const t = i / sampleRate;
@@ -544,7 +600,7 @@ function createAcousticOudBodyIR(ctx, profile) {
     if (mag > maxSpecMag) maxSpecMag = mag;
   }
 
-  const targetPeak = isTurkish ? 1.20 : (isSyrian ? 1.24 : 1.28);
+  const targetPeak = isTurkish ? 1.20 : (isSyrian ? 1.24 : (isIraqi ? 1.26 : 1.28));
   const scaleByPeak = maxSpecMag > 1e-6 ? targetPeak / maxSpecMag : 1;
   const scaleByL2 = l2Norm > 1e-6 ? 0.92 / l2Norm : 1;
   const normGain = Math.min(scaleByPeak, scaleByL2);
@@ -581,7 +637,9 @@ function applyTimbreProfileToBodyBus() {
     ? bodyBusNodes.convolverEgyptian
     : (activeTimbreProfile === "turkish"
       ? bodyBusNodes.convolverTurkish
-      : bodyBusNodes.convolverSyrian);
+      : (activeTimbreProfile === "iraqi"
+        ? bodyBusNodes.convolverIraqi
+        : bodyBusNodes.convolverSyrian));
 
   if (bodyBusNodes.connectedConvolver !== desiredConvolver) {
     try {
@@ -599,6 +657,7 @@ function applyTimbreProfileToBodyBus() {
  * - "syrian" (Damasco: seco, anasalado e articulado)
  * - "egyptian" (Cairo: redondo, quente e encorpado)
  * - "turkish" (Istambul: brilhante, compacto e cristalino)
+ * - "iraqi" (Bagdá: ponte flutuante, íntimo, aveludado e sustentado)
  * @param {OudTimbreProfile} profile
  * @returns {OudTimbreProfile}
  */
@@ -610,7 +669,7 @@ export function setOudTimbreProfile(profile) {
 }
 
 /**
- * Retorna o caráter sonoro ativo ("syrian" | "egyptian" | "turkish").
+ * Retorna o caráter sonoro ativo ("syrian" | "egyptian" | "turkish" | "iraqi").
  * @returns {OudTimbreProfile}
  */
 export function getOudTimbreProfile() {
@@ -767,17 +826,24 @@ function createOudAcousticBodyBus(ctx, dest) {
   convolverTurkish.normalize = false;
   convolverTurkish.buffer = createAcousticOudBodyIR(ctx, "turkish");
 
+  const convolverIraqi = ctx.createConvolver();
+  convolverIraqi.normalize = false;
+  convolverIraqi.buffer = createAcousticOudBodyIR(ctx, "iraqi");
+
   const wetGain = ctx.createGain();
   wetGain.gain.setValueAtTime(cfg.wetGain, now);
 
   convolverSyrian.connect(wetGain);
   convolverEgyptian.connect(wetGain);
   convolverTurkish.connect(wetGain);
+  convolverIraqi.connect(wetGain);
   wetGain.connect(busOut);
 
   const initialConvolver = activeTimbreProfile === "egyptian"
     ? convolverEgyptian
-    : (activeTimbreProfile === "turkish" ? convolverTurkish : convolverSyrian);
+    : (activeTimbreProfile === "turkish"
+      ? convolverTurkish
+      : (activeTimbreProfile === "iraqi" ? convolverIraqi : convolverSyrian));
   input.connect(initialConvolver);
 
   bodyBusNodes = {
@@ -787,6 +853,7 @@ function createOudAcousticBodyBus(ctx, dest) {
     convolverSyrian,
     convolverEgyptian,
     convolverTurkish,
+    convolverIraqi,
     connectedConvolver: initialConvolver,
     highpass,
     lowWarmth,

@@ -206,19 +206,52 @@ try {
       r.shortcutsOpen = Boolean(scModal && getComputedStyle(scModal).display !== "none");
       scModal?.remove();
 
-      // 5. Escola de Luthieria (tampo SVG real)
-      const selTrad = document.getElementById("select-tradition");
+      // 5. Seletor de Timbre (4 escolas acústicas) + Isolamento Cromático do Tema
+      const selTradRemoved = !document.getElementById("select-tradition");
+      const selTimbre = document.getElementById("select-timbre");
       const getBoard = () => document.querySelector("#soundboardGrad stop")?.getAttribute("stop-color") || null;
+      const boardBeforeTimbre = getBoard();
+      const timbreOptsCount = selTimbre ? selTimbre.options.length : 0;
+      const timbreLabelsSeen = [];
+      if (selTimbre) {
+        for (const tp of ["egyptian", "turkish", "iraqi", "syrian"]) {
+          selTimbre.value = tp;
+          selTimbre.dispatchEvent(new Event("change", { bubbles: true }));
+          await new Promise((t) => setTimeout(t, 90));
+          timbreLabelsSeen.push(document.getElementById("btn-timbre-profile")?.textContent?.trim() || "");
+        }
+      }
+      const boardAfterTimbre = getBoard();
+      // Confirmar que a cor do tampo muda apenas ao trocar o Tema Estético (sem conflito de tradição)
       const c1 = getBoard();
-      selTrad.value = "cairo";
-      selTrad.dispatchEvent(new Event("change", { bubbles: true }));
-      await new Promise((t) => setTimeout(t, 120));
+      document.getElementById("btn-theme-picker")?.click();
+      await new Promise((t) => setTimeout(t, 70));
+      document.querySelector('[data-select-palette="fez"]')?.click();
+      await new Promise((t) => setTimeout(t, 110));
       const c2 = getBoard();
-      selTrad.value = "istanbul";
-      selTrad.dispatchEvent(new Event("change", { bubbles: true }));
-      await new Promise((t) => setTimeout(t, 120));
+      document.getElementById("btn-theme-picker")?.click();
+      await new Promise((t) => setTimeout(t, 70));
+      document.querySelector('[data-select-palette="kufic"]')?.click();
+      await new Promise((t) => setTimeout(t, 110));
       const c3 = getBoard();
-      r.luthierie = { c1, c2, c3, allDistinct: Boolean(c1 && c2 && c3 && c1 !== c2 && c2 !== c3) };
+      document.getElementById("btn-theme-picker")?.click();
+      await new Promise((t) => setTimeout(t, 70));
+      document.querySelector('[data-select-palette="layl"]')?.click();
+      await new Promise((t) => setTimeout(t, 110));
+      r.luthierie = {
+        c1, c2, c3,
+        selTradRemoved,
+        timbreOptsCount,
+        timbreDistinct: new Set(timbreLabelsSeen.filter(Boolean)).size === 4,
+        timbreIsolatedFromColor: Boolean(boardBeforeTimbre && boardBeforeTimbre === boardAfterTimbre),
+        allDistinct: Boolean(
+          selTradRemoved &&
+          timbreOptsCount === 4 &&
+          new Set(timbreLabelsSeen.filter(Boolean)).size === 4 &&
+          boardBeforeTimbre && boardBeforeTimbre === boardAfterTimbre &&
+          c1 && c2 && c3 && c1 !== c2 && c2 !== c3
+        )
+      };
 
       // 6. Melógrafo (deve abrir visível ACIMA do braço SVG)
       document.getElementById("sa-btn-studio-hub")?.click();
@@ -316,40 +349,26 @@ try {
       snapBtn?.click();
       r.zahfaSlideWorks = zahfaOverlaySeen && hazzaWaveSeen && staffZahfaSeen && meloHasCurveAfterZahfa && Boolean(snapInit && snapOff);
 
-            // 6D. Etapa 2: Banjak + Cravelhas mudam silhueta/escola entre Damasco, Cairo e Istambul
-      const tradSelect = Array.from(document.querySelectorAll("select")).find(
-        (s) => Array.from(s.options).some((o) => o.value === "cairo")
-      );
-      const setSchool = async (key) => {
-        if (tradSelect) {
-          tradSelect.value = key;
-          tradSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        } else {
-          document.querySelector('[data-tradition="' + key + '"]')?.click();
+            // 6D. Etapa 2: Formas Artísticas distintas no Banjak/Cabeçote + Liquid Glass
+      const artSelect = document.getElementById("select-artistic-form");
+      const setArtForm = async (key) => {
+        if (artSelect) {
+          artSelect.value = key;
+          artSelect.dispatchEvent(new Event("change", { bubbles: true }));
         }
-        await new Promise((t) => setTimeout(t, 110));
+        await new Promise((t) => setTimeout(t, 100));
       };
-      const origSchool = tradSelect?.value || "damascus";
-      const schoolPaths = new Set();
-      const schoolKeysSeen = [];
-      for (const sk of ["damascus", "cairo", "istanbul"]) {
-        await setSchool(sk);
+      const origArtForm = artSelect?.value || "auto";
+      const artHeadPaths = new Set();
+      const artFormsChecked = [];
+      for (const fk of ["arabesque", "safavid", "khatam", "baroque", "zellij", "tezhip", "kufic"]) {
+        await setArtForm(fk);
         const pb = document.querySelector("#oud-neck .oud-pegbox-group");
         const bd = pb?.querySelector(".oud-banjak-body")?.getAttribute("d") || "";
-        const pegAttr = document.querySelector("#oud-neck .peg-node")?.getAttribute("data-peg-school") || "";
-        if (pb?.getAttribute("data-banjak-school") === sk && pegAttr === sk && bd.length > 40) {
-          schoolKeysSeen.push(sk);
-          schoolPaths.add(bd);
-        }
-      }
-      // Validar acabamentos híbridos (Al-Andalus + Estúdio Digital / Blueprint / Theme Sync) + Liquid Glass
-      let hybridFinishesOk = true;
-      for (const [hk, expectedSurface] of [["andalus", "wood"], ["obsidian", "digital"], ["blueprint", "blueprint"], ["theme_sync", "wood"]]) {
-        await setSchool(hk);
-        const surf = document.getElementById("oud-neck")?.getAttribute("data-surface-style");
-        const tradAttr = document.getElementById("oud-neck")?.getAttribute("data-tradition");
-        if (tradAttr !== hk || (hk !== "theme_sync" && surf !== expectedSurface)) {
-          hybridFinishesOk = false;
+        const attrForm = document.getElementById("oud-neck")?.getAttribute("data-artistic-form") || "";
+        if (attrForm === fk && bd.length > 25) {
+          artFormsChecked.push(fk);
+          artHeadPaths.add(bd);
         }
       }
       const cmdBarStyle = getComputedStyle(document.querySelector("nav.unified-command-bar"));
@@ -357,8 +376,8 @@ try {
         (cmdBarStyle.backdropFilter && cmdBarStyle.backdropFilter.includes("blur")) ||
         (cmdBarStyle.webkitBackdropFilter && cmdBarStyle.webkitBackdropFilter.includes("blur"))
       );
-      await setSchool(origSchool);
-      r.banjakSchoolsDistinct = schoolKeysSeen.length === 3 && schoolPaths.size === 3 && hybridFinishesOk && liquidGlassActive;
+      await setArtForm(origArtForm);
+      r.banjakSchoolsDistinct = artFormsChecked.length === 7 && artHeadPaths.size === 7 && liquidGlassActive;
       const footerBar = document.getElementById("sa-stage-footer-bar");
       const headerLegBtn = document.getElementById("btn-header-legend");
       const dupInnerBtn = document.querySelector("#sa-tier-micro-legend .sa-legend-toggle-btn");
@@ -516,9 +535,9 @@ try {
   else fail("Atalhos de Teclado (?) não abriu");
 
   if (data.luthierie?.allDistinct) {
-    pass(`Escolas de Luthieria alteram tampo SVG (${data.luthierie.c1} -> ${data.luthierie.c2} -> ${data.luthierie.c3})`);
+    pass(`Seletor de Timbre (4 escolas) sincronizado e 100% isolado das cores dos Temas (${data.luthierie.c1} -> ${data.luthierie.c2} -> ${data.luthierie.c3})`);
   } else {
-    fail(`Escolas de Luthieria não alteraram o tampo: ${JSON.stringify(data.luthierie)}`);
+    fail(`Seletor de Timbre / Isolamento Cromático falhou: ${JSON.stringify(data.luthierie)}`);
   }
 
   if (data.melographOpen && data.melographHasControls) {
@@ -558,7 +577,7 @@ try {
   }
 
     if (data.banjakSchoolsDistinct) {
-    pass("Etapa 2: Banjak e cravelhas distintos nas 3 escolas de luthieria (Damasco, Cairo e Istambul)");
+    pass("Etapa 2: Cabeçote/Banjak distinto nas novas Formas Artísticas + Liquid Glass verificados");
   } else {
     fail("Etapa 2: Banjak/cravelhas não diferenciaram as 3 escolas de luthieria no SVG");
   }
@@ -745,7 +764,7 @@ try {
     returnByValue: true,
     expression: `(async () => {
       const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-      const palettes = ["layl", "bosphorus", "baghdad", "oled", "timbuktu", "nahar", "andalus", "brasilia", "ukiyoe", "manuscript"];
+      const palettes = ["layl", "bosphorus", "baghdad", "oled", "timbuktu", "isfahan", "aleppo", "chiaroscuro", "nahar", "andalus", "brasilia", "ukiyoe", "manuscript", "fez", "tezhip", "kufic"];
 
       const auditVisibleScope = (rootEl, isDark) => {
         const selector = [
@@ -825,7 +844,7 @@ try {
           await wait(75);
         } else {
           document.body.setAttribute("data-palette", pid);
-          document.body.setAttribute("data-theme", (pid === "nahar" || pid === "andalus" || pid === "manuscript") ? "light" : "dark");
+          document.body.setAttribute("data-theme", ["nahar","andalus","brasilia","ukiyoe","manuscript","fez","tezhip","kufic"].includes(pid) ? "light" : "dark");
           await wait(55);
         }
         const activePal = document.body.getAttribute("data-palette") || pid;
@@ -971,10 +990,10 @@ try {
         document.querySelector('[data-select-palette="layl"]')?.click();
         await wait(70);
       }
-      const artisticFormsOk = autoFormsSeen.size === 10 && sbPathsSeen.size === 10 && pbPathsSeen.size === 10 && focalArtsSeen.size === 10 && overrideOk;
+      const artisticFormsOk = autoFormsSeen.size === 16 && sbPathsSeen.size === 16 && pbPathsSeen.size === 16 && focalArtsSeen.size === 16 && overrideOk;
 
       const allThemesPass =
-        themeResults.length === 10 &&
+        themeResults.length === 16 &&
         artisticFormsOk &&
         themeResults.every((t) => t.noOverflow && t.squareCount === 0 && t.flatWhiteDark === 0 && t.badFont === 0);
 
@@ -988,7 +1007,7 @@ try {
   });
   const v57v = v57Eval?.result?.value ?? v57Eval?.result?.result?.value;
   if (v57v && v57v.allThemesPass && v57v.allModalsPass) {
-    pass("Fase 8 v5.8.0 (10 Temas Smoke & Mirrors × 10 Formas Artísticas distintas + Override Livre + 5 Modais + Paleta ⌘K): 100% verificado");
+    pass("Fase 9 v5.10.0 (16 Temas Smoke & Mirrors × 16 Formas Artísticas distintas + Override Livre + 5 Modais + Paleta ⌘K): 100% verificado");
   } else {
     fail("Etapa 6 v5.7.0 falhou: " + JSON.stringify(v57v));
   }
