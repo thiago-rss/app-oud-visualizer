@@ -33,11 +33,17 @@ let lastNeckRenderContext = null;
 /** @type {import("../audio/pitchEngine.js").PitchDetectionResult | null} */
 let lastLiveDetection = null;
 
+/** @type {{ course: number, qFromNut: number, absQ: number, ts: number } | null} */
+let lastPrimaryAnchor = null;
+
+const HAND_CONTINUITY_WINDOW_MS = 2200;
+
 /**
  * Limpa imediatamente a camada de detecção de afinação ao vivo no espelho.
  */
 export function clearLivePitchOverlayOnNeck() {
   lastLiveDetection = null;
+  lastPrimaryAnchor = null;
   const layer = document.getElementById("live-pitch-layer");
   if (layer) layer.innerHTML = "";
 }
@@ -244,14 +250,40 @@ export function updateLivePitchOverlayOnNeck(detection) {
 
   if (!candidates.length) return;
 
+  const nowMs = Date.now();
+  const hasRecentAnchor = Boolean(
+    lastPrimaryAnchor && (nowMs - lastPrimaryAnchor.ts) <= HAND_CONTINUITY_WINDOW_MS
+  );
+
+  const scoreCandidate = (/** @type {{ course: number, qFromNut: number, inBox: boolean }} */ cand) => {
+    let score = Math.abs(cand.qFromNut - centerQ) + (cand.qFromNut > 10 ? 3.8 : 0);
+    if (hasRecentAnchor && lastPrimaryAnchor) {
+      // Histerese forte enquanto sustenta a mesma altura em uníssonos equivalentes
+      if (det.targetAbsQ === lastPrimaryAnchor.absQ && cand.course === lastPrimaryAnchor.course) {
+        score -= 6.0;
+      } else {
+        // Continuidade anatômica de mão: favorece corda adjacente e região próxima
+        score += Math.abs(cand.course - lastPrimaryAnchor.course) * 1.35;
+        score += Math.abs(cand.qFromNut - lastPrimaryAnchor.qFromNut) * 0.42;
+      }
+    }
+    return score;
+  };
+
   candidates.sort((a, b) => {
     if (a.inBox !== b.inBox) return a.inBox ? -1 : 1;
-    const distA = Math.abs(a.qFromNut - centerQ) + (a.qFromNut > 10 ? 4 : 0);
-    const distB = Math.abs(b.qFromNut - centerQ) + (b.qFromNut > 10 ? 4 : 0);
-    return distA - distB;
+    return scoreCandidate(a) - scoreCandidate(b);
   });
 
   const primary = candidates[0];
+  if (!det.isHolding) {
+    lastPrimaryAnchor = {
+      course: primary.course,
+      qFromNut: primary.qFromNut,
+      absQ: det.targetAbsQ,
+      ts: nowMs
+    };
+  }
 
   for (let i = 1; i < candidates.length; i++) {
     const sec = candidates[i];

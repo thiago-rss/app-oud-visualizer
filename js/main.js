@@ -2601,6 +2601,7 @@ function initApp() {
     // Gatilho no Popover 0 (Afinação & Qarar): abre direto no Afinador das 6 Ordens
     if (target.closest("#btn-popover-open-tuner")) {
       e.preventDefault();
+      tunerController.setTunerMinimized?.(false);
       openLiveTunerBar("TUNER", true);
       return;
     }
@@ -2612,6 +2613,12 @@ function initApp() {
       } else {
         startLiveMicCapture();
       }
+      return;
+    }
+
+    if (target.closest("#btn-minimize-tuner-bar")) {
+      e.preventDefault();
+      tunerController.toggleTunerMinimized?.();
       return;
     }
 
@@ -3090,12 +3097,17 @@ function initApp() {
     });
   });
 
-  document.getElementById("select-entity")?.addEventListener("change", (e) => {
+  const applySelectedEntityFromPopover = (closePopover = false) => {
+    const selEntity = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-entity"));
+    const chosenId = selEntity?.value || state.entityId;
+    if (!chosenId) return;
+
     clearAllActivePlayback();
     clearShiftOverlay(false);
     selectedStaffOrNeckPitch = null;
     modulationOrigin = null;
-    commitStatePatch({ entityId: /** @type {HTMLSelectElement} */ (e.target).value }, { syncControls: false, refresh: false });
+
+    commitStatePatch({ entityId: chosenId }, { syncControls: false, refresh: false });
     commitStatePatch({ cadenceStepIndex: 0 }, { syncControls: false, refresh: false });
     if (!hasValidAnchor()) {
       const active = /** @type {any} */ (getActiveStructure(state).entity);
@@ -3104,7 +3116,34 @@ function initApp() {
         if (selRoot) selRoot.value = String(state.rootQ);
       }
     }
+
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("oud:entity-applied", {
+        detail: { mode: state.mode, entityId: state.entityId }
+      }));
+    }
+
+    syncControlsWithState();
     refreshAll();
+
+    if (closePopover) {
+      setActivePopover(null);
+    }
+  };
+
+  const selEntityEl = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-entity"));
+  selEntityEl?.addEventListener("change", () => {
+    applySelectedEntityFromPopover(false);
+  });
+  selEntityEl?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      applySelectedEntityFromPopover(true);
+    }
+  });
+  document.getElementById("btn-apply-entity")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    applySelectedEntityFromPopover(true);
   });
 
   document.getElementById("btn-toggle-sayr")?.addEventListener("click", () => {

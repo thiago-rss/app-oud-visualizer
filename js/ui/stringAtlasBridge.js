@@ -1707,12 +1707,19 @@ export function initStringAtlasBridge(deps) {
         target.closest("#btn-strum-step") ||
         target.closest("#btn-chord-voicing") ||
         target.closest("#btn-chord-all") ||
+        target.closest("#btn-apply-entity") ||
         target.closest("#btn-set-root-from-selection") ||
         target.closest("#btn-dock-set-tonic")
       ) {
         window.setTimeout(exitToPosition, 0);
       }
     }, true);
+
+    if (typeof window !== "undefined") {
+      window.addEventListener("oud:entity-applied", () => {
+        exitToPosition();
+      });
+    }
   }
 
   /**

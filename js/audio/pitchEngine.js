@@ -118,6 +118,153 @@ let meterDomainBuf = null;
 let yinDiffBuf = null;
 /** @type {Float32Array | null} */
 let yinCmndfBuf = null;
+/** @type {Float32Array | null} */
+let hannWindowBuf = null;
+
+/**
+ * Calcula a potência espectral exata em `freqHz` via algoritmo de Goertzel
+ * com janela de Hann (resolução ~25–30 Hz em 3072 amostras, custo < 0.06 ms).
+ * @param {Float32Array} buf
+ * @param {number} n
+ * @param {number} sampleRate
+ * @param {number} freqHz
+ * @returns {number}
+ */
+function computeGoertzelPower(buf, n, sampleRate, freqHz) {
+  if (freqHz <= 0 || freqHz >= sampleRate * 0.45) return 0;
+  if (!hannWindowBuf || hannWindowBuf.length !== n) {
+    hannWindowBuf = new Float32Array(n);
+    const denom = Math.max(1, n - 1);
+    for (let i = 0; i < n; i++) {
+      hannWindowBuf[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / denom));
+    }
+  }
+  const win = hannWindowBuf;
+  const omega = (2 * Math.PI * freqHz) / sampleRate;
+  const coeff = 2 * Math.cos(omega);
+  let s0 = 0;
+  let s1 = 0;
+  let s2 = 0;
+  for (let i = 0; i < n; i++) {
+    s0 = buf[i] * win[i] + coeff * s1 - s2;
+    s2 = s1;
+    s1 = s0;
+  }
+  const power = s1 * s1 + s2 * s2 - coeff * s1 * s2;
+  return power > 0 ? power : 0;
+}
+
+/**
+ * Busca o mínimo local de `cmndf` ao redor de `centerTau` dentro de [tauMin, tauMax].
+ * @param {Float32Array} cmndf
+ * @param {number} centerTau
+ * @param {number} radius
+ * @param {number} tauMin
+ * @param {number} tauMax
+ * @returns {number}
+ */
+function findLocalMinTau(cmndf, centerTau, radius, tauMin, tauMax) {
+  const start = Math.max(tauMin, Math.round(centerTau - radius));
+  const end = Math.min(tauMax, Math.round(centerTau + radius));
+  let idx = start;
+  let minVal = cmndf[start];
+  for (let t = start + 1; t <= end; t++) {
+    if (cmndf[t] < minVal) {
+      minVal = cmndf[t];
+      idx = t;
+    }
+  }
+  return idx;
+}
+
+/**
+ * Resolve erros de oitava/harmônico nos bordões do Oud (ex.: G2=98 Hz detectado como G3=196 Hz)
+ * verificando vales de sub-harmônicos em 2*tau e 3*tau com discriminação por harmônicos ímpares.
+ * @param {Float32Array} buf
+ * @param {Float32Array} cmndf
+ * @param {number} bestTau
+ * @param {number} tauMin
+ * @param {number} tauMax
+ * @param {number} sampleRate
+ * @param {number} activeThreshold
+ * @returns {number}
+ */
+function resolveSubHarmonicTau(buf, cmndf, bestTau, tauMin, tauMax, sampleRate, activeThreshold) {
+  const bestVal = cmndf[bestTau];
+  const nSpec = Math.min(buf.length, 3072);
+  let chosenTau = bestTau;
+
+  // 1) Checagem de 2º harmônico (erro de 1 oitava acima: ex. G2 98 Hz -> G3 196 Hz)
+  const twiceTarget = chosenTau * 2;
+  if (twiceTarget <= tauMax) {
+    const searchRad = Math.max(2, Math.round(chosenTau * 0.06));
+    const subTau = findLocalMinTau(cmndf, twiceTarget, searchRad, tauMin, tauMax);
+    const subFreq = sampleRate / subTau;
+    const subVal = cmndf[subTau];
+
+    if (
+      subFreq >= MIN_OUD_HZ &&
+      subVal <= Math.min(0.30, Math.max(activeThreshold * 1.65, bestVal * 1.45 + 0.06))
+    ) {
+      const p1 = computeGoertzelPower(buf, nSpec, sampleRate, subFreq);
+      const p2 = computeGoertzelPower(buf, nSpec, sampleRate, subFreq * 2);
+      const p3 = computeGoertzelPower(buf, nSpec, sampleRate, subFreq * 3);
+      const p4 = computeGoertzelPower(buf, nSpec, sampleRate, subFreq * 4);
+      const p5 = computeGoertzelPower(buf, nSpec, sampleRate, subFreq * 5);
+      const p6 = computeGoertzelPower(buf, nSpec, sampleRate, subFreq * 6);
+
+      const oddEnergy = p1 + p3 + p5;
+      const evenEnergy = p2 + p4 + p6;
+      const totalEnergy = oddEnergy + evenEnergy;
+      const oddRatio = totalEnergy > 1e-12 ? oddEnergy / totalEnergy : 0;
+      const fundToSecond = p2 > 1e-12 ? p1 / p2 : 0;
+
+      // Em um G3 real, oddRatio ≈ 0.000–0.015; em um G2 real (mesmo com fundamental atenuada),
+      // 98 Hz + 294 Hz + 490 Hz superam facilmente 4.5% da energia harmônica.
+      const deeperValley = subVal < bestVal * 0.78 && oddRatio >= 0.035;
+      const clearOddHarmonics = oddRatio >= 0.045 || fundToSecond >= 0.08;
+
+      if (deeperValley || clearOddHarmonics) {
+        chosenTau = subTau;
+      }
+    }
+  }
+
+  // 2) Checagem de 3º harmônico em bordões muito graves (ex. C2 65.4 Hz -> G3 196.2 Hz)
+  if (chosenTau === bestTau) {
+    const tripleTarget = bestTau * 3;
+    if (tripleTarget <= tauMax) {
+      const searchRad3 = Math.max(2, Math.round(bestTau * 0.08));
+      const sub3Tau = findLocalMinTau(cmndf, tripleTarget, searchRad3, tauMin, tauMax);
+      const sub3Freq = sampleRate / sub3Tau;
+      const sub3Val = cmndf[sub3Tau];
+
+      if (
+        sub3Freq >= MIN_OUD_HZ &&
+        sub3Freq <= 118 &&
+        sub3Val <= Math.min(0.28, Math.max(activeThreshold * 1.55, bestVal * 1.4 + 0.05))
+      ) {
+        const q1 = computeGoertzelPower(buf, nSpec, sampleRate, sub3Freq);
+        const q2 = computeGoertzelPower(buf, nSpec, sampleRate, sub3Freq * 2);
+        const q3 = computeGoertzelPower(buf, nSpec, sampleRate, sub3Freq * 3);
+        const q4 = computeGoertzelPower(buf, nSpec, sampleRate, sub3Freq * 4);
+        const q5 = computeGoertzelPower(buf, nSpec, sampleRate, sub3Freq * 5);
+        const q6 = computeGoertzelPower(buf, nSpec, sampleRate, sub3Freq * 6);
+
+        const nonMult3 = q1 + q2 + q4 + q5;
+        const mult3 = q3 + q6;
+        const sum3 = nonMult3 + mult3;
+        const nonMult3Ratio = sum3 > 1e-12 ? nonMult3 / sum3 : 0;
+
+        if (nonMult3Ratio >= 0.16) {
+          chosenTau = sub3Tau;
+        }
+      }
+    }
+  }
+
+  return chosenTau;
+}
 
 let listening = false;
 let starting = false;
@@ -266,7 +413,7 @@ function computeInputLevel(buf) {
  * @param {number} sampleRate
  * @returns {{ freqHz: number, clarity: number, rms: number } | null}
  */
-function detectPitchYIN(buf, sampleRate) {
+export function detectPitchYIN(buf, sampleRate, gateOverride = noiseGateRms) {
   const len = buf.length;
   let sumSq = 0;
   for (let i = 0; i < len; i++) {
@@ -274,7 +421,7 @@ function detectPitchYIN(buf, sampleRate) {
     sumSq += v * v;
   }
   const rms = Math.sqrt(sumSq / len);
-  if (rms < noiseGateRms) return null;
+  if (rms < gateOverride) return null;
 
   const tauMin = Math.max(2, Math.floor(sampleRate / MAX_OUD_HZ));
   const maxSafeTau = Math.max(tauMin + 2, len - YIN_WINDOW - 1);
@@ -332,6 +479,9 @@ function detectPitchYIN(buf, sampleRate) {
   }
 
   if (bestTau === -1) return null;
+
+  // Corrige travamento no 2º/3º harmônico dos bordões graves (ex.: G2 na 5ª ordem -> G3 na 2ª)
+  bestTau = resolveSubHarmonicTau(buf, cmndf, bestTau, tauMin, tauMax, sampleRate, activeThreshold);
 
   // Interpolação parabólica para precisão sub-cent
   let refinedTau = bestTau;

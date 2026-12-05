@@ -23,6 +23,34 @@ export function createTunerController(deps) {
   let micCalSamples = [];
   let micCalTimer = 0;
   let micCalTickTimer = 0;
+  let tunerMinimized = false;
+  try {
+    tunerMinimized = window.localStorage?.getItem("oud_tuner_minimized_v1") === "1";
+  } catch {
+    tunerMinimized = false;
+  }
+
+  /**
+   * Alterna ou define o estado recolhido da barra de escuta sem interromper o detector YIN.
+   * @param {boolean} next
+   */
+  function setTunerMinimized(next) {
+    tunerMinimized = Boolean(next);
+    try {
+      window.localStorage?.setItem("oud_tuner_minimized_v1", tunerMinimized ? "1" : "0");
+    } catch {
+      // modo privado
+    }
+    syncLiveTunerUI();
+  }
+
+  function toggleTunerMinimized() {
+    setTunerMinimized(!tunerMinimized);
+  }
+
+  function isTunerMinimized() {
+    return tunerMinimized;
+  }
   let micCalNoticeTimer = 0;
   let micCalEndsAt = 0;
   let micCalNotice = "";
@@ -200,6 +228,7 @@ export function createTunerController(deps) {
     const centsEl = document.getElementById("tuner-cents-readout");
     const hzEl = document.getElementById("tuner-hz-readout");
     const needle = document.getElementById("tuner-meter-needle");
+    const miniReadout = document.getElementById("tuner-mini-readout");
     if (!bar || !noteMain || !noteSub || !dirHint || !centsEl || !hzEl || !needle) return;
 
     const st = deps.getState();
@@ -212,6 +241,7 @@ export function createTunerController(deps) {
       noteMain.textContent = "—";
       centsEl.textContent = "0¢";
       hzEl.textContent = "— Hz";
+      if (miniReadout) miniReadout.textContent = "— · 0¢";
       needle.style.left = "50%";
       needle.classList.remove("is-active", "is-holding");
 
@@ -259,6 +289,7 @@ export function createTunerController(deps) {
     noteMain.textContent = `${det.noteName}`;
     centsEl.textContent = signedCents;
     hzEl.textContent = `${det.freqHz.toFixed(1)} Hz`;
+    if (miniReadout) miniReadout.textContent = `${det.noteName} · ${signedCents}`;
     needle.style.left = `${needlePct.toFixed(1)}%`;
     needle.classList.add("is-active");
     needle.classList.toggle("is-holding", det.isHolding);
@@ -306,6 +337,9 @@ export function createTunerController(deps) {
       }
     }
 
+    noteSub.title = noteSub.textContent || "";
+    dirHint.title = dirHint.textContent || "";
+
     if (det.mode === "TUNER") {
       document.querySelectorAll(".tuner-course-btn").forEach((el) => {
         const btn = /** @type {HTMLElement} */ (el);
@@ -331,6 +365,19 @@ export function createTunerController(deps) {
     const bar = document.getElementById("live-tuner-bar");
     if (bar) {
       bar.style.display = isBarOpen ? "flex" : "none";
+      bar.classList.toggle("is-minimized", tunerMinimized);
+      bar.setAttribute("data-tuner-minimized", tunerMinimized ? "true" : "false");
+    }
+
+    const btnMin = document.getElementById("btn-minimize-tuner-bar");
+    if (btnMin) {
+      const label = tunerMinimized
+        ? toolT(st.lang, "tunExpand")
+        : toolT(st.lang, "tunMinimize");
+      btnMin.textContent = `${tunerMinimized ? "▾" : "▴"} ${label}`;
+      btnMin.setAttribute("aria-expanded", tunerMinimized ? "false" : "true");
+      btnMin.setAttribute("aria-label", label);
+      btnMin.title = label;
     }
 
     const micDot = document.getElementById("menu-mic-dot");
@@ -603,5 +650,8 @@ export function createTunerController(deps) {
     syncLiveTunerUI,
     startMicCalibration,
     cancelMicCalibration,
+    setTunerMinimized,
+    toggleTunerMinimized,
+    isTunerMinimized,
   };
 }

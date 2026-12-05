@@ -222,6 +222,7 @@
         <div class="popover-row">
           <div class="entity-selector-box">
             <select id="select-entity"></select>
+            <button type="button" id="btn-apply-entity" class="primary compact-btn entity-apply-btn" data-i18n="btnApplyEntity">✓ Selecionar</button>
           </div>
 
           <div id="maqam-subcontrols" class="segmented-pills">
@@ -498,14 +499,16 @@
         <div class="tuner-top-row">
           <div class="tuner-title-cluster">
             <span id="tuner-status-pill" class="tuner-status-pill">● Microfone pausado</span>
+            <span id="tuner-mini-readout" class="tuner-mini-readout" aria-label="Leitura compacta">— · 0¢</span>
             <div class="segmented-pills" role="group" aria-label="Modo do detector de afinação">
  <button data-ui-icon="target" data-ui-icon-size="14" type="button" class="tuner-mode-btn selected" data-tuner-mode="MAQAM_24TET" data-i18n="tunerModeMaqam"> Escala Ativa</button>
  <button data-ui-icon="ruler" data-ui-icon-size="14" type="button" class="tuner-mode-btn" data-tuner-mode="CHROMATIC_24TET" data-i18n="tunerModeChromatic"> Cromático (1/4 Tom)</button>
  <button data-ui-icon="oud" data-ui-icon-size="14" type="button" class="tuner-mode-btn" data-tuner-mode="TUNER" data-i18n="tunerModeCourses"> Afinar 6 Ordens</button>
             </div>
           </div>
-          <div class="segmented-pills">
+          <div class="segmented-pills tuner-top-actions">
  <button data-ui-icon="mic" data-ui-icon-size="14" type="button" id="btn-tuner-mic-toggle" class="primary compact-btn"> Ligar Microfone</button>
+            <button type="button" id="btn-minimize-tuner-bar" class="ghost-btn compact-btn" aria-expanded="true" aria-label="Minimizar afinador" title="Minimizar afinador">▴ Minimizar</button>
             <button type="button" id="btn-close-tuner-bar" class="ghost-btn compact-btn" aria-label="Fechar afinador">✕</button>
           </div>
         </div>

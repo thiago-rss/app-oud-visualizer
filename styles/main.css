@@ -716,7 +716,25 @@ input[type="range"] {
 }
 
 .entity-selector-box {
-  flex: 1 1 220px;
+  flex: 1 1 280px;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.entity-selector-box select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.entity-apply-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 0 14px;
+  min-height: 36px;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
 }
 
 .popover-ribbon {
@@ -1136,6 +1154,61 @@ body[data-zen="true"] .zen-floating-hud {
   flex-wrap: wrap;
 }
 
+.tuner-mini-readout {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 98px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-main);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.live-tuner-bar[data-tuner-status="in-tune"] .tuner-mini-readout {
+  color: var(--accent-bright);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.live-tuner-bar[data-tuner-status="close"] .tuner-mini-readout {
+  color: var(--plum);
+  border-color: var(--plum-border);
+  background: var(--plum-soft);
+}
+
+.live-tuner-bar[data-tuner-status="off"] .tuner-mini-readout,
+.live-tuner-bar[data-tuner-status="out-of-scale"] .tuner-mini-readout {
+  color: var(--danger);
+  border-color: rgba(224, 108, 108, 0.45);
+  background: var(--danger-soft);
+}
+
+.live-tuner-bar.is-minimized {
+  gap: 0;
+  padding: 6px 12px;
+}
+
+.live-tuner-bar.is-minimized .tuner-mini-readout {
+  display: inline-flex;
+}
+
+.live-tuner-bar.is-minimized .tuner-title-cluster > .segmented-pills,
+.live-tuner-bar.is-minimized .tuner-input-row,
+.live-tuner-bar.is-minimized .tuner-meter-row,
+.live-tuner-bar.is-minimized .tuner-courses-strip,
+.live-tuner-bar.is-minimized .tuner-feedback-msg,
+.live-tuner-bar.is-minimized #sa-tuner-addon {
+  display: none !important;
+}
+
 .tuner-title-cluster {
   display: flex;
   align-items: center;
@@ -1170,9 +1243,10 @@ body[data-zen="true"] .zen-floating-hud {
 
 .tuner-meter-row {
   display: grid;
-  grid-template-columns: minmax(175px, 230px) minmax(220px, 1fr) minmax(92px, 118px);
+  grid-template-columns: 248px minmax(200px, 1fr) 104px;
   align-items: center;
   gap: 16px;
+  min-height: 60px;
   padding: 9px 12px;
   border-radius: 10px;
   background: var(--bg-surface);
@@ -1184,17 +1258,24 @@ body[data-zen="true"] .zen-floating-hud {
   align-items: center;
   gap: 11px;
   min-width: 0;
+  overflow: hidden;
 }
 
 .tuner-note-main {
-  min-width: 52px;
+  flex: 0 0 66px;
+  width: 66px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  white-space: nowrap;
   font-family: "Cormorant Garamond", Georgia, serif;
-  font-size: 1.9rem;
+  font-size: 1.85rem;
   font-weight: 700;
   line-height: 1;
   color: var(--text-main);
-  padding: 4px 8px;
+  padding: 0 6px;
   border-radius: 8px;
   background: var(--bg-input);
   border: 1px solid var(--border-subtle);
@@ -1223,13 +1304,19 @@ body[data-zen="true"] .zen-floating-hud {
 .tuner-note-meta {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   gap: 2px;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
 }
 
 .tuner-note-sub {
+  display: block;
   font-size: 0.78rem;
   font-weight: 700;
+  line-height: 1.28;
+  height: 1.28em;
   color: var(--text-main);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1237,9 +1324,15 @@ body[data-zen="true"] .zen-floating-hud {
 }
 
 .tuner-direction-hint {
+  display: block;
   font-size: 0.72rem;
   font-weight: 600;
+  line-height: 1.28;
+  height: 1.28em;
   color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .live-tuner-bar[data-tuner-status="in-tune"] .tuner-direction-hint {
@@ -2036,7 +2129,7 @@ body[data-sidebar="collapsed"] .deck-body {
   }
 
   .tuner-meter-row {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) 96px;
     gap: 10px;
   }
 
