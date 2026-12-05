@@ -917,7 +917,6 @@ function renderStudyGuidePane() {
   };
 
   deps?.onRenderCoach?.();
-  if (typeof window !== "undefined") { window.requestAnimationFrame(() => deps?.onRenderCoach?.()); }
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("oud:study-pane-rendered"));
     window.requestAnimationFrame(() => refreshEtudePanel());

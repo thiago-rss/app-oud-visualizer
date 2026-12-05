@@ -41,8 +41,6 @@ import { getBassSubHarmonicBias, setBassSubHarmonicBias } from "../audio/pitchEn
 import { getLivePitchOverlayPrefs, setLivePitchOverlayPrefs } from "./neckLivePitchOverlay.js";
 import { createMobileSessionGuard } from "../core/mobileAudioGuard.js";
 import { createCommandPaletteController } from "./commandPaletteView.js";
-import { buildMicrotonalMidiBytes, buildMidiEventsFromEntity, downloadMidiFile } from "../core/midiExporter.js";
-import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlExporter.js";
 import { createStudyCoachController } from "./studyCoachView.js";
 import { createHandsFreePedalController, HANDS_FREE_ACTIONS } from "../core/handsFreePedal.js";
 import { getActiveStructure } from "../core/modalEngine.js";
@@ -50,7 +48,6 @@ import { t } from "../core/i18n.js";
 import { toolT } from "../core/i18nToolsLocales.js";
 import { updateStaffZahfaLive } from "./staffRenderer.js";
 import { createLiveNeckFxController } from "./liveNeckFx.js";
-import { exportPlateAsPng, exportPlateAsSvg } from "../core/plateExporter.js";
 import { loadSnapshots, saveSnapshot, deleteSnapshot, buildFullBackupJson, importFullBackupJson } from "../core/sessionSnapshots.js";
 import { getAllStudyLessons, localizeStudyLesson } from "../core/studyGuide.js";
 import { syncStateToUrl } from "../core/urlState.js";
@@ -1210,6 +1207,7 @@ export function initStringAtlasBridge(deps) {
 
   async function triggerExportPng() {
     try {
+      const { exportPlateAsPng } = await import("../core/plateExporter.js");
       const fname = await exportPlateAsPng(buildCurrentPlateMeta(), 2);
       showToast(toolT(getLang(), "sbPngToast", { fname }), { type: "success", icon: "camera" });
     } catch (err) {
@@ -1217,8 +1215,9 @@ export function initStringAtlasBridge(deps) {
     }
   }
 
-  function triggerExportSvg() {
+  async function triggerExportSvg() {
     try {
+      const { exportPlateAsSvg } = await import("../core/plateExporter.js");
       const fname = exportPlateAsSvg(buildCurrentPlateMeta());
       showToast(toolT(getLang(), "sbSvgToast", { fname }), { type: "success", icon: "regions" });
     } catch (err) {
@@ -1325,55 +1324,68 @@ export function initStringAtlasBridge(deps) {
     await renderData();
   }
 
-  function triggerExportMusicXml() {
-    const st = deps.getState?.() || {};
-    let list = deps.DB?.maqamat || [];
-    if (st.mode === "JINS") list = deps.DB?.ajnas || [];
-    else if (st.mode === "SCALE") list = deps.DB?.scales || [];
-    else if (st.mode === "CHORD") list = deps.DB?.chords || [];
-    const entity = list.find((x) => x.id === st.entityId) || list[0];
-    if (!entity) return;
-    const events = buildMidiEventsFromEntity(entity, {
-      rootQ: st.rootQ || 0,
-      direction: st.direction || "ASC",
-      useSayr: false,
-      sayrPhraseIndex: 0
-    });
-    const xml = buildMicrotonalMusicXml(events, {
-      title: `${entity.name || entity.id} (24-TET)`,
-      bpm: st.bpm || 92
-    });
-    downloadMusicXmlFile(xml, `${entity.id || "oud-24tet"}.musicxml`);
-    showToast(
-      toolT(getLang(), "sbXmlExported"),
-      { type: "success", icon: "staff", durationMs: 2000 }
-    );
+  async function triggerExportMusicXml() {
+    try {
+      const st = deps.getState?.() || {};
+      let list = deps.DB?.maqamat || [];
+      if (st.mode === "JINS") list = deps.DB?.ajnas || [];
+      else if (st.mode === "SCALE") list = deps.DB?.scales || [];
+      else if (st.mode === "CHORD") list = deps.DB?.chords || [];
+      const entity = list.find((x) => x.id === st.entityId) || list[0];
+      if (!entity) return;
+      const [{ buildMidiEventsFromEntity }, { buildMicrotonalMusicXml, downloadMusicXmlFile }] = await Promise.all([
+        import("../core/midiExporter.js"),
+        import("../core/musicXmlExporter.js")
+      ]);
+      const events = buildMidiEventsFromEntity(entity, {
+        rootQ: st.rootQ || 0,
+        direction: st.direction || "ASC",
+        useSayr: false,
+        sayrPhraseIndex: 0
+      });
+      const xml = buildMicrotonalMusicXml(events, {
+        title: `${entity.name || entity.id} (24-TET)`,
+        bpm: st.bpm || 92
+      });
+      downloadMusicXmlFile(xml, `${entity.id || "oud-24tet"}.musicxml`);
+      showToast(
+        toolT(getLang(), "sbXmlExported"),
+        { type: "success", icon: "staff", durationMs: 2000 }
+      );
+    } catch (err) {
+      showToast(String(err?.message || err), { type: "error" });
+    }
   }
 
-  function triggerExportMidi(useSayr = false) {
-    const st = deps.getState?.() || {};
-    let list = deps.DB?.maqamat || [];
-    if (st.mode === "JINS") list = deps.DB?.ajnas || [];
-    else if (st.mode === "SCALE") list = deps.DB?.scales || [];
-    else if (st.mode === "CHORD") list = deps.DB?.chords || [];
-    const entity = list.find((x) => x.id === st.entityId) || list[0];
-    if (!entity) return;
-    const events = buildMidiEventsFromEntity(entity, {
-      rootQ: st.rootQ || 0,
-      direction: st.direction || "ASC",
-      useSayr,
-      sayrPhraseIndex: st.sayrPhraseIndex || 0
-    });
-    const bytes = buildMicrotonalMidiBytes(events, {
-      bpm: st.bpm || 92,
-      trackName: `${entity.name || entity.id}${useSayr ? " Sayr" : ""}`
-    });
-    const suffix = useSayr ? "-sayr" : "-scale";
-    downloadMidiFile(bytes, `${entity.id || "oud-24tet"}${suffix}.mid`);
-    showToast(
-      toolT(getLang(), "sbMidiExported"),
-      { type: "success", icon: "chords", durationMs: 2000 }
-    );
+  async function triggerExportMidi(useSayr = false) {
+    try {
+      const st = deps.getState?.() || {};
+      let list = deps.DB?.maqamat || [];
+      if (st.mode === "JINS") list = deps.DB?.ajnas || [];
+      else if (st.mode === "SCALE") list = deps.DB?.scales || [];
+      else if (st.mode === "CHORD") list = deps.DB?.chords || [];
+      const entity = list.find((x) => x.id === st.entityId) || list[0];
+      if (!entity) return;
+      const { buildMidiEventsFromEntity, buildMicrotonalMidiBytes, downloadMidiFile } = await import("../core/midiExporter.js");
+      const events = buildMidiEventsFromEntity(entity, {
+        rootQ: st.rootQ || 0,
+        direction: st.direction || "ASC",
+        useSayr,
+        sayrPhraseIndex: st.sayrPhraseIndex || 0
+      });
+      const bytes = buildMicrotonalMidiBytes(events, {
+        bpm: st.bpm || 92,
+        trackName: `${entity.name || entity.id}${useSayr ? " Sayr" : ""}`
+      });
+      const suffix = useSayr ? "-sayr" : "-scale";
+      downloadMidiFile(bytes, `${entity.id || "oud-24tet"}${suffix}.mid`);
+      showToast(
+        toolT(getLang(), "sbMidiExported"),
+        { type: "success", icon: "chords", durationMs: 2000 }
+      );
+    } catch (err) {
+      showToast(String(err?.message || err), { type: "error" });
+    }
   }
 
   function openExportAndSnapshotsModal() {
@@ -2294,6 +2306,26 @@ export function initStringAtlasBridge(deps) {
   }
   function openOudpackImport() {
     ensureSetlistCtrl().then((ctrl) => ctrl?.openOudpackImportModal?.()).catch(() => {});
+  }
+
+  if (typeof document !== "undefined" && document.body && document.body.dataset.saZenSetlistWatch !== "1") {
+    document.body.dataset.saZenSetlistWatch = "1";
+    const zenSetlistObs = new MutationObserver(() => {
+      if (document.body?.getAttribute("data-zen") !== "true") return;
+      if (setlistCtrl) {
+        setlistCtrl.renderZenSetlistHud?.();
+        return;
+      }
+      try {
+        const raw = window.localStorage?.getItem("oud_setlists_v1");
+        if (raw && raw.length > 4) {
+          ensureSetlistCtrl().then((ctrl) => ctrl?.renderZenSetlistHud?.()).catch(() => {});
+        }
+      } catch {
+        // Ignora storage bloqueado
+      }
+    });
+    zenSetlistObs.observe(document.body, { attributes: true, attributeFilter: ["data-zen"] });
   }
 
   // Ponte virtual: cliques em joias do braço SVG alimentam o Coach de Taqsim sem microfone

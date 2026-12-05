@@ -15,6 +15,7 @@ import {
   mergeCustomMaqamatIntoDb
 } from "../core/modalLab.js";
 import { showToast } from "./toastView.js";
+import { escapeHtml as escapeLabHtml } from "../core/uiRuntime.js";
 import { TEMPERAMENT_PROFILES, SAMPLE_SCALA_TEXT, getActiveTemperamentId, setActiveTemperamentId, getSavedCustomScl, saveCustomSclFromText, getTemperamentOffsetForRelQ } from "../core/scalaTuning.js";
 
 /**
@@ -439,13 +440,13 @@ export function createModalLabController(deps) {
             </label>
             <label class="sa-lab-field">
               <span>${toolT(lg, "mlCustomNameLbl")}</span>
-              <input type="text" id="sa-bld-name" class="sa-coach-note-input" maxlength="60" value="${customName.replace(/"/g, "&quot;")}" placeholder="${toolT(lg, "mlCustomNamePh")}" />
+              <input type="text" id="sa-bld-name" class="sa-coach-note-input" maxlength="60" value="${escapeLabHtml(customName)}" placeholder="${toolT(lg, "mlCustomNamePh")}" />
             </label>
           </div>
 
           <div class="sa-lab-preview-box">
             <div class="sa-lab-subhead">
-              <strong>${preview ? preview.name : ""}</strong>
+              <strong>${preview ? escapeLabHtml(preview.name) : ""}</strong>
               <span>${toolT(lg, "mlTonicLbl", { root: rootName })}</span>
             </div>
             <div class="sa-cr-motif" style="margin-top:6px;">${previewNotesHtml}</div>
