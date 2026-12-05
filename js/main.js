@@ -1923,14 +1923,14 @@ function handlePrimaryAudioAction() {
     scheduleCadenceSequence(cad.steps.length, (stepIdx) => {
       commitStatePatch({ cadenceStepIndex: stepIdx }, { syncControls: false, refresh: false });
       refreshAll();
-      strumChordVoicing(currentChordVoicingFreqs);
+      strumChordVoicing(currentChordVoicingFreqs, { preserveSequence: true });
     });
     return;
   }
 
   if (state.mode === "CHORD" && currentChordVoicingFreqs.length > 0) {
     suspendPitchDetection(1000);
-    strumChordVoicing(currentChordVoicingFreqs);
+    strumChordVoicing(currentChordVoicingFreqs, { preserveSequence: true });
     return;
   }
 

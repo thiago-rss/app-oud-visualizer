@@ -193,6 +193,8 @@ let audioCtx = null;
 let masterGain = null;
 /** @type {DynamicsCompressorNode | null} */
 let masterLimiter = null;
+/** @type {WaveShaperNode | null} */
+let masterSoftClipper = null;
 /** @type {GainNode | null} */
 let oudBodyInput = null;
 /** @type {AudioBuffer | null} */
@@ -251,6 +253,10 @@ let iqaSessionToken = 0;
 
 /** @type {number[]} */
 let sequenceTimers = [];
+/** @type {number[]} */
+let strumTimers = [];
+/** @type {number} */
+let strumGeneration = 0;
 /** @type {Set<() => void>} */
 const activeSlideStoppers = new Set();
 /** @type {number | null} */
@@ -490,22 +496,58 @@ function createAcousticOudBodyIR(ctx, profile) {
     for (let m = 0; m < modes.length; m++) {
       const mode = modes[m];
       const env = Math.exp(-t / mode.decay);
-      sum += mode.amp * env * Math.sin(twoPi * mode.freq * t + mode.phase);
+      // Ganho modal independente de sampleRate (pico DFT ≈ 0.5 * A * decay * sampleRate)
+      const modalSampleAmp = (mode.amp * 1.15) / (0.5 * mode.decay * sampleRate);
+      sum += modalSampleAmp * env * Math.sin(twoPi * mode.freq * t + mode.phase);
     }
 
     const rawN = nextRand();
     woodNoiseLP = woodNoiseLP * (1 - noiseAlpha) + rawN * noiseAlpha;
-    sum += woodNoiseLP * noiseLevel * Math.exp(-t / noiseDecay);
+    const noiseNorm = 1 / Math.sqrt(Math.max(1, noiseDecay * sampleRate * 0.5));
+    sum += woodNoiseLP * noiseLevel * noiseNorm * Math.exp(-t / noiseDecay);
 
     data[i] = sum;
   }
 
+  // Suavização da cauda final (12%) + remoção de DC offset
+  const tailFade = Math.max(32, Math.floor(length * 0.12));
+  const tailStart = length - tailFade;
+  let dcSum = 0;
+  for (let i = 0; i < length; i++) {
+    if (i >= tailStart) {
+      const r = (length - i) / tailFade;
+      data[i] *= r * r;
+    }
+    dcSum += data[i];
+  }
+  const dcMean = dcSum / length;
   let sumSq = 0;
   for (let i = 0; i < length; i++) {
+    data[i] -= dcMean;
     sumSq += data[i] * data[i];
   }
-  const rms = Math.sqrt(sumSq / length) || 1;
-  const normGain = (isTurkish ? 0.050 : (isSyrian ? 0.052 : 0.056)) / rms;
+  const l2Norm = Math.sqrt(sumSq);
+
+  // Limita ganho espectral máximo nos modos (evita picos de +30 dB no ConvolverNode)
+  let maxSpecMag = 0;
+  const probeFreqs = modes.map(m => m.freq).concat([80, 160, 320, 640, 1280, 2560, 4000]);
+  for (let p = 0; p < probeFreqs.length; p++) {
+    const w = (twoPi * probeFreqs[p]) / sampleRate;
+    let re = 0;
+    let im = 0;
+    for (let i = 0; i < length; i++) {
+      const s = data[i];
+      re += s * Math.cos(w * i);
+      im -= s * Math.sin(w * i);
+    }
+    const mag = Math.hypot(re, im);
+    if (mag > maxSpecMag) maxSpecMag = mag;
+  }
+
+  const targetPeak = isTurkish ? 1.20 : (isSyrian ? 1.24 : 1.28);
+  const scaleByPeak = maxSpecMag > 1e-6 ? targetPeak / maxSpecMag : 1;
+  const scaleByL2 = l2Norm > 1e-6 ? 0.92 / l2Norm : 1;
+  const normGain = Math.min(scaleByPeak, scaleByL2);
   for (let i = 0; i < length; i++) {
     data[i] *= normGain;
   }
@@ -590,17 +632,39 @@ function buildProceduralRoomIR(ctx, durationSec, decayRate, dampingHz) {
   const length = Math.max(1, Math.floor(sr * durationSec));
   const impulse = ctx.createBuffer(2, length, sr);
   const alpha = Math.min(0.95, Math.max(0.05, 1 - Math.exp((-2 * Math.PI * dampingHz) / sr)));
+  const fadeInLen = Math.max(16, Math.floor(sr * 0.004));
+  const fadeOutLen = Math.max(32, Math.floor(sr * 0.025));
 
   for (let ch = 0; ch < 2; ch++) {
     const data = impulse.getChannelData(ch);
     let lp = 0;
     const preDelaySamples = Math.min(length - 1, Math.floor(sr * (0.012 + ch * 0.004)));
+    let dcSum = 0;
+    let activeCount = 0;
     for (let i = preDelaySamples; i < length; i++) {
-      const t = (i - preDelaySamples) / sr;
+      const local = i - preDelaySamples;
+      const t = local / sr;
       const env = Math.exp(-decayRate * t);
+      const fadeIn = local < fadeInLen ? local / fadeInLen : 1;
+      const rem = length - i;
+      const fadeOut = rem < fadeOutLen ? rem / fadeOutLen : 1;
       const white = (Math.random() * 2 - 1) * (ch === 0 ? 1 : 0.96);
       lp += alpha * (white - lp);
-      data[i] = lp * env * 0.42;
+      const val = lp * env * fadeIn * fadeOut;
+      data[i] = val;
+      dcSum += val;
+      activeCount++;
+    }
+    const dcMean = activeCount > 0 ? dcSum / activeCount : 0;
+    let sumSq = 0;
+    for (let i = preDelaySamples; i < length; i++) {
+      data[i] -= dcMean;
+      sumSq += data[i] * data[i];
+    }
+    const l2 = Math.sqrt(sumSq);
+    const norm = l2 > 1e-6 ? 0.85 / l2 : 0;
+    for (let i = preDelaySamples; i < length; i++) {
+      data[i] *= norm;
     }
   }
   return impulse;
@@ -832,7 +896,9 @@ function teardownAudioGraphReferences() {
     safeDisconnectNode(roomReverbBus.wetGain);
   }
   masterGain = null;
+  safeDisconnectNode(masterSoftClipper);
   masterLimiter = null;
+  masterSoftClipper = null;
   oudBodyInput = null;
   bodyBusNodes = null;
   roomReverbBus = null;
@@ -901,6 +967,22 @@ function rebuildAudioContext() {
  * Garante que o AudioContext, o barramento master estéreo e a caixa convoluída do Oud existam.
  * @returns {AudioContext | null}
  */
+function createTransparentMasterSoftClipCurve(samples = 2048) {
+  const curve = new Float32Array(samples);
+  const kneeStart = 0.72;
+  const headroom = 0.16; // Teto assintótico em 0.88 (-1.1 dBFS, seguro para fones e Bluetooth A2DP)
+  for (let i = 0; i < samples; i++) {
+    const x = (i * 2) / (samples - 1) - 1;
+    const ax = Math.abs(x);
+    if (ax <= kneeStart) {
+      curve[i] = x;
+    } else {
+      curve[i] = Math.sign(x) * (kneeStart + headroom * Math.tanh((ax - kneeStart) / headroom));
+    }
+  }
+  return curve;
+}
+
 function ensureAudioContext() {
   if (typeof window === "undefined") return null;
 
@@ -925,7 +1007,7 @@ function ensureAudioContext() {
     });
 
     masterGain = ctx.createGain();
-    masterGain.gain.setValueAtTime(0.92, ctx.currentTime);
+    masterGain.gain.setValueAtTime(0.72, ctx.currentTime);
     try {
       // Upmix explícito para estéreo (formato nativo de Bluetooth A2DP / AirPods)
       masterGain.channelCount = 2;
@@ -937,15 +1019,22 @@ function ensureAudioContext() {
 
     const limiter = ctx.createDynamicsCompressor();
     masterLimiter = limiter;
-    limiter.threshold.setValueAtTime(-8, ctx.currentTime);
+    // Compressor musical lento (15 ms attack) para polifonia sem modular semiciclos da onda
+    limiter.threshold.setValueAtTime(-10, ctx.currentTime);
     limiter.knee.setValueAtTime(14, ctx.currentTime);
-    limiter.ratio.setValueAtTime(5.5, ctx.currentTime);
-    limiter.attack.setValueAtTime(0.003, ctx.currentTime);
-    limiter.release.setValueAtTime(0.11, ctx.currentTime);
+    limiter.ratio.setValueAtTime(2.8, ctx.currentTime);
+    limiter.attack.setValueAtTime(0.015, ctx.currentTime);
+    limiter.release.setValueAtTime(0.18, ctx.currentTime);
+
+    const softClipper = ctx.createWaveShaper();
+    masterSoftClipper = softClipper;
+    softClipper.curve = createTransparentMasterSoftClipCurve();
+    softClipper.oversample = "2x";
 
     masterGain.connect(limiter);
     roomReverbBus = createProceduralRoomBus(ctx, masterGain, limiter);
-    limiter.connect(ctx.destination);
+    limiter.connect(softClipper);
+    softClipper.connect(ctx.destination);
 
     oudBodyInput = createOudAcousticBodyBus(ctx, masterGain);
     rishaThumpBuffer = createRishaThumpBuffer(ctx);
@@ -1156,7 +1245,14 @@ if (typeof window !== "undefined") {
   });
 }
 
+function clearStrumTimers() {
+  strumTimers.forEach(id => window.clearTimeout(id));
+  strumTimers = [];
+  strumGeneration += 1;
+}
+
 export function clearSequenceTimers() {
+  clearStrumTimers();
   sequenceGeneration += 1;
   if (typeof window !== "undefined") {
     sequenceTimers.forEach(id => window.clearTimeout(id));
@@ -1208,7 +1304,11 @@ function renderPhysicalOudStringInto(
   const isBass = freq < 115;
   const isHigh = freq > 290;
 
-  const lpG = isBass ? cfg.lpG.bass : (isHigh ? cfg.lpG.high : cfg.lpG.mid);
+  const trebleT = Math.max(0, Math.min(1, (freq - 260) / 480));
+  const baseLpG = isBass ? cfg.lpG.bass : (isHigh ? cfg.lpG.high : cfg.lpG.mid);
+  const lpG = Math.min(0.495, baseLpG + trebleT * (0.485 - baseLpG));
+  const registerGain = 1 / (1 + Math.max(0, freq - 320) / 1100);
+  const effectiveGainScale = gainScale * registerGain;
 
   const omega = (2 * Math.PI * freq) / sampleRate;
   const re = (1 - lpG) + lpG * Math.cos(omega);
@@ -1227,7 +1327,8 @@ function renderPhysicalOudStringInto(
   const rho = Math.min(0.9988, targetCycleGain / Math.max(0.5, lpMag));
 
   const rawExc = new Float32Array(N);
-  const smoothCoeff = isBass ? cfg.smoothCoeff.bass : (isHigh ? cfg.smoothCoeff.high : cfg.smoothCoeff.mid);
+  const baseSmooth = isBass ? cfg.smoothCoeff.bass : (isHigh ? cfg.smoothCoeff.high : cfg.smoothCoeff.mid);
+  const smoothCoeff = Math.min(0.84, baseSmooth + trebleT * 0.24);
   let lpState = 0;
   const pickPointIdx = Math.max(1, Math.min(N - 1, Math.round(N * pluckPosRatio)));
 
@@ -1292,7 +1393,7 @@ function renderPhysicalOudStringInto(
 
     const localIdx = s - startOffsetSamples;
     const envIn = localIdx < fadeInSamples ? localIdx / fadeInSamples : 1;
-    out[s] += outSample * gainScale * envIn;
+    out[s] += outSample * effectiveGainScale * envIn;
 
     idx++;
     if (idx >= N) idx = 0;
@@ -2302,23 +2403,31 @@ export function playCountInClick(isAccent = false) {
  * Rasgueia um voicing de acorde (da corda mais grave para a mais aguda).
  * @param {{ course: number, freq: number }[]} voicingFreqs
  */
-export function strumChordVoicing(voicingFreqs) {
+export function strumChordVoicing(voicingFreqs, opts = {}) {
   if (typeof window === "undefined" || !Array.isArray(voicingFreqs) || !voicingFreqs.length) return;
-  clearSequenceTimers();
-  const gen = sequenceGeneration;
+  const preserveSequence = Boolean(opts && opts.preserveSequence);
+  if (!preserveSequence) {
+    clearSequenceTimers();
+  } else {
+    clearStrumTimers();
+  }
+  const gen = strumGeneration;
+  const seqGen = sequenceGeneration;
   unlockAudioEngine();
+
+  const perStringVol = Number((0.26 / Math.sqrt(Math.max(1, voicingFreqs.length / 3))).toFixed(3));
 
   voicingFreqs.forEach((item, idx) => {
     if (!item || !Number.isFinite(Number(item.freq))) return;
     const id = window.setTimeout(() => {
-      if (gen !== sequenceGeneration) return;
-      playPluckedNote(Number(item.freq), 1.55, 0.28);
+      if (gen !== strumGeneration || seqGen !== sequenceGeneration) return;
+      playPluckedNote(Number(item.freq), 1.55, perStringVol);
       if (idx === voicingFreqs.length - 1) {
-        sequenceTimers = [];
-        scheduleIdleSuspend();
+        strumTimers = [];
+        if (!preserveSequence) scheduleIdleSuspend();
       }
     }, idx * 42);
-    sequenceTimers.push(id);
+    strumTimers.push(id);
   });
 }
 
