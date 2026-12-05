@@ -3022,6 +3022,11 @@ function initApp() {
     commitStatePatch({ anchorAbsQ: null }, { syncControls: false, refresh: false });
     commitStatePatch({ octavePathOnly: false }, { syncControls: false, refresh: false });
     commitStatePatch({ rootQ: parseInt(/** @type {HTMLSelectElement} */ (e.target).value, 10) || 0 }, { syncControls: false, refresh: false });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("oud:entity-applied", {
+        detail: { mode: state.mode, entityId: state.entityId, rootQ: state.rootQ }
+      }));
+    }
     refreshAll();
   });
 
@@ -3037,6 +3042,11 @@ function initApp() {
     if (active.traditional_root_q !== undefined) {
       commitStatePatch({ rootQ: active.traditional_root_q }, { syncControls: false, refresh: false });
       if (selRoot) selRoot.value = String(state.rootQ);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("oud:entity-applied", {
+          detail: { mode: state.mode, entityId: state.entityId, rootQ: state.rootQ }
+        }));
+      }
       refreshAll();
     }
   });

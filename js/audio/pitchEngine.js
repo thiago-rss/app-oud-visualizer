@@ -84,6 +84,11 @@ const YIN_THRESHOLD = 0.15;          // Limiar principal de clareza para ordens 
 const YIN_FALLBACK_MAX = 0.26;       // Limiar secundário para decaimento de corda
 const FRAME_INTERVAL_MS = 44;        // ~22 fps (suave e leve para bateria no iOS)
 const HOLD_MS = 720;                 // Tempo de retenção visual após a nota decair
+const RISHA_ONSET_BLANK_MS = 38;     // Janela curta contra transiente percussivo da palheta
+const RISHA_ONSET_CLARITY_PASS = 0.91;
+const BASS_BIAS_STORAGE_KEY = "oud_bass_subharmonic_bias_v1";
+
+/** @typedef {"BALANCED"|"BASS_BOOST"|"STRICT_TREBLE"} BassSubHarmonicBias */
 
 /** @type {AudioContext | null} */
 let micAudioCtx = null;
@@ -219,10 +224,19 @@ function resolveSubHarmonicTau(buf, cmndf, bestTau, tauMin, tauMax, sampleRate, 
       const oddRatio = totalEnergy > 1e-12 ? oddEnergy / totalEnergy : 0;
       const fundToSecond = p2 > 1e-12 ? p1 / p2 : 0;
 
-      // Em um G3 real, oddRatio ≈ 0.000–0.015; em um G2 real (mesmo com fundamental atenuada),
-      // 98 Hz + 294 Hz + 490 Hz superam facilmente 4.5% da energia harmônica.
-      const deeperValley = subVal < bestVal * 0.78 && oddRatio >= 0.035;
-      const clearOddHarmonics = oddRatio >= 0.045 || fundToSecond >= 0.08;
+      // Limiar calibrável por perfil de bordões (BALANCED / BASS_BOOST / STRICT_TREBLE)
+      const oddThreshold = bassSubHarmonicBias === "BASS_BOOST"
+        ? 0.028
+        : (bassSubHarmonicBias === "STRICT_TREBLE" ? 0.075 : 0.045);
+      const fundThreshold = bassSubHarmonicBias === "BASS_BOOST"
+        ? 0.05
+        : (bassSubHarmonicBias === "STRICT_TREBLE" ? 0.14 : 0.08);
+      const deeperOddThreshold = bassSubHarmonicBias === "BASS_BOOST"
+        ? 0.02
+        : (bassSubHarmonicBias === "STRICT_TREBLE" ? 0.055 : 0.035);
+
+      const deeperValley = subVal < bestVal * 0.78 && oddRatio >= deeperOddThreshold;
+      const clearOddHarmonics = oddRatio >= oddThreshold || fundToSecond >= fundThreshold;
 
       if (deeperValley || clearOddHarmonics) {
         chosenTau = subTau;
@@ -297,6 +311,23 @@ let smoothedFreqHz = 0;
 /** @type {PitchDetectionResult | null} */
 let lastValidResult = null;
 let lastValidTs = 0;
+let prevFrameRms = 0;
+let onsetBlankUntilTs = 0;
+
+/** @type {BassSubHarmonicBias} */
+let bassSubHarmonicBias = (() => {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      const saved = window.localStorage.getItem(BASS_BIAS_STORAGE_KEY);
+      if (saved === "BASS_BOOST" || saved === "STRICT_TREBLE" || saved === "BALANCED") {
+        return saved;
+      }
+    }
+  } catch {
+    // modo privado
+  }
+  return "BALANCED";
+})();
 
 /** @type {(() => import("../core/urlState.js").OudAppState) | null} */
 let stateGetter = null;
@@ -759,6 +790,8 @@ function tickAnalysisLoop(nowTs) {
   const raw = detectPitchYIN(timeDomainBuf, micAudioCtx.sampleRate);
 
   if (!raw) {
+    prevFrameRms = 0;
+    onsetBlankUntilTs = 0;
     recentFreqWindow = [];
     if (lastValidResult && nowTs - lastValidTs <= HOLD_MS) {
       if (!lastValidResult.isHolding) {
@@ -770,6 +803,21 @@ function tickAnalysisLoop(nowTs) {
       smoothedFreqHz = 0;
       try { detectionCallback?.(null); } catch { /* isolado */ }
     }
+    return;
+  }
+
+  // Filtro de transiente de ataque da Risha: evita piscada de corda/nota errada no golpe percussivo
+  const onsetDecision = evaluateRishaAttackFilter(
+    raw,
+    prevFrameRms,
+    nowTs,
+    onsetBlankUntilTs,
+    noiseGateRms
+  );
+  prevFrameRms = onsetDecision.nextPrevRms;
+  onsetBlankUntilTs = onsetDecision.nextBlankUntilTs;
+  if (onsetDecision.suppressFrame) {
+    recentFreqWindow = [];
     return;
   }
 
@@ -1174,6 +1222,8 @@ export function stopPitchListening() {
 
   recentFreqWindow = [];
   smoothedFreqHz = 0;
+  prevFrameRms = 0;
+  onsetBlankUntilTs = 0;
   lastValidResult = null;
 
   try { levelCallback?.(null); } catch { /* isolado */ }
@@ -1390,6 +1440,69 @@ export function getPitchReferenceA4Hz() {
 /**
  * Reseta o estado do PitchStabilizer (ex.: ao iniciar/parar escuta ou trocar modo).
  */
+/**
+ * Avalia se o frame atual corresponde ao transiente percussivo de ataque da Risha.
+ * Quando o RMS salta abruptamente e a clareza do YIN ainda está turva (< 0.91),
+ * suprime 1 frame (~38 ms) para evitar piscar em harmônico ou corda incorreta.
+ *
+ * @param {{ rms: number, clarity: number }} raw
+ * @param {number} prevRms
+ * @param {number} nowTs
+ * @param {number} currentBlankUntilTs
+ * @param {number} gateRms
+ * @returns {{ suppressFrame: boolean, isOnset: boolean, nextPrevRms: number, nextBlankUntilTs: number }}
+ */
+export function evaluateRishaAttackFilter(raw, prevRms, nowTs, currentBlankUntilTs, gateRms = 0.008) {
+  const rms = Number.isFinite(raw?.rms) ? raw.rms : 0;
+  const clarity = Number.isFinite(raw?.clarity) ? raw.clarity : 0;
+  const safePrev = Number.isFinite(prevRms) ? prevRms : 0;
+
+  const isFreshAttackFromSilence = safePrev < gateRms * 0.85 && rms >= gateRms * 1.45;
+  const isSharpRmsSpike = safePrev >= gateRms * 0.85 && rms > safePrev * 2.15 && rms >= gateRms * 1.6;
+  const isOnset = isFreshAttackFromSilence || isSharpRmsSpike;
+
+  let nextBlankUntilTs = currentBlankUntilTs;
+  if (isOnset && clarity < RISHA_ONSET_CLARITY_PASS) {
+    nextBlankUntilTs = Math.max(currentBlankUntilTs, nowTs + RISHA_ONSET_BLANK_MS);
+  }
+
+  const inBlankWindow = nowTs < nextBlankUntilTs && clarity < RISHA_ONSET_CLARITY_PASS;
+  const nextPrevRms = safePrev > 0 ? safePrev * 0.55 + rms * 0.45 : rms;
+
+  return {
+    suppressFrame: inBlankWindow,
+    isOnset,
+    nextPrevRms,
+    nextBlankUntilTs
+  };
+}
+
+/**
+ * Define o perfil de sensibilidade do discriminador de sub-oitava para bordões graves.
+ * @param {BassSubHarmonicBias} bias
+ * @returns {BassSubHarmonicBias}
+ */
+export function setBassSubHarmonicBias(bias) {
+  const normalized = bias === "BASS_BOOST" || bias === "STRICT_TREBLE" ? bias : "BALANCED";
+  bassSubHarmonicBias = normalized;
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(BASS_BIAS_STORAGE_KEY, normalized);
+    }
+  } catch {
+    // modo privado
+  }
+  return bassSubHarmonicBias;
+}
+
+/**
+ * Retorna o perfil ativo de sensibilidade para bordões graves.
+ * @returns {BassSubHarmonicBias}
+ */
+export function getBassSubHarmonicBias() {
+  return bassSubHarmonicBias;
+}
+
 export function resetPitchStabilizer() {
   lowEndStabilizer.reset();
   lastStabilizedTargetKey = null;

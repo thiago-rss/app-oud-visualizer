@@ -1147,6 +1147,101 @@ try {
     fail("Etapa 7 v5.9.0 falhou: " + JSON.stringify(v59v));
   }
 
+  // =========================================================================
+  // Fase 10 v5.11.0: Botão Selecionar Modalidade, Anti-CLS Afinador, Minimização & Chips
+  // =========================================================================
+  const v511Eval = await send("Runtime.evaluate", {
+    awaitPromise: true,
+    returnByValue: true,
+    expression: `(async () => {
+      const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+      // 1) Força Modo Livre, abre Popover 1 e clica diretamente em #btn-apply-entity (sem alterar select)
+      document.querySelector('[data-sa-clarity="FREE"], [data-sa-clarity="FREE"], [data-clarity="FREE"]')?.click();
+      await sleep(90);
+      const freeBefore = document.body.getAttribute("data-neck-clarity");
+      document.querySelector('.cmd-trigger[data-panel="1"]')?.click();
+      await sleep(90);
+      const panel1OpenBefore = document.getElementById("panel-1")?.classList.contains("open");
+      const applyBtn = document.getElementById("btn-apply-entity");
+      applyBtn?.click();
+      await sleep(120);
+      const clarityAfter = document.body.getAttribute("data-neck-clarity");
+      const panel1ClosedAfter = !document.getElementById("panel-1")?.classList.contains("open");
+
+      // 2) Abre barra de escuta ao vivo pelo botão real (mantendo isTunerBarOpen = true)
+      const tunerBar = document.getElementById("live-tuner-bar");
+      const btnMin = document.getElementById("btn-minimize-tuner-bar");
+      if (!tunerBar || getComputedStyle(tunerBar).display === "none") {
+        document.getElementById("btn-open-live-tuner")?.click();
+        await sleep(160);
+      }
+      if (tunerBar?.classList.contains("is-minimized")) {
+        btnMin?.click();
+        await sleep(80);
+      }
+      const meterRow = tunerBar?.querySelector(".tuner-meter-row");
+      const meterShell = tunerBar?.querySelector(".tuner-meter-shell");
+      const dirHint = document.getElementById("tuner-direction-hint");
+      const prevHint = dirHint?.textContent || "";
+      if (dirHint) dirHint.textContent = "✓ Afinado";
+      await sleep(40);
+      const r1Row = meterRow?.getBoundingClientRect();
+      const r1Shell = meterShell?.getBoundingClientRect();
+
+      if (dirHint) dirHint.textContent = "Fora do modo ativo • Mais próxima: Eb- (texto propositalmente extenso)";
+      await sleep(40);
+      const r2Row = meterRow?.getBoundingClientRect();
+      const r2Shell = meterShell?.getBoundingClientRect();
+      if (dirHint) dirHint.textContent = prevHint;
+
+      const noLayoutShift = Boolean(
+        r1Row && r2Row && r1Shell && r2Shell &&
+        Math.abs(r1Row.height - r2Row.height) < 0.6 &&
+        Math.abs(r1Shell.left - r2Shell.left) < 0.6 &&
+        Math.abs(r1Shell.width - r2Shell.width) < 0.6
+      );
+
+      // 3) Minimização e expansão da barra de escuta + chips do Plano A/B
+      const miniReadout = document.getElementById("tuner-mini-readout");
+      const expandedHeight = tunerBar?.getBoundingClientRect().height || 0;
+      const addonChipsPresent = Boolean(
+        document.getElementById("sa-btn-unison-mode") &&
+        document.getElementById("sa-btn-bass-bias") &&
+        document.getElementById("sa-btn-live-trail") &&
+        document.getElementById("sa-btn-unison-rings")
+      );
+      btnMin?.click();
+      await sleep(90);
+      const isMinimized = Boolean(tunerBar?.classList.contains("is-minimized"));
+      const minimizedHeight = tunerBar?.getBoundingClientRect().height || 0;
+      const miniVisible = Boolean(miniReadout && getComputedStyle(miniReadout).display !== "none");
+      const meterHiddenWhenMin = Boolean(meterRow && getComputedStyle(meterRow).display === "none");
+
+      // Restaura estado original para não interferir nos testes de Tablet/Mobile
+      if (isMinimized) {
+        btnMin?.click();
+        await sleep(60);
+      }
+      document.getElementById("btn-close-tuner-bar")?.click();
+      await sleep(80);
+
+      return {
+        modalityApplyOk: freeBefore === "FREE" && panel1OpenBefore && clarityAfter !== "FREE" && panel1ClosedAfter,
+        noLayoutShift,
+        minimizeOk: isMinimized && minimizedHeight > 0 && minimizedHeight < expandedHeight * 0.6 && miniVisible && meterHiddenWhenMin,
+        addonChipsPresent,
+        debug: { freeBefore, clarityAfter, expandedHeight, minimizedHeight }
+      };
+    })()`
+  });
+  const v511v = v511Eval?.result?.value ?? v511Eval?.result?.result?.value;
+  if (v511v && v511v.modalityApplyOk && v511v.noLayoutShift && v511v.minimizeOk && v511v.addonChipsPresent) {
+    pass("Fase 10 v5.11.0 (Botão Selecionar Modalidade, Anti-CLS Afinador, Minimização & Chips Uníssono/Bordões/Rastro): 100% verificado");
+  } else {
+    fail("Fase 10 v5.11.0 falhou: " + JSON.stringify(v511v));
+  }
+
   if (tabletViewportOk) {
     pass(`Tablet / iPad (768×1024 Retrato & 1024×768 Paisagem): 0 cortes laterais, braço SVG e popovers íntegros (${tabletDetails.join(", ")})`);
   } else {

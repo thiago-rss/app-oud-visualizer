@@ -1681,6 +1681,110 @@ async function runAudioLifecycleAndRedundancyV590Tests() {
 
 await runAudioLifecycleAndRedundancyV590Tests();
 
+// ============================================================================
+// 17. Escuta Ativa, Sub-Oitava, Ataque Risha & Mapeamento no Braço (v5.11.0)
+// ============================================================================
+async function runLivePitchAndNeckMappingV511Tests() {
+  console.log("\n=== 17. Escuta Ativa, Sub-Oitava, Ataque Risha & Mapeamento no Braço (v5.11.0) ===");
+  const {
+    detectPitchYIN,
+    evaluateRishaAttackFilter,
+    setBassSubHarmonicBias,
+    getBassSubHarmonicBias
+  } = await import(`file://${path.join(ROOT, "js/audio/pitchEngine.js")}`);
+  const {
+    rankLivePitchCandidates,
+    pushLiveNeckTrailNode,
+    setLivePitchOverlayPrefs,
+    getLivePitchOverlayPrefs
+  } = await import(`file://${path.join(ROOT, "js/ui/neckLivePitchOverlay.js")}`);
+
+  const SR = 48000;
+  const N = 4096;
+  const synth = (f0, harmonics) => {
+    const buf = new Float32Array(N);
+    for (let i = 0; i < N; i++) {
+      const t = i / SR;
+      let s = 0;
+      for (const [m, a, ph = 0] of harmonics) {
+        s += a * Math.sin(2 * Math.PI * f0 * m * t + ph);
+      }
+      buf[i] = s * 0.12;
+    }
+    return buf;
+  };
+
+  // 17.1 Discriminador anti-oitava nos bordões (G2 5ª ordem vs G3 2ª ordem + bordão C2)
+  setBassSubHarmonicBias("BALANCED");
+  const g2Strong2nd = detectPitchYIN(synth(98, [[1, 0.25], [2, 1.0, 0.4], [3, 0.42, 1.1], [4, 0.35], [5, 0.22]]), SR, 0.005);
+  const g3Real = detectPitchYIN(synth(196, [[1, 0.85], [2, 0.65, 0.3], [3, 0.35, 1.2], [4, 0.2]]), SR, 0.005);
+  const c2Strong3rd = detectPitchYIN(synth(65.41, [[1, 0.18], [2, 0.52, 0.5], [3, 1.0, 1.0], [4, 0.42], [5, 0.25]]), SR, 0.005);
+  const subOctaveOk =
+    Boolean(g2Strong2nd) && Math.abs(1200 * Math.log2(g2Strong2nd.freqHz / 98)) <= 15 &&
+    Boolean(g3Real) && Math.abs(1200 * Math.log2(g3Real.freqHz / 196)) <= 15 &&
+    Boolean(c2Strong3rd) && Math.abs(1200 * Math.log2(c2Strong3rd.freqHz / 65.41)) <= 18;
+  if (!subOctaveOk) {
+    fail("Sub-oitava YIN falhou: " + JSON.stringify({ g2Strong2nd, g3Real, c2Strong3rd }));
+  } else {
+    ok("pitchEngine.js sub-oitava Goertzel (G2 5ª ordem vs G3 2ª ordem e bordão C2) OK");
+  }
+
+  // 17.2 Filtro de transiente de ataque da Risha + perfis Bass Bias
+  const atkTurvo = evaluateRishaAttackFilter({ rms: 0.09, clarity: 0.76 }, 0.002, 1000, 0, 0.008);
+  const atkLimpo = evaluateRishaAttackFilter({ rms: 0.09, clarity: 0.95 }, 0.002, 1000, 0, 0.008);
+  const atkDepois = evaluateRishaAttackFilter({ rms: 0.08, clarity: 0.86 }, atkTurvo.nextPrevRms, 1044, atkTurvo.nextBlankUntilTs, 0.008);
+  setBassSubHarmonicBias("BASS_BOOST");
+  const boostG2 = detectPitchYIN(synth(98, [[1, 0.06], [2, 1.0], [3, 0.21], [4, 0.35], [5, 0.08]]), SR, 0.005);
+  const boostG3 = detectPitchYIN(synth(196, [[1, 0.9], [2, 0.6], [3, 0.3]]), SR, 0.005);
+  const biasSaved = getBassSubHarmonicBias() === "BASS_BOOST";
+  setBassSubHarmonicBias("BALANCED");
+  const rishaAndBiasOk =
+    atkTurvo.isOnset === true &&
+    atkTurvo.suppressFrame === true &&
+    atkLimpo.suppressFrame === false &&
+    atkDepois.suppressFrame === false &&
+    biasSaved &&
+    Boolean(boostG2) && Math.abs(boostG2.freqHz - 98) < 2 &&
+    Boolean(boostG3) && Math.abs(boostG3.freqHz - 196) < 2;
+  if (!rishaAndBiasOk) {
+    fail("Filtro de ataque Risha / Bass Bias falhou");
+  } else {
+    ok("pitchEngine.js (filtro de transiente Risha + Bass Bias BALANCED/BASS_BOOST/STRICT_TREBLE) OK");
+  }
+
+  // 17.3 Ranking de uníssonos (Auto vs Presas + continuidade) e Trilha Melódica Viva (4 nós + TTL)
+  const unisons = [
+    { course: 2, qFromNut: 0, inBox: true },
+    { course: 3, qFromNut: 10, inBox: true }
+  ];
+  const rAuto = rankLivePitchCandidates(unisons, { centerQ: 4, targetAbsQ: 38, preferStopped: false, lastAnchor: null });
+  const rStopped = rankLivePitchCandidates(unisons, { centerQ: 4, targetAbsQ: 38, preferStopped: true, lastAnchor: null });
+  const rCont = rankLivePitchCandidates(unisons, { centerQ: 4, targetAbsQ: 38, preferStopped: false, lastAnchor: { course: 3, qFromNut: 8, absQ: 36 } });
+  let trail = [];
+  for (const [i, absQ] of [14, 14, 18, 21, 28, 32].entries()) {
+    trail = pushLiveNeckTrailNode(trail, { x: 100 + i * 20, y: 90, course: 4, qFromNut: i, absQ, noteName: "N" + absQ, ts: 1000 + i * 300 }, 1000 + i * 300);
+  }
+  const pruned = pushLiveNeckTrailNode(trail, { x: 300, y: 90, course: 2, qFromNut: 0, absQ: 38, noteName: "G", ts: 9500 }, 9500);
+  setLivePitchOverlayPrefs({ preferStopped: false, showUnisonRings: true, showLiveTrail: true });
+  const prefs = getLivePitchOverlayPrefs();
+  const mappingOk =
+    rAuto[0].course === 2 &&
+    rStopped[0].course === 3 &&
+    rCont[0].course === 3 &&
+    trail.length === 4 &&
+    trail[0].absQ === 18 &&
+    pruned.length === 1 &&
+    prefs.showLiveTrail === true &&
+    prefs.showUnisonRings === true;
+  if (!mappingOk) {
+    fail("neckLivePitchOverlay.js ranking/trilha falhou");
+  } else {
+    ok("neckLivePitchOverlay.js (uníssonos Auto/Presas, continuidade de mão e trilha viva 4 nós/TTL) OK");
+  }
+}
+
+await runLivePitchAndNeckMappingV511Tests();
+
 
 console.log("");
 if (failures > 0) {

@@ -37,6 +37,8 @@ import {
   formatAbsQ24Label
 } from "../core/customTunings.js";
 import { showToast, showActionToast } from "./toastView.js";
+import { getBassSubHarmonicBias, setBassSubHarmonicBias } from "../audio/pitchEngine.js";
+import { getLivePitchOverlayPrefs, setLivePitchOverlayPrefs } from "./neckLivePitchOverlay.js";
 import { createOnboardingController } from "./onboardingView.js";
 import { createManualModalController } from "./manualModalView.js";
 import { createModalLabController } from "./modalLabView.js";
@@ -973,6 +975,50 @@ export function initStringAtlasBridge(deps) {
     }
 
     const en = isEn();
+    const syncAddonChipLabels = () => {
+      const lang = getLang();
+      const stBtn = document.getElementById("sa-btn-strobe-toggle");
+      if (stBtn) {
+        stBtn.textContent = `◎ ${toolT(lang, "sbStrobeBtn")}`;
+        stBtn.classList.toggle("is-active", strobeEnabled);
+      }
+
+      const prefs = getLivePitchOverlayPrefs();
+      const unisonBtn = document.getElementById("sa-btn-unison-mode");
+      if (unisonBtn) {
+        unisonBtn.textContent = `◈ ${toolT(lang, prefs.preferStopped ? "sbUnisonStopped" : "sbUnisonAuto")}`;
+        unisonBtn.classList.toggle("is-active", prefs.preferStopped);
+        unisonBtn.setAttribute("aria-pressed", prefs.preferStopped ? "true" : "false");
+      }
+
+      const bias = getBassSubHarmonicBias();
+      const bassBtn = document.getElementById("sa-btn-bass-bias");
+      if (bassBtn) {
+        const key = bias === "BASS_BOOST"
+          ? "sbBassBoost"
+          : (bias === "STRICT_TREBLE" ? "sbBassTreble" : "sbBassBalanced");
+        bassBtn.textContent = `◉ ${toolT(lang, key)}`;
+        bassBtn.classList.toggle("is-active", bias !== "BALANCED");
+      }
+
+      const liveTrailBtn = document.getElementById("sa-btn-live-trail");
+      if (liveTrailBtn) {
+        liveTrailBtn.textContent = `◇ ${toolT(lang, prefs.showLiveTrail ? "sbLiveTrailOn" : "sbLiveTrailOff")}`;
+        liveTrailBtn.classList.toggle("is-active", prefs.showLiveTrail);
+        liveTrailBtn.setAttribute("aria-pressed", prefs.showLiveTrail ? "true" : "false");
+      }
+
+      const unisonRingsBtn = document.getElementById("sa-btn-unison-rings");
+      if (unisonRingsBtn) {
+        unisonRingsBtn.textContent = `◌ ${toolT(lang, prefs.showUnisonRings ? "sbUnisonRingsOn" : "sbUnisonRingsOff")}`;
+        unisonRingsBtn.classList.toggle("is-active", prefs.showUnisonRings);
+        unisonRingsBtn.setAttribute("aria-pressed", prefs.showUnisonRings ? "true" : "false");
+      }
+
+      const trailNode = document.getElementById("sa-note-trail");
+      if (trailNode) trailNode.setAttribute("aria-label", toolT(lang, "sbTrailAria"));
+    };
+
     if (!addon.dataset.mounted) {
       addon.dataset.mounted = "1";
       addon.innerHTML = `
@@ -980,6 +1026,10 @@ export function initStringAtlasBridge(deps) {
           <button type="button" id="sa-btn-strobe-toggle" class="sa-mini-chip ${strobeEnabled ? "is-active" : ""}">
             ◎ ${toolT(getLang(), "sbStrobeBtn")}
           </button>
+          <button type="button" id="sa-btn-unison-mode" class="sa-mini-chip"></button>
+          <button type="button" id="sa-btn-bass-bias" class="sa-mini-chip"></button>
+          <button type="button" id="sa-btn-live-trail" class="sa-mini-chip"></button>
+          <button type="button" id="sa-btn-unison-rings" class="sa-mini-chip"></button>
           <div id="sa-strobe-track" class="sa-strobe-track ${strobeEnabled ? "" : "is-hidden"}" aria-hidden="true">
             <div id="sa-strobe-bands" class="sa-strobe-bands"></div>
             <span id="sa-strobe-status" class="sa-strobe-status">±4¢</span>
@@ -1007,7 +1057,64 @@ export function initStringAtlasBridge(deps) {
           );
         });
       }
+
+      const unisonBtn = document.getElementById("sa-btn-unison-mode");
+      if (unisonBtn) {
+        unisonBtn.addEventListener("click", () => {
+          const cur = getLivePitchOverlayPrefs();
+          const next = setLivePitchOverlayPrefs({ preferStopped: !cur.preferStopped });
+          syncAddonChipLabels();
+          showToast(
+            toolT(getLang(), next.preferStopped ? "sbUnisonToastStopped" : "sbUnisonToastAuto"),
+            { type: "info", durationMs: 1900 }
+          );
+        });
+      }
+
+      const bassBtn = document.getElementById("sa-btn-bass-bias");
+      if (bassBtn) {
+        bassBtn.addEventListener("click", () => {
+          const cur = getBassSubHarmonicBias();
+          const nextBias = cur === "BALANCED"
+            ? "BASS_BOOST"
+            : (cur === "BASS_BOOST" ? "STRICT_TREBLE" : "BALANCED");
+          setBassSubHarmonicBias(nextBias);
+          syncAddonChipLabels();
+          const toastKey = nextBias === "BASS_BOOST"
+            ? "sbBassToastBoost"
+            : (nextBias === "STRICT_TREBLE" ? "sbBassToastTreble" : "sbBassToastBalanced");
+          showToast(toolT(getLang(), toastKey), { type: "info", durationMs: 1900 });
+        });
+      }
+
+      const liveTrailBtn = document.getElementById("sa-btn-live-trail");
+      if (liveTrailBtn) {
+        liveTrailBtn.addEventListener("click", () => {
+          const cur = getLivePitchOverlayPrefs();
+          const next = setLivePitchOverlayPrefs({ showLiveTrail: !cur.showLiveTrail });
+          syncAddonChipLabels();
+          showToast(
+            toolT(getLang(), next.showLiveTrail ? "sbLiveTrailToastOn" : "sbLiveTrailToastOff"),
+            { type: "info", durationMs: 1800 }
+          );
+        });
+      }
+
+      const unisonRingsBtn = document.getElementById("sa-btn-unison-rings");
+      if (unisonRingsBtn) {
+        unisonRingsBtn.addEventListener("click", () => {
+          const cur = getLivePitchOverlayPrefs();
+          const next = setLivePitchOverlayPrefs({ showUnisonRings: !cur.showUnisonRings });
+          syncAddonChipLabels();
+          showToast(
+            toolT(getLang(), next.showUnisonRings ? "sbUnisonRingsToastOn" : "sbUnisonRingsToastOff"),
+            { type: "info", durationMs: 1800 }
+          );
+        });
+      }
     }
+
+    syncAddonChipLabels();
     return addon;
   }
 

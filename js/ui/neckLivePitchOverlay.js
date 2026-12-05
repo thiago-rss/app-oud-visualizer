@@ -36,7 +36,133 @@ let lastLiveDetection = null;
 /** @type {{ course: number, qFromNut: number, absQ: number, ts: number } | null} */
 let lastPrimaryAnchor = null;
 
+/** @type {{ x: number, y: number, course: number, qFromNut: number, absQ: number, noteName: string, ts: number }[]} */
+let liveNeckTrail = [];
+
 const HAND_CONTINUITY_WINDOW_MS = 2200;
+const LIVE_TRAIL_MAX_NODES = 4;
+const LIVE_TRAIL_TTL_MS = 4500;
+
+/**
+ * Atualiza de forma pura a trilha melódica curta (últimas 4 notas) sobre o braço SVG.
+ * @param {{ x: number, y: number, course: number, qFromNut: number, absQ: number, noteName: string, ts: number }[]} trail
+ * @param {{ x: number, y: number, course: number, qFromNut: number, absQ: number, noteName: string, ts: number }} node
+ * @param {number} nowMs
+ * @param {number} [maxNodes=4]
+ * @param {number} [ttlMs=4500]
+ */
+export function pushLiveNeckTrailNode(
+  trail,
+  node,
+  nowMs,
+  maxNodes = LIVE_TRAIL_MAX_NODES,
+  ttlMs = LIVE_TRAIL_TTL_MS
+) {
+  const active = trail.filter((item) => (nowMs - item.ts) <= ttlMs);
+  const last = active[active.length - 1];
+  if (last && last.absQ === node.absQ && last.course === node.course) {
+    return [...active.slice(0, -1), { ...last, x: node.x, y: node.y, ts: nowMs }];
+  }
+  const next = [...active, { ...node, ts: nowMs }];
+  return next.length > maxNodes ? next.slice(next.length - maxNodes) : next;
+}
+const LIVE_OVERLAY_PREFS_KEY = "oud_live_overlay_prefs_v1";
+
+/**
+ * Preferências de mapeamento e visualização da escuta ao vivo sobre o braço.
+ * @type {{ preferStopped: boolean, showUnisonRings: boolean, showLiveTrail: boolean }}
+ */
+let liveOverlayPrefs = (() => {
+  const defaults = { preferStopped: false, showUnisonRings: true, showLiveTrail: true };
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      const raw = window.localStorage.getItem(LIVE_OVERLAY_PREFS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          preferStopped: Boolean(parsed.preferStopped),
+          showUnisonRings: parsed.showUnisonRings !== false,
+          showLiveTrail: parsed.showLiveTrail !== false
+        };
+      }
+    }
+  } catch {
+    // modo privado
+  }
+  return defaults;
+})();
+
+/**
+ * Atualiza preferências de desempate e exibição do overlay ao vivo no braço.
+ * @param {Partial<{ preferStopped: boolean, showUnisonRings: boolean, showLiveTrail: boolean }>} patch
+ */
+export function setLivePitchOverlayPrefs(patch) {
+  if (!patch || typeof patch !== "object") return { ...liveOverlayPrefs };
+  liveOverlayPrefs = {
+    ...liveOverlayPrefs,
+    ...(patch.preferStopped !== undefined ? { preferStopped: Boolean(patch.preferStopped) } : {}),
+    ...(patch.showUnisonRings !== undefined ? { showUnisonRings: Boolean(patch.showUnisonRings) } : {}),
+    ...(patch.showLiveTrail !== undefined ? { showLiveTrail: Boolean(patch.showLiveTrail) } : {})
+  };
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      window.localStorage.setItem(LIVE_OVERLAY_PREFS_KEY, JSON.stringify(liveOverlayPrefs));
+    }
+  } catch {
+    // modo privado
+  }
+  if (lastLiveDetection && lastLiveDetection.active) {
+    updateLivePitchOverlayOnNeck(lastLiveDetection);
+  }
+  return { ...liveOverlayPrefs };
+}
+
+/**
+ * Retorna as preferências atuais do overlay ao vivo no braço.
+ */
+export function getLivePitchOverlayPrefs() {
+  return { ...liveOverlayPrefs };
+}
+
+/**
+ * Função pura de pontuação para escolher a corda mais provável em uníssonos equivalentes.
+ * @param {{ course: number, qFromNut: number, inBox: boolean }[]} candidates
+ * @param {{ centerQ: number, targetAbsQ: number, preferStopped?: boolean, lastAnchor?: { course: number, qFromNut: number, absQ: number } | null }} opts
+ */
+export function rankLivePitchCandidates(candidates, opts) {
+  const { centerQ, targetAbsQ, preferStopped = false, lastAnchor = null } = opts;
+  const hasStoppedInBox = candidates.some((c) => c.inBox && c.qFromNut > 0);
+  const hasAnyStopped = candidates.some((c) => c.qFromNut > 0);
+
+  const scoreCandidate = (/** @type {{ course: number, qFromNut: number, inBox: boolean }} */ cand) => {
+    let score = Math.abs(cand.qFromNut - centerQ) + (cand.qFromNut > 10 ? 3.8 : 0);
+
+    if (preferStopped) {
+      if (cand.qFromNut === 0 && (hasStoppedInBox || hasAnyStopped)) {
+        score += 7.5;
+      } else if (cand.qFromNut > 0 && cand.qFromNut <= 10) {
+        score -= 2.0;
+      }
+    }
+
+    if (lastAnchor) {
+      // Histerese forte enquanto sustenta a mesma altura em uníssonos equivalentes
+      if (targetAbsQ === lastAnchor.absQ && cand.course === lastAnchor.course) {
+        score -= 6.0;
+      } else {
+        // Continuidade anatômica de mão: favorece corda adjacente e região próxima
+        score += Math.abs(cand.course - lastAnchor.course) * 1.35;
+        score += Math.abs(cand.qFromNut - lastAnchor.qFromNut) * 0.42;
+      }
+    }
+    return score;
+  };
+
+  return [...candidates].sort((a, b) => {
+    if (a.inBox !== b.inBox) return a.inBox ? -1 : 1;
+    return scoreCandidate(a) - scoreCandidate(b);
+  });
+}
 
 /**
  * Limpa imediatamente a camada de detecção de afinação ao vivo no espelho.
@@ -44,6 +170,7 @@ const HAND_CONTINUITY_WINDOW_MS = 2200;
 export function clearLivePitchOverlayOnNeck() {
   lastLiveDetection = null;
   lastPrimaryAnchor = null;
+  liveNeckTrail = [];
   const layer = document.getElementById("live-pitch-layer");
   if (layer) layer.innerHTML = "";
 }
@@ -251,28 +378,16 @@ export function updateLivePitchOverlayOnNeck(detection) {
   if (!candidates.length) return;
 
   const nowMs = Date.now();
-  const hasRecentAnchor = Boolean(
+  const activeAnchor =
     lastPrimaryAnchor && (nowMs - lastPrimaryAnchor.ts) <= HAND_CONTINUITY_WINDOW_MS
-  );
+      ? lastPrimaryAnchor
+      : null;
 
-  const scoreCandidate = (/** @type {{ course: number, qFromNut: number, inBox: boolean }} */ cand) => {
-    let score = Math.abs(cand.qFromNut - centerQ) + (cand.qFromNut > 10 ? 3.8 : 0);
-    if (hasRecentAnchor && lastPrimaryAnchor) {
-      // Histerese forte enquanto sustenta a mesma altura em uníssonos equivalentes
-      if (det.targetAbsQ === lastPrimaryAnchor.absQ && cand.course === lastPrimaryAnchor.course) {
-        score -= 6.0;
-      } else {
-        // Continuidade anatômica de mão: favorece corda adjacente e região próxima
-        score += Math.abs(cand.course - lastPrimaryAnchor.course) * 1.35;
-        score += Math.abs(cand.qFromNut - lastPrimaryAnchor.qFromNut) * 0.42;
-      }
-    }
-    return score;
-  };
-
-  candidates.sort((a, b) => {
-    if (a.inBox !== b.inBox) return a.inBox ? -1 : 1;
-    return scoreCandidate(a) - scoreCandidate(b);
+  candidates = rankLivePitchCandidates(candidates, {
+    centerQ,
+    targetAbsQ: det.targetAbsQ,
+    preferStopped: liveOverlayPrefs.preferStopped,
+    lastAnchor: activeAnchor
   });
 
   const primary = candidates[0];
@@ -283,20 +398,87 @@ export function updateLivePitchOverlayOnNeck(detection) {
       absQ: det.targetAbsQ,
       ts: nowMs
     };
+    liveNeckTrail = pushLiveNeckTrailNode(
+      liveNeckTrail,
+      {
+        x: primary.x,
+        y: primary.y,
+        course: primary.course,
+        qFromNut: primary.qFromNut,
+        absQ: det.targetAbsQ,
+        noteName: det.noteName,
+        ts: nowMs
+      },
+      nowMs
+    );
+  } else {
+    liveNeckTrail = liveNeckTrail.filter((n) => (nowMs - n.ts) <= LIVE_TRAIL_TTL_MS);
   }
 
-  for (let i = 1; i < candidates.length; i++) {
-    const sec = candidates[i];
-    const secRing = document.createElementNS(SVG_NS, "circle");
-    secRing.setAttribute("cx", String(sec.x));
-    secRing.setAttribute("cy", String(sec.y));
-    secRing.setAttribute("r", "17.5");
-    secRing.setAttribute("fill", "none");
-    secRing.setAttribute("stroke", strokeColor);
-    secRing.setAttribute("stroke-width", "1.6");
-    secRing.setAttribute("stroke-dasharray", "3,3");
-    secRing.setAttribute("opacity", "0.55");
-    rootG.appendChild(secRing);
+  // Rastro melódico vivo sobre o braço (últimas 4 notas tocadas com fade progressivo)
+  if (liveOverlayPrefs.showLiveTrail && liveNeckTrail.length >= 2) {
+    const trailG = document.createElementNS(SVG_NS, "g");
+    trailG.setAttribute("class", "live-neck-trail-group");
+    const totalSegs = liveNeckTrail.length - 1;
+
+    for (let i = 0; i < totalSegs; i++) {
+      const p0 = liveNeckTrail[i];
+      const p1 = liveNeckTrail[i + 1];
+      const dist = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+      if (dist < 4) continue;
+
+      const progress = (i + 1) / totalSegs;
+      const mx = (p0.x + p1.x) / 2;
+      const my = (p0.y + p1.y) / 2;
+      const bend = Math.min(22, dist * 0.14) * (i % 2 === 0 ? -1 : 1);
+      const nx = -(p1.y - p0.y) / dist;
+      const ny = (p1.x - p0.x) / dist;
+      const cx = mx + nx * bend;
+      const cy = my + ny * bend;
+
+      const segPath = document.createElementNS(SVG_NS, "path");
+      segPath.setAttribute("d", `M ${p0.x.toFixed(1)} ${p0.y.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`);
+      segPath.setAttribute("fill", "none");
+      segPath.setAttribute("stroke", strokeColor);
+      segPath.setAttribute("stroke-width", (1.6 + progress * 1.4).toFixed(2));
+      segPath.setAttribute("stroke-linecap", "round");
+      segPath.setAttribute("stroke-dasharray", i === totalSegs - 1 ? "none" : "4,3");
+      segPath.setAttribute("opacity", (0.20 + progress * 0.42).toFixed(2));
+      trailG.appendChild(segPath);
+    }
+
+    for (let i = 0; i < liveNeckTrail.length - 1; i++) {
+      const node = liveNeckTrail[i];
+      const ageRatio = (i + 1) / liveNeckTrail.length;
+      const dot = document.createElementNS(SVG_NS, "circle");
+      dot.setAttribute("cx", String(node.x));
+      dot.setAttribute("cy", String(node.y));
+      dot.setAttribute("r", (4.2 + ageRatio * 2.4).toFixed(1));
+      dot.setAttribute("fill", badgeBg);
+      dot.setAttribute("stroke", strokeColor);
+      dot.setAttribute("stroke-width", "1.6");
+      dot.setAttribute("opacity", (0.30 + ageRatio * 0.45).toFixed(2));
+      trailG.appendChild(dot);
+    }
+
+    rootG.appendChild(trailG);
+  }
+
+  // Anéis tracejados opcionais nas cordas equivalentes (uníssonos)
+  if (liveOverlayPrefs.showUnisonRings) {
+    for (let i = 1; i < candidates.length; i++) {
+      const sec = candidates[i];
+      const secRing = document.createElementNS(SVG_NS, "circle");
+      secRing.setAttribute("cx", String(sec.x));
+      secRing.setAttribute("cy", String(sec.y));
+      secRing.setAttribute("r", "17.5");
+      secRing.setAttribute("fill", "none");
+      secRing.setAttribute("stroke", strokeColor);
+      secRing.setAttribute("stroke-width", "1.6");
+      secRing.setAttribute("stroke-dasharray", "3,3");
+      secRing.setAttribute("opacity", "0.55");
+      rootG.appendChild(secRing);
+    }
   }
 
   const targetHalo = document.createElementNS(SVG_NS, "circle");
@@ -310,6 +492,46 @@ export function updateLivePitchOverlayOnNeck(detection) {
     targetHalo.setAttribute("stroke-dasharray", "4,3");
   }
   rootG.appendChild(targetHalo);
+
+  // Trava estroboscópica discreta in-situ (±4¢) diretamente na joia do braço
+  const isFineLocked = Boolean(
+    det.inScale !== false &&
+    (det.strobe?.locked || Math.abs(det.centsOff) <= 4)
+  );
+  if (isFineLocked) {
+    const lockG = document.createElementNS(SVG_NS, "g");
+    lockG.setAttribute("class", "live-strobe-lock-ring");
+
+    const outerLock = document.createElementNS(SVG_NS, "circle");
+    outerLock.setAttribute("cx", String(primary.x));
+    outerLock.setAttribute("cy", String(primary.y));
+    outerLock.setAttribute("r", "26");
+    outerLock.setAttribute("fill", "none");
+    outerLock.setAttribute("stroke", strokeColor);
+    outerLock.setAttribute("stroke-width", "1.6");
+    outerLock.setAttribute("opacity", "0.9");
+    lockG.appendChild(outerLock);
+
+    const tickOffsets = [
+      [0, -26, 0, -30.5],
+      [0, 26, 0, 30.5],
+      [-26, 0, -30.5, 0],
+      [26, 0, 30.5, 0]
+    ];
+    for (const [dx1, dy1, dx2, dy2] of tickOffsets) {
+      const tick = document.createElementNS(SVG_NS, "line");
+      tick.setAttribute("x1", String(primary.x + dx1));
+      tick.setAttribute("y1", String(primary.y + dy1));
+      tick.setAttribute("x2", String(primary.x + dx2));
+      tick.setAttribute("y2", String(primary.y + dy2));
+      tick.setAttribute("stroke", strokeColor);
+      tick.setAttribute("stroke-width", "1.8");
+      tick.setAttribute("stroke-linecap", "round");
+      tick.setAttribute("opacity", "0.95");
+      lockG.appendChild(tick);
+    }
+    rootG.appendChild(lockG);
+  }
 
   const actualQ = det.continuousAbsQ - primary.courseAbsQ;
   if (primary.qFromNut > 0 && actualQ >= 0.15 && actualQ <= MAX_NECK_Q + 0.35) {
@@ -356,6 +578,17 @@ export function updateLivePitchOverlayOnNeck(detection) {
 }
 
 export function finalizeLivePitchLayer(svg, contextSnapshot) {
+  if (
+    lastNeckRenderContext &&
+    (
+      lastNeckRenderContext.isVert !== contextSnapshot?.isVert ||
+      lastNeckRenderContext.isLeftHanded !== contextSnapshot?.isLeftHanded ||
+      lastNeckRenderContext.tuning?.id !== contextSnapshot?.tuning?.id
+    )
+  ) {
+    liveNeckTrail = [];
+    lastPrimaryAnchor = null;
+  }
   lastNeckRenderContext = contextSnapshot;
 
   const liveLayer = document.createElementNS(SVG_NS, "g");
