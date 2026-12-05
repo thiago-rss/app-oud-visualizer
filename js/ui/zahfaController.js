@@ -36,22 +36,43 @@ export function isRecentZahfaDrag(windowMs = 260) {
  * @param {PointerEvent} ev
  * @returns {{ x: number, y: number } | null}
  */
-function clientToSvgPoint(svg, ev) {
+/**
+ * Cria um mapeador leve de coordenadas de ponteiro -> viewBox SVG, calculando
+ * getScreenCTM().inverse() uma única vez no início do gesto para evitar forced reflow
+ * em cada pointermove a 60–120 Hz.
+ * @param {SVGSVGElement} svg
+ * @returns {((ev: PointerEvent) => { x: number, y: number }) | null}
+ */
+function createSvgPointerMapper(svg) {
   const ctm = svg.getScreenCTM?.();
   if (ctm && typeof ctm.inverse === "function") {
+    const inv = ctm.inverse();
     const pt = svg.createSVGPoint();
-    pt.x = ev.clientX;
-    pt.y = ev.clientY;
-    const mapped = pt.matrixTransform(ctm.inverse());
-    return { x: mapped.x, y: mapped.y };
+    return (ev) => {
+      pt.x = ev.clientX;
+      pt.y = ev.clientY;
+      const mapped = pt.matrixTransform(inv);
+      return { x: mapped.x, y: mapped.y };
+    };
   }
   const rect = svg.getBoundingClientRect();
   const vb = svg.viewBox?.baseVal;
   if (!rect.width || !rect.height || !vb || !vb.width || !vb.height) return null;
-  return {
-    x: vb.x + ((ev.clientX - rect.left) / rect.width) * vb.width,
-    y: vb.y + ((ev.clientY - rect.top) / rect.height) * vb.height
-  };
+  const invW = vb.width / rect.width;
+  const invH = vb.height / rect.height;
+  const left = rect.left;
+  const top = rect.top;
+  const vx = vb.x;
+  const vy = vb.y;
+  return (ev) => ({
+    x: vx + (ev.clientX - left) * invW,
+    y: vy + (ev.clientY - top) * invH
+  });
+}
+
+function clientToSvgPoint(svg, ev) {
+  const mapper = createSvgPointerMapper(svg);
+  return mapper ? mapper(ev) : null;
 }
 
 /**
@@ -218,6 +239,9 @@ export function bindZahfaSlideController(svg) {
     `;
   };
 
+  /** @type {((ev: PointerEvent) => { x: number, y: number }) | null} */
+  let activePointerMapper = null;
+
   svg.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0 && ev.pointerType === "mouse") return;
     const ctx = latestZahfaCtx;
@@ -226,7 +250,8 @@ export function bindZahfaSlideController(svg) {
     const targetEl = /** @type {Element | null} */ (ev.target instanceof Element ? ev.target : null);
     if (targetEl?.closest(".peg-node, .region-play-btn, .shift-pivot-btn, .rosette-group")) return;
 
-    const pt = clientToSvgPoint(svg, ev);
+    activePointerMapper = createSvgPointerMapper(svg);
+    const pt = activePointerMapper ? activePointerMapper(ev) : null;
     if (!pt) return;
 
     const { isVert, isLeftHanded, nutCoord, neckLengthPx, coursePositions, getCoursePerpAtQ } = ctx;
@@ -274,7 +299,7 @@ export function bindZahfaSlideController(svg) {
 
   svg.addEventListener("pointermove", (ev) => {
     if (!drag || ev.pointerId !== drag.pointerId) return;
-    const pt = clientToSvgPoint(svg, ev);
+    const pt = activePointerMapper ? activePointerMapper(ev) : clientToSvgPoint(svg, ev);
     if (!pt) return;
 
     const { isVert, isLeftHanded, nutCoord, neckLengthPx, activeIntervals, effectiveRootQ, zahfaSnapEnabled } = drag.ctx;

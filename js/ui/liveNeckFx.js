@@ -65,6 +65,9 @@ export function createLiveNeckFxController(deps) {
   }
 
 
+  /** @type {WeakMap<Element, number>} */
+  const vibClearTimers = new WeakMap();
+
   function triggerStringVibration(courseNumber, isMicro = false) {
     const svg = /** @type {SVGElement | null} */ (/** @type {unknown} */ (document.getElementById("oud-neck")));
     if (!svg || !Number.isFinite(courseNumber)) return;
@@ -79,9 +82,12 @@ export function createLiveNeckFxController(deps) {
     strings.forEach((lineEl) => {
       const orient = lineEl.getAttribute("data-orient") || "H";
       const cls = orient === "V" ? "is-string-vib-v" : "is-string-vib-h";
+      const prevTimer = vibClearTimers.get(lineEl);
+      if (prevTimer) window.clearTimeout(prevTimer);
       lineEl.classList.remove("is-string-vib-h", "is-string-vib-v");
-      void /** @type {any} */ (lineEl).getBoundingClientRect?.();
-      lineEl.classList.add(cls);
+      window.requestAnimationFrame(() => {
+        if (lineEl.isConnected) lineEl.classList.add(cls);
+      });
 
       const x1 = lineEl.getAttribute("x1");
       const y1 = lineEl.getAttribute("y1");
@@ -103,9 +109,11 @@ export function createLiveNeckFxController(deps) {
         }, 430);
       }
 
-      window.setTimeout(() => {
+      const clearId = window.setTimeout(() => {
+        vibClearTimers.delete(lineEl);
         lineEl.classList.remove("is-string-vib-h", "is-string-vib-v");
-      }, 430);
+      }, 445);
+      vibClearTimers.set(lineEl, clearId);
     });
   }
 
