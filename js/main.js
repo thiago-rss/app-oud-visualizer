@@ -43,7 +43,7 @@ import { GLOSSARY_ENTRIES } from "./core/glossary.js";
 import { t,
   localizeEntity,
   localizeGlossaryEntry,
-  applyStaticTranslations, SUPPORTED_LANGS, LANG_META, normalizeAppLang } from "./core/i18n.js";
+  applyStaticTranslations, SUPPORTED_LANGS, LANG_META, normalizeAppLang, ensureExtendedLocales } from "./core/i18n.js";
 import {
   STUDY_MODULES,
   getAllStudyLessons,
@@ -2944,6 +2944,20 @@ function initApp() {
     refreshAll();
   });
 
+  const hydrateExtendedLangIfNeeded = (/** @type {string} */ langCode) => {
+    const norm = normalizeAppLang(langCode);
+    if (norm === "pt" || norm === "en") return;
+    ensureExtendedLocales(norm)
+      .then((loaded) => {
+        if (loaded && normalizeAppLang(state.lang) === norm) {
+          applyStaticTranslations(state.lang);
+          syncControlsWithState();
+          refreshAll();
+        }
+      })
+      .catch(() => {});
+  };
+
   const applySelectedLang = (/** @type {string} */ targetLang) => {
     const nextLang = normalizeAppLang(targetLang);
     commitStatePatch({ lang: nextLang }, { syncControls: false, refresh: false });
@@ -2955,6 +2969,7 @@ function initApp() {
     applyStaticTranslations(state.lang);
     syncControlsWithState();
     refreshAll();
+    hydrateExtendedLangIfNeeded(nextLang);
     const m = LANG_META[nextLang] || LANG_META.pt;
     showToast(`${m.labelPrefix}: ${m.nativeName} (${m.short})`, { type: "info", icon: "globe", durationMs: 1500 });
   };
@@ -2977,7 +2992,11 @@ function initApp() {
     }
     syncControlsWithState();
     refreshAll();
+    hydrateExtendedLangIfNeeded(nextLang);
   });
+
+  // Se o app já iniciar em ES/FR/AR/TR (preferência salva ou URL), carrega dicionários estendidos imediatamente
+  hydrateExtendedLangIfNeeded(state.lang);
 
   document.getElementById("btn-orientation")?.addEventListener("click", () => {
     if (isMobileViewport()) return;

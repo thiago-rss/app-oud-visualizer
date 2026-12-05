@@ -1,4 +1,13 @@
-import { STUDY_LEVEL_LABELS, STUDY_CONTENT_LOCALES } from "./i18nStudyContentLocales.js";
+import { EXT_LOCALES_STORE } from "./i18n.js";
+
+const STUDY_LEVEL_LABELS = {
+  pt: { foundation: "Base", intermediate: "Intermediário", advanced: "Avançado", mastery: "Mestre", world: "Mundo & Estúdio" },
+  en: { foundation: "Foundation", intermediate: "Intermediate", advanced: "Advanced", mastery: "Mastery", world: "World & Studio" },
+  es: { foundation: "Base", intermediate: "Intermedio", advanced: "Avanzado", mastery: "Maestro", world: "Mundo y Estudio" },
+  fr: { foundation: "Bases", intermediate: "Intermédiaire", advanced: "Avancé", mastery: "Maîtrise", world: "Monde & Studio" },
+  ar: { foundation: "الأساس", intermediate: "متوسط", advanced: "متقدم", mastery: "احتراف", world: "عالم واستوديو" },
+  tr: { foundation: "Temel", intermediate: "Orta", advanced: "İleri", mastery: "Ustalık", world: "Dünya ve Stüdyo" }
+};
 // @ts-check
 
 /**
@@ -3061,7 +3070,7 @@ export function localizeStudyModule(lang, mod) {
       levelLabel: levelMap[mod.level] || mod.level
     };
   }
-  const ext = (code !== "en" && STUDY_CONTENT_LOCALES[code]?.modules?.[mod.id]) || null;
+  const ext = (code !== "en" && EXT_LOCALES_STORE.studyContent?.[code]?.modules?.[mod.id]) || null;
   return {
     ...mod,
     title: ext?.title || mod.titleEn,
@@ -3081,7 +3090,7 @@ export function localizeStudyLesson(lang, lesson) {
       earTip: lesson.earTipPt
     };
   }
-  const ext = (lang && lang !== "en" && STUDY_CONTENT_LOCALES[lang]?.lessons?.[lesson.id]) || null;
+  const ext = (lang && lang !== "en" && EXT_LOCALES_STORE.studyContent?.[lang]?.lessons?.[lesson.id]) || null;
   return {
     ...lesson,
     title: ext?.title || lesson.titleEn,

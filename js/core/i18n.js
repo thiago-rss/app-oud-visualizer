@@ -1,8 +1,49 @@
 // @ts-check
 
 import { SUPPORTED_LANGS, LANG_META, EXTRA_UI_STRINGS, normalizeAppLang } from "./i18nLocales.js";
-import { CATALOG_LOCALES, GLOSSARY_LOCALES } from "./i18nCatalogLocales.js";
 export { SUPPORTED_LANGS, LANG_META, normalizeAppLang };
+
+/**
+ * Cache sob demanda de traduções extensas (ES/FR/AR/TR) para poupar ~740 KB no boot em PT/EN.
+ * @type {{ catalog: Record<string, any> | null, glossary: Record<string, any> | null, studyContent: Record<string, any> | null }}
+ */
+export const EXT_LOCALES_STORE = {
+  catalog: null,
+  glossary: null,
+  studyContent: null
+};
+
+/** @type {Promise<boolean> | null} */
+let extLocalesLoadPromise = null;
+
+/**
+ * Carrega dinamicamente os dicionários estendidos de catálogo, glossário e estudo
+ * quando o idioma ativo não for PT nem EN.
+ * @param {string} lang
+ * @returns {Promise<boolean>} true se houve carregamento novo (requer re-render)
+ */
+export async function ensureExtendedLocales(lang) {
+  const norm = normalizeAppLang(lang);
+  if (norm === "pt" || norm === "en") return false;
+  if (EXT_LOCALES_STORE.catalog && EXT_LOCALES_STORE.studyContent) return false;
+  if (!extLocalesLoadPromise) {
+    extLocalesLoadPromise = Promise.all([
+      import("./i18nCatalogLocales.js"),
+      import("./i18nStudyContentLocales.js")
+    ])
+      .then(([catMod, studyMod]) => {
+        EXT_LOCALES_STORE.catalog = catMod.CATALOG_LOCALES || null;
+        EXT_LOCALES_STORE.glossary = catMod.GLOSSARY_LOCALES || null;
+        EXT_LOCALES_STORE.studyContent = studyMod.STUDY_CONTENT_LOCALES || null;
+        return true;
+      })
+      .catch((err) => {
+        extLocalesLoadPromise = null;
+        throw err;
+      });
+  }
+  return extLocalesLoadPromise;
+}
 /** @typedef {import("./i18nLocales.js").AppLang} AppLang */
 
 export const UI_STRINGS = {
@@ -1408,7 +1449,7 @@ export function localizeEntity(lang, entity) {
   if (!entity) return entity;
   if (lang === "pt") return entity;
   const baseTr = DB_EN[entity.id];
-  const extTr = (lang !== "en" && CATALOG_LOCALES[lang]?.[entity.id]) || null;
+  const extTr = (lang !== "en" && EXT_LOCALES_STORE.catalog?.[lang]?.[entity.id]) || null;
   const tr = extTr ? { ...(baseTr || {}), ...extTr } : baseTr;
   if (!tr) return entity;
 
@@ -1450,7 +1491,7 @@ export function localizeGlossaryEntry(lang, entry) {
   if (lang === "pt") {
     return { ...entry, categoryLabel: entry.category };
   }
-  const ext = (lang !== "en" && GLOSSARY_LOCALES[lang]?.[entry.id]) || null;
+  const ext = (lang !== "en" && EXT_LOCALES_STORE.glossary?.[lang]?.[entry.id]) || null;
   if (ext) {
     return {
       ...entry,

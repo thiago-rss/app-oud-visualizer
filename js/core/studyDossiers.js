@@ -1,4 +1,4 @@
-import { STUDY_CONTENT_LOCALES } from "./i18nStudyContentLocales.js";
+import { EXT_LOCALES_STORE } from "./i18n.js";
 // @ts-check
 
 /**
@@ -1417,7 +1417,7 @@ export function getLocalizedStudyDossier(lang, lessonId) {
       }))
     };
   }
-  const ext = (lang && lang !== "en" && STUDY_CONTENT_LOCALES[lang]?.dossiers?.[lessonId]) || null;
+  const ext = (lang && lang !== "en" && EXT_LOCALES_STORE.studyContent?.[lang]?.dossiers?.[lessonId]) || null;
   return {
     tags: ext?.tags?.length ? ext.tags : raw.tagsEn,
     structure: ext?.structure || raw.structureEn,
