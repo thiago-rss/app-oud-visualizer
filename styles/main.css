@@ -1,3 +1,6 @@
+@layer base, addons, atelier;
+
+@layer base {
 /* ==========================================================================
    App Oud Visualizer — v3.1 Design System
    Cabeçalho Ultralimpo + Barra Única + Faixa de Escuta 24-TET & Afinador
@@ -3602,3 +3605,4 @@ body[data-palette="kufic"] {
 }
 
 .ui-svg-icon, .ui-svg-icon *, .ui-ico-slot, .ui-ico-slot * { pointer-events: none; }
+}

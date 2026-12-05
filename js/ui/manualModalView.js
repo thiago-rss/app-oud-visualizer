@@ -1,6 +1,6 @@
 // @ts-check
 /**
- * manualModalView.js — Leitor Integrado do Manual Bilíngue & Cartões Imprimíveis (v5.0.0)
+ * manualModalView.js — Leitor Integrado do Manual Bilíngue & Cartões Imprimíveis (v5.10.0)
  *
  * - Navegação por capítulos + busca instantânea em tempo real (PT/EN)
  * - Pranchas/Cartões de referência imprimíveis (Print-to-PDF) 100% livres de script inline (CSP-safe)

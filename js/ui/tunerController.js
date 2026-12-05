@@ -23,6 +23,7 @@ export function createTunerController(deps) {
   let micCalSamples = [];
   let micCalTimer = 0;
   let micCalTickTimer = 0;
+  let micCalNoticeTimer = 0;
   let micCalEndsAt = 0;
   let micCalNotice = "";
 
@@ -128,7 +129,6 @@ export function createTunerController(deps) {
     if (!btnMobMic) return;
     const listeningNow = deps.isPitchListening();
     const isLine = deps.getPitchInputProfile() === "LINE";
-    const isEn = deps.getState().lang !== "pt";
 
     btnMobMic.classList.toggle("active-toggle", listeningNow);
     btnMobMic.setAttribute("aria-pressed", listeningNow ? "true" : "false");
@@ -153,7 +153,6 @@ export function createTunerController(deps) {
     container.innerHTML = "";
 
     const st = deps.getState();
-    const isEn = st.lang !== "pt";
     const tunings = deps.getTunings();
     const tuning = tunings.find((/** @type {any} */ x) => x.id === st.tuningId) || tunings[0];
     if (!tuning) return;
@@ -182,9 +181,10 @@ export function createTunerController(deps) {
         .join(" ");
       btn.dataset.courseLock = String(cObj.course);
       btn.textContent = cObj.label;
-      btn.title = isEn
-        ? `Lock ${cObj.label} (${cObj.freq_hz.toFixed(1)} Hz) and hear reference`
-        : `Travar ${cObj.label} (${cObj.freq_hz.toFixed(1)} Hz) e ouvir referência`;
+      btn.title = toolT(st.lang, "tunCourseLockTitle", {
+        label: cObj.label,
+        hz: cObj.freq_hz.toFixed(1),
+      });
       container.appendChild(btn);
     });
   }
@@ -203,7 +203,6 @@ export function createTunerController(deps) {
     if (!bar || !noteMain || !noteSub || !dirHint || !centsEl || !hzEl || !needle) return;
 
     const st = deps.getState();
-    const isEn = st.lang !== "pt";
     const listeningNow = deps.isPitchListening();
     const mode = deps.getPitchDetectionMode();
     const isLine = deps.getPitchInputProfile() === "LINE";
@@ -284,9 +283,9 @@ export function createTunerController(deps) {
         dirHint.textContent = toolT(st.lang, "tunTuneDown");
       }
     } else if (!det.inScale) {
-      dirHint.textContent = isEn
-        ? `Outside active mode • Nearest ${det.noteName}`
-        : `Fora do modo ativo • Mais próxima: ${det.noteName}`;
+      dirHint.textContent = toolT(st.lang, "tunOutsideModeNearest", {
+        note: det.noteName,
+      });
     } else if (det.direction === "OK") {
       dirHint.textContent = toolT(st.lang, "tunInTune");
     } else if (det.direction === "FLAT") {
@@ -319,7 +318,6 @@ export function createTunerController(deps) {
 
   function syncLiveTunerUI() {
     const st = deps.getState();
-    const isEn = st.lang !== "pt";
     const listeningNow = deps.isPitchListening();
     const mode = deps.getPitchDetectionMode();
     const profile = deps.getPitchInputProfile();
@@ -516,6 +514,10 @@ export function createTunerController(deps) {
     micCalSamples = [];
     window.clearTimeout(micCalTimer);
     window.clearInterval(micCalTickTimer);
+    window.clearTimeout(micCalNoticeTimer);
+    micCalTimer = 0;
+    micCalTickTimer = 0;
+    micCalNoticeTimer = 0;
     syncLiveTunerUI();
   }
 
@@ -525,6 +527,8 @@ export function createTunerController(deps) {
       return;
     }
 
+    window.clearTimeout(micCalNoticeTimer);
+    micCalNoticeTimer = 0;
     micCalNotice = "";
     if (!deps.isPitchListening()) {
       if (typeof deps.startLiveMicCapture === "function") {
@@ -553,8 +557,7 @@ export function createTunerController(deps) {
       window.clearInterval(micCalTickTimer);
       micCalActive = false;
 
-      const isEn = deps.getState().lang !== "pt";
-      const valid = micCalSamples.filter((x) => Number.isFinite(x) && x >= 0).sort((a, b) => a - b);
+        const valid = micCalSamples.filter((x) => Number.isFinite(x) && x >= 0).sort((a, b) => a - b);
       if (valid.length < 4) {
         micCalNotice = toolT(deps.getState().lang, "tunCalFail");
         syncLiveTunerUI();
@@ -578,7 +581,9 @@ export function createTunerController(deps) {
       micCalNotice = toolT(deps.getState().lang, "tunCalSuccess", { noiseDb, gateDb });
       syncLiveTunerUI();
 
-      window.setTimeout(() => {
+      window.clearTimeout(micCalNoticeTimer);
+      micCalNoticeTimer = window.setTimeout(() => {
+        micCalNoticeTimer = 0;
         if (!micCalActive) {
           micCalNotice = "";
           syncLiveTunerUI();

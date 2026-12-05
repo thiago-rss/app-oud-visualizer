@@ -639,6 +639,58 @@ try {
     if (!ok) mobileNoHorizontalClip = false;
   }
 
+  // Trava permanente de regressão Tablet / iPad (768x1024 Retrato & 1024x768 Paisagem)
+  let tabletViewportOk = true;
+  const tabletDetails = [];
+  for (const [tw, th, isMobileFlag] of [[768, 1024, true], [1024, 768, false]]) {
+    await send("Emulation.setDeviceMetricsOverride", { width: tw, height: th, deviceScaleFactor: 2, mobile: isMobileFlag });
+    await send("Page.navigate", { url: `http://127.0.0.1:${port}/index.html` });
+    await new Promise((r) => setTimeout(r, 850));
+    const tEval = await send("Runtime.evaluate", {
+      returnByValue: true,
+      awaitPromise: true,
+      expression: `(async () => {
+        const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+        const vw = window.innerWidth;
+        const offenders = [];
+        document.querySelectorAll("body *").forEach((el) => {
+          const st = getComputedStyle(el);
+          if (st.display === "none" || st.visibility === "hidden" || st.opacity === "0") return;
+          if (el.closest("#oud-neck") || el.closest("#glossary-drawer:not(.open)")) return;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+          if (r.right > vw + 1.5 || r.left < -1.5) {
+            offenders.push((el.id ? "#" + el.id : el.className || el.tagName).toString().slice(0, 40) + ":" + Math.round(r.left) + ".." + Math.round(r.right));
+          }
+        });
+        const svg = document.getElementById("oud-neck");
+        const sr = svg?.getBoundingClientRect();
+        const svgInView = Boolean(sr && sr.width > 120 && sr.height > 100 && sr.left >= -2 && sr.right <= vw + 2);
+        const menuBtn = document.getElementById("btn-header-menu");
+        const menuPop = document.getElementById("header-menu-popover");
+        if (menuPop && !menuPop.classList.contains("open")) menuBtn?.click();
+        await wait(100);
+        const pr = menuPop?.getBoundingClientRect();
+        const popOk = Boolean(pr && pr.width > 120 && pr.left >= -2 && pr.right <= vw + 2);
+        if (menuPop?.classList.contains("open")) menuBtn?.click();
+        await wait(60);
+        return {
+          vw,
+          orient: document.body.getAttribute("data-orientation"),
+          docSw: document.documentElement.scrollWidth,
+          bad: offenders.length,
+          sample: offenders.slice(0, 5),
+          svgInView,
+          popOk
+        };
+      })()`
+    });
+    const tv = tEval?.result?.value ?? tEval?.result?.result?.value;
+    const ok = Boolean(tv && tv.docSw <= tw + 1 && tv.bad === 0 && tv.svgInView && tv.popOk);
+    tabletDetails.push(`${tw}x${th}(${tv?.orient || "?"}):${ok ? "OK" : JSON.stringify(tv)}`);
+    if (!ok) tabletViewportOk = false;
+  }
+
   // Etapa 4.6 E2E Mobile + RTL (390x844 em Árabe dir="rtl": Guia de Estudos + Dossiê nativo + Popover na viewport)
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await send("Page.navigate", { url: `http://127.0.0.1:${port}/index.html` });
@@ -1093,6 +1145,12 @@ try {
     pass("Fase 9 v5.9.0 (Ciclo de Vida Áudio/Captura, BFCache/Visibilidade, Guards anti-NaN & Panic Stop): 100% verificado");
   } else {
     fail("Etapa 7 v5.9.0 falhou: " + JSON.stringify(v59v));
+  }
+
+  if (tabletViewportOk) {
+    pass(`Tablet / iPad (768×1024 Retrato & 1024×768 Paisagem): 0 cortes laterais, braço SVG e popovers íntegros (${tabletDetails.join(", ")})`);
+  } else {
+    fail(`Tablet / iPad falhou: ${tabletDetails.join(" | ")}`);
   }
 
   if (mobileNoHorizontalClip) {

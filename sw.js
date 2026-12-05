@@ -43,6 +43,8 @@ const CORE_ASSETS = [
   "./js/audio/synthEngine.js",
   "./js/audio/pitchEngine.js",
   "./js/ui/neckRenderer.js",
+  "./js/ui/neckOverlaysRenderer.js",
+  "./js/ui/neckLivePitchOverlay.js",
   "./js/ui/pegboxRenderer.js",
   "./js/ui/artisticFormRenderer.js",
   "./js/ui/zahfaController.js",

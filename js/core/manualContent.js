@@ -1,7 +1,7 @@
 import { getLocalizedManualChapter, manualT } from "./i18nManualLocales.js";
 // @ts-check
 /**
- * manualContent.js — Manual Completo Bilíngue (PT/EN) do App Oud Visualizer (v5.0.0)
+ * manualContent.js — Manual Completo Multilíngue (6 Idiomas) do App Oud Visualizer (v5.10.0)
  *
  * Fonte única de verdade para:
  * - Leitor integrado com busca instantânea no aplicativo (js/ui/manualModalView.js)
@@ -76,7 +76,7 @@ export const MANUAL_CHAPTERS = [
     titleEn: "Reading the 24-TET Oud Fingerboard",
     summaryPt: "Hierarquia visual em 3 camadas, quartos de tom, posições I/II/III, pivôs e acessibilidade para daltonismo.",
     summaryEn: "3-tier visual hierarchy, quarter-tones, positions I/II/III, pivot markers, and colorblind shapes.",
-    keywords: "braco espelho 24-tet quarto de tom microtom posicoes pivo clareza daltonismo formas",
+    keywords: "braco espelho 24-tet quarto de tom microtom posicoes pivo clareza daltonismo formas 16 temas zahfa hazza glissando vibrato oud-tab",
     sections: [
       {
         headingPt: "Hierarquia Visual e Quartos de Tom",
@@ -93,13 +93,16 @@ export const MANUAL_CHAPTERS = [
           "Duplo clique (ou Shift + clique) em qualquer joia define aquela altura como nova Nota Base (Qarar) e traça o caminho de 1 oitava.",
           "Posições I (1ª Posição), II (2ª Posição) e III (Tampo/Jawab) podem ser isoladas ou ouvidas clicando diretamente nas cápsulas acima do espelho.",
           "Modo Daltonismo (Menu -> Formas & Daltonismo): diferencia Nota Base (quadrado), Apoio/Ghammaz (losango), Quarto de Tom (estrela) e demais graus (círculo).",
-          "Escolas de Luthieria (Damasco, Cairo/Bagdá e Istambul): alteram tampo, raqma, roseta e estética visual no painel Espelho & Guias."
+          "16 Temas Estéticos WCAG AA/AAA (8 Escuros + 8 Claros) × 16 Formas Artísticas: cada tema aplica sua própria silhueta escultórica no modo Automático ou permite combinação livre no painel Braço & Guias."
+          ,
+          "Expressividade Fretless (Zahfa & Hazza) e Oud-Tab 24-TET: deslize sobre qualquer corda para glissando magnético (Zahfa), oscile perpendicularmente para vibrato físico LFO (Hazza) e acompanhe a tablatura Oud-Tab 24-TET sincronizada na pauta."
         ],
         bulletsEn: [
           "Double-click (or Shift + click) any note marker to set it as the new Root (Qarar) and trace the anchored 1-octave path.",
           "Positions I (1st), II (2nd), and III (Body/Jawab) can be isolated or auditioned directly from the capsules above the neck.",
           "Colorblind Mode (Menu -> Colorblind Shapes): distinguishes Root (square), Pivot/Ghammaz (diamond), Quarter-Tone (star), and regular degrees (circle).",
-          "Luthierie Schools (Damascus, Cairo/Baghdad, Istanbul): customize soundboard wood, pickguard, rosette, and pegbox visuals inside Fingerboard & Guides."
+          "16 WCAG AA/AAA Aesthetic Themes (8 Dark + 8 Light) × 16 Artistic Forms: each theme pairs with its own sculptural silhouette in Auto mode or allows free override in Fingerboard & Guides.",
+          "Fretless Expressiveness (Zahfa & Hazza) & 24-TET Oud-Tab: drag along any string for magnetic glissando (Zahfa), oscillate across the string for LFO physical vibrato (Hazza), and read synchronized 24-TET Oud-Tab below the staff."
         ]
       }
     ]
@@ -182,20 +185,20 @@ export const MANUAL_CHAPTERS = [
     icon: "rhythm",
     titlePt: "Ritmos (Iqa'at), Drone, Mixer 4 Canais & Risha",
     titleEn: "Rhythms (Iqa'at), Drone, 4-Channel Mixer & Risha",
-    summaryPt: "15 ciclos rítmicos humanizados, Reverb de sala procedural, Tap Tempo, Speed Trainer e técnica de palhetada.",
-    summaryEn: "15 humanized rhythmic cycles, procedural room reverb, Tap Tempo, Speed Trainer, and plectrum technique.",
-    keywords: "ritmo iqa iqaat dum tak drone mixer sala reverb tap tempo speed trainer count-in risha sadda radda",
+    summaryPt: "17 ciclos rítmicos humanizados, 4 escolas acústicas (Damasco, Cairo, Istambul e Bagdá), Ordens Duplas, Ressonância Simpática e Rash.",
+    summaryEn: "17 humanized rhythmic cycles, 4 acoustic schools (Damascus, Cairo, Istanbul, and Baghdad), Double Courses, Sympathetic Resonance, and Rash.",
+    keywords: "ritmo iqa iqaat 17 swing bossa dum tak drone mixer sala reverb tap tempo speed trainer risha rash bagda sirio egipcio turco ordens duplas simpatica",
     sections: [
       {
         headingPt: "Motor Rítmico Humanizado e Mixagem Acústica",
         headingEn: "Humanized Rhythm Engine and Acoustic Mixing",
         paragraphsPt: [
-          "Os 15 ciclos rítmicos (Maqsum, Baladi, Saidi, Malfuf, Ayyub, Sama'i Thaqil 10/8, Jurjina 10/8, Aqsaq 9/8, Chiftetelli, Wahda, Baião e outros) usam agendamento lookahead ancorado no relógio de áudio com humanização sutil de tempo e dinâmica para soar orgânicos sem perder precisão.",
-          "O painel Ritmo & Som abriga o Mixer de 4 canais independentes — Oud, Drone, Ritmo e Sala (Reverb procedural adaptado aos perfis de timbre Sírio seco e Egípcio encorpado) — além do botão Tap Tempo e do Diapasão Global A4."
+          "Os 17 ciclos rítmicos (Maqsum, Baladi, Saidi, Malfuf, Ayyub, Sama'i Thaqil 10/8, Jurjina 10/8, Aqsaq 9/8, Chiftetelli, Wahda, Baião, Swing 4/4, Bossa Nova 4/4 e outros) usam agendamento lookahead ancorado no relógio de áudio com humanização sutil de tempo e dinâmica para soar orgânicos sem perder precisão.",
+          "O painel Ritmo & Som abriga o Mixer de 4 canais independentes — Oud, Drone, Ritmo e Sala — além do Tap Tempo e Diapasão A4. No painel Braço & Guias, o Seletor de Timbre Acústico alterna entre 4 escolas reais: Damasco (Sírio), Cairo (Egípcio), Istambul (Turco) e Bagdá (Iraquiano · Ponte Flutuante), com Ordens Duplas físicas, Ressonância Simpática de cordas soltas e trêmolo Rash."
         ],
         paragraphsEn: [
-          "All 15 rhythmic cycles (Maqsum, Baladi, Saidi, Malfuf, Ayyub, Sama'i Thaqil 10/8, Jurjina 10/8, Aqsaq 9/8, Chiftetelli, Wahda, Baiao, and more) run on an audio-clock lookahead scheduler with subtle micro-timing and velocity humanization so grooves breathe without drifting.",
-          "The Rhythm & Audio panel houses the independent 4-channel Mixer — Oud, Drone, Rhythm, and Room (procedural reverb adapted to Syrian dry and Egyptian warm timbre profiles) — alongside Tap Tempo and Global A4."
+          "All 17 rhythmic cycles (Maqsum, Baladi, Saidi, Malfuf, Ayyub, Sama'i Thaqil 10/8, Jurjina 10/8, Aqsaq 9/8, Chiftetelli, Wahda, Baiao, Swing 4/4, Bossa Nova 4/4, and more) run on an audio-clock lookahead scheduler with subtle micro-timing and velocity humanization so grooves breathe without drifting.",
+          "The Rhythm & Audio panel houses the independent 4-channel Mixer — Oud, Drone, Rhythm, and Room — alongside Tap Tempo and Global A4. Inside Fingerboard & Guides, the Acoustic Timbre selector switches across 4 real schools: Damascus (Syrian), Cairo (Egyptian), Istanbul (Turkish), and Baghdad (Iraqi · Floating Bridge), complete with physical Double Courses, Sympathetic Open-String Resonance, and Rash tremolo."
         ],
         bulletsPt: [
           "Dinâmica de Risha: a síntese física diferencia golpes para baixo (Sadda ↓, mais encorpados) de golpes para cima (Radda ↑, mais brilhantes e leves).",
@@ -216,9 +219,9 @@ export const MANUAL_CHAPTERS = [
     icon: "studio",
     titlePt: "Ferramentas do Estúdio & Exportações",
     titleEn: "Studio Tools & Exports",
-    summaryPt: "Dulab/Sama'i, Gravador de Motivos, Construtor de Acordes, Treinador Auditivo, Melógrafo e exportação DAW/partitura.",
-    summaryEn: "Dulab/Sama'i, Motif Recorder, Chord Builder, Ear Trainer, Melograph, and DAW/score exports.",
-    keywords: "ferramentas dulab samai longa motivos acordes construtor ear trainer melografo midi musicxml png svg backup",
+    summaryPt: "Repertório Clássico & Jazz, Coach de Taqsim, Setlists/.oudpack, Melógrafo com Replay, Pedal Hands-Free e exportação/importação MusicXML.",
+    summaryEn: "Classical & Jazz Repertoire, Taqsim Coach, Setlists/.oudpack, Melograph Replay, Hands-Free Pedal, and MusicXML import/export.",
+    keywords: "ferramentas dulab samai longa bashraf jazz standards oud-tab taqsim coach setlist oudpack pedal midi bluetooth replay motivos acordes ear trainer melografo musicxml png svg backup",
     sections: [
       {
         headingPt: "Repertório, Criação e Análise Acústica",
@@ -232,16 +235,18 @@ export const MANUAL_CHAPTERS = [
           "In the Melograph (Pitch Graph), clicking Record X-Ray automatically activates the microphone/DI if off, plotting your continuous cent curve and Taqsim heatmap."
         ],
         bulletsPt: [
-          "Dulab, Sama'i & Motivos: estude peças clássicas por seções (Khana/Taslim) em loop com velocidade variável ou grave seus próprios motivos clicando no braço.",
+          "Repertório Clássico & Jazz Standards: estude 10 Dulabs, 9 peças clássicas integrais (Longa, Sama'i e Bashraf com Khana 1–4 + Taslim) e 8 Jazz Standards com cifras, palhetada Risha ↓/↑ e filtros por dificuldade ou Iqa', ou grave seus próprios motivos no braço.",
           "Dicionário & Construtor de Acordes: explore 26 acordes 24-TET (incluindo tríades neutras e quartais), monte voicings customizados e descubra Maqamat compatíveis.",
           "Treinador Auditivo (Ear Trainer): reconheça terças (b3 / 3- / 3), microtons e Ajnas clicando nos botões ou respondendo diretamente no Oud físico via YIN.",
-          "Exportações profissionais: Pranchas PNG 2x Retina e SVG, MIDI Microtonal 24-TET (.mid com Pitch Bend ±50¢), MusicXML 24-TET (.musicxml com <alter> ±0.5), Melógrafo CSV/JSON e Backup completo (.json)."
+          "Coach de Taqsim, Setlist de Palco & Pacotes .oudpack: improvise com o Coach de Arco em 4 atos (Istihlal → Intiqal → Dhirwa → Qafla), organize shows no Setlist com HUD no Modo Zen e compartilhe coleções em pacotes .oudpack.",
+          "Exportação & Importação Profissional: Pranchas PNG 2x/SVG, MIDI 24-TET (.mid), importação e exportação MusicXML 24-TET (.musicxml com <alter> ±0.5), Replay de áudio no Melógrafo (CSV/JSON), Pedal Hands-Free (Web MIDI / Bluetooth) e Backup (.json)."
         ],
         bulletsEn: [
-          "Dulab, Sama'i & Motifs: loop classical sections (Khana/Taslim) with variable speed or record your own motifs directly on the neck.",
+          "Classical & Jazz Repertoire: practice 10 Dulabs, 9 full classical pieces (Longa, Sama'i, and Bashraf with Khana 1–4 + Taslim), and 8 Jazz Standards with chord symbols, Risha ↓/↑ markings, and filters, or record your own motifs directly on the neck.",
           "Chord Dictionary & Builder: inspect 26 24-TET chords (including neutral triads and quartal voicings), build custom shapes, and match compatible Maqamat.",
           "Ear Trainer: identify thirds (b3 / 3- / 3), microtones, and Ajnas by clicking or by playing back on your real Oud via YIN.",
-          "Professional Exports: 2x Retina PNG & SVG study plates, 24-TET Microtonal MIDI (.mid with ±50¢ Pitch Bend), 24-TET MusicXML (.musicxml with ±0.5 <alter>), Melograph CSV/JSON, and full JSON Backup."
+          "Taqsim Coach, Stage Setlists & .oudpack Bundles: improvise with the 4-act Arc Coach (Istihlal → Intiqal → Dhirwa → Qafla), manage gigs in Stage Setlists with Zen HUD, and share collections via .oudpack files.",
+          "Professional Import & Export: 2x Retina PNG/SVG plates, 24-TET MIDI (.mid), 24-TET MusicXML import & export (.musicxml with ±0.5 <alter>), Melograph audio Replay (CSV/JSON), Hands-Free Pedal (Web MIDI / Bluetooth), and JSON Backup."
         ]
       }
     ]
@@ -252,19 +257,19 @@ export const MANUAL_CHAPTERS = [
     icon: "study",
     titlePt: "Guia de Estudos, Professores & Sala de Aula",
     titleEn: "Study Guide, Teachers & Classroom Workflow",
-    summaryPt: "63 lições em 21 capítulos, Tutor Ativo, Trava de Afinação, Links de Tarefa e Relatório PDF do aluno.",
-    summaryEn: "63 lessons across 21 chapters, Active Coach, Tuning Lock, Teacher Assignment links, and Student PDF Report.",
-    keywords: "guia estudos licoes professor tarefa aluno relatorio pdf progresso grafico revisao espacada trava afinacao",
+    summaryPt: "72 lições em 24 capítulos nos 6 idiomas, Tutor Ativo, Trava de Afinação, Links de Tarefa e Relatório PDF do aluno.",
+    summaryEn: "72 lessons across 24 chapters in 6 languages, Active Coach, Tuning Lock, Teacher Assignment links, and Student PDF Report.",
+    keywords: "guia estudos 72 licoes 24 capitulos dossies professor tarefa aluno relatorio pdf progresso grafico revisao espacada trava afinacao",
     sections: [
       {
         headingPt: "Trilha Pedagógica e Fluxo Professor <-> Aluno",
         headingEn: "Curriculum Track and Teacher <-> Student Flow",
         paragraphsPt: [
-          "O Guia de Estudos organiza 63 lições e 63 dossiês teóricos bilíngues em 21 capítulos (da Base até Mestre e Mundo & Fusão). Cada lição possui 3 sub-abas: Lição (dossiê teórico e aplicação direta), Praticar (Treino de Risha, Call & Response em 3 velocidades e Checkpoints YIN) e Meu Progresso (estágio de domínio, gráfico de evolução em cents, anotações e backup).",
+          "O Guia de Estudos organiza 72 lições e 72 dossiês teóricos nos 6 idiomas (PT, EN, ES, FR, AR e TR) em 24 capítulos (da Base até Mestre e Mundo & Fusão). Cada lição possui 3 sub-abas: Lição (dossiê teórico e aplicação direta), Praticar (Treino de Risha, Call & Response em 3 velocidades e Checkpoints YIN) e Meu Progresso (estágio de domínio, gráfico de evolução em cents, anotações e backup).",
           "Ative a Trava de Afinação Física no cabeçalho da lição sempre que quiser aplicar escalas e ritmos de qualquer capítulo sem alterar a afinação real em que seu Oud físico está afinado hoje."
         ],
         paragraphsEn: [
-          "The Study Guide organizes 63 lessons and 63 bilingual theoretical dossiers across 21 chapters (Foundation through Master and World & Fusion). Each lesson features 3 sub-tabs: Lesson (dossier and one-click preset), Practice (Risha drills, 3-speed Call & Response, and live YIN Checkpoints), and My Progress (mastery stage, cent-accuracy evolution chart, notes, and backup).",
+          "The Study Guide organizes 72 lessons and 72 theoretical dossiers in 6 languages (PT, EN, ES, FR, AR, and TR) across 24 chapters (Foundation through Master and World & Fusion). Each lesson features 3 sub-tabs: Lesson (dossier and one-click preset), Practice (Risha drills, 3-speed Call & Response, and live YIN Checkpoints), and My Progress (mastery stage, cent-accuracy evolution chart, notes, and backup).",
           "Enable Physical Tuning Lock in the lesson header whenever you want to apply scales and rhythms from any chapter without overriding your real Oud's current tuning."
         ],
         bulletsPt: [
@@ -288,7 +293,7 @@ export const MANUAL_CHAPTERS = [
     titleEn: "Keyboard Shortcuts & Troubleshooting",
     summaryPt: "Comandos rápidos, áudio no iOS/Bluetooth, permissões de microfone, atualização PWA e restauração de backup.",
     summaryEn: "Quick shortcuts, iOS/Bluetooth audio tips, mic permissions, PWA updates, and backup recovery.",
-    keywords: "atalhos teclado problemas audio iphone bluetooth microfone permissao cache pwa backup restaurar",
+    keywords: "atalhos teclado pedal hands-free midi problemas audio iphone bluetooth microfone permissao cache pwa backup restaurar",
     sections: [
       {
         headingPt: "Atalhos Essenciais e Diagnóstico Rápido",
@@ -300,14 +305,14 @@ export const MANUAL_CHAPTERS = [
           "The Command Palette (⌘K / Ctrl+K or /) lets you jump directly to any Maqam, Jins, Chord, Lesson, Glossary term, or Studio action without leaving the keyboard."
         ],
         bulletsPt: [
-          "Atalhos principais: ⌘K ou / (Busca Rápida), ? (Guia de Atalhos), F (Modo Imersivo / Zen), Esc (Panic — parar todo áudio e fechar modais).",
+          "Atalhos principais: ⌘K ou / (Busca Rápida), ? (Guia de Atalhos), F (Modo Imersivo / Zen), Esc (Panic — parar todo áudio e fechar modais) e Pedal Hands-Free (PageDown/PageUp Bluetooth ou Web MIDI).",
           "Sem som no iPhone / iPad: verifique a chave física de modo silencioso na lateral, toque em Menu -> Reativar Áudio e evite alternar fones Bluetooth durante a reprodução (o watchdog interno tenta recuperar automaticamente).",
           "Microfone não capta o Oud: confirme a permissão do navegador para o site, execute a Calibragem de 10s e, se estiver usando cabo/interface, mude o seletor de Mic para Linha (DI).",
           "Nova versão ou cache preso: ao surgir o aviso de atualização do PWA, toque em Atualizar agora; se necessário, use Menu -> Diagnóstico do Estúdio para inspecionar o Service Worker e o armazenamento local.",
           "Proteção do progresso: salve periodicamente um Backup (.json) em Guia de Estudos -> Meu Progresso antes de limpar dados do navegador ou trocar de dispositivo."
         ],
         bulletsEn: [
-          "Key shortcuts: ⌘K or / (Command Palette), ? (Shortcuts Guide), F (Immersive / Zen Stage), Esc (Panic — silence all audio and close modals).",
+          "Key shortcuts: ⌘K or / (Command Palette), ? (Shortcuts Guide), F (Immersive / Zen Stage), Esc (Panic — silence all audio and close modals), plus Hands-Free Pedal (Bluetooth PageDown/PageUp or Web MIDI).",
           "No sound on iPhone / iPad: check the hardware silent switch, tap Menu -> Re-arm Audio, and avoid switching Bluetooth routes mid-playback (the built-in watchdog auto-recovers when foregrounded).",
           "Microphone not picking up the Oud: verify browser mic permissions, run the 10s Room Calibration, and switch from Mic to Line (DI) when plugged into an audio interface.",
           "Stuck PWA cache: click Reload now when the update toast appears, or inspect Service Worker & local storage in Menu -> Studio Diagnostics.",

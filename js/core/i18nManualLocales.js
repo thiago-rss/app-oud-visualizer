@@ -83,12 +83,12 @@ export const MANUAL_CHAPTER_LOCALES = {
     },
     "rhythm-mixer-risha": {
       "title": "Ritmos (Iqa'at), Bordón, Mezclador de 4 Canales y Risha",
-      "summary": "15 ciclos rítmicos humanizados, reverberación de sala procedural, Tap Tempo, Speed Trainer y técnica de púa.",
+      "summary": "17 ciclos rítmicos humanizados, 4 escuelas acústicas (Damasco, El Cairo, Estambul y Bagdad), reverberación de sala procedural, Tap Tempo, Speed Trainer y técnica de púa.",
       "sections": [
         {
           "heading": "Motor Rítmico Humanizado y Mezcla Acústica",
           "paragraphs": [
-            "Los 15 ciclos rítmicos (Maqsum, Baladi, Saidi, Malfuf, Ayyub, Sama'i Thaqil 10/8, Jurjina 10/8, Aqsaq 9/8, Chiftetelli, Wahda, Baião y más) funcionan con un planificador de reloj de audio de alta precisión y humanización sutil de micro-tiempo y dinámica para que el groove respire sin perder pulso.",
+            "Los 17 ciclos rítmicos (Maqsum, Baladi, Saidi, Malfuf, Ayyub, Sama'i Thaqil 10/8, Jurjina 10/8, Aqsaq 9/8, Chiftetelli, Wahda, Baião y más) funcionan con un planificador de reloj de audio de alta precisión y humanización sutil de micro-tiempo y dinámica para que el groove respire sin perder pulso.",
             "El panel de Ritmo y Audio alberga el Mezclador independiente de 4 canales — Oud, Bordón, Ritmo y Sala (reverberación procedural adaptada a los timbres Sirio seco y Egipcio cálido) — junto con Tap Tempo y A4 Global."
           ],
           "bullets": [
@@ -120,12 +120,12 @@ export const MANUAL_CHAPTER_LOCALES = {
     },
     "teachers-classroom": {
       "title": "Guía de Estudios, Profesores y Flujo de Clase",
-      "summary": "63 lecciones en 21 capítulos, Tutor Activo, Bloqueo de Afinación, Enlaces de Tarea e Informe PDF del alumno.",
+      "summary": "72 lecciones en 24 capítulos, Tutor Activo, Bloqueo de Afinación, Enlaces de Tarea e Informe PDF del alumno.",
       "sections": [
         {
           "heading": "Ruta Curricular y Flujo Profesor <-> Alumno",
           "paragraphs": [
-            "La Guía de Estudios organiza 63 lecciones y 63 dossieres teóricos a lo largo de 21 capítulos (desde Fundamentos hasta Maestro y Mundo/Fusión). Cada lección ofrece 3 pestañas: Lección (dossier y configuración en un clic), Practicar (ejercicios de Risha, Escucha y Repite en 3 velocidades y Checkpoints YIN en vivo) y Mi Progreso (nivel de dominio, gráfico de evolución en cents, notas y respaldo).",
+            "La Guía de Estudios organiza 72 lecciones y 72 dossieres teóricos en 6 idiomas a lo largo de 24 capítulos (desde Fundamentos hasta Maestro y Mundo/Fusión). Cada lección ofrece 3 pestañas: Lección (dossier y configuración en un clic), Practicar (ejercicios de Risha, Escucha y Repite en 3 velocidades y Checkpoints YIN en vivo) y Mi Progreso (nivel de dominio, gráfico de evolución en cents, notas y respaldo).",
             "Activa el Bloqueo de Afinación Física en el encabezado de la lección cuando quieras aplicar escalas y ritmos de cualquier capítulo sin alterar la afinación actual de tu Oud real."
           ],
           "bullets": [
@@ -234,12 +234,12 @@ export const MANUAL_CHAPTER_LOCALES = {
     },
     "rhythm-mixer-risha": {
       "title": "Rythmes (Iqa'at), Bourdon, Mixeur 4 Canaux & Risha",
-      "summary": "15 cycles rythmiques humanisés, réverbération de salle procédurale, Tap Tempo, Speed Trainer et technique du plectre.",
+      "summary": "17 cycles rythmiques humanisés, 4 écoles acoustiques (Damas, Le Caire, Istanbul et Bagdad), réverbération de salle procédurale, Tap Tempo, Speed Trainer et technique du plectre.",
       "sections": [
         {
           "heading": "Moteur Rythmique Humanisé et Mixage Acoustique",
           "paragraphs": [
-            "Les 15 cycles rythmiques (Maqsum, Baladi, Saidi, Malfuf, Ayyub, Sama'i Thaqil 10/8, Jurjina 10/8, Aqsaq 9/8, Chiftetelli, Wahda, Baião, etc.) tournent sur un séquenceur d'horloge audio avec micro-timing et vélocité subtilement humanisés pour un groove vivant sans dérive.",
+            "Les 17 cycles rythmiques (Maqsum, Baladi, Saidi, Malfuf, Ayyub, Sama'i Thaqil 10/8, Jurjina 10/8, Aqsaq 9/8, Chiftetelli, Wahda, Baião, etc.) tournent sur un séquenceur d'horloge audio avec micro-timing et vélocité subtilement humanisés pour un groove vivant sans dérive.",
             "Le panneau Rythme & Audio héberge le Mixeur indépendant 4 canaux — Oud, Bourdon, Rythme et Salle (réverbération procédurale adaptée aux profils Syrien sec et Égyptien chaud) — avec Tap Tempo et Diapason A4."
           ],
           "bullets": [
@@ -271,12 +271,12 @@ export const MANUAL_CHAPTER_LOCALES = {
     },
     "teachers-classroom": {
       "title": "Guide d'Études, Professeurs & Cours",
-      "summary": "63 leçons en 21 chapitres, Coach Actif, Verrou d'Accordage, Liens de Devoir et Rapport PDF de l'élève.",
+      "summary": "72 leçons en 24 chapitres, Coach Actif, Verrou d'Accordage, Liens de Devoir et Rapport PDF de l'élève.",
       "sections": [
         {
           "heading": "Parcours Pédagogique et Flux Professeur <-> Élève",
           "paragraphs": [
-            "Le Guide d'Études rassemble 63 leçons et 63 dossiers théoriques sur 21 chapitres (des Fondations jusqu'au niveau Maître et Monde/Fusion). Chaque leçon offre 3 onglets : Leçon (dossier et préréglage en 1 clic), Pratiquer (exercices Risha, Écouter & Répéter à 3 vitesses et Checkpoints YIN en direct) et Ma Progression (niveau, courbe d'intonation en cents, notes et sauvegarde).",
+            "Le Guide d'Études rassemble 72 leçons et 72 dossiers théoriques en 6 langues sur 24 chapitres (des Fondations jusqu'au niveau Maître et Monde/Fusion). Chaque leçon offre 3 onglets : Leçon (dossier et préréglage en 1 clic), Pratiquer (exercices Risha, Écouter & Répéter à 3 vitesses et Checkpoints YIN en direct) et Ma Progression (niveau, courbe d'intonation en cents, notes et sauvegarde).",
             "Activez le Verrou d'Accordage Physique dans l'en-tête de la leçon pour appliquer modes et rythmes sans modifier l'accordage réel de votre Oud."
           ],
           "bullets": [
@@ -385,12 +385,12 @@ export const MANUAL_CHAPTER_LOCALES = {
     },
     "rhythm-mixer-risha": {
       "title": "الإيقاعات، القرار، المازج رباعي القنوات والريشة",
-      "summary": "15 دورة إيقاعية بإحساس بشري، صدى قاعة ديناميكي، Tap Tempo، مسرّع التمرين وتقنية الريشة.",
+      "summary": "17 دورة إيقاعية بإحساس بشري و4 مدارس صوتية (دمشق والقاهرة وإسطنبول وبغداد)، صدى قاعة ديناميكي، Tap Tempo، مسرّع التمرين وتقنية الريشة.",
       "sections": [
         {
           "heading": "محرك الإيقاع البشري والمزج الصوتي",
           "paragraphs": [
-            "تعمل الدورات الإيقاعية الـ 15 (مقسوم، بلدي، صعيدي، ملفوف، أيوب، سماعي ثقيل 10/8، جرجينة 10/8، أقصاق 9/8، شفتتلي، وحدة وغيرها) بمحرك توقيت صوتي دقيق مع تباين زمني وديناميكي لطيف يمنح الإيقاع روحاً طبيعية دون انحراف.",
+            "تعمل الدورات الإيقاعية الـ 17 (مقسوم، بلدي، صعيدي، ملفوف، أيوب، سماعي ثقيل 10/8، جرجينة 10/8، أقصاق 9/8، شفتتلي، وحدة وغيرها) بمحرك توقيت صوتي دقيق مع تباين زمني وديناميكي لطيف يمنح الإيقاع روحاً طبيعية دون انحراف.",
             "تضم لوحة الإيقاع والصوت المازج المستقل بأربع قنوات — العود، القرار، الإيقاع والقاعة (صدى متكيف مع النبرة السورية الجافة والمصرية الدافئة) — إلى جانب Tap Tempo وتردد A4."
           ],
           "bullets": [
@@ -422,12 +422,12 @@ export const MANUAL_CHAPTER_LOCALES = {
     },
     "teachers-classroom": {
       "title": "دليل الدراسة، المعلمون وسير الدروس",
-      "summary": "63 درساً في 21 فصلاً، المدرب النشط، قفل الدوزان، روابط الواجبات وتقرير PDF للطالب.",
+      "summary": "72 درساً في 24 فصلاً، المدرب النشط، قفل الدوزان، روابط الواجبات وتقرير PDF للطالب.",
       "sections": [
         {
           "heading": "المسار التعليمي والتواصل بين المعلم والطالب",
           "paragraphs": [
-            "ينظّم دليل الدراسة 63 درساً و 63 ملفاً نظرياً عبر 21 فصلاً (من الأساسيات حتى الاحتراف وموسيقى العالم). ويضم كل درس 3 تبويبات: الدرس (الملف النظري والتطبيق بنقرة واحدة)، التدريب (تمارين الريشة، استمع وكرّر بـ 3 سرعات، وفحص YIN المباشر) وتقدّمي (مستوى الإتقان، رسم تطور الدقة بالسنت، الملاحظات والنسخ الاحتياطي).",
+            "ينظّم دليل الدراسة 72 درساً و 72 ملفاً نظرياً بـ 6 لغات عبر 24 فصلاً (من الأساسيات حتى الاحتراف وموسيقى العالم). ويضم كل درس 3 تبويبات: الدرس (الملف النظري والتطبيق بنقرة واحدة)، التدريب (تمارين الريشة، استمع وكرّر بـ 3 سرعات، وفحص YIN المباشر) وتقدّمي (مستوى الإتقان، رسم تطور الدقة بالسنت، الملاحظات والنسخ الاحتياطي).",
             "فعّل قفل الدوزان الفيزيائي في رأس الدرس لتطبيق المقامات والإيقاعات من أي فصل دون تغيير دوزان عودك الفعلي."
           ],
           "bullets": [
@@ -536,12 +536,12 @@ export const MANUAL_CHAPTER_LOCALES = {
     },
     "rhythm-mixer-risha": {
       "title": "Usuller (Iqa'at), Dem, 4 Kanallı Mikser ve Mızrap",
-      "summary": "15 insanlaştırılmış usul döngüsü, prosedürel oda yankısı, Tap Tempo, Hız Eğitmeni ve mızrap tekniği.",
+      "summary": "17 insanlaştırılmış usul döngüsü ve 4 akustik ekol (Şam, Kahire, İstanbul ve Bağdat), prosedürel oda yankısı, Tap Tempo, Hız Eğitmeni ve mızrap tekniği.",
       "sections": [
         {
           "heading": "İnsanlaştırılmış Usul Motoru ve Akustik Miksaj",
           "paragraphs": [
-            "15 usul döngüsünün tamamı (Maksum, Baladi, Saidi, Melfuf, Eyyub, Ağır Semai 10/8, Curcuna 10/8, Aksak 9/8, Çiftetelli, Vahde ve daha fazlası), tempodan sapmadan doğal bir nefes veren ince mikro-zamanlama ve dinamik insanlaştırmayla çalışır.",
+            "17 usul döngüsünün tamamı (Maksum, Baladi, Saidi, Melfuf, Eyyub, Ağır Semai 10/8, Curcuna 10/8, Aksak 9/8, Çiftetelli, Vahde ve daha fazlası), tempodan sapmadan doğal bir nefes veren ince mikro-zamanlama ve dinamik insanlaştırmayla çalışır.",
             "Usul ve Ses paneli; bağımsız 4 kanallı Mikseri — Ud, Dem, Usul ve Oda (kuru Suriye ve sıcak Mısır tınılarına uyumlu prosedürel yankı) — Tap Tempo ve Küresel A4 ile birlikte barındırır."
           ],
           "bullets": [
@@ -573,12 +573,12 @@ export const MANUAL_CHAPTER_LOCALES = {
     },
     "teachers-classroom": {
       "title": "Çalışma Rehberi, Öğretmenler ve Ders Akışı",
-      "summary": "21 bölümde 63 ders, Aktif Koç, Akort Kilidi, Ödev Bağlantıları ve Öğrenci PDF Raporu.",
+      "summary": "24 bölümde 72 ders, Aktif Koç, Akort Kilidi, Ödev Bağlantıları ve Öğrenci PDF Raporu.",
       "sections": [
         {
           "heading": "Müfredat Yolu ve Öğretmen <-> Öğrenci Akışı",
           "paragraphs": [
-            "Çalışma Rehberi 21 bölümde 63 ders ve 63 teori dosyasını düzenler (Temelden Ustalığa ve Dünya/Füzyon). Her derste 3 sekme bulunur: Ders (dosya ve tek tık ön ayar), Pratik (Rişa egzersizleri, 3 hızlı Dinle ve Tekrarla, canlı YIN Kontrol Noktaları) ve İlerlemem (ustalık düzeyi, sent gelişim grafiği, notlar ve yedekleme).",
+            "Çalışma Rehberi 24 bölümde 6 dilde 72 ders ve 72 teori dosyasını düzenler (Temelden Ustalığa ve Dünya/Füzyon). Her derste 3 sekme bulunur: Ders (dosya ve tek tık ön ayar), Pratik (Rişa egzersizleri, 3 hızlı Dinle ve Tekrarla, canlı YIN Kontrol Noktaları) ve İlerlemem (ustalık düzeyi, sent gelişim grafiği, notlar ve yedekleme).",
             "Gerçek udunuzun mevcut akordunu değiştirmeden herhangi bir bölümün makam ve usulünü uygulamak için ders başlığındaki Fiziksel Akort Kilidi'ni açın."
           ],
           "bullets": [
@@ -620,7 +620,7 @@ export const MANUAL_UI_LOCALES = {
     "sheetsAria": "Cartões de referência imprimíveis",
     "printPdfLbl": "Imprimir / PDF:",
     "sheetTunings": "Afinações & Posições",
-    "sheetMaqamat": "18 Maqamat & 15 Iqa'at",
+    "sheetMaqamat": "18 Maqamat & 17 Iqa'at",
     "sheetRoutine": "Roteiro 30 min",
     "sheetFull": "Manual Completo",
     "navAria": "Capítulos do manual",
@@ -645,7 +645,7 @@ export const MANUAL_UI_LOCALES = {
     "shPos3P": "Quartos de tom 10 a 24 sobre o tampo. Usada para clímax expressivo no Taqsim e resolução na oitava superior.",
     "shQtT": "Leitura de Quartos de Tom & Dedilhado",
     "shQtP": "Meio-bemol (b/2 ou -) situa-se ~50 cents abaixo da nota natural (cents_dev tradicionais ajustam E- e B- levemente mais baixos em Bayati/Rast).",
-    "shMaqTitle": "Mapa Rápido — 18 Maqamat & 15 Iqa'at",
+    "shMaqTitle": "Mapa Rápido — 18 Maqamat & 17 Iqa'at",
     "shMaqH1": "Maqamat Clássicos (Estrutura 24-TET)",
     "shMaqCol1": "Maqam",
     "shMaqCol2": "Ajnas (Base + Superior)",
@@ -679,7 +679,7 @@ export const MANUAL_UI_LOCALES = {
     "sheetsAria": "Printable reference cards",
     "printPdfLbl": "Print / PDF:",
     "sheetTunings": "Tunings & Positions",
-    "sheetMaqamat": "18 Maqamat & 15 Iqa'at",
+    "sheetMaqamat": "18 Maqamat & 17 Iqa'at",
     "sheetRoutine": "30-Min Routine",
     "sheetFull": "Full Manual",
     "navAria": "Manual chapters",
@@ -704,7 +704,7 @@ export const MANUAL_UI_LOCALES = {
     "shPos3P": "Quarter-tones 10 to 24 above the soundboard edge. Used for climax phrasing in Taqsim and upper-octave resolution.",
     "shQtT": "Reading Quarter-Tones & Fingering",
     "shQtP": "Half-flat (b/2 or -) sits ~50 cents below the natural note (traditional cents_dev adjusts E- and B- slightly lower in Bayati/Rast).",
-    "shMaqTitle": "Quick Reference — 18 Maqamat & 15 Iqa'at",
+    "shMaqTitle": "Quick Reference — 18 Maqamat & 17 Iqa'at",
     "shMaqH1": "Classical Maqamat (24-TET Intervals)",
     "shMaqCol1": "Maqam",
     "shMaqCol2": "Ajnas (Lower + Upper)",
@@ -738,7 +738,7 @@ export const MANUAL_UI_LOCALES = {
     "sheetsAria": "Tarjetas de referencia imprimibles",
     "printPdfLbl": "Imprimir / PDF:",
     "sheetTunings": "Afinaciones y Posiciones",
-    "sheetMaqamat": "18 Maqamat y 15 Iqa'at",
+    "sheetMaqamat": "18 Maqamat y 17 Iqa'at",
     "sheetRoutine": "Rutina 30 min",
     "sheetFull": "Manual Completo",
     "navAria": "Capítulos del manual",
@@ -763,7 +763,7 @@ export const MANUAL_UI_LOCALES = {
     "shPos3P": "Cuartos de tono 10 a 24 sobre la tapa. Usada para clímax en Taqsim y resolución en la octava superior.",
     "shQtT": "Lectura de Cuartos de Tono y Digitación",
     "shQtP": "El medio-bemol (b/2 o -) se ubica ~50 cents debajo de la nota natural (cents_dev ajusta E- y B- ligeramente más bajos en Bayati/Rast).",
-    "shMaqTitle": "Referencia Rápida — 18 Maqamat y 15 Iqa'at",
+    "shMaqTitle": "Referencia Rápida — 18 Maqamat y 17 Iqa'at",
     "shMaqH1": "Maqamat Clásicos (Intervalos 24-TET)",
     "shMaqCol1": "Maqam",
     "shMaqCol2": "Ajnas (Inferior + Superior)",
@@ -797,7 +797,7 @@ export const MANUAL_UI_LOCALES = {
     "sheetsAria": "Fiches de référence imprimables",
     "printPdfLbl": "Imprimer / PDF :",
     "sheetTunings": "Accordages & Positions",
-    "sheetMaqamat": "18 Maqamat & 15 Iqa'at",
+    "sheetMaqamat": "18 Maqamat & 17 Iqa'at",
     "sheetRoutine": "Routine 30 min",
     "sheetFull": "Manuel Complet",
     "navAria": "Chapitres du manuel",
@@ -822,7 +822,7 @@ export const MANUAL_UI_LOCALES = {
     "shPos3P": "Quarts de ton 10 à 24 au-dessus de la table. Utilisée pour les sommets expressifs en Taqsim et l'octave supérieure.",
     "shQtT": "Lecture des Quarts de Ton & Doigtés",
     "shQtP": "Le demi-bémol (b/2 ou -) se situe ~50 cents sous la note naturelle (les cents_dev traditionnels abaissent légèrement E- et B- en Bayati/Rast).",
-    "shMaqTitle": "Référence Rapide — 18 Maqamat & 15 Iqa'at",
+    "shMaqTitle": "Référence Rapide — 18 Maqamat & 17 Iqa'at",
     "shMaqH1": "Maqamat Classiques (Intervalles 24-TET)",
     "shMaqCol1": "Maqam",
     "shMaqCol2": "Ajnas (Inférieur + Supérieur)",
@@ -856,7 +856,7 @@ export const MANUAL_UI_LOCALES = {
     "sheetsAria": "بطاقات مرجعية قابلة للطباعة",
     "printPdfLbl": "طباعة / PDF:",
     "sheetTunings": "الدوزان والوضعيات",
-    "sheetMaqamat": "18 مقاماً و 15 إيقاعاً",
+    "sheetMaqamat": "18 مقاماً و 17 إيقاعاً",
     "sheetRoutine": "روتين 30 دقيقة",
     "sheetFull": "الدليل الكامل",
     "navAria": "فصول الدليل",
@@ -881,7 +881,7 @@ export const MANUAL_UI_LOCALES = {
     "shPos3P": "أرباع التون 10 إلى 24 فوق الصدر. تُستخدم للذروة التعبيرية في التقاسيم والقفلات في الجواب.",
     "shQtT": "قراءة أرباع التون والأصابع",
     "shQtP": "نصف البيمول (b/2 أو -) يقع بنحو 50 سنتاً أسفل النغمة الطبيعية (وتضبط الانحرافات التقليدية E- و B- بدقة في البياتي والراست).",
-    "shMaqTitle": "مرجع سريع — 18 مقاماً و 15 إيقاعاً",
+    "shMaqTitle": "مرجع سريع — 18 مقاماً و 17 إيقاعاً",
     "shMaqH1": "المقامات الكلاسيكية (أبعاد 24-TET)",
     "shMaqCol1": "المقام",
     "shMaqCol2": "الأجناس (سفلي + علوي)",
@@ -915,7 +915,7 @@ export const MANUAL_UI_LOCALES = {
     "sheetsAria": "Yazdırılabilir referans kartları",
     "printPdfLbl": "Yazdır / PDF:",
     "sheetTunings": "Akort ve Pozisyonlar",
-    "sheetMaqamat": "18 Makam ve 15 Usul",
+    "sheetMaqamat": "18 Makam ve 17 Usul",
     "sheetRoutine": "30 Dk Rutin",
     "sheetFull": "Tam Kılavuz",
     "navAria": "Kılavuz bölümleri",
@@ -940,7 +940,7 @@ export const MANUAL_UI_LOCALES = {
     "shPos3P": "Göğüs kenarı üstünde 10–24 çeyrek ses. Taksimde doruk cümleleri ve üst oktav kararları için kullanılır.",
     "shQtT": "Çeyrek Ses Okuma ve Parmak Düzeni",
     "shQtP": "Yarım bemol (b/2 veya -) doğal notanın ~50 sent altındadır (geleneksel sapmalar Bayati/Rast'ta E- ve B-'yi hafifçe ayarlar).",
-    "shMaqTitle": "Hızlı Başvuru — 18 Makam ve 15 Usul",
+    "shMaqTitle": "Hızlı Başvuru — 18 Makam ve 17 Usul",
     "shMaqH1": "Klasik Makamlar (24-TET Aralıkları)",
     "shMaqCol1": "Makam",
     "shMaqCol2": "Çeşniler (Alt + Üst)",

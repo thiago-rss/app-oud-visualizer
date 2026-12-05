@@ -1,3 +1,4 @@
+@layer addons {
 /* ============================================================================
    App Oud Visualizer — String Atlas Upgrade Addons (v3.8)
    Paleta contida Layl (Escuro) & Nahar (Claro/Pergaminho) — Zero ciano.
@@ -1987,10 +1988,10 @@ body[data-theme="light"] .sa-mini-chip.is-active {
 .sa-studio-hub-popover,
 .sa-modal-card,
 .sa-motif-dock {
-  background: var(--bg-popover) !important;
-  border-color: var(--border-warm) !important;
-  color: var(--text-main) !important;
-  box-shadow: var(--shadow-popover) !important;
+  background: var(--bg-popover);
+  border-color: var(--border-warm);
+  color: var(--text-main);
+  box-shadow: var(--shadow-popover);
 }
 .sa-lab-preview-box,
 .sa-risha-step,
@@ -2195,10 +2196,10 @@ body[data-theme="light"] .sa-coach-stage-pill {
 }
 
 .study-active-detail {
-  background: var(--bg-elevated) !important;
-  border: 1px solid var(--border-warm) !important;
-  border-radius: 12px !important;
-  padding: 14px 16px !important;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 14px 16px;
 }
 
 /* ==========================================================================
@@ -2493,8 +2494,8 @@ body[data-theme="light"] .study-live-tag {
 
 .study-icon-btn {
   min-width: 32px;
-  padding-left: 8px !important;
-  padding-right: 8px !important;
+  padding-left: 8px;
+  padding-right: 8px;
   justify-content: center;
 }
 
@@ -4976,4 +4977,5 @@ body.theme-light .sa-rep-lvl-4 { background: rgba(168, 42, 72, 0.18); color: #7c
 }
 body.theme-light .sa-jazz-chords-bar code {
   color: #6b4310;
+}
 }

@@ -3,7 +3,7 @@
 - **Expansão Curricular & Repertório Clássico/Jazz (v5.8.0):** **24 capítulos, 72 lições e 72 dossiês teóricos** nos 6 idiomas; **10 Dulabs**, **9 peças clássicas integrais** (*Longa, Sama'i e Bashraf* com *Khana 1–4 + Taslim* e *Risha* `↓`/`↑`) e **8 Jazz Standards / Estudos** com cifras, *grooves* (*Swing 4/4* e *Bossa Nova 4/4*) e filtros por dificuldade, *Iqa'* e forma.
 - **Taqsim & Setlist (v5.8.0):** Coach de Arco de Taqsim ao vivo em 4 atos (*Istihlal → Intiqal → Dhirwa → Qafla*) com leitura híbrida (Mic/DI 24-TET + braço virtual), Setlist de Palco com HUD no *Zen Stage*, alerta de troca física de afinação, suporte a pedal Bluetooth (`PageDown`/`PageUp`) e pacotes portáteis `.oudpack` (`oudpack/v1`) com pré-visualização e merge seguro.
 
-**Estúdio interativo microtonal (24-TET / 53-TET) para Oud** desenvolvido pela **Sayr Audio Labs** — combinando luthieria autêntica em SVG, modelagem física Karplus-Strong, *Zahfa* (glissando) e *Hazza* (vibrato) contínuos, Melógrafo Guiado com trilho do *Sayr*, detector de afinação YIN em tempo real, pauta musical 24-TET, ritmos *Iqa'at* e um currículo progressivo de 63 lições.
+**Estúdio interativo microtonal (24-TET / 53-TET) para Oud** desenvolvido pela **Sayr Audio Labs** — combinando luthieria autêntica em SVG, modelagem física Karplus-Strong, *Zahfa* (glissando) e *Hazza* (vibrato) contínuos, Melógrafo Guiado com trilho do *Sayr*, detector de afinação YIN em tempo real, pauta musical 24-TET, 17 ritmos *Iqa'at*, 4 escolas acústicas reais, 16 Temas × 16 Formas Artísticas e um currículo progressivo de **72 lições** em **6 idiomas**.
 
 **Acesso online (GitHub Pages):** https://thiago-rss.github.io/app-oud-visualizer/
 
@@ -18,7 +18,7 @@
 - **Vibrato físico (*Hazza*) via LFO:** oscilar perpendicularmente à corda modula `stringSrc.detune` em tempo real (`0` a `±28¢`, `5.0–6.6 Hz`) e renderiza uma onda senoidal vibrante sobre a corda ativa.
 - **Sincronia ao vivo com Pauta e Melógrafo:** o Compasso Inspetor da partitura (`#oud-staff`) e o Melógrafo acompanham nota, oitava, nome árabe, desvio em cents, encaixe modal e profundidade do *Hazza* em tempo real.
 
-### 2. Luthieria das 3 Escolas no *Banjak* & Arquitetura Modular do Braço
+### 2. 4 Escolas Acústicas Reais & 16 Temas × 16 Formas Artísticas
 - **Cabeçote (*Banjak*) e Cravelhas (*Mafatih*) exclusivos por escola (`js/ui/pegboxRenderer.js`):**
   - **Damasco:** *Banjak* em lira levantina com filetes pontilhados de madrepérola (*Sadaf*), medalhão octagrama e cravelhas em tulipa trilobada.
   - **Cairo:** *Banjak* imperial em cálice amplo com duplo filete dourado, roseta solar e cravelhas barrocas em pétala.
@@ -42,9 +42,9 @@
 | :--- | :--- |
 | **Guia de Estudos & Tutor Ativo** | 24 capítulos, **72 lições**, 72 dossiês teóricos, estudos técnicos com palhetada *Risha* (`↓`/`↑`), revisão espaçada e checkpoints acústicos ao vivo via YIN (`studyGuide.js`, `studyDossiers.js`, `studyCoachView.js`). |
 | **Afinação, Microtons & Detecção YIN** | Detector em tempo real (microfone e Modo Linha DI com filtro anti-piezo e VU), afinador 6 ordens, `PitchStabilizer` com estrobo (`±4¢`), diapasão **A4 415–446 Hz**, **24-TET**, **53-TET Otomano**, **Justo/Zalzal (11/9)** e importador **Scala `.scl`**. |
-| **Síntese Física, Ritmos & Mixer** | Motor Karplus-Strong com atraso fracionário e perfis Sírio/Egípcio, **15 *Iqa'at*** com humanização sutil (`<= ±10 ms`), *Tap Tempo*, *Speed Trainer*, Drone contínuo e Mixer independente (`Oud`, `Drone`, `Iqa'`, `Room`). |
+| **Síntese Física, Ritmos & Mixer** | Motor Karplus-Strong com atraso fracionário e **4 escolas acústicas reais** (*Damasco, Cairo, Istambul* e *Bagdá · Ponte Flutuante*), Ordens Duplas, Ressonância Simpática, trêmolo *Rash*, **17 *Iqa'at*** com humanização sutil (`<= ±10 ms`), *Tap Tempo*, *Speed Trainer*, Drone contínuo e Mixer independente (`Oud`, `Drone`, `Iqa'`, `Room`). |
 | **Teoria, Repertório & Exportação** | **18 *Maqamat***, *Ajnas*, **26 acordes 24-TET** + Construtor de Acordes, Laboratório Modal (*Diff* e *Jins + Jins*), *Dulabs*, *Sama'i* & *Longa*, exportação **MIDI 24-TET (`.mid`)**, **MusicXML (`.musicxml`)**, pranchas **PNG/SVG** e 4 pranchas imprimíveis. |
-| **Ergonomia, Temas & Offline PWA** | 10 paletas WCAG AA/AAA (5 escuras + 5 claras) × 10 Formas Artísticas escultóricas, 74 ícones SVG autorais, paleta de comandos `⌘K`, Manual integrado em 8 capítulos, Guardião Mobile (Wake Lock) e **PWA 100% offline** via Service Worker (`sw.js`). |
+| **Ergonomia, Temas & Offline PWA** | **16 paletas WCAG AA/AAA** (8 escuras + 8 claras) × **16 Formas Artísticas** escultóricas, **76 ícones SVG autorais**, paleta de comandos `⌘K`, Manual integrado em 8 capítulos, Guardião Mobile (Wake Lock) e **PWA 100% offline** via Service Worker (`sw.js`). |
 
 ---
 
@@ -59,9 +59,9 @@
 │   ├── audio/                   # synthEngine.js (Karplus-Strong + Hazza LFO) & pitchEngine.js (YIN)
 │   ├── core/                    # modalEngine, database, i18n, i18nLocales (6 idiomas), scalaTuning,
 │   │                            # rhythmTransport, studyGuide, studyDossiers, midi/musicXml/plate exporters
-│   └── ui/                      # neckRenderer, pegboxRenderer (3 escolas), zahfaController,
+│   └── ui/                      # neckRenderer, neckOverlaysRenderer, neckLivePitchOverlay, artisticFormRenderer,
 │                                # staffRenderer, melographView, studyCoachView, commandPaletteView...
-├── styles/                      # main.css & string-atlas-addons.css (7 temas + blindagem RTL)
+├── styles/                      # main.css, string-atlas-addons.css & atelier-organic.css (@layer + 16 temas + RTL)
 ├── docs/                        # MANUAL_PT.md & MANUAL_EN.md
 └── scripts/
     ├── check.mjs                # Auditoria estática, unitária, CSP, WCAG AA, i18n (6 idiomas) e PWA
@@ -95,7 +95,7 @@ npm run test:quick       # Sintaxe JS + bateria focada de áudio/ciclo de vida +
 npm run test:audio       # Testes rápidos de synthEngine.js, pitchEngine.js e mobileAudioGuard.js
 npm run test:redundancy  # Varredura de funções duplicadas, listeners e wrappers
 npm run test:integrity   # Suíte completa de integridade (16 seções em scripts/check.mjs)
-npm run test:smoke       # Teste E2E real no Chrome Headless (Desktop, Mobile, RTL, 10 Temas e Ciclo de Vida Áudio)
+npm run test:smoke       # Teste E2E real no Chrome Headless (Desktop, Tablet/iPad, Mobile, RTL, 16 Temas e Ciclo de Vida Áudio)
 npm run test:all         # Bateria completa pré-commit (dev-audit + check.mjs + smoke-browser.mjs)
 ```
 
