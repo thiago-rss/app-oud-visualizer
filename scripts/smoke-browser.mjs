@@ -1248,6 +1248,17 @@ try {
     fail(`Tablet / iPad falhou: ${tabletDetails.join(" | ")}`);
   }
 
+  const missingSvgCount =
+    (v511v?.missingSvgInitCount ?? 0) + (v511v?.missingSvgAfterCount ?? 0);
+  if (missingSvgCount > 0) {
+    fail("Botões [data-ui-icon] perderam <svg>: " + JSON.stringify({
+      init: v511v?.missingSvgInitSample,
+      after: v511v?.missingSvgAfterSample
+    }));
+  } else {
+    pass("Integridade de Ícones SVG em [data-ui-icon] (init, afinador e troca de idioma): 0 ícones perdidos");
+  }
+
   if (mobileNoHorizontalClip) {
     pass(`Etapa 3 Mobile (390×844 & 360×800): 0 cortes laterais, legenda responsiva e SVG Vertical íntegro (${mobileDetails.join(", ")})`);
   } else {

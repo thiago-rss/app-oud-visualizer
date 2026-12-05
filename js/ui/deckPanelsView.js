@@ -1,4 +1,5 @@
 import { t } from "../core/i18n.js";
+import { setIconButtonContent } from "./icons.js";
 // @ts-check
 import { uiIcon } from "./icons.js";
 
@@ -542,13 +543,13 @@ function syncCommandBarSummaries() {
   const btnZenDrone = document.getElementById("btn-zen-drone");
   if (btnZenDrone) {
     btnZenDrone.classList.toggle("active-toggle", state.droneActive);
- btnZenDrone.textContent = state.droneActive ? ` Drone: ${rootName}` : " Drone: OFF";
+    setIconButtonContent(btnZenDrone, "volume", state.droneActive ? ` Drone: ${rootName}` : " Drone: OFF", 14);
   }
 
   const btnZenIqa = document.getElementById("btn-zen-iqa");
   if (btnZenIqa) {
     btnZenIqa.classList.toggle("active-toggle", isIqaPlaying);
- btnZenIqa.textContent = isIqaPlaying ? " Ritmo" : "▶ Ritmo";
+    setIconButtonContent(btnZenIqa, "rhythm", isIqaPlaying ? " Ritmo" : "▶ Ritmo", 14);
   }
 
   const btnZenExit = document.getElementById("btn-zen-exit");

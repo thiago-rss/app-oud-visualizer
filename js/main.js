@@ -2061,9 +2061,10 @@ function syncSelectionActionButtons() {
   const hasSelection = selectedStaffOrNeckPitch !== null && pcQ !== null && Boolean(PITCH_CLASSES_24[pcQ]);
 
   if (btnInlineStaff) {
-    btnInlineStaff.textContent = state.showStaff
- ? (state.lang !== "pt" ? " Hide Staff" : " Ocultar Pauta")
- : (state.lang !== "pt" ? " Show Staff" : " Exibir Pauta");
+    const staffLbl = state.showStaff
+      ? (state.lang !== "pt" ? " Hide Staff" : " Ocultar Pauta")
+      : (state.lang !== "pt" ? " Show Staff" : " Exibir Pauta");
+    setIconButtonContent(btnInlineStaff, "staff", staffLbl, 14);
   }
 
   if (hasSelection && pcQ !== null) {
@@ -2188,7 +2189,7 @@ function syncControlsWithState() {
 
   const btnPosMap = document.getElementById("btn-pos-map");
   if (btnPosMap) {
- btnPosMap.textContent = safeT("btnPosMap", " Regiões & Pivôs", " Regions & Pivots");
+    setIconButtonContent(btnPosMap, "regions", safeT("btnPosMap", " Regiões & Pivôs", " Regions & Pivots"), 14);
     btnPosMap.classList.toggle("selected", state.showPositionsMap);
   }
 
@@ -2315,7 +2316,7 @@ function syncControlsWithState() {
 
   const btnHideStaffInline = document.getElementById("btn-hide-staff-inline");
   if (btnHideStaffInline) {
-    btnHideStaffInline.textContent = t(state.lang, "btnHideStaffInline");
+    setIconButtonContent(btnHideStaffInline, "staff", t(state.lang, "btnHideStaffInline"), 14);
   }
 
   const btnStaffScale = document.getElementById("btn-staff-mode-scale");
@@ -3337,8 +3338,8 @@ function initApp() {
     const shareUrl = syncStateToUrl(state, buildUrlSyncOpts());
     try {
       await navigator.clipboard.writeText(shareUrl);
-      btnShare.textContent = t(state.lang, "btnShareCopied");
-      setTimeout(() => { btnShare.textContent = t(state.lang, "btnShare"); }, 2200);
+      setIconButtonContent(btnShare, "share", t(state.lang, "btnShareCopied"), 14);
+      setTimeout(() => { setIconButtonContent(btnShare, "share", t(state.lang, "btnShare"), 14); }, 2200);
     } catch {
       window.prompt(t(state.lang, "sharePrompt"), shareUrl);
     }

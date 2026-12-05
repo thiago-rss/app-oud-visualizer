@@ -1,6 +1,6 @@
 import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
-import { uiIcon } from "./icons.js";
+import { uiIcon, setIconButtonContent } from "./icons.js";
 
 /**
  * Converte nível RMS de gate em porcentagem visual do medidor VU.
@@ -390,18 +390,20 @@ export function createTunerController(deps) {
     const btnMenuTuner = document.getElementById("btn-open-live-tuner");
     if (btnMenuTuner) {
       btnMenuTuner.classList.toggle("active-toggle", listeningNow || isBarOpen);
-      btnMenuTuner.textContent = listeningNow
+      const menuTunerLbl = listeningNow
         ? (isLine
- ? toolT(st.lang, "tunBtnLineActive")
- : toolT(st.lang, "tunBtnLiveActive"))
- : toolT(st.lang, "tunBtnLiveIdle");
+          ? toolT(st.lang, "tunBtnLineActive")
+          : toolT(st.lang, "tunBtnLiveActive"))
+        : toolT(st.lang, "tunBtnLiveIdle");
+      setIconButtonContent(btnMenuTuner, "mic", menuTunerLbl, 14);
     }
 
     const btnPopoverTuner = document.getElementById("btn-popover-open-tuner");
     if (btnPopoverTuner) {
-      btnPopoverTuner.textContent = listeningNow && mode === "TUNER"
- ? toolT(st.lang, "tunBtn6Active")
- : toolT(st.lang, "tunBtn6Idle");
+      const popTunerLbl = listeningNow && mode === "TUNER"
+        ? toolT(st.lang, "tunBtn6Active")
+        : toolT(st.lang, "tunBtn6Idle");
+      setIconButtonContent(btnPopoverTuner, "mic", popTunerLbl, 14);
     }
 
     const lblPopoverTuner = document.querySelector('[data-i18n="lblPopoverTuner"]');
@@ -429,15 +431,10 @@ export function createTunerController(deps) {
     const btnMicToggle = document.getElementById("btn-tuner-mic-toggle");
     if (btnMicToggle) {
       btnMicToggle.className = listeningNow ? "danger-ghost compact-btn" : "primary compact-btn";
-      if (listeningNow) {
-        btnMicToggle.textContent = isLine
- ? toolT(st.lang, "tunStopLine")
- : toolT(st.lang, "tunStopMic");
-      } else {
-        btnMicToggle.textContent = isLine
- ? toolT(st.lang, "tunStartLine")
- : toolT(st.lang, "tunStartMic");
-      }
+      const micToggleLbl = listeningNow
+        ? (isLine ? toolT(st.lang, "tunStopLine") : toolT(st.lang, "tunStopMic"))
+        : (isLine ? toolT(st.lang, "tunStartLine") : toolT(st.lang, "tunStartMic"));
+      setIconButtonContent(btnMicToggle, "mic", micToggleLbl, 14);
     }
 
     document.querySelectorAll(".tuner-mode-btn").forEach((el) => {
@@ -445,11 +442,11 @@ export function createTunerController(deps) {
       const btnMode = btn.dataset.tunerMode;
       btn.classList.toggle("selected", btnMode === mode);
       if (btnMode === "MAQAM_24TET") {
- btn.textContent = toolT(st.lang, "tunModeScale");
+        setIconButtonContent(btn, "target", toolT(st.lang, "tunModeScale"), 14);
       } else if (btnMode === "CHROMATIC_24TET") {
- btn.textContent = toolT(st.lang, "tunModeChrom");
+        setIconButtonContent(btn, "ruler", toolT(st.lang, "tunModeChrom"), 14);
       } else if (btnMode === "TUNER") {
- btn.textContent = toolT(st.lang, "tunMode6Course");
+        setIconButtonContent(btn, "oud", toolT(st.lang, "tunMode6Course"), 14);
       }
     });
 
@@ -458,9 +455,9 @@ export function createTunerController(deps) {
       const p = btn.dataset.inputProfile;
       btn.classList.toggle("selected", p === profile);
       if (p === "MIC") {
- btn.textContent = " Mic";
+        setIconButtonContent(btn, "mic", " Mic", 14);
       } else if (p === "LINE") {
- btn.textContent = toolT(st.lang, "tunSourceLine");
+        setIconButtonContent(btn, "lineIn", toolT(st.lang, "tunSourceLine"), 14);
       }
     });
 
@@ -525,7 +522,7 @@ export function createTunerController(deps) {
 
     const btnRefTone = document.getElementById("btn-tuner-ref-tone");
     if (btnRefTone) {
- btnRefTone.textContent = toolT(st.lang, "tunRefTone");
+      setIconButtonContent(btnRefTone, "volume", toolT(st.lang, "tunRefTone"), 14);
     }
 
     const feedbackEl = document.getElementById("tuner-feedback-msg");

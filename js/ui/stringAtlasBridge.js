@@ -779,11 +779,11 @@ export function initStringAtlasBridge(deps) {
         if (studioHubOpen && window.innerWidth > 768) positionStudioHubPopover();
       }, { passive: true });
     }
-    document.getElementById("sa-btn-popover-tap")?.addEventListener("click", () => {
-      deps.onTapTempo?.();
-    });
     if (document.body && document.body.dataset.saMenuUtilsBound !== "1") {
       document.body.dataset.saMenuUtilsBound = "1";
+      document.getElementById("sa-btn-popover-tap")?.addEventListener("click", () => {
+        deps.onTapTempo?.();
+      });
       document.getElementById("btn-open-chord-builder")?.addEventListener("click", () => {
         chordBuilderCtrl?.openModal?.();
       });
