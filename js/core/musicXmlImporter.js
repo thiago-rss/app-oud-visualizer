@@ -1,4 +1,5 @@
 // @ts-check
+import { sanitizeTextField } from "./uiRuntime.js";
 /**
  * musicXmlImporter.js — Importador Microtonal 24-TET MusicXML (.musicxml / .xml) (v5.3.0)
  *
@@ -86,7 +87,10 @@ export function parseMicrotonalMusicXml(xmlText, pitchClasses24 = []) {
     };
   }
 
-  const cleanXml = xmlText.replace(/<!--[\s\S]*?-->/g, "");
+  const cleanXml = xmlText
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<!DOCTYPE\b[\s\S]*?(?:\]\s*>|>)/gi, "")
+    .replace(/<!ENTITY\b[\s\S]*?>/gi, "");
   if (!/<score-partwise\b/i.test(cleanXml) && !/<note\b/i.test(cleanXml)) {
     return {
       ok: false,
@@ -100,11 +104,16 @@ export function parseMicrotonalMusicXml(xmlText, pitchClasses24 = []) {
     };
   }
 
-  const title =
+  const rawTitle =
     extractFirstTagText(cleanXml, "work-title") ||
     extractFirstTagText(cleanXml, "movement-title") ||
     extractFirstTagText(cleanXml, "part-name") ||
-    "MusicXML 24-TET";
+    "";
+  const safeTitle = sanitizeTextField(
+    rawTitle.replace(/<[^>]*>/g, "").replace(/&[a-zA-Z0-9#]+;/g, "").replace(/[<>]/g, ""),
+    96
+  );
+  const title = safeTitle || "MusicXML 24-TET";
 
   let bpm = 92;
   const perMin = Number(extractFirstTagText(cleanXml, "per-minute"));

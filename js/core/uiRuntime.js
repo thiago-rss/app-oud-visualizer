@@ -150,7 +150,8 @@ export function stripUnsafeKeys(value, depth = 0) {
  * @returns {any}
  */
 export function safeJsonParse(rawText, options = {}) {
-  const { maxBytes = 512 * 1024, fallback = null, throwOnError = false } = options;
+  const opts = (options && typeof options === "object") ? options : {};
+  const { maxBytes = 512 * 1024, fallback = null, throwOnError = false } = opts;
   if (typeof rawText !== "string" || rawText.length === 0) {
     if (throwOnError) throw new Error("JSON vazio ou inválido.");
     return fallback;
@@ -233,6 +234,23 @@ export function escapeXml(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+/**
+ * Neutraliza CSV Formula Injection (DDE em Excel/Calc/Sheets) e escapa delimitadores RFC 4180.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function sanitizeCsvCell(value) {
+  let s = String(value ?? "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+  s = s.replace(/[\r\n]+/g, " ");
+  if (/^[=+\-@\t]/.test(s)) {
+    s = `'${s}`;
+  }
+  if (/[",]/.test(s)) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
 }
 
 /**

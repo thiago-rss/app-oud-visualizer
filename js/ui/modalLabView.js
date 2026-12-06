@@ -204,9 +204,9 @@ export function createModalLabController(deps) {
 
     banner.innerHTML = `
       <div class="sa-diff-banner-info">
-        <span class="sa-diff-pill is-a">A: ${maqamA.name}</span>
+        <span class="sa-diff-pill is-a">A: ${escapeLabHtml(maqamA.name)}</span>
         <span class="sa-diff-vs">vs</span>
-        <span class="sa-diff-pill is-b">B: ${maqamB.name}</span>
+        <span class="sa-diff-pill is-b">B: ${escapeLabHtml(maqamB.name)}</span>
         <span class="sa-diff-meta">
           ${toolT(lg, "mlOnlyA")}: <strong>${onlyANames}</strong> ·
           ${toolT(lg, "mlOnlyB")}: <strong>${onlyBNames}</strong>
@@ -281,8 +281,8 @@ export function createModalLabController(deps) {
         const mB = maqamat.find((m) => m.id === selB) || maqamat[1] || maqamat[0];
         const diff = computeMaqamDiff(mA, mB, rootQ, st.direction || "ASC");
 
-        const optsA = maqamat.map((m) => `<option value="${m.id}" ${m.id === mA?.id ? "selected" : ""}>${m.name}</option>`).join("");
-        const optsB = maqamat.map((m) => `<option value="${m.id}" ${m.id === mB?.id ? "selected" : ""}>${m.name}</option>`).join("");
+        const optsA = maqamat.map((m) => `<option value="${escapeLabHtml(m.id)}" ${m.id === mA?.id ? "selected" : ""}>${escapeLabHtml(m.name)}</option>`).join("");
+        const optsB = maqamat.map((m) => `<option value="${escapeLabHtml(m.id)}" ${m.id === mB?.id ? "selected" : ""}>${escapeLabHtml(m.name)}</option>`).join("");
 
         // Barra cromática 24-TET (0..23q) comparando A e B
         const stripCells = [];

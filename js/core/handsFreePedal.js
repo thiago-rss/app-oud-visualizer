@@ -1,4 +1,5 @@
 // @ts-check
+import { safeJsonParse } from "./uiRuntime.js";
 /**
  * handsFreePedal.js — Controle Hands-Free por Pedal MIDI (USB / BLE-MIDI) e Bluetooth HID (Page-Turner).
  * Permite operar o Oud Visualizer sem tirar as mãos do instrumento (palco, estúdio e iOS/Safari).
@@ -61,7 +62,7 @@ export function loadPedalConfig() {
     if (typeof window === "undefined" || !window.localStorage) return base;
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return base;
-    const parsed = JSON.parse(raw);
+    const parsed = safeJsonParse(raw, { maxBytes: 64 * 1024, fallback: null });
     return {
       version: 1,
       midiEnabled: Boolean(parsed?.midiEnabled),

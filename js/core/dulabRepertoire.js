@@ -1,4 +1,5 @@
 // @ts-check
+import { safeJsonParse } from "./uiRuntime.js";
 /**
  * dulabRepertoire.js — Catálogo de Dulabs Clássicos (c/ Risha ↓/↑) & Codec de Motivos (v3.23.0)
  */
@@ -373,7 +374,7 @@ export function loadSavedMotifs() {
     if (typeof window === "undefined" || !window.localStorage) return [];
     const raw = window.localStorage.getItem(SAVED_MOTIFS_STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
+    const parsed = safeJsonParse(raw, { maxBytes: 256 * 1024, fallback: [] });
     return Array.isArray(parsed) ? parsed.filter((m) => m && m.id && Array.isArray(m.steps)) : [];
   } catch {
     return [];

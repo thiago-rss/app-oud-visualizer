@@ -51,7 +51,7 @@ export function parseScalaScl(rawText) {
   if (rawLines.length > 512) return null;
   const dataLines = rawLines.map((l) => l.trim()).filter((l) => l && !l.startsWith("!"));
   if (dataLines.length < 3) return null;
-  const description = sanitizeTextField(dataLines[0], 80);
+  const description = sanitizeTextField(String(dataLines[0] || "").replace(/<[^>]*>/g, "").replace(/[<>]/g, ""), 80) || "Custom Scala (.scl)";
   const declaredCount = parseInt(dataLines[1], 10);
   if (!Number.isFinite(declaredCount) || declaredCount < 1 || declaredCount > 128) return null;
   const centsList = [0];

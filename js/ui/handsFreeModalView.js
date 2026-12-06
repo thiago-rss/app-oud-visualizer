@@ -1,4 +1,5 @@
 // @ts-check
+import { escapeHtml } from "../core/uiRuntime.js";
 /**
  * handsFreeModalView.js — Interface modal para configurar Pedal MIDI (USB/BLE) e Bluetooth HID.
  */
@@ -55,7 +56,7 @@ export function createHandsFreeModalController(deps) {
           : toolT(lg, "hfMidiIdle");
 
     const devicesHtml = snap.connectedInputs.length
-      ? snap.connectedInputs.map((d) => `<span class="sa-hf-dev-chip">${uiIcon("pedal", { size: 12 })} ${d.name}</span>`).join("")
+      ? snap.connectedInputs.map((d) => `<span class="sa-hf-dev-chip">${uiIcon("pedal", { size: 12 })} ${escapeHtml(d.name)}</span>`).join("")
       : `<span class="sa-hf-muted">${toolT(lg, "hfNoMidiDevices")}</span>`;
 
     const rowsHtml = HANDS_FREE_ACTIONS.map((act) => {
@@ -63,8 +64,8 @@ export function createHandsFreeModalController(deps) {
       const hidVal = cfg.hidBindings?.[act.id] || "";
       const isLearning = snap.learningActionId === act.id;
       const pills = [
-        midiVal ? `<span class="sa-hf-bind-pill is-midi">${formatTriggerLabel(midiVal)}</span>` : "",
-        hidVal ? `<span class="sa-hf-bind-pill is-hid">${formatTriggerLabel(hidVal)}</span>` : ""
+        midiVal ? `<span class="sa-hf-bind-pill is-midi">${escapeHtml(formatTriggerLabel(midiVal))}</span>` : "",
+        hidVal ? `<span class="sa-hf-bind-pill is-hid">${escapeHtml(formatTriggerLabel(hidVal))}</span>` : ""
       ].filter(Boolean).join(" ") || `<span class="sa-hf-muted">—</span>`;
 
       return `

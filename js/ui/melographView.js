@@ -9,7 +9,7 @@ import { uiIcon } from "./icons.js";
  */
 
 import { showToast } from "./toastView.js";
-import { formatMmSs } from "../core/uiRuntime.js";
+import { formatMmSs, sanitizeCsvCell } from "../core/uiRuntime.js";
 
 /**
  * Formata amostras capturadas do Melógrafo em CSV (UTF-8) para análise externa.
@@ -23,8 +23,10 @@ export function formatMelographCsv(samplesList) {
     const elapsed = Math.max(0, Math.round((Number(s.ts) || t0) - t0));
     const hz = Number.isFinite(s.freqHz) ? Number(s.freqHz).toFixed(2) : "0.00";
     const cents = Number.isFinite(s.cents) ? Number(s.cents).toFixed(1) : "0.0";
-    const lbl = String(s.label || "").replace(/,/g, "");
-    rows.push(`${idx + 1},${elapsed},${lbl},${s.pcq},${hz},${cents},${s.status || "CLOSE"}`);
+    const lbl = sanitizeCsvCell(String(s.label || ""));
+    const statusCell = sanitizeCsvCell(String(s.status || "CLOSE"));
+    const pcqCell = Number.isFinite(Number(s.pcq)) ? Math.trunc(Number(s.pcq)) : 0;
+    rows.push(`${idx + 1},${elapsed},${lbl},${pcqCell},${hz},${cents},${statusCell}`);
   });
   return rows.join("\n");
 }

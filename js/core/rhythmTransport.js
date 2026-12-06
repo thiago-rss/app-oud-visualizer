@@ -1,4 +1,5 @@
 // @ts-check
+import { safeJsonParse } from "./uiRuntime.js";
 /**
  * rhythmTransport.js — Tap Tempo, Speed Trainer, Count-in & Mixer (v3.29.0)
  *
@@ -32,7 +33,7 @@ export function loadMixerLevels() {
     if (typeof window === "undefined" || !window.localStorage) return { ...DEFAULT_MIXER_LEVELS };
     const raw = window.localStorage.getItem(MIXER_STORAGE_KEY);
     if (!raw) return { ...DEFAULT_MIXER_LEVELS };
-    const p = JSON.parse(raw);
+    const p = safeJsonParse(raw, { maxBytes: 32 * 1024, fallback: null });
     return {
       oud: clampGainLevel(p?.oud, DEFAULT_MIXER_LEVELS.oud),
       drone: clampGainLevel(p?.drone, DEFAULT_MIXER_LEVELS.drone),

@@ -802,6 +802,42 @@ async function runSecurityAndArchitectureGuards() {
       console.warn = origWarn;
     }
     ok("eventBus.js (on/once/off + isolamento de falha) & limite de .scl OK");
+
+  // 8.4 Blindagem de Segurança de Dados & Privacidade (zero-telemetria, anti-XXE, CSV injection, safeJsonParse)
+  const netLeakFiles = [];
+  const rawJsonParseFiles = [];
+  for (const f of walkJsFiles(path.join(ROOT, "js"))) {
+    const rel = path.relative(ROOT, f);
+    const src = fs.readFileSync(f, "utf8");
+    if (/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(/.test(src)) {
+      netLeakFiles.push(rel);
+    }
+    if (rel !== "js/core/uiRuntime.js" && rel !== "js/core/urlState.js" && /\bJSON\.parse\s*\(/.test(src)) {
+      rawJsonParseFiles.push(rel);
+    }
+  }
+  assert.equal(netLeakFiles.length, 0, `Chamadas de rede externas proibidas em js/: ${netLeakFiles.join(", ")}`);
+  assert.equal(rawJsonParseFiles.length, 0, `JSON.parse() direto sem safeJsonParse em: ${rawJsonParseFiles.join(", ")}`);
+
+  const { safeJsonParse: sjpCheck, sanitizeCsvCell } = await import(`file://${path.join(ROOT, "js/core/uiRuntime.js")}`);
+  assert.deepEqual(sjpCheck('{"a":1}', /** @type {any} */ (null)), { a: 1 }, "safeJsonParse deve tolerar options=null");
+  assert.equal(sanitizeCsvCell('=CMD|" /C calc"!A0').startsWith('"\'='), true, "sanitizeCsvCell deve neutralizar fórmula com aspas");
+  assert.equal(sanitizeCsvCell("+1+1").startsWith("'+"), true, "sanitizeCsvCell deve neutralizar fórmula iniciada com +");
+
+  const { parseMicrotonalMusicXml } = await import(`file://${path.join(ROOT, "js/core/musicXmlImporter.js")}`);
+  const xxeRes = parseMicrotonalMusicXml(`<?xml version="1.0"?><!DOCTYPE foo [ <!ENTITY xxe SYSTEM "file:///etc/passwd"> ]><score-partwise><work><work-title>&xxe;<script>alert(1)</script>Maqam Rast</work-title></work><part id="P1"><measure number="1"><note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration></note></measure></part></score-partwise>`);
+  assert.equal(xxeRes.ok, true);
+  assert.equal(xxeRes.title.includes("<script"), false, "MusicXML title não pode preservar tags <script>");
+  assert.equal(xxeRes.title.includes("&xxe;"), false, "MusicXML title não pode preservar entidades externas");
+
+  const { parseScalaScl: parseSclSec } = await import(`file://${path.join(ROOT, "js/core/scalaTuning.js")}`);
+  const sclXss = parseSclSec("! test\n<script>alert(1)</script>Rast\n2\n600.0\n1200.0\n");
+  assert.ok(sclXss && !sclXss.description.includes("<script"), "parseScalaScl não pode preservar tags HTML na descrição");
+
+  const { formatMelographCsv } = await import(`file://${path.join(ROOT, "js/ui/melographView.js")}`);
+  const safeCsv = formatMelographCsv([{ ts: 0, pcq: 0, label: '=CMD|" /C calc"!A0', cents: 0, status: "@evil", freqHz: 220 }]);
+  assert.equal(/(?:^|,|\n)"?[=+\-@]CMD/m.test(safeCsv), false, "formatMelographCsv vulnerável a CSV Formula Injection");
+  ok("Segurança de dados & privacidade OK (0 telemetria em js/, 0 JSON.parse inseguro, anti-XXE/XSS & anti-CSV Injection)");
   } catch (e) {
     fail(`eventBus.js / scalaTuning.js guard falhou: ${e.message}`);
   }

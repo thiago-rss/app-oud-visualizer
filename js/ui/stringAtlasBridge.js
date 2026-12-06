@@ -1409,12 +1409,12 @@ export function initStringAtlasBridge(deps) {
               (s) => `
           <div class="sa-saved-tuning-row">
             <div>
-              <strong>${s.name}</strong>
-              <div class="sa-saved-tuning-sub">${s.state.mode} · A4 ${s.a4Hz} Hz · ${s.state.bpm} BPM</div>
+              <strong>${escapeHtml(s.name)}</strong>
+              <div class="sa-saved-tuning-sub">${escapeHtml(s.state.mode)} · A4 ${escapeHtml(s.a4Hz)} Hz · ${escapeHtml(s.state.bpm)} BPM</div>
             </div>
             <div class="sa-saved-tuning-actions">
-              <button type="button" class="sa-mini-chip" data-sa-load-snap="${s.id}">${toolT(getLang(), "sbSnapLoad")}</button>
-              <button type="button" class="sa-mini-chip sa-danger-chip" data-sa-del-snap="${s.id}">✕</button>
+              <button type="button" class="sa-mini-chip" data-sa-load-snap="${escapeHtml(s.id)}">${toolT(getLang(), "sbSnapLoad")}</button>
+              <button type="button" class="sa-mini-chip sa-danger-chip" data-sa-del-snap="${escapeHtml(s.id)}">✕</button>
             </div>
           </div>`
             )
@@ -1588,12 +1588,12 @@ export function initStringAtlasBridge(deps) {
               (t) => `
           <div class="sa-saved-tuning-row">
             <div>
-              <strong>${t.name}</strong>
-              <div class="sa-saved-tuning-sub">${t.courses.map((c) => c.label).join(" – ")}</div>
+              <strong>${escapeHtml(t.name)}</strong>
+              <div class="sa-saved-tuning-sub">${t.courses.map((c) => escapeHtml(c.label)).join(" – ")}</div>
             </div>
             <div class="sa-saved-tuning-actions">
-              <button type="button" class="sa-mini-chip" data-sa-apply-tuning="${t.id}">${toolT(getLang(), "sbTunApply")}</button>
-              <button type="button" class="sa-mini-chip sa-danger-chip" data-sa-del-tuning="${t.id}">✕</button>
+              <button type="button" class="sa-mini-chip" data-sa-apply-tuning="${escapeHtml(t.id)}">${toolT(getLang(), "sbTunApply")}</button>
+              <button type="button" class="sa-mini-chip sa-danger-chip" data-sa-del-tuning="${escapeHtml(t.id)}">✕</button>
             </div>
           </div>`
             )

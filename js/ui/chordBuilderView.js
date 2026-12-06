@@ -1,3 +1,4 @@
+import { escapeHtml } from "../core/uiRuntime.js";
 import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
@@ -179,16 +180,16 @@ export function createChordBuilderController(deps) {
       `).join("");
 
       const compatHtml = compat.length
-        ? compat.map((m) => `<span class="sa-heat-chip">${m.name}</span>`).join("")
+        ? compat.map((m) => `<span class="sa-heat-chip">${escapeHtml(m.name)}</span>`).join("")
         : `<span style="font-size:0.75rem; color:var(--text-muted);">${toolT(lg, "cbFreeChord")}</span>`;
 
       const savedHtml = savedList.length
         ? savedList.map((c) => `
             <div class="sa-saved-tuning-row">
-              <span><strong>${c.name}</strong> <small style="color:var(--text-muted);">(${(c.degrees || []).join("–")})</small></span>
+              <span><strong>${escapeHtml(c.name)}</strong> <small style="color:var(--text-muted);">(${escapeHtml((c.degrees || []).join("–"))})</small></span>
               <span style="display:flex; gap:4px;">
-                <button type="button" class="sa-mini-chip" data-cb-load="${c.id}">${uiIcon("oud", { size: 14 })} ${toolT(lg, "cbUse")}</button>
-                <button type="button" class="sa-mini-chip" data-cb-del="${c.id}" aria-label="${toolT(lg, "cbDelete")}">✕</button>
+                <button type="button" class="sa-mini-chip" data-cb-load="${escapeHtml(c.id)}">${uiIcon("oud", { size: 14 })} ${toolT(lg, "cbUse")}</button>
+                <button type="button" class="sa-mini-chip" data-cb-del="${escapeHtml(c.id)}" aria-label="${toolT(lg, "cbDelete")}">✕</button>
               </span>
             </div>
           `).join("")

@@ -1,3 +1,4 @@
+import { escapeHtml } from "../core/uiRuntime.js";
 import { toolT, locRepertoireText, locRepertoireSummary } from "../core/i18nToolsLocales.js";
 import { locDifficultyLabel, locFormLabel, locJazzStyleLabel, locRepertoireIqaShort } from "../core/i18nRepertoireLocales.js";
 import {
@@ -717,13 +718,13 @@ export function createMotifStudioController(deps) {
           ? saved.map((m) => `
               <div class="sa-saved-tuning-row">
                 <div>
-                  <strong>${m.name}</strong>
+                  <strong>${escapeHtml(m.name)}</strong>
                   <small style="display:block; opacity:0.75;">${m.steps.length} ${toolT(lg, "msNotesWord")} · ${m.bpm} BPM</small>
                 </div>
                 <div class="sa-saved-tuning-actions">
-                  <button type="button" class="sa-mini-chip" data-sa-load-motif="${m.id}">▶ ${toolT(lg, "msLoad")}</button>
-                  <button type="button" class="sa-mini-chip" data-sa-link-motif="${m.id}">${uiIcon("link", { size: 14 })}</button>
-                  <button type="button" class="sa-mini-chip sa-danger-chip" data-sa-del-motif="${m.id}">✕</button>
+                  <button type="button" class="sa-mini-chip" data-sa-load-motif="${escapeHtml(m.id)}">▶ ${toolT(lg, "msLoad")}</button>
+                  <button type="button" class="sa-mini-chip" data-sa-link-motif="${escapeHtml(m.id)}">${uiIcon("link", { size: 14 })}</button>
+                  <button type="button" class="sa-mini-chip sa-danger-chip" data-sa-del-motif="${escapeHtml(m.id)}">✕</button>
                 </div>
               </div>
             `).join("")

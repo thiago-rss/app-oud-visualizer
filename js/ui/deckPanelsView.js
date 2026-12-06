@@ -1,3 +1,4 @@
+import { escapeHtml } from "../core/uiRuntime.js";
 import { t } from "../core/i18n.js";
 import { setIconButtonContent } from "./icons.js";
 // @ts-check
@@ -360,7 +361,7 @@ function updateInfoPanel() {
       const box = document.createElement("div");
       box.className = "bridge-box";
       box.innerHTML = `
-        <span>${t(state.lang, "bridgeQaflaPrefix")} <strong>${entity.name}</strong></span>
+        <span>${t(state.lang, "bridgeQaflaPrefix")} <strong>${escapeHtml(entity.name)}</strong></span>
         <button type="button" id="btn-jump-cadence" class="primary compact-btn">${t(state.lang, "btnOpenQafla")}</button>
       `;
       bridgeContainer.appendChild(box);

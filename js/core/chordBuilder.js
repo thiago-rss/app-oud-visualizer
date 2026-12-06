@@ -1,4 +1,5 @@
 // @ts-check
+import { safeJsonParse } from "./uiRuntime.js";
 /**
  * chordBuilder.js — Assistente de Construção e Identificação de Acordes 24-TET (v4.0.0)
  */
@@ -162,7 +163,7 @@ export function loadSavedCustomChords() {
     if (typeof window === "undefined" || !window.localStorage) return [];
     const raw = window.localStorage.getItem(CUSTOM_CHORDS_STORAGE_KEY);
     if (!raw) return [];
-    const parsed = JSON.parse(raw);
+    const parsed = safeJsonParse(raw, { maxBytes: 128 * 1024, fallback: [] });
     return Array.isArray(parsed) ? parsed.filter((c) => c && c.id && Array.isArray(c.intervals_q)) : [];
   } catch {
     return [];

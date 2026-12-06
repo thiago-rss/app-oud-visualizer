@@ -1,4 +1,5 @@
 // @ts-check
+import { safeJsonParse } from "./uiRuntime.js";
 /**
  * spacedReview.js — Motor Puro de Revisão Espaçada & Histórico de Prática (v3.19.0)
  *
@@ -27,7 +28,7 @@ function readStorageJson(key) {
     if (typeof window === "undefined" || !window.localStorage) return {};
     const raw = window.localStorage.getItem(key);
     if (!raw) return {};
-    const parsed = JSON.parse(raw);
+    const parsed = safeJsonParse(raw, { maxBytes: 256 * 1024, fallback: {} });
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
     return {};

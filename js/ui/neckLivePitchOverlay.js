@@ -1,4 +1,5 @@
 // @ts-check
+import { safeJsonParse } from "../core/uiRuntime.js";
 import {
   MAX_NECK_Q,
   getPhysicalX,
@@ -78,12 +79,14 @@ let liveOverlayPrefs = (() => {
     if (typeof window !== "undefined" && window.localStorage) {
       const raw = window.localStorage.getItem(LIVE_OVERLAY_PREFS_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw);
-        return {
-          preferStopped: Boolean(parsed.preferStopped),
-          showUnisonRings: parsed.showUnisonRings !== false,
-          showLiveTrail: parsed.showLiveTrail !== false
-        };
+        const parsed = safeJsonParse(raw, { maxBytes: 32 * 1024, fallback: null });
+        if (parsed && typeof parsed === "object") {
+          return {
+            preferStopped: Boolean(parsed.preferStopped),
+            showUnisonRings: parsed.showUnisonRings !== false,
+            showLiveTrail: parsed.showLiveTrail !== false
+          };
+        }
       }
     }
   } catch {
