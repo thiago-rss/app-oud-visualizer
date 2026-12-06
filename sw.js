@@ -84,7 +84,8 @@ const CORE_ASSETS = [
   "./js/core/chordBuilder.js",
   "./js/ui/chordBuilderView.js",
   "./js/ui/mobileSheetGestures.js",
-  "./js/ui/icons.js"
+  "./js/ui/icons.js",
+  "./js/ui/modalManager.js"
 ];
 
 self.addEventListener("install", (event) => {

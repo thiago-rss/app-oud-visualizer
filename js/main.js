@@ -111,6 +111,7 @@ import { initStringAtlasBridge } from "./ui/stringAtlasBridge.js";
 import { setReferenceA4Hz } from "./audio/synthEngine.js";
 import { setPitchReferenceA4Hz } from "./audio/pitchEngine.js";
 import { showToast } from "./ui/toastView.js";
+import { hasOpenModal } from "./ui/modalManager.js";
 
 const urlCustomMaqam = decodeCustomMaqamParam(getCustomMaqamParamFromHash(), DB.ajnas);
 mergeCustomMaqamatIntoDb(DB.maqamat, DB.ajnas, urlCustomMaqam);
@@ -3416,6 +3417,7 @@ function initApp() {
     const isTyping = activeTag === "input" || activeTag === "textarea" || activeTag === "select";
 
     if (e.key === "Escape") {
+      if (hasOpenModal()) return;
       if (playingRegionId !== null) {
         stopRegionPlayback(true);
         return;

@@ -1,4 +1,5 @@
 // @ts-check
+import { mountModal, closeModal as closeManagedModal } from "./modalManager.js";
 /**
  * Gerenciador de Setlist de Palco + HUD Flutuante no Zen Stage + Fluxos .oudpack (v5.4.0)
  * Suporta múltiplos setlists, captura em 1 clique, alerta de troca de afinação física,
@@ -207,13 +208,11 @@ export function createSetlistStageController(deps) {
    */
   function openOudpackExportModal(opts = {}) {
     if (typeof document === "undefined") return;
-    let modal = document.getElementById("sa-oudpack-export-modal");
-    if (!modal) {
-      modal = document.createElement("div");
-      modal.id = "sa-oudpack-export-modal";
-      modal.className = "sa-modal-backdrop";
-      document.body.appendChild(modal);
-    }
+    const shell = mountModal({
+      id: "oudpackExport",
+      domId: "sa-oudpack-export-modal"
+    });
+    const modal = shell.el;
     const lg = getLang();
     const onlyId = opts.onlySetlistId || "";
     const defTitle = opts.defaultTitle || "Oud Visualizer Pack";
@@ -251,10 +250,7 @@ export function createSetlistStageController(deps) {
       </div>
     `;
 
-    modal.querySelector("#sa-op-exp-close")?.addEventListener("click", () => modal.remove());
-    modal.addEventListener("click", (ev) => {
-      if (ev.target === modal) modal.remove();
-    });
+    modal.querySelector("#sa-op-exp-close")?.addEventListener("click", () => shell.close("button"));
 
     modal.querySelector("#sa-op-do-download")?.addEventListener("click", () => {
       const title = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-op-title"))?.value || defTitle;
@@ -274,7 +270,7 @@ export function createSetlistStageController(deps) {
       const filename = slugifyOudpackFilename(title);
       triggerDownloadText(filename, JSON.stringify(payload, null, 2));
       showToast(toolT(getLang(), "opExportedToast", { file: filename }), { type: "success", icon: "packageBox" });
-      modal.remove();
+      shell.close("export");
     });
   }
 
@@ -284,13 +280,11 @@ export function createSetlistStageController(deps) {
    */
   function openOudpackImportModal(prefilledJson = "") {
     if (typeof document === "undefined") return;
-    let modal = document.getElementById("sa-oudpack-import-modal");
-    if (!modal) {
-      modal = document.createElement("div");
-      modal.id = "sa-oudpack-import-modal";
-      modal.className = "sa-modal-backdrop";
-      document.body.appendChild(modal);
-    }
+    const shell = mountModal({
+      id: "oudpackImport",
+      domId: "sa-oudpack-import-modal"
+    });
+    const modal = shell.el;
 
     /** @type {ReturnType<typeof inspectOudpackJson> | null} */
     let inspected = prefilledJson ? inspectOudpackJson(prefilledJson) : null;
@@ -338,10 +332,7 @@ export function createSetlistStageController(deps) {
         </div>
       `;
 
-      modal.querySelector("#sa-op-imp-close")?.addEventListener("click", () => modal.remove());
-      modal.addEventListener("click", (ev) => {
-        if (ev.target === modal) modal.remove();
-      });
+      modal.querySelector("#sa-op-imp-close")?.addEventListener("click", () => shell.close("button"));
 
       const fileInp = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-op-file-input"));
       fileInp?.addEventListener("change", async () => {
@@ -359,7 +350,7 @@ export function createSetlistStageController(deps) {
           type: "success",
           icon: "packageBox"
         });
-        modal.remove();
+        shell.close("import");
         deps.onAfterOudpackImport?.();
         renderZenSetlistHud();
       });
@@ -373,13 +364,11 @@ export function createSetlistStageController(deps) {
    */
   function openModal() {
     if (typeof document === "undefined") return;
-    let modal = document.getElementById("sa-setlist-stage-modal");
-    if (!modal) {
-      modal = document.createElement("div");
-      modal.id = "sa-setlist-stage-modal";
-      modal.className = "sa-modal-backdrop";
-      document.body.appendChild(modal);
-    }
+    const shell = mountModal({
+      id: "setlistStage",
+      domId: "sa-setlist-stage-modal"
+    });
+    const modal = shell.el;
 
     const renderBody = () => {
       const lg = getLang();
@@ -476,10 +465,7 @@ export function createSetlistStageController(deps) {
         </div>
       `;
 
-      modal.querySelector("#sa-sl-close")?.addEventListener("click", () => modal.remove());
-      modal.addEventListener("click", (ev) => {
-        if (ev.target === modal) modal.remove();
-      });
+      modal.querySelector("#sa-sl-close")?.addEventListener("click", () => shell.close("button"));
 
       modal.querySelector("#sa-sl-select")?.addEventListener("change", (ev) => {
         const val = /** @type {HTMLSelectElement} */ (ev.target).value;
@@ -585,7 +571,7 @@ export function createSetlistStageController(deps) {
       modal.querySelector("#sa-sl-enter-stage")?.addEventListener("click", () => {
         if (!active || !active.items.length) return;
         activateItemAt(pointer.itemIndex);
-        modal.remove();
+        shell.close("action");
         if (document.body?.getAttribute("data-zen") !== "true") {
           deps.onEnterZenStage?.();
         }

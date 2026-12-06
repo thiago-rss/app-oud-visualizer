@@ -1,3 +1,4 @@
+import { mountModal, closeModal as closeManagedModal, getModalElement } from "./modalManager.js";
 import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
@@ -228,18 +229,17 @@ export function createEarTrainerController(deps) {
     if (typeof document === "undefined") return;
     if (!currentQuestion) pickNextQuestion();
 
-    let modal = document.getElementById("sa-ear-trainer-modal");
-    if (!modal) {
-      modal = document.createElement("div");
-      modal.id = "sa-ear-trainer-modal";
-      modal.className = "sa-modal-backdrop";
-      document.body.appendChild(modal);
+    if (!getModalElement("earTrainer")) {
+      mountModal({
+        id: "earTrainer",
+        domId: "sa-ear-trainer-modal"
+      });
     }
     renderModal();
   }
 
   function renderModal() {
-    const modal = document.getElementById("sa-ear-trainer-modal");
+    const modal = getModalElement("earTrainer");
     if (!modal) return;
 
     const lg = getLang();
@@ -310,10 +310,7 @@ export function createEarTrainerController(deps) {
       </div>
     `;
 
-    modal.querySelector("#sa-close-ear-modal")?.addEventListener("click", () => modal.remove());
-    modal.addEventListener("click", (ev) => {
-      if (ev.target === modal) modal.remove();
-    });
+    modal.querySelector("#sa-close-ear-modal")?.addEventListener("click", closeModal);
 
     modal.querySelectorAll("[data-sa-ear-drill]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -353,7 +350,7 @@ export function createEarTrainerController(deps) {
   }
 
   function closeModal() {
-    document.getElementById("sa-ear-trainer-modal")?.remove();
+    closeManagedModal("earTrainer", "api");
   }
 
   return {

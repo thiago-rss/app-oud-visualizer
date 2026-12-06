@@ -669,7 +669,7 @@ async function runEngineeringAndMobileGuards() {
   const allJsSources = walkJsFiles(path.join(ROOT, "js")).map((f) => fs.readFileSync(f, "utf8")).join("\n");
   const knownIds = new Set([
     ...[...htmlSrc.matchAll(/\bid=["']([a-zA-Z0-9_-]+)["']/g)].map((m) => m[1]),
-    ...[...allJsSources.matchAll(/(?:\bid=["']|\.id\s*=\s*["']|setAttribute\(\s*["']id["']\s*,\s*["'])([a-zA-Z0-9_-]+)["']/g)].map((m) => m[1])
+    ...[...allJsSources.matchAll(/(?:\bid=["']|\.id\s*=\s*["']|\bdomId\s*:\s*["']|setAttribute\(\s*["']id["']\s*,\s*["'])([a-zA-Z0-9_-]+)["']/g)].map((m) => m[1])
   ]);
   const queriedIds = [...new Set([...allJsSources.matchAll(/getElementById\(\s*["']([a-zA-Z0-9_-]+)["']\s*\)/g)].map((m) => m[1]))];
   const orphanIds = queriedIds.filter((id) => !knownIds.has(id));
@@ -838,6 +838,27 @@ async function runSecurityAndArchitectureGuards() {
   const safeCsv = formatMelographCsv([{ ts: 0, pcq: 0, label: '=CMD|" /C calc"!A0', cents: 0, status: "@evil", freqHz: 220 }]);
   assert.equal(/(?:^|,|\n)"?[=+\-@]CMD/m.test(safeCsv), false, "formatMelographCsv vulnerável a CSV Formula Injection");
   ok("Segurança de dados & privacidade OK (0 telemetria em js/, 0 JSON.parse inseguro, anti-XXE/XSS & anti-CSV Injection)");
+
+  // 8.5 Arquitetura Unificada de Modais (modalManager.js — 0 criações manuais de sa-modal-backdrop)
+  const legacyBackdropFiles = [];
+  for (const f of walkJsFiles(path.join(ROOT, "js/ui"))) {
+    const rel = path.relative(ROOT, f);
+    if (rel === "js/ui/modalManager.js") continue;
+    const src = fs.readFileSync(f, "utf8");
+    if (/className\s*=\s*["'][^"']*sa-modal-backdrop/.test(src)) {
+      legacyBackdropFiles.push(rel);
+    }
+  }
+  assert.equal(legacyBackdropFiles.length, 0, `Modais fora do modalManager.js: ${legacyBackdropFiles.join(", ")}`);
+  const mm = await import(`file://${path.join(ROOT, "js/ui/modalManager.js")}`);
+  mm._resetModalManagerForTests();
+  let openedTag = "";
+  mm.registerModal("unit_test_modal", (arg) => { openedTag = String(arg); return true; });
+  assert.equal(mm.openRegisteredModal("unit_test_modal", "ok"), true);
+  assert.equal(openedTag, "ok");
+  assert.equal(mm.listRegisteredModals().includes("unit_test_modal"), true);
+  mm._resetModalManagerForTests();
+  ok("modalManager.js OK (0 modais manuais fora do gerenciador + registry verificado)");
   } catch (e) {
     fail(`eventBus.js / scalaTuning.js guard falhou: ${e.message}`);
   }

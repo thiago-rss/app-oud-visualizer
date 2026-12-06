@@ -1,3 +1,4 @@
+import { mountModal, closeModal as closeManagedModal, hasOpenModal } from "./modalManager.js";
 import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
@@ -149,13 +150,12 @@ export function createOnboardingController(deps) {
   }
 
   function close(markDone = true) {
+    if (hasOpenModal("onboarding")) {
+      closeManagedModal("onboarding", markDone ? "api" : "silent");
+      return;
+    }
     if (markDone) markOnboardingCompleted();
     clearTargetHighlight();
-    if (keydownHandler && typeof document !== "undefined") {
-      document.removeEventListener("keydown", keydownHandler);
-      keydownHandler = null;
-    }
-    document.getElementById("sa-onboarding-modal")?.remove();
   }
 
   function open(startAt = 0) {
@@ -165,12 +165,41 @@ export function createOnboardingController(deps) {
     const totalSteps = getSteps().length;
     stepIdx = Math.max(0, Math.min(totalSteps - 1, startAt));
 
-    const modal = document.createElement("div");
-    modal.id = "sa-onboarding-modal";
-    modal.className = "sa-modal-backdrop sa-tutorial-backdrop";
-    document.body.appendChild(modal);
+    let render = () => {};
+    const shell = mountModal({
+      id: "onboarding",
+      domId: "sa-onboarding-modal",
+      className: "sa-modal-backdrop sa-tutorial-backdrop",
+      onClose: (reason) => {
+        if (reason !== "silent" && reason !== "remount") {
+          markOnboardingCompleted();
+        }
+        clearTargetHighlight();
+      },
+      onKeyDown: (ev) => {
+        if (ev.key === "ArrowRight") {
+          ev.preventDefault();
+          const maxIdx = getSteps().length - 1;
+          if (stepIdx < maxIdx) {
+            stepIdx += 1;
+            render();
+          }
+          return true;
+        }
+        if (ev.key === "ArrowLeft") {
+          ev.preventDefault();
+          if (stepIdx > 0) {
+            stepIdx -= 1;
+            render();
+          }
+          return true;
+        }
+        return false;
+      }
+    });
+    const modal = shell.el;
 
-    const render = () => {
+    render = () => {
       const lg = getLang();
       const steps = getSteps();
       const step = steps[stepIdx] || steps[0];
@@ -276,31 +305,7 @@ export function createOnboardingController(deps) {
       primaryBtn?.focus();
     };
 
-    keydownHandler = (ev) => {
-      if (!document.getElementById("sa-onboarding-modal")) return;
-      if (ev.key === "ArrowRight") {
-        ev.preventDefault();
-        const maxIdx = getSteps().length - 1;
-        if (stepIdx < maxIdx) {
-          stepIdx += 1;
-          render();
-        }
-      } else if (ev.key === "ArrowLeft") {
-        ev.preventDefault();
-        if (stepIdx > 0) {
-          stepIdx -= 1;
-          render();
-        }
-      } else if (ev.key === "Escape") {
-        ev.preventDefault();
-        close(true);
-      }
-    };
-    document.addEventListener("keydown", keydownHandler);
-
-    modal.addEventListener("click", (ev) => {
-      if (ev.target === modal) close(true);
-    });
+    // Teclado (ArrowLeft/ArrowRight/Escape) e clique no backdrop gerenciados pelo modalManager
 
     render();
   }

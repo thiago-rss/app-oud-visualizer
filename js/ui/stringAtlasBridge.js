@@ -1,5 +1,6 @@
 // @ts-check
 import { escapeHtml } from "../core/uiRuntime.js";
+import { mountModal, hasOpenModal, registerModal } from "./modalManager.js";
 import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
  * String Atlas Bridge para o App Oud Visualizer (v3.8+)
@@ -224,13 +225,11 @@ export function initStringAtlasBridge(deps) {
 
   function openTeacherAssignmentModal() {
     if (typeof document === "undefined") return;
-    let modal = document.getElementById("sa-teacher-assignment-modal");
-    if (!modal) {
-      modal = document.createElement("div");
-      modal.id = "sa-teacher-assignment-modal";
-      modal.className = "sa-modal-backdrop";
-      document.body.appendChild(modal);
-    }
+    const shell = mountModal({
+      id: "teacherAssignment",
+      domId: "sa-teacher-assignment-modal"
+    });
+    const modal = shell.el;
 
     const en = isEn();
     const st = deps.getState?.() || {};
@@ -306,12 +305,10 @@ export function initStringAtlasBridge(deps) {
     `;
 
     modal.hidden = false;
-    const close = () => { modal.remove(); };
+    const close = () => { shell.close("button"); };
     modal.querySelector("#sa-assign-close")?.addEventListener("click", close);
     modal.querySelector("#sa-assign-cancel")?.addEventListener("click", close);
-    modal.addEventListener("click", (ev) => {
-      if (ev.target === modal) close();
-    });
+    shell.focusFirst();
 
     modal.querySelector("#sa-assign-copy")?.addEventListener("click", () => {
       const lesId = /** @type {HTMLSelectElement | null} */ (modal.querySelector("#sa-assign-lesson"))?.value || "";
@@ -565,6 +562,10 @@ export function initStringAtlasBridge(deps) {
         <button type="button" id="sa-btn-hub-setlist" class="sa-tool-row-btn">
           <span class="sa-tool-row-head">${uiIcon("folder", { size: 15 })} <strong>${toolT(lang, "slHubTitle")}</strong></span>
           <small>${toolT(lang, "slHubSub")}</small>
+        </button>
+        <button type="button" id="sa-btn-hub-scordatura" class="sa-tool-row-btn">
+          <span class="sa-tool-row-head">${uiIcon("sparkle", { size: 15 })} <strong>${t(lang, "btnSavedTunings")}</strong></span>
+          <small>${toolT(lang, "sbSaveTuningTitle")}</small>
         </button>
         <button type="button" id="sa-btn-hub-export" class="sa-tool-row-btn">
           <span class="sa-tool-row-head">${uiIcon("export", { size: 15 })} <strong>${t(lang, "toolExportTitle")}</strong></span>
@@ -1227,12 +1228,13 @@ export function initStringAtlasBridge(deps) {
 
   async function openStudioDiagnosticsModal() {
     if (typeof document === "undefined") return;
-    document.getElementById("sa-diagnostics-modal")?.remove();
     const en = isEn();
 
-    const modal = document.createElement("div");
-    modal.id = "sa-diagnostics-modal";
-    modal.className = "sa-modal-backdrop";
+    const shell = mountModal({
+      id: "studioDiagnostics",
+      domId: "sa-diagnostics-modal"
+    });
+    const modal = shell.el;
     modal.innerHTML = `
       <div class="sa-modal-card sa-diag-card" role="dialog" aria-modal="true" aria-label="${toolT(getLang(), "sbDiagTitle")}">
         <div class="sa-modal-header">
@@ -1244,13 +1246,10 @@ export function initStringAtlasBridge(deps) {
         </div>
       </div>
     `;
-    document.body.appendChild(modal);
 
-    const closeModal = () => modal.remove();
+    const closeModal = () => shell.close("button");
     modal.querySelector("#sa-diag-close")?.addEventListener("click", closeModal);
-    modal.addEventListener("click", (ev) => {
-      if (ev.target === modal) closeModal();
-    });
+    shell.focusFirst();
 
     const renderData = async () => {
       const body = modal.querySelector("#sa-diag-body");
@@ -1390,13 +1389,11 @@ export function initStringAtlasBridge(deps) {
 
   function openExportAndSnapshotsModal() {
     if (typeof document === "undefined") return;
-    let modal = document.getElementById("sa-export-snapshots-modal");
-    if (!modal) {
-      modal = document.createElement("div");
-      modal.id = "sa-export-snapshots-modal";
-      modal.className = "sa-modal-backdrop";
-      document.body.appendChild(modal);
-    }
+    const shell = mountModal({
+      id: "exportSnapshots",
+      domId: "sa-export-snapshots-modal"
+    });
+    const modal = shell.el;
 
     const renderBody = () => {
       const en = isEn();
@@ -1469,18 +1466,15 @@ export function initStringAtlasBridge(deps) {
         </div>
       `;
 
-      modal.querySelector("#sa-close-export-modal")?.addEventListener("click", () => modal.remove());
-      modal.addEventListener("click", (ev) => {
-        if (ev.target === modal) modal.remove();
-      });
+      modal.querySelector("#sa-close-export-modal")?.addEventListener("click", () => shell.close("button"));
 
       modal.querySelector("#sa-do-export-png")?.addEventListener("click", triggerExportPng);
       modal.querySelector("#sa-do-export-svg")?.addEventListener("click", triggerExportSvg);
       modal.querySelector("#sa-do-export-midi-scale")?.addEventListener("click", () => triggerExportMidi(false));
       modal.querySelector("#sa-do-export-midi-sayr")?.addEventListener("click", () => triggerExportMidi(true));
       modal.querySelector("#sa-do-export-musicxml")?.addEventListener("click", triggerExportMusicXml);
-      modal.querySelector("#sa-btn-oudpack-export")?.addEventListener("click", () => { modal.remove(); openOudpackExport(); });
-      modal.querySelector("#sa-btn-oudpack-import")?.addEventListener("click", () => { modal.remove(); openOudpackImport(); });
+      modal.querySelector("#sa-btn-oudpack-export")?.addEventListener("click", () => { shell.close("replace"); openOudpackExport(); });
+      modal.querySelector("#sa-btn-oudpack-import")?.addEventListener("click", () => { shell.close("replace"); openOudpackImport(); });
 
       modal.querySelector("#sa-btn-save-snap")?.addEventListener("click", () => {
         const inp = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-new-snap-name"));
@@ -1558,13 +1552,11 @@ export function initStringAtlasBridge(deps) {
 
   function openCustomTuningsDrawer() {
     if (typeof document === "undefined") return;
-    let modal = document.getElementById("sa-custom-tunings-modal");
-    if (!modal) {
-      modal = document.createElement("div");
-      modal.id = "sa-custom-tunings-modal";
-      modal.className = "sa-modal-backdrop";
-      document.body.appendChild(modal);
-    }
+    const shell = mountModal({
+      id: "customTunings",
+      domId: "sa-custom-tunings-modal"
+    });
+    const modal = shell.el;
 
     const state = deps.getState?.() || {};
     const activeTuning =
@@ -1635,11 +1627,7 @@ export function initStringAtlasBridge(deps) {
       `;
 
       modal.querySelector("#sa-close-tunings-modal")?.addEventListener("click", () => {
-        modal.remove();
-      });
-
-      modal.addEventListener("click", (ev) => {
-        if (ev.target === modal) modal.remove();
+        shell.close("button");
       });
 
       modal.querySelectorAll("[data-sa-course-q]").forEach((inp) => {
@@ -2524,7 +2512,7 @@ export function initStringAtlasBridge(deps) {
 
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape") {
-        document.getElementById("sa-diagnostics-modal")?.remove();
+        if (hasOpenModal()) return;
         modalLabCtrl?.closeModal?.();
         motifCtrl?.closeModal?.();
         onboardingCtrl?.close(true);
@@ -2540,6 +2528,22 @@ export function initStringAtlasBridge(deps) {
       }
     });
   }
+
+  // Registro canônico de todos os modais para acesso determinístico (Hub, Paleta ⌘K, atalhos e testes)
+  registerModal("teacherAssignment", openTeacherAssignmentModal);
+  registerModal("studioDiagnostics", openStudioDiagnosticsModal);
+  registerModal("exportSnapshots", openExportAndSnapshotsModal);
+  registerModal("customTunings", openCustomTuningsDrawer);
+  registerModal("handsFree", openHandsFreeModal);
+  registerModal("chordBuilder", openChordBuilderModal);
+  registerModal("motifStudio", openMotifModal);
+  registerModal("modalLab", openModalLab);
+  registerModal("manual", openManualModal);
+  registerModal("onboarding", openOnboardingModal);
+  registerModal("earTrainer", openEarTrainerModal);
+  registerModal("setlistStage", openSetlistModal);
+  registerModal("oudpackExport", openOudpackExport);
+  registerModal("oudpackImport", openOudpackImport);
 
   bindA11yKeyboardSupport();
   maybeAutoShowOnboardingLazy();

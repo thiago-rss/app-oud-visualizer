@@ -1,3 +1,4 @@
+import { mountModal, closeModal as closeManagedModal } from "./modalManager.js";
 import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
@@ -258,15 +259,12 @@ export function createModalLabController(deps) {
     let ghammazQ = Number(ajnas.find((j) => j.id === lowerId)?.ghammaz_q) || 10;
     let customName = "";
 
-    const modal = document.createElement("div");
-    modal.id = "sa-modal-lab";
-    modal.className = "sa-modal-backdrop";
-    document.body.appendChild(modal);
-
-    const closeModal = () => modal.remove();
-    modal.addEventListener("click", (ev) => {
-      if (ev.target === modal) closeModal();
+    const shell = mountModal({
+      id: "modalLab",
+      domId: "sa-modal-lab"
     });
+    const modal = shell.el;
+    const closeModal = () => shell.close("button");
 
     const render = () => {
       const lg = getLang();
@@ -657,7 +655,7 @@ export function createModalLabController(deps) {
   }
 
   function closeModal() {
-    document.getElementById("sa-modal-lab")?.remove();
+    closeManagedModal("modalLab", "api");
   }
 
   return {

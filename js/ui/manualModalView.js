@@ -1,4 +1,5 @@
 // @ts-check
+import { mountModal, closeModal as closeManagedModal } from "./modalManager.js";
 /**
  * manualModalView.js — Leitor Integrado do Manual Bilíngue & Cartões Imprimíveis (v5.10.0)
  *
@@ -207,8 +208,7 @@ export function createManualModalController(deps) {
   }
 
   function closeModal() {
-    const el = document.getElementById("sa-manual-modal");
-    if (el) el.remove();
+    closeManagedModal("manual", "api");
   }
 
   function renderModalContent(modal) {
@@ -271,16 +271,13 @@ export function createManualModalController(deps) {
     }
     searchQuery = "";
 
-    let modal = document.getElementById("sa-manual-modal");
-    if (modal) modal.remove();
-
     const lang = getLang();
-    modal = document.createElement("div");
-    modal.id = "sa-manual-modal";
-    modal.className = "sa-modal-backdrop";
-    modal.setAttribute("role", "dialog");
-    modal.setAttribute("aria-modal", "true");
-    modal.setAttribute("aria-label", manualT(lang, "modalTitle"));
+    const shell = mountModal({
+      id: "manual",
+      domId: "sa-manual-modal",
+      ariaLabel: manualT(lang, "modalTitle")
+    });
+    const modal = shell.el;
 
     modal.innerHTML = `
       <div class="sa-modal-card sa-manual-card">
@@ -316,13 +313,9 @@ export function createManualModalController(deps) {
       </div>
     `;
 
-    document.body.appendChild(modal);
     renderModalContent(modal);
-
-    modal.addEventListener("click", (ev) => {
-      if (ev.target === modal) closeModal();
-    });
     modal.querySelector("#sa-manual-close")?.addEventListener("click", closeModal);
+    shell.focusFirst();
 
     const searchInput = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-manual-search"));
     searchInput?.addEventListener("input", () => {

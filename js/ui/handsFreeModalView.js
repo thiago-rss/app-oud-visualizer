@@ -1,4 +1,5 @@
 // @ts-check
+import { mountModal, closeModal as closeManagedModal, hasOpenModal } from "./modalManager.js";
 import { escapeHtml } from "../core/uiRuntime.js";
 /**
  * handsFreeModalView.js — Interface modal para configurar Pedal MIDI (USB/BLE) e Bluetooth HID.
@@ -23,24 +24,28 @@ export function createHandsFreeModalController(deps) {
   const getLang = () => deps.getLang?.() || "pt";
 
   function closeModal() {
+    if (hasOpenModal("handsFree")) {
+      closeManagedModal("handsFree", "api");
+      return;
+    }
     isOpen = false;
     deps.pedalCtrl?.cancelLearn?.();
-    if (modalBackdrop) {
-      modalBackdrop.remove();
-      modalBackdrop = null;
-    }
+    modalBackdrop = null;
   }
 
   function renderModal() {
     if (typeof document === "undefined" || !isOpen) return;
-    if (!modalBackdrop) {
-      modalBackdrop = document.createElement("div");
-      modalBackdrop.id = "sa-handsfree-modal";
-      modalBackdrop.className = "sa-modal-backdrop";
-      modalBackdrop.addEventListener("click", (ev) => {
-        if (ev.target === modalBackdrop) closeModal();
+    if (!modalBackdrop || !modalBackdrop.isConnected) {
+      const shell = mountModal({
+        id: "handsFree",
+        domId: "sa-handsfree-modal",
+        onClose: () => {
+          isOpen = false;
+          deps.pedalCtrl?.cancelLearn?.();
+          modalBackdrop = null;
+        }
       });
-      document.body.appendChild(modalBackdrop);
+      modalBackdrop = shell.el;
     }
 
     const lg = getLang();

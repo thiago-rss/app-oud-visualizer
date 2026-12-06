@@ -1,3 +1,4 @@
+import { mountModal, closeModal as closeManagedModal, hasOpenModal, registerModal } from "./modalManager.js";
 import { toolT } from "../core/i18nToolsLocales.js";
 import { t, localizeGlossaryEntry } from "../core/i18n.js";
 import { localizeStudyLesson } from "../core/studyGuide.js";
@@ -624,13 +625,15 @@ export function createCommandPaletteController(deps) {
     paletteOpen = true;
     activeIndex = 0;
 
-    let root = document.getElementById("sa-command-palette-modal");
-    if (!root) {
-      root = document.createElement("div");
-      root.id = "sa-command-palette-modal";
-      root.className = "sa-modal-backdrop sa-palette-backdrop";
-      document.body.appendChild(root);
-    }
+    const shell = mountModal({
+      id: "commandPalette",
+      domId: "sa-command-palette-modal",
+      className: "sa-modal-backdrop sa-palette-backdrop",
+      onClose: () => {
+        paletteOpen = false;
+      }
+    });
+    const root = shell.el;
 
     const lg = getLang();
     const en = lg !== "pt";
@@ -656,10 +659,6 @@ export function createCommandPaletteController(deps) {
         </div>
       </div>
     `;
-
-    root.addEventListener("click", (ev) => {
-      if (ev.target === root) closePalette();
-    });
 
     const input = /** @type {HTMLInputElement | null} */ (document.getElementById("sa-palette-input"));
     const allCommands = buildCommandCatalog();
@@ -768,7 +767,7 @@ export function createCommandPaletteController(deps) {
 
   function closePalette() {
     paletteOpen = false;
-    document.getElementById("sa-command-palette-modal")?.remove();
+    closeManagedModal("commandPalette", "api");
   }
 
   function openShortcutsModal() {
@@ -776,13 +775,14 @@ export function createCommandPaletteController(deps) {
     closePalette();
     shortcutsOpen = true;
 
-    let modal = document.getElementById("sa-shortcuts-modal");
-    if (!modal) {
-      modal = document.createElement("div");
-      modal.id = "sa-shortcuts-modal";
-      modal.className = "sa-modal-backdrop";
-      document.body.appendChild(modal);
-    }
+    const shell = mountModal({
+      id: "shortcuts",
+      domId: "sa-shortcuts-modal",
+      onClose: () => {
+        shortcutsOpen = false;
+      }
+    });
+    const modal = shell.el;
 
     const lg = getLang();
     const en = lg !== "pt";
@@ -819,15 +819,16 @@ export function createCommandPaletteController(deps) {
     `;
 
     modal.querySelector("#sa-close-shortcuts")?.addEventListener("click", closeShortcutsModal);
-    modal.addEventListener("click", (ev) => {
-      if (ev.target === modal) closeShortcutsModal();
-    });
+    shell.focusFirst();
   }
 
   function closeShortcutsModal() {
     shortcutsOpen = false;
-    document.getElementById("sa-shortcuts-modal")?.remove();
+    closeManagedModal("shortcuts", "api");
   }
+
+  registerModal("commandPalette", openPalette);
+  registerModal("shortcuts", openShortcutsModal);
 
   let lastDockRenderKey = "";
 
@@ -906,34 +907,7 @@ export function createCommandPaletteController(deps) {
       }
 
       if (key === "Escape") {
-        if (paletteOpen) {
-          ev.preventDefault();
-          closePalette();
-          return;
-        }
-        if (shortcutsOpen) {
-          ev.preventDefault();
-          closeShortcutsModal();
-          return;
-        }
-        const earModal = document.getElementById("sa-ear-trainer-modal");
-        if (earModal) {
-          ev.preventDefault();
-          earModal.remove();
-          return;
-        }
-        const exportModal = document.getElementById("sa-export-snapshots-modal");
-        if (exportModal) {
-          ev.preventDefault();
-          exportModal.remove();
-          return;
-        }
-        const customModal = document.getElementById("sa-custom-tunings-modal");
-        if (customModal) {
-          ev.preventDefault();
-          customModal.remove();
-          return;
-        }
+        if (hasOpenModal()) return;
         const act = deps.getAudioActivity?.() || { drone: false, iqa: false, mic: false };
         if (act.drone || act.iqa || act.mic) {
           triggerPanicStop();

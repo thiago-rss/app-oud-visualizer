@@ -1,3 +1,4 @@
+import { mountModal, closeModal as closeManagedModal } from "./modalManager.js";
 import { escapeHtml } from "../core/uiRuntime.js";
 import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
@@ -127,7 +128,7 @@ export function createChordBuilderController(deps) {
   }
 
   function closeModal() {
-    document.getElementById("sa-chord-builder-modal")?.remove();
+    closeManagedModal("chordBuilder", "api");
   }
 
   function openModal() {
@@ -135,13 +136,11 @@ export function createChordBuilderController(deps) {
     const st = deps.getState?.() || {};
     rootQ = ((Number(st.rootQ) || 0) % 24 + 24) % 24;
 
-    let modal = document.getElementById("sa-chord-builder-modal");
-    if (!modal) {
-      modal = document.createElement("div");
-      modal.id = "sa-chord-builder-modal";
-      modal.className = "sa-modal-backdrop";
-      document.body.appendChild(modal);
-    }
+    const shell = mountModal({
+      id: "chordBuilder",
+      domId: "sa-chord-builder-modal"
+    });
+    const modal = shell.el;
 
     const render = () => {
       const lg = getLang();

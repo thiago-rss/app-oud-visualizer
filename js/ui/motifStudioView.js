@@ -1,3 +1,4 @@
+import { mountModal, closeModal as closeManagedModal } from "./modalManager.js";
 import { escapeHtml } from "../core/uiRuntime.js";
 import { toolT, locRepertoireText, locRepertoireSummary } from "../core/i18nToolsLocales.js";
 import { locDifficultyLabel, locFormLabel, locJazzStyleLabel, locRepertoireIqaShort } from "../core/i18nRepertoireLocales.js";
@@ -600,20 +601,16 @@ export function createMotifStudioController(deps) {
 
   function openModal(initialTab = "dulab") {
     if (typeof document === "undefined" || !document.body) return;
-    document.getElementById("sa-dulab-modal")?.remove();
     bindNeckCaptureOnce();
 
     let tab = initialTab === "motifs" ? "motifs" : (initialTab === "repertoire" ? "repertoire" : "dulab");
 
-    const modal = document.createElement("div");
-    modal.id = "sa-dulab-modal";
-    modal.className = "sa-modal-backdrop";
-    document.body.appendChild(modal);
-
-    const closeModal = () => modal.remove();
-    modal.addEventListener("click", (ev) => {
-      if (ev.target === modal) closeModal();
+    const shell = mountModal({
+      id: "motifStudio",
+      domId: "sa-dulab-modal"
     });
+    const modal = shell.el;
+    const closeModal = () => shell.close("button");
 
     const render = () => {
       const lg = getLang();
@@ -1419,7 +1416,7 @@ export function createMotifStudioController(deps) {
   }
 
   function closeModal() {
-    document.getElementById("sa-dulab-modal")?.remove();
+    closeManagedModal("motifStudio", "api");
   }
 
   return {
