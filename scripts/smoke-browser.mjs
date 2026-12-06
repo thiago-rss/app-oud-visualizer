@@ -976,7 +976,7 @@ try {
       document.getElementById("sa-btn-studio-hub")?.click();
       await wait(100);
       document.getElementById("sa-btn-hub-export")?.click();
-      await wait(120);
+      await wait(220);
       const expEl = document.getElementById("sa-export-snapshots-modal");
       modals.exportSnapshots = {
         open: Boolean(expEl),
@@ -1240,6 +1240,160 @@ try {
     pass("Fase 10 v5.11.0 (Botão Selecionar Modalidade, Anti-CLS Afinador, Minimização & Chips Uníssono/Bordões/Rastro): 100% verificado");
   } else {
     fail("Fase 10 v5.11.0 falhou: " + JSON.stringify(v511v));
+  }
+
+  // Fase 11: Arquitetura Unificada de Modais (16/16 + LIFO + Escape + Foco + Pentest XSS 5/5 + Anti-Leak DOM)
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 820, deviceScaleFactor: 1, mobile: false });
+  const modalPhaseEval = await send("Runtime.evaluate", {
+    awaitPromise: true,
+    returnByValue: true,
+    expression: `(async () => {
+      const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+      window.__xssTriggeredP11 = false;
+      window.__xp11 = () => { window.__xssTriggeredP11 = true; };
+      const payload = '<img class="xss-probe-p11" src=x onerror=__xp11()>XSS!';
+
+      const [mm, { saveCustomChordRecord }, { saveMotifRecord }, { saveSnapshot }, customTunMod, diagMod] = await Promise.all([
+        import("./js/ui/modalManager.js"),
+        import("./js/core/chordBuilder.js"),
+        import("./js/core/dulabRepertoire.js"),
+        import("./js/core/sessionSnapshots.js"),
+        import("./js/core/customTunings.js"),
+        import("./js/core/diagnostics.js")
+      ]);
+
+      const tunKey = customTunMod.CUSTOM_TUNINGS_STORAGE_KEY || "oud_custom_tunings_v1";
+      const backupKeys = ["oud_custom_chords_v1", "oud_saved_motifs_v1", "oud_studio_snapshots_v1", tunKey, "oud_setlists_v1"];
+      const prevStorage = Object.fromEntries(backupKeys.map((k) => [k, localStorage.getItem(k)]));
+
+      try {
+        saveCustomChordRecord({ id: "ch_xss_p11", name: payload, intervals_q: [0, 8, 14], degrees: ["1", "3", "5"] });
+        saveMotifRecord(payload, [{ absQ: 24, beats: 1 }], 92);
+        saveSnapshot({ name: payload, state: { mode: "MAQAM", entityId: "rast", rootQ: 0, bpm: 92, tuningId: "arabic_standard_cc" }, a4Hz: 440 });
+        localStorage.setItem(tunKey, JSON.stringify([{
+          id: "tun_xss_p11", name: payload,
+          courses: [
+            { course: 1, label: payload, abs_q: 24, freq_hz: 130.81 },
+            { course: 2, label: "D3", abs_q: 16, freq_hz: 146.83 },
+            { course: 3, label: "A2", abs_q: 18, freq_hz: 110.0 },
+            { course: 4, label: "G2", abs_q: 14, freq_hz: 98.0 },
+            { course: 5, label: "F2", abs_q: 10, freq_hz: 87.31 },
+            { course: 6, label: "C2", abs_q: 0, freq_hz: 65.41 }
+          ]
+        }]));
+        localStorage.setItem("oud_setlists_v1", JSON.stringify([{
+          id: "sl_xss_p11", name: payload, notes: payload, updatedAt: Date.now(),
+          items: [{ id: "it_xss_p11", title: payload, tuningId: "arabic_standard_cc", mode: "MAQAM", entityId: "rast", rootQ: 0, bpm: 92, notes: payload }]
+        }]));
+
+        // 1) Pilha LIFO + Escape único + Restauração de foco
+        const preExistingStack = mm.getOpenModalIds();
+        mm.closeAllModals("phase11Init");
+        await wait(80);
+        const trigger = document.getElementById("sa-btn-studio-hub");
+        trigger?.focus();
+        const focusedBefore = document.activeElement === trigger;
+        await mm.openRegisteredModal("exportSnapshots");
+        await wait(120);
+        await mm.openRegisteredModal("customTunings");
+        await wait(120);
+        const stack2 = mm.getOpenModalIds();
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+        await wait(80);
+        const stack1 = mm.getOpenModalIds();
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+        await wait(80);
+        const stack0 = mm.getOpenModalIds();
+        const focusRestored = document.activeElement === trigger;
+
+        // 2) Todos os 16 modais abrem, fecham via Escape e passam Pentest XSS 5/5
+        const registered = mm.listRegisteredModals();
+        const xssSet = new Set(["chordBuilder", "motifStudio", "exportSnapshots", "customTunings", "setlistStage"]);
+        let openedOk = 0;
+        let closedOk = 0;
+        let xssEscapedOk = 0;
+        let probesInjected = 0;
+
+        for (const id of registered) {
+          mm.closeAllModals("next");
+          if (id === "motifStudio") await mm.openRegisteredModal(id, "motifs");
+          else await mm.openRegisteredModal(id);
+          await wait(160);
+          const el = mm.getModalElement(id);
+          if (el && el.isConnected && mm.hasOpenModal(id)) openedOk += 1;
+          probesInjected += document.querySelectorAll(".xss-probe-p11").length;
+          if (xssSet.has(id) && (el?.textContent || "").includes("<img") && (el?.textContent || "").includes("XSS!")) {
+            xssEscapedOk += 1;
+          }
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+          await wait(60);
+          if (!mm.hasOpenModal(id) && !el?.isConnected) closedOk += 1;
+        }
+
+        // 3) Botão #sa-btn-hub-scordatura + Teste Anti-Leak de DOM (3 ciclos abrir/fechar)
+        document.getElementById("sa-btn-studio-hub")?.click();
+        await wait(90);
+        document.getElementById("sa-btn-hub-scordatura")?.click();
+        await wait(140);
+        const hubScordaturaOk = mm.hasOpenModal("customTunings");
+        mm.closeAllModals("leakCheckInit");
+        await wait(50);
+
+        const nodesBefore = document.querySelectorAll("*").length;
+        for (let c = 0; c < 3; c++) {
+          await mm.openRegisteredModal("exportSnapshots");
+          await wait(40);
+          mm.closeTopModal("cycle");
+          await wait(30);
+        }
+        const nodesAfter = document.querySelectorAll("*").length;
+        const stab = diagMod.getRuntimeStabilitySnapshot();
+
+        return {
+          registeredCount: registered.length,
+          openedOk,
+          closedOk,
+          xssEscapedOk,
+          probesInjected,
+          xssTriggered: Boolean(window.__xssTriggeredP11),
+          lifoOk: stack2.join(",") === "exportSnapshots,customTunings" && stack1.join(",") === "exportSnapshots" && stack0.length === 0,
+          focusRestored,
+          hubScordaturaOk,
+          domLeakDelta: nodesAfter - nodesBefore,
+          bodyModalOpenResidual: document.body.classList.contains("sa-modal-open"),
+          stabilityGuardActive: Boolean(stab.guardActive),
+          stabilityIncidents: Number(stab.incidentCount || 0),
+          debugLifo: { preExistingStack, focusedBefore, stack2, stack1, stack0, activeId: document.activeElement?.id || document.activeElement?.tagName }
+        };
+      } finally {
+        mm.closeAllModals("cleanup");
+        for (const [k, v] of Object.entries(prevStorage)) {
+          if (v === null) localStorage.removeItem(k);
+          else localStorage.setItem(k, v);
+        }
+      }
+    })()`
+  });
+  const m11 = modalPhaseEval?.result?.value ?? modalPhaseEval?.result?.result?.value;
+  if (
+    m11 &&
+    m11.registeredCount >= 16 &&
+    m11.openedOk === m11.registeredCount &&
+    m11.closedOk === m11.registeredCount &&
+    m11.xssEscapedOk === 5 &&
+    m11.probesInjected === 0 &&
+    !m11.xssTriggered &&
+    m11.lifoOk &&
+    m11.focusRestored &&
+    m11.hubScordaturaOk &&
+    m11.domLeakDelta <= 2 &&
+    !m11.bodyModalOpenResidual &&
+    m11.stabilityGuardActive &&
+    m11.stabilityIncidents === 0
+  ) {
+    pass(`Fase 11 (Arquitetura Unificada de Modais ${m11.registeredCount}/${m11.registeredCount}, LIFO/Escape/Foco, Pentest XSS 5/5, Anti-Leak Δ=${m11.domLeakDelta} & Stability Guard): 100% verificado`);
+  } else {
+    fail("Fase 11 (Modais Unificados & Segurança) falhou: " + JSON.stringify(m11));
   }
 
   if (tabletViewportOk) {

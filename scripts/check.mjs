@@ -858,7 +858,32 @@ async function runSecurityAndArchitectureGuards() {
   assert.equal(openedTag, "ok");
   assert.equal(mm.listRegisteredModals().includes("unit_test_modal"), true);
   mm._resetModalManagerForTests();
-  ok("modalManager.js OK (0 modais manuais fora do gerenciador + registry verificado)");
+  // Verifica zero modais inline no stringAtlasBridge e zero modal.remove() solto em views gerenciadas
+  const bridgeSrcCheck = fs.readFileSync(path.join(ROOT, "js/ui/stringAtlasBridge.js"), "utf8");
+  assert.equal(/\bmountModal\s*\(/.test(bridgeSrcCheck), false, "stringAtlasBridge.js não deve montar modais inline (usar studioModalsView.js)");
+  const studioModalsMod = await import(`file://${path.join(ROOT, "js/ui/studioModalsView.js")}`);
+  assert.equal(typeof studioModalsMod.openTeacherAssignmentModal, "function", "studioModalsView deve exportar openTeacherAssignmentModal");
+  assert.equal(typeof studioModalsMod.openStudioDiagnosticsModal, "function", "studioModalsView deve exportar openStudioDiagnosticsModal");
+  assert.equal(typeof studioModalsMod.openExportAndSnapshotsModal, "function", "studioModalsView deve exportar openExportAndSnapshotsModal");
+  assert.equal(typeof studioModalsMod.openCustomTuningsDrawer, "function", "studioModalsView deve exportar openCustomTuningsDrawer");
+
+  const { safeStorageGet, safeStorageSet, safeStorageRemove, sanitizeFilename } = await import(`file://${path.join(ROOT, "js/core/uiRuntime.js")}`);
+  assert.equal(safeStorageGet("__nonexistent__", "fb"), "fb", "safeStorageGet deve retornar fallback seguro em Node");
+  assert.equal(safeStorageSet("__noop__", "1"), false, "safeStorageSet deve retornar false sem crash em Node");
+  assert.equal(safeStorageRemove("__noop__"), false, "safeStorageRemove deve retornar false sem crash em Node");
+  assert.equal(sanitizeFilename("../../etc/passwd"), "etc-passwd", "sanitizeFilename deve neutralizar path traversal");
+  assert.equal(sanitizeFilename("CON.txt", "safe-file"), "safe-file", "sanitizeFilename deve bloquear nomes reservados Windows");
+  assert.equal(sanitizeFilename("maqam rast 24-tet.json"), "maqam-rast-24-tet.json", "sanitizeFilename deve normalizar espaços");
+
+  const diagMod = await import(`file://${path.join(ROOT, "js/core/diagnostics.js")}`);
+  diagMod.clearRuntimeStabilityLog();
+  for (let i = 0; i < 30; i++) diagMod.recordRuntimeIncident("test", `err-${i}`, "/a/b/c.js");
+  const stabSnap = diagMod.getRuntimeStabilitySnapshot();
+  assert.equal(stabSnap.incidentCount, 25, "Ring buffer de estabilidade deve limitar a 25 incidentes");
+  assert.equal(stabSnap.recentIncidents[stabSnap.recentIncidents.length - 1].source, "c.js", "Fonte de erro deve omitir caminho completo");
+  diagMod.clearRuntimeStabilityLog();
+
+  ok("modalManager.js, studioModalsView.js (lazy), safeStorage*, sanitizeFilename & Stability Guard OK");
   } catch (e) {
     fail(`eventBus.js / scalaTuning.js guard falhou: ${e.message}`);
   }

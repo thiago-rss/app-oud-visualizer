@@ -317,14 +317,15 @@ export function closeModal(idOrDomId, reason = "api") {
     }
   }
 
-  // Restaura foco apenas se não houver outro modal acima e se o motivo não for remount/replace
-  if (
-    openStack.length === 0 &&
+  // Restaura foco ao fechar (para o disparador original ou para o modal subjacente na pilha)
+  const topAfterClose = openStack.length > 0 ? openStack[openStack.length - 1] : null;
+  const canRestoreFocus =
     reason !== "remount" &&
     reason !== "replace" &&
-    entry.restoreFocusEl &&
-    entry.restoreFocusEl.isConnected
-  ) {
+    Boolean(entry.restoreFocusEl && entry.restoreFocusEl.isConnected) &&
+    (!topAfterClose || topAfterClose.el.contains(entry.restoreFocusEl));
+
+  if (canRestoreFocus && entry.restoreFocusEl) {
     try {
       entry.restoreFocusEl.focus({ preventScroll: true });
     } catch {

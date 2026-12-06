@@ -185,6 +185,7 @@ export async function collectStudioDiagnostics(providers = {}) {
       swScript: swScript ? swScript.split("/").pop() : "",
       cacheKeys
     },
+    stability: getRuntimeStabilitySnapshot(),
     session: state
       ? {
           mode: state.mode,
@@ -195,4 +196,73 @@ export async function collectStudioDiagnostics(providers = {}) {
         }
       : null
   };
+}
+const STABILITY_MAX_INCIDENTS = 25;
+/** @type {Array<{ ts: string, kind: string, message: string, source: string }>} */
+const stabilityIncidents = [];
+let stabilityGuardInstalled = false;
+
+/**
+ * Registra um incidente de estabilidade no ring buffer local (zero telemetria).
+ * @param {string} kind
+ * @param {unknown} message
+ * @param {string} [source=""]
+ */
+export function recordRuntimeIncident(kind, message, source = "") {
+  const cleanKind = String(kind || "error").slice(0, 24);
+  const cleanMsg = String(message || "Unknown runtime error")
+    .replace(/[\u0000-\u001F\u007F]/g, " ")
+    .trim()
+    .slice(0, 200);
+  const cleanSrc = String(source || "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .split("/")
+    .pop()
+    ?.slice(0, 80) || "";
+
+  stabilityIncidents.push({
+    ts: new Date().toISOString(),
+    kind: cleanKind,
+    message: cleanMsg,
+    source: cleanSrc
+  });
+  if (stabilityIncidents.length > STABILITY_MAX_INCIDENTS) {
+    stabilityIncidents.splice(0, stabilityIncidents.length - STABILITY_MAX_INCIDENTS);
+  }
+}
+
+/**
+ * Instala observadores passivos locais de error e unhandledrejection (sem suprimir propagação).
+ */
+export function installRuntimeStabilityGuard() {
+  if (stabilityGuardInstalled || typeof window === "undefined") return false;
+  stabilityGuardInstalled = true;
+  window.addEventListener("error", (ev) => {
+    recordRuntimeIncident("error", ev?.message || ev?.error?.message || "Uncaught Error", ev?.filename || "");
+  });
+  window.addEventListener("unhandledrejection", (ev) => {
+    const reason = ev?.reason;
+    const msg = reason instanceof Error ? reason.message : String(reason || "Unhandled Promise Rejection");
+    recordRuntimeIncident("unhandledrejection", msg, "promise");
+  });
+  return true;
+}
+
+/**
+ * Retorna snapshot imutável dos incidentes locais capturados na sessão.
+ */
+export function getRuntimeStabilitySnapshot() {
+  return {
+    guardActive: stabilityGuardInstalled,
+    incidentCount: stabilityIncidents.length,
+    maxCapacity: STABILITY_MAX_INCIDENTS,
+    recentIncidents: stabilityIncidents.slice(-5)
+  };
+}
+
+/**
+ * Limpa o buffer local de estabilidade (útil para testes e reset de diagnóstico).
+ */
+export function clearRuntimeStabilityLog() {
+  stabilityIncidents.length = 0;
 }

@@ -1,6 +1,6 @@
 // @ts-check
 import { escapeHtml } from "../core/uiRuntime.js";
-import { mountModal, hasOpenModal, registerModal } from "./modalManager.js";
+import { registerModal } from "./modalManager.js";
 import { uiIcon, setIconButtonContent } from "./icons.js";
 /**
  * String Atlas Bridge para o App Oud Visualizer (v3.8+)
@@ -49,7 +49,6 @@ import { t } from "../core/i18n.js";
 import { toolT } from "../core/i18nToolsLocales.js";
 import { updateStaffZahfaLive } from "./staffRenderer.js";
 import { createLiveNeckFxController } from "./liveNeckFx.js";
-import { loadSnapshots, saveSnapshot, deleteSnapshot, buildFullBackupJson, importFullBackupJson } from "../core/sessionSnapshots.js";
 import { getAllStudyLessons, localizeStudyLesson } from "../core/studyGuide.js";
 import { syncStateToUrl } from "../core/urlState.js";
 
@@ -223,131 +222,18 @@ export function initStringAtlasBridge(deps) {
     );
   }
 
-  function openTeacherAssignmentModal() {
-    if (typeof document === "undefined") return;
-    const shell = mountModal({
-      id: "teacherAssignment",
-      domId: "sa-teacher-assignment-modal"
-    });
-    const modal = shell.el;
+  /** @type {Promise<typeof import("./studioModalsView.js")> | null} */
+  let studioModalsModPromise = null;
+  function loadStudioModalsView() {
+    if (!studioModalsModPromise) {
+      studioModalsModPromise = import("./studioModalsView.js");
+    }
+    return studioModalsModPromise;
+  }
 
-    const en = isEn();
-    const st = deps.getState?.() || {};
-    const lessons = getAllStudyLessons();
-    const savedTeacher = (() => {
-      try {
-        return window.localStorage?.getItem(TEACHER_NAME_KEY) || "";
-      } catch {
-        return "";
-      }
-    })();
-    const activeLesId = (() => {
-      try {
-        return window.localStorage?.getItem("oud_study_active_v3") || lessons[0]?.id || "";
-      } catch {
-        return lessons[0]?.id || "";
-      }
-    })();
-
-    const lessonOpts = [
-      `<option value="">${toolT(getLang(), "sbAssignNoLesson")}</option>`,
-      ...lessons.map((l) => {
-        const loc = localizeStudyLesson(st.lang || "pt", l);
-        return `<option value="${l.id}" ${l.id === activeLesId ? "selected" : ""}>#${loc.number} — ${loc.title}</option>`;
-      })
-    ].join("");
-
-    modal.innerHTML = `
-      <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${toolT(getLang(), "sbAssignTitle")}">
-        <div class="sa-modal-head">
-          <h3>${uiIcon("study", { size: 14 })} ${toolT(getLang(), "sbAssignTitle")}</h3>
-          <button type="button" class="sa-modal-close" id="sa-assign-close" aria-label="${toolT(getLang(), "msClose")}">✕</button>
-        </div>
-        <p class="sa-onb-text">
-          ${en
-            ? "Build a single link with the current Oud scale/rhythm, selected lesson, target BPM, and your weekly note. When your student opens it, everything loads automatically."
-            : "Gere um link único com a escala/ritmo atuais, a lição escolhida, o BPM alvo e seu recado da semana. Ao abrir, o app do aluno configura tudo automaticamente."}
-        </p>
-
-        <div class="sa-assign-form">
-          <label class="sa-lab-field">
-            <span>${toolT(getLang(), "sbAssignLessonLbl")}</span>
-            <select id="sa-assign-lesson" class="tuner-input-select">${lessonOpts}</select>
-          </label>
-
-          <div class="sa-assign-row-2">
-            <label class="sa-lab-field">
-              <span>${toolT(getLang(), "sbAssignTeacherLbl")}</span>
-              <input type="text" id="sa-assign-teacher" class="sa-coach-note-input" maxlength="60" value="${escapeHtml(savedTeacher)}" placeholder="${en ? "e.g. Prof. Layla" : "Ex.: Prof. Tariq"}" />
-            </label>
-            <label class="sa-lab-field">
-              <span>${toolT(getLang(), "sbAssignBpmLbl")}</span>
-              <input type="number" id="sa-assign-bpm" class="sa-coach-note-input" min="50" max="175" value="${Number(st.bpm) || 90}" />
-            </label>
-          </div>
-
-          <label class="sa-lab-field">
-            <span>${toolT(getLang(), "sbAssignNoteLbl")}</span>
-            <textarea id="sa-assign-note" class="sa-coach-note-textarea" rows="3" maxlength="280" placeholder="${toolT(getLang(), "sbAssignNotePh")}"></textarea>
-          </label>
-
-          <div id="sa-assign-preview-box" class="sa-assign-preview" hidden>
-            <small>${toolT(getLang(), "sbAssignLinkLbl")}</small>
-            <input type="text" id="sa-assign-url-out" class="sa-coach-note-input" readonly />
-          </div>
-
-          <div class="sa-modal-actions-end">
-            <button type="button" class="sa-pill-btn" id="sa-assign-cancel">${toolT(getLang(), "msClose")}</button>
-            <button type="button" class="sa-pill-btn is-active" id="sa-assign-copy">${uiIcon("link", { size: 14 })} ${toolT(getLang(), "sbAssignCopyBtn")}</button>
-          </div>
-        </div>
-      </div>
-    `;
-
-    modal.hidden = false;
-    const close = () => { shell.close("button"); };
-    modal.querySelector("#sa-assign-close")?.addEventListener("click", close);
-    modal.querySelector("#sa-assign-cancel")?.addEventListener("click", close);
-    shell.focusFirst();
-
-    modal.querySelector("#sa-assign-copy")?.addEventListener("click", () => {
-      const lesId = /** @type {HTMLSelectElement | null} */ (modal.querySelector("#sa-assign-lesson"))?.value || "";
-      const teacher = (/** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-assign-teacher"))?.value || "").trim();
-      const targetBpm = Number(/** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-assign-bpm"))?.value || st.bpm || 90);
-      const note = (/** @type {HTMLTextAreaElement | null} */ (modal.querySelector("#sa-assign-note"))?.value || "").trim();
-
-      try {
-        if (teacher) window.localStorage?.setItem(TEACHER_NAME_KEY, teacher);
-      } catch {
-        // ignora
-      }
-
-      const shareUrl = syncStateToUrl(st, {
-        lessonId: lesId || undefined,
-        assignmentNote: note || toolT(getLang(), "sbAssignDefaultNote"),
-        assignmentBy: teacher || undefined,
-        assignmentBpm: Number.isFinite(targetBpm) ? targetBpm : undefined,
-      });
-
-      const prevBox = modal.querySelector("#sa-assign-preview-box");
-      const outInp = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-assign-url-out"));
-      if (prevBox) prevBox.hidden = false;
-      if (outInp) {
-        outInp.value = shareUrl;
-        outInp.focus();
-        outInp.select();
-      }
-
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        navigator.clipboard.writeText(shareUrl).then(() => {
-          showToast(toolT(getLang(), "sbAssignCopiedToast"), { type: "success", icon: "study", durationMs: 2400 });
-        }).catch(() => {
-          showToast(toolT(getLang(), "sbAssignGenToast"), { type: "info", icon: "link", durationMs: 2200 });
-        });
-      } else {
-        showToast(toolT(getLang(), "sbAssignGenToast"), { type: "info", icon: "link", durationMs: 2200 });
-      }
-    });
+  async function openTeacherAssignmentModal() {
+    const mod = await loadStudioModalsView();
+    mod.openTeacherAssignmentModal({ getState: () => deps.getState?.() || {}, getLang, isEn });
   }
 
   const getLang = () => deps.getState?.()?.lang || "pt";
@@ -1227,100 +1113,8 @@ export function initStringAtlasBridge(deps) {
   }
 
   async function openStudioDiagnosticsModal() {
-    if (typeof document === "undefined") return;
-    const en = isEn();
-
-    const shell = mountModal({
-      id: "studioDiagnostics",
-      domId: "sa-diagnostics-modal"
-    });
-    const modal = shell.el;
-    modal.innerHTML = `
-      <div class="sa-modal-card sa-diag-card" role="dialog" aria-modal="true" aria-label="${toolT(getLang(), "sbDiagTitle")}">
-        <div class="sa-modal-header">
-          <h3>${uiIcon("diagnostics", { size: 14 })} ${toolT(getLang(), "sbDiagTitle")}</h3>
-          <button type="button" class="sa-modal-close" id="sa-diag-close" aria-label="${toolT(getLang(), "msClose")}">✕</button>
-        </div>
-        <div class="sa-modal-body" id="sa-diag-body">
-          <p class="sa-empty-hint">${toolT(getLang(), "sbDiagCollecting")}</p>
-        </div>
-      </div>
-    `;
-
-    const closeModal = () => shell.close("button");
-    modal.querySelector("#sa-diag-close")?.addEventListener("click", closeModal);
-    shell.focusFirst();
-
-    const renderData = async () => {
-      const body = modal.querySelector("#sa-diag-body");
-      if (!body) return;
-      const report = typeof deps.collectDiagnostics === "function"
-        ? await deps.collectDiagnostics()
-        : null;
-      if (!report) {
-        body.innerHTML = `<p class="sa-empty-hint">${toolT(getLang(), "sbDiagUnavail")}</p>`;
-        return;
-      }
-
-      const latStr = report.audio.baseLatencyMs !== null
-        ? `${report.audio.baseLatencyMs} ms${report.audio.outputLatencyMs !== null ? ` / out ${report.audio.outputLatencyMs} ms` : ""}`
-        : toolT(getLang(), "sbDiagNa");
-      const srStr = report.audio.sampleRate ? `${report.audio.sampleRate} Hz` : "—";
-      const cachesStr = report.pwa.cacheKeys.length ? report.pwa.cacheKeys.join(", ") : toolT(getLang(), "sbDiagNone");
-      const fb = report.frameBudget;
-
-      body.innerHTML = `
-        <div class="sa-diag-grid">
-          <div class="sa-diag-box">
-            <h4>${uiIcon("volume", { size: 14 })} ${toolT(getLang(), "sbDiagAudioSec")}</h4>
-            <dl class="sa-diag-list">
-              <dt>AudioContext</dt><dd>${report.audio.state}</dd>
-              <dt>${toolT(getLang(), "sbDiagSr")}</dt><dd>${srStr}</dd>
-              <dt>${toolT(getLang(), "sbDiagLat")}</dt><dd>${latStr}</dd>
-              <dt>A4 / Timbre</dt><dd>${report.audio.a4Hz} Hz · ${report.audio.timbreProfile}</dd>
-              <dt>${toolT(getLang(), "sbDiagActive")}</dt><dd>Mic: ${report.audio.pitchListening ? "ON" : "OFF"} · Drone: ${report.audio.droneActive ? "ON" : "OFF"} · Iqa': ${report.audio.iqaActive ? "ON" : "OFF"}</dd>
-            </dl>
-          </div>
-          <div class="sa-diag-box">
-            <h4>${uiIcon("bolt", { size: 14 })} ${toolT(getLang(), "sbDiagRafSec")}</h4>
-            <dl class="sa-diag-list">
-              <dt>${toolT(getLang(), "sbDiagFrames")}</dt><dd>${fb.totalRecorded} (${fb.samples} ${toolT(getLang(), "sbDiagWindow")})</dd>
-              <dt>${toolT(getLang(), "sbDiagAvgPeak")}</dt><dd>${fb.avgMs} ms / ${fb.maxMs} ms</dd>
-              <dt>${toolT(getLang(), "sbDiagOver")}</dt><dd>${fb.overBudgetTotal}</dd>
-              <dt>Viewport</dt><dd>${report.viewport}</dd>
-            </dl>
-          </div>
-          <div class="sa-diag-box">
-            <h4>${uiIcon("packageBox", { size: 14 })} ${toolT(getLang(), "sbDiagPwaSec")}</h4>
-            <dl class="sa-diag-list">
-              <dt>${toolT(getLang(), "sbDiagNet")}</dt><dd>${report.online ? "Online" : "Offline"}</dd>
-              <dt>Service Worker</dt><dd>${report.pwa.swStatus}${report.pwa.swScript ? ` (${report.pwa.swScript})` : ""}</dd>
-              <dt>Caches</dt><dd class="sa-diag-mono">${cachesStr}</dd>
-            </dl>
-          </div>
-          <div class="sa-diag-box">
-            <h4>${uiIcon("save", { size: 14 })} localStorage</h4>
-            <dl class="sa-diag-list">
-              <dt>${toolT(getLang(), "sbDiagKeys")}</dt><dd>${report.storage.oudKeys} / ${report.storage.totalKeys}</dd>
-              <dt>${toolT(getLang(), "sbDiagUsage")}</dt><dd>${report.storage.oudBytesLabel} (total ${report.storage.totalBytesLabel})</dd>
-            </dl>
-          </div>
-        </div>
-        <div class="sa-diag-actions">
-          <button type="button" class="sa-pill-btn" id="sa-diag-refresh">${uiIcon("refresh", { size: 14 })} ${toolT(getLang(), "sbDiagRefresh")}</button>
-          <button type="button" class="sa-pill-btn is-active" id="sa-diag-copy">${uiIcon("clipboard", { size: 14 })} ${toolT(getLang(), "sbDiagCopy")}</button>
-        </div>
-      `;
-
-      body.querySelector("#sa-diag-refresh")?.addEventListener("click", () => { renderData(); });
-      body.querySelector("#sa-diag-copy")?.addEventListener("click", () => {
-        const json = JSON.stringify(report, null, 2);
-        navigator.clipboard?.writeText?.(json).catch(() => {});
-        showToast(toolT(getLang(), "sbDiagCopied"), { type: "success", icon: "clipboard", durationMs: 1800 });
-      });
-    };
-
-    await renderData();
+    const mod = await loadStudioModalsView();
+    await mod.openStudioDiagnosticsModal({ getLang, collectDiagnostics: deps.collectDiagnostics });
   }
 
   async function triggerExportMusicXml() {
@@ -1387,313 +1181,29 @@ export function initStringAtlasBridge(deps) {
     }
   }
 
-  function openExportAndSnapshotsModal() {
-    if (typeof document === "undefined") return;
-    const shell = mountModal({
-      id: "exportSnapshots",
-      domId: "sa-export-snapshots-modal"
+  async function openExportAndSnapshotsModal() {
+    const mod = await loadStudioModalsView();
+    mod.openExportAndSnapshotsModal({
+      deps,
+      getLang,
+      isEn,
+      getStageHeaderLabels,
+      getCurrentA4: () => currentA4,
+      setCurrentA4: (hz) => { currentA4 = hz; },
+      getCurrentClarity: () => currentClarity,
+      setClarityProgrammatically,
+      triggerExportPng,
+      triggerExportSvg,
+      triggerExportMidi,
+      triggerExportMusicXml,
+      openOudpackExport,
+      openOudpackImport
     });
-    const modal = shell.el;
-
-    const renderBody = () => {
-      const en = isEn();
-      const lbl = getStageHeaderLabels();
-      const snaps = loadSnapshots();
-
-      const snapsHtml = snaps.length
-        ? snaps
-            .map(
-              (s) => `
-          <div class="sa-saved-tuning-row">
-            <div>
-              <strong>${escapeHtml(s.name)}</strong>
-              <div class="sa-saved-tuning-sub">${escapeHtml(s.state.mode)} · A4 ${escapeHtml(s.a4Hz)} Hz · ${escapeHtml(s.state.bpm)} BPM</div>
-            </div>
-            <div class="sa-saved-tuning-actions">
-              <button type="button" class="sa-mini-chip" data-sa-load-snap="${escapeHtml(s.id)}">${toolT(getLang(), "sbSnapLoad")}</button>
-              <button type="button" class="sa-mini-chip sa-danger-chip" data-sa-del-snap="${escapeHtml(s.id)}">✕</button>
-            </div>
-          </div>`
-            )
-            .join("")
-        : `<p class="sa-empty-hint">${toolT(getLang(), "sbSnapEmpty")}</p>`;
-
-      modal.innerHTML = `
-        <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${toolT(getLang(), "sbExpTitle")}">
-          <div class="sa-modal-header">
-            <h3>${uiIcon("camera", { size: 14 })} ${toolT(getLang(), "sbExpTitle")}</h3>
-            <button type="button" id="sa-close-export-modal" class="sa-mini-chip">✕</button>
-          </div>
-
-          <div class="sa-modal-section">
-            <div class="sa-toolbar-label">${toolT(getLang(), "sbExpPlateLbl")} · ${lbl.title}</div>
-            <div class="sa-export-btn-row">
-              <button type="button" id="sa-do-export-png" class="sa-pill-btn is-active">${uiIcon("image", { size: 14 })} ${toolT(getLang(), "sbExpPngBtn")}</button>
-              <button type="button" id="sa-do-export-svg" class="sa-pill-btn">${uiIcon("regions", { size: 14 })} ${toolT(getLang(), "sbExpSvgBtn")}</button>
-              <button type="button" id="sa-do-export-midi-scale" class="sa-pill-btn">${uiIcon("chords", { size: 14 })} ${toolT(getLang(), "sbExpMidiScale")}</button>
-              <button type="button" id="sa-do-export-midi-sayr" class="sa-pill-btn">${uiIcon("staff", { size: 14 })} ${toolT(getLang(), "sbExpMidiSayr")}</button>
-              <button type="button" id="sa-do-export-musicxml" class="sa-pill-btn">${uiIcon("file", { size: 14 })} ${toolT(getLang(), "sbExpXmlBtn")}</button>
-            </div>
-          </div>
-
-          <div class="sa-modal-section">
-            <div class="sa-toolbar-label">${toolT(getLang(), "sbSnapSection")}</div>
-            <div class="sa-snap-create-row">
-              <input type="text" id="sa-new-snap-name" placeholder="${toolT(getLang(), "sbSnapPh")}" maxlength="64" />
-              <button type="button" id="sa-btn-save-snap" class="sa-pill-btn is-active">＋ ${toolT(getLang(), "sbSave")}</button>
-            </div>
-            <div class="sa-saved-tuning-list">${snapsHtml}</div>
-          </div>
-
-          <div class="sa-modal-section">
-            <div class="sa-toolbar-label">${toolT(getLang(), "opSectionTitle")}</div>
-            <div class="sa-export-btn-row">
-              <button type="button" id="sa-btn-oudpack-export" class="sa-pill-btn is-active">${uiIcon("packageBox", { size: 14 })} ${toolT(getLang(), "opExportBtn")}</button>
-              <button type="button" id="sa-btn-oudpack-import" class="sa-pill-btn">${uiIcon("upload", { size: 14 })} ${toolT(getLang(), "opImportBtn")}</button>
-            </div>
-          </div>
-
-          <div class="sa-modal-section">
-            <div class="sa-toolbar-label">${toolT(getLang(), "sbBackupSec")}</div>
-            <div class="sa-export-btn-row">
-              <button type="button" id="sa-btn-backup-json" class="sa-pill-btn">${uiIcon("download", { size: 14 })} ${toolT(getLang(), "sbBackupExp")}</button>
-              <label class="sa-pill-btn sa-file-label">
-                ${uiIcon("upload", { size: 14 })} ${toolT(getLang(), "sbBackupImp")}
-                <input type="file" id="sa-input-import-json" accept="application/json,.json" hidden />
-              </label>
-            </div>
-          </div>
-        </div>
-      `;
-
-      modal.querySelector("#sa-close-export-modal")?.addEventListener("click", () => shell.close("button"));
-
-      modal.querySelector("#sa-do-export-png")?.addEventListener("click", triggerExportPng);
-      modal.querySelector("#sa-do-export-svg")?.addEventListener("click", triggerExportSvg);
-      modal.querySelector("#sa-do-export-midi-scale")?.addEventListener("click", () => triggerExportMidi(false));
-      modal.querySelector("#sa-do-export-midi-sayr")?.addEventListener("click", () => triggerExportMidi(true));
-      modal.querySelector("#sa-do-export-musicxml")?.addEventListener("click", triggerExportMusicXml);
-      modal.querySelector("#sa-btn-oudpack-export")?.addEventListener("click", () => { shell.close("replace"); openOudpackExport(); });
-      modal.querySelector("#sa-btn-oudpack-import")?.addEventListener("click", () => { shell.close("replace"); openOudpackImport(); });
-
-      modal.querySelector("#sa-btn-save-snap")?.addEventListener("click", () => {
-        const inp = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-new-snap-name"));
-        const name = (inp?.value || "").trim() || lbl.title;
-        saveSnapshot({
-          name,
-          state: deps.getState?.() || {},
-          a4Hz: currentA4,
-          clarityMode: currentClarity
-        });
-        showToast(toolT(getLang(), "sbSnapSaved", { name }), { type: "success", icon: "save" });
-        renderBody();
-      });
-
-      modal.querySelectorAll("[data-sa-load-snap]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-sa-load-snap");
-          const snap = loadSnapshots().find((x) => x.id === id);
-          if (!snap) return;
-          currentA4 = saveA4Hz(clampA4Hz(snap.a4Hz));
-          deps.onA4Changed?.(currentA4);
-          setClarityProgrammatically(snap.clarityMode || NECK_CLARITY_MODES.POSITION);
-          deps.onRestoreSnapshotState?.(snap.state);
-          showToast(toolT(getLang(), "sbSnapLoaded", { name: snap.name }), { type: "success", icon: "sparkle" });
-          modal.remove();
-        });
-      });
-
-      modal.querySelectorAll("[data-sa-del-snap]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-sa-del-snap") || "";
-          deleteSnapshot(id);
-          showToast(toolT(getLang(), "sbSnapDel"), { type: "info" });
-          renderBody();
-        });
-      });
-
-      modal.querySelector("#sa-btn-backup-json")?.addEventListener("click", () => {
-        const json = buildFullBackupJson();
-        const blob = new Blob([json], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `oud-visualizer-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1500);
-        showToast(toolT(getLang(), "sbBackupToast"), { type: "success", icon: "" });
-      });
-
-      modal.querySelector("#sa-input-import-json")?.addEventListener("change", async (ev) => {
-        const file = /** @type {HTMLInputElement} */ (ev.target).files?.[0];
-        if (!file) return;
-        try {
-          const text = await file.text();
-          const res = importFullBackupJson(text);
-          if (deps.DB?.tunings) mergeCustomTuningsIntoDb(deps.DB.tunings);
-          deps.onCustomTuningsChanged?.();
-          showToast(
-            en
-              ? `Imported ${res.snapshotsImported} snapshots & ${res.tuningsImported} tunings`
-              : `Importados: ${res.snapshotsImported} snapshots e ${res.tuningsImported} afinações`,
-            { type: "success", icon: "" }
-          );
-          renderBody();
-        } catch {
-          showToast(toolT(getLang(), "sbBackupErr"), { type: "error" });
-        }
-      });
-    };
-
-    renderBody();
   }
 
-  function openCustomTuningsDrawer() {
-    if (typeof document === "undefined") return;
-    const shell = mountModal({
-      id: "customTunings",
-      domId: "sa-custom-tunings-modal"
-    });
-    const modal = shell.el;
-
-    const state = deps.getState?.() || {};
-    const activeTuning =
-      deps.DB?.tunings?.find((t) => t.id === state.tuningId) || deps.DB?.tunings?.[0];
-    const baseCourses = activeTuning?.courses || [
-      { course: 1, label: "C4", open_q: 96, freq_hz: 261.63 },
-      { course: 2, label: "G3", open_q: 82, freq_hz: 196.0 },
-      { course: 3, label: "D3", open_q: 68, freq_hz: 146.83 },
-      { course: 4, label: "A2", open_q: 54, freq_hz: 110.0 },
-      { course: 5, label: "F2", open_q: 44, freq_hz: 87.31 },
-      { course: 6, label: "C2", open_q: 34, freq_hz: 65.41 }
-    ];
-
-    const renderModalBody = () => {
-      const en = isEn();
-      const saved = loadCustomTunings();
-
-      const savedListHtml = saved.length
-        ? saved
-            .map(
-              (t) => `
-          <div class="sa-saved-tuning-row">
-            <div>
-              <strong>${escapeHtml(t.name)}</strong>
-              <div class="sa-saved-tuning-sub">${t.courses.map((c) => escapeHtml(c.label)).join(" – ")}</div>
-            </div>
-            <div class="sa-saved-tuning-actions">
-              <button type="button" class="sa-mini-chip" data-sa-apply-tuning="${escapeHtml(t.id)}">${toolT(getLang(), "sbTunApply")}</button>
-              <button type="button" class="sa-mini-chip sa-danger-chip" data-sa-del-tuning="${escapeHtml(t.id)}">✕</button>
-            </div>
-          </div>`
-            )
-            .join("")
-        : `<p class="sa-empty-hint">${toolT(getLang(), "sbTunEmpty")}</p>`;
-
-      const courseInputsHtml = baseCourses
-        .map(
-          (c, idx) => `
-        <label class="sa-course-edit-cell">
-          <span>${t(getLang(), `courseOrd${idx + 1}`)} ${t(getLang(), "courseWord")}</span>
-          <input type="number" min="24" max="144" step="1" data-sa-course-q="${idx}" value="${c.open_q}" />
-          <small data-sa-course-lbl="${idx}">${c.label}</small>
-        </label>`
-        )
-        .join("");
-
-      modal.innerHTML = `
-        <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${toolT(getLang(), "sbTunAria")}">
-          <div class="sa-modal-header">
-            <h3>${uiIcon("sparkle", { size: 14 })} ${toolT(getLang(), "sbTunTitle")}</h3>
-            <button type="button" id="sa-close-tunings-modal" class="sa-mini-chip">✕</button>
-          </div>
-          <div class="sa-modal-section">
-            <label class="sa-field-label">
-              <span>${toolT(getLang(), "sbTunNameLbl")}</span>
-              <input type="text" id="sa-new-tuning-name" placeholder="${toolT(getLang(), "sbTunNamePh")}" maxlength="60" />
-            </label>
-            <div class="sa-course-edit-grid">${courseInputsHtml}</div>
-            <button type="button" id="sa-btn-create-tuning" class="sa-pill-btn is-active">
-              ＋ ${toolT(getLang(), "sbTunSaveBtn")}
-            </button>
-          </div>
-          <div class="sa-modal-section">
-            <h4>${toolT(getLang(), "sbTunSavedLib")}</h4>
-            <div class="sa-saved-tuning-list">${savedListHtml}</div>
-          </div>
-        </div>
-      `;
-
-      modal.querySelector("#sa-close-tunings-modal")?.addEventListener("click", () => {
-        shell.close("button");
-      });
-
-      modal.querySelectorAll("[data-sa-course-q]").forEach((inp) => {
-        inp.addEventListener("input", () => {
-          const idx = inp.getAttribute("data-sa-course-q");
-          const q = Number(/** @type {HTMLInputElement} */ (inp).value);
-          const lbl = modal.querySelector(`[data-sa-course-lbl="${idx}"]`);
-          if (lbl && Number.isFinite(q)) {
-            lbl.textContent = formatAbsQ24Label(q);
-          }
-        });
-      });
-
-      modal.querySelector("#sa-btn-create-tuning")?.addEventListener("click", () => {
-        const nameInput = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-new-tuning-name"));
-        const name = (nameInput?.value || "").trim();
-        if (!name) {
-          showToast(toolT(getLang(), "sbTunNeedName"), { type: "warn" });
-          return;
-        }
-        const courses = Array.from(modal.querySelectorAll("[data-sa-course-q]")).map((el, idx) => {
-          const openQ = Math.round(Number(/** @type {HTMLInputElement} */ (el).value));
-          return {
-            course: idx + 1,
-            open_q: openQ,
-            label: formatAbsQ24Label(openQ),
-            freq_hz: calcFreq440FromAbsQ(openQ)
-          };
-        });
-
-        const created = saveCustomTuning({ name, courses, tradition: state.tradition || "damascus" });
-        if (deps.DB?.tunings) mergeCustomTuningsIntoDb(deps.DB.tunings);
-        if (typeof deps.onCustomTuningsChanged === "function") {
-          deps.onCustomTuningsChanged(created.id);
-        }
-        showToast(toolT(getLang(), "sbTunSaved", { name: created.name }), { type: "success" });
-        renderModalBody();
-      });
-
-      modal.querySelectorAll("[data-sa-apply-tuning]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-sa-apply-tuning") || "";
-          if (deps.DB?.tunings) mergeCustomTuningsIntoDb(deps.DB.tunings);
-          if (typeof deps.onCustomTuningsChanged === "function") {
-            deps.onCustomTuningsChanged(id);
-          }
-          showToast(toolT(getLang(), "sbTunApplied"), { type: "success" });
-          modal.remove();
-        });
-      });
-
-      modal.querySelectorAll("[data-sa-del-tuning]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const id = btn.getAttribute("data-sa-del-tuning") || "";
-          deleteCustomTuning(id);
-          if (deps.DB?.tunings) mergeCustomTuningsIntoDb(deps.DB.tunings);
-          if (typeof deps.onCustomTuningsChanged === "function") {
-            deps.onCustomTuningsChanged();
-          }
-          showToast(toolT(getLang(), "sbTunDeleted"), { type: "info" });
-          renderModalBody();
-        });
-      });
-    };
-
-    renderModalBody();
+  async function openCustomTuningsDrawer() {
+    const mod = await loadStudioModalsView();
+    mod.openCustomTuningsDrawer({ deps, getLang });
   }
 
   /**

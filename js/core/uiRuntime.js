@@ -57,16 +57,17 @@ export function safeStorageSet(key, value) {
 /**
  * Remove chave do localStorage e do fallback em memória.
  * @param {string} key
- * @returns {void}
+ * @returns {boolean}
  */
 export function safeStorageRemove(key) {
-  memoryStorage.delete(key);
+  const k = String(key);
+  memoryStorage.delete(k);
   try {
-    if (typeof window !== "undefined" && window.localStorage) {
-      window.localStorage.removeItem(key);
-    }
-  } catch (_) {
-    // Ignora falhas de acesso em modos restritos
+    if (typeof window === "undefined" || !window.localStorage) return false;
+    window.localStorage.removeItem(k);
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -291,4 +292,70 @@ export function parseCourseLabel(label) {
     return { ord: parts[0], note: parts.slice(1).join("") };
   }
   return { ord: "", note: parts[0] || "" };
+}
+const RESERVED_WIN_FILENAMES = new Set([
+  "CON", "PRN", "AUX", "NUL",
+  "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
+  "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
+]);
+
+/**
+ * Sanitiza nomes de arquivo para exportação (bloqueia path traversal, barras, controle e nomes reservados).
+ * @param {unknown} rawName
+ * @param {string} [fallback="oud-export"]
+ * @param {number} [maxLength=96]
+ * @returns {string}
+ */
+export function sanitizeFilename(rawName, fallback = "oud-export", maxLength = 96) {
+  let s = String(rawName ?? "")
+    .replace(/[\u0000-\u001F\u007F]/g, "")
+    .replace(/[/\\:*?"<>|]+/g, "-")
+    .replace(/\.\.+/g, ".")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^[.\-\s]+|[.\-\s]+$/g, "");
+
+  const limit = Math.max(8, Math.trunc(Number(maxLength) || 96));
+  if (s.length > limit) s = s.slice(0, limit).replace(/[.\-]+$/g, "");
+
+  const baseNoExt = s.split(".")[0].toUpperCase();
+  if (!s || RESERVED_WIN_FILENAMES.has(baseNoExt)) {
+    return fallback;
+  }
+  return s;
+}
+
+/**
+ * Dispara download seguro via Blob URL com sanitização de nome de arquivo e revogação garantida.
+ * @param {BlobPart | BlobPart[]} content
+ * @param {string} filename
+ * @param {string} [mimeType="application/octet-stream"]
+ * @returns {boolean}
+ */
+export function triggerSafeBlobDownload(content, filename, mimeType = "application/octet-stream") {
+  if (typeof document === "undefined" || typeof Blob === "undefined" || typeof URL === "undefined") {
+    return false;
+  }
+  const safeName = sanitizeFilename(filename, "oud-visualizer-export.txt");
+  const parts = Array.isArray(content) ? content : [content];
+  const blob = new Blob(parts, { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  try {
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = safeName;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    return true;
+  } finally {
+    if (typeof window !== "undefined" && typeof window.setTimeout === "function") {
+      window.setTimeout(() => {
+        try { URL.revokeObjectURL(url); } catch {}
+      }, 1500);
+    } else {
+      try { URL.revokeObjectURL(url); } catch {}
+    }
+  }
 }

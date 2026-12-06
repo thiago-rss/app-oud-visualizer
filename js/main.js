@@ -23,7 +23,8 @@ import {
 } from "./ui/artisticFormRenderer.js";
 import { setStudioMixerLevels } from "./audio/synthEngine.js";
 import { mergeCustomMaqamatIntoDb, decodeCustomMaqamParam, encodeCustomMaqamParam } from "./core/modalLab.js";
-import { createFrameBudgetTracker, collectStudioDiagnostics } from "./core/diagnostics.js";
+import { createFrameBudgetTracker, collectStudioDiagnostics, installRuntimeStabilityGuard } from "./core/diagnostics.js";
+installRuntimeStabilityGuard();
 import {
   normalizeStudyKey,
   normalizeDeckTab,
