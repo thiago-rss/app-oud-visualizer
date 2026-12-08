@@ -1,6 +1,7 @@
 import { normalizeAppLang, SUPPORTED_LANGS } from "./i18nLocales.js";
 // @ts-check
 import { DB } from "./database.js";
+import { safeJsonParse } from "./uiRuntime.js";
 
 /**
  * @typedef {Object} OudAppState
@@ -257,15 +258,8 @@ export function encodeStateToken(state, opts = {}) {
 export function decodeStateToken(token) {
   const raw = base64UrlToUtf8(token);
   if (!raw || raw.length > 3000) return null;
-  try {
-    const parsed = JSON.parse(raw, (key, value) => {
-      if (key === "__proto__" || key === "constructor" || key === "prototype") return undefined;
-      return value;
-    });
-    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
+  const parsed = safeJsonParse(raw, { maxBytes: 3000, fallback: null });
+  return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
 }
 
 /**

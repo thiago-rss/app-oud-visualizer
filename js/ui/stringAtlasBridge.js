@@ -599,53 +599,66 @@ export function initStringAtlasBridge(deps) {
       });
     }
 
-    hubPop.querySelector("#sa-btn-chord-builder")?.addEventListener("click", () => {
-      closeStudioHub();
-      openChordBuilderModal();
-    });
-    hubPop.querySelector("#sa-btn-hub-ear")?.addEventListener("click", () => {
-      closeStudioHub();
-      openEarTrainerModal();
-    });
-    hubPop.querySelector("#sa-btn-hub-melo")?.addEventListener("click", () => {
-      closeStudioHub();
-      toggleMelographPanel();
-    });
-    hubPop.querySelector("#sa-btn-hub-pedal")?.addEventListener("click", () => {
-      closeStudioHub();
-      openHandsFreeModal();
-    });
-    document.getElementById("sa-btn-hub-taqsim")?.addEventListener("click", () => {
-      studioHubOpen = false;
-      toggleTaqsimPanel();
-    });
-    document.getElementById("sa-btn-hub-setlist")?.addEventListener("click", () => {
-      studioHubOpen = false;
-      mountStageClarityBar();
-      openSetlistModal();
-    });
-    hubPop.querySelector("#sa-btn-hub-export")?.addEventListener("click", () => {
-      closeStudioHub();
-      openExportAndSnapshotsModal();
-    });
-    hubPop.querySelector("#sa-btn-hub-scordatura")?.addEventListener("click", () => {
-      closeStudioHub();
-      openCustomTuningsDrawer();
-    });
-    hubPop.querySelector("#sa-btn-hub-mixer")?.addEventListener("click", () => {
-      closeStudioHub();
-      const trig3 = /** @type {HTMLElement | null} */ (document.querySelector('.cmd-trigger[data-panel="3"]'));
-      trig3?.click();
-    });
-    hubPop.querySelector(".mobile-sheet-close")?.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      closeStudioHub();
-    });
-    hubPop.querySelectorAll(".sa-studio-hub-list button").forEach((b) => {
-      b.addEventListener("click", () => {
-        window.setTimeout(closeStudioHub, 0);
+    if (hubPop.dataset.saHubActionsBound !== "1") {
+      hubPop.dataset.saHubActionsBound = "1";
+      hubPop.addEventListener("click", (ev) => {
+        const target = /** @type {HTMLElement | null} */ (ev.target);
+        if (!target) return;
+        if (target.closest(".mobile-sheet-close")) {
+          ev.stopPropagation();
+          closeStudioHub();
+          return;
+        }
+        const btn = /** @type {HTMLElement | null} */ (target.closest("button"));
+        if (!btn) return;
+        switch (btn.id) {
+          case "sa-btn-chord-builder":
+            closeStudioHub();
+            openChordBuilderModal();
+            break;
+          case "sa-btn-hub-ear":
+            closeStudioHub();
+            openEarTrainerModal();
+            break;
+          case "sa-btn-hub-melo":
+            closeStudioHub();
+            toggleMelographPanel();
+            break;
+          case "sa-btn-hub-pedal":
+            closeStudioHub();
+            openHandsFreeModal();
+            break;
+          case "sa-btn-hub-taqsim":
+            studioHubOpen = false;
+            toggleTaqsimPanel();
+            break;
+          case "sa-btn-hub-setlist":
+            studioHubOpen = false;
+            mountStageClarityBar();
+            openSetlistModal();
+            break;
+          case "sa-btn-hub-export":
+            closeStudioHub();
+            openExportAndSnapshotsModal();
+            break;
+          case "sa-btn-hub-scordatura":
+            closeStudioHub();
+            openCustomTuningsDrawer();
+            break;
+          case "sa-btn-hub-mixer": {
+            closeStudioHub();
+            const trig3 = /** @type {HTMLElement | null} */ (document.querySelector('.cmd-trigger[data-panel="3"]'));
+            trig3?.click();
+            break;
+          }
+          default:
+            break;
+        }
+        if (btn.closest(".sa-studio-hub-list")) {
+          window.setTimeout(closeStudioHub, 0);
+        }
       });
-    });
+    }
     if (typeof window !== "undefined" && document.body && document.body.dataset.saHubPosBound !== "1") {
       document.body.dataset.saHubPosBound = "1";
       let hubPosRafId = 0;

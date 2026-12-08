@@ -884,6 +884,86 @@ async function runSecurityAndArchitectureGuards() {
   diagMod.clearRuntimeStabilityLog();
 
   ok("modalManager.js, studioModalsView.js (lazy), safeStorage*, sanitizeFilename & Stability Guard OK");
+
+  // 8.6 Blindagem Permanente: Zero JSON.parse direto, Escape Scala/Guide, Hub Idempotente, Storage & Paridade CI
+  {
+  const rawJsonParseFiles = [];
+  for (const f of walkJsFiles(path.join(ROOT, "js"))) {
+    const rel = path.relative(ROOT, f);
+    if (rel === "js/core/uiRuntime.js") continue;
+    const src = fs.readFileSync(f, "utf8");
+    if (/\bJSON\.parse\s*\(/.test(src)) {
+      rawJsonParseFiles.push(rel);
+    }
+  }
+  assert.equal(
+    rawJsonParseFiles.length,
+    0,
+    `JSON.parse() direto fora de uiRuntime.js (use safeJsonParse): ${rawJsonParseFiles.join(", ")}`
+  );
+
+  const mlSrc86 = fs.readFileSync(path.join(ROOT, "js/ui/modalLabView.js"), "utf8");
+  assert.equal(
+    mlSrc86.includes('escapeLabHtml(savedScl && activeTemp === "custom_scl" ? savedScl.description : activeTemp)'),
+    true,
+    "modalLabView.js deve escapar savedScl.description via escapeLabHtml()"
+  );
+  assert.equal(
+    mlSrc86.includes("escapeLabHtml(savedScl?.rawText || SAMPLE_SCALA_TEXT)"),
+    true,
+    "modalLabView.js deve escapar sclTextVal via escapeLabHtml()"
+  );
+
+  const sgSrc86 = fs.readFileSync(path.join(ROOT, "js/ui/studyGuideView.js"), "utf8");
+  assert.equal(
+    sgSrc86.includes("sanitizeExternalUrl(ref.searchUrl)"),
+    true,
+    "studyGuideView.js deve validar ref.searchUrl via sanitizeExternalUrl()"
+  );
+  assert.equal(
+    sgSrc86.includes("escapeHtml(ref.artist)"),
+    true,
+    "studyGuideView.js deve escapar ref.artist via escapeHtml()"
+  );
+
+  assert.equal(
+    bridgeSrcCheck.includes("hubPop.dataset.saHubActionsBound"),
+    true,
+    "stringAtlasBridge.js deve proteger os listeners do Studio Hub com saHubActionsBound"
+  );
+
+  const uiRtSrc86 = fs.readFileSync(path.join(ROOT, "js/core/uiRuntime.js"), "utf8");
+  assert.equal(
+    uiRtSrc86.includes("memoryStorage.delete("),
+    true,
+    "safeStorageRemove deve limpar também o fallback memoryStorage"
+  );
+  safeStorageSet("__oud_probe_86__", "ok");
+  safeStorageRemove("__oud_probe_86__");
+  assert.equal(
+    safeStorageGet("__oud_probe_86__", null),
+    null,
+    "safeStorageRemove deve eliminar a chave também no fallback em memória"
+  );
+
+  const ciSrc86 = fs.readFileSync(path.join(ROOT, ".github/workflows/ci.yml"), "utf8");
+  assert.equal(
+    ciSrc86.includes("scripts/dev-audit.mjs --all") &&
+      ciSrc86.includes("scripts/check.mjs") &&
+      ciSrc86.includes("scripts/smoke-browser.mjs"),
+    true,
+    ".github/workflows/ci.yml deve manter paridade total com npm run test:all (dev-audit + check + smoke-browser)"
+  );
+
+  const procDocPath = path.join(ROOT, "docs/PROCEDIMENTO_SEGURANCA_ESTABILIDADE.md");
+  assert.equal(
+    fs.existsSync(procDocPath) && fs.readFileSync(procDocPath, "utf8").length > 800,
+    true,
+    "docs/PROCEDIMENTO_SEGURANCA_ESTABILIDADE.md deve existir e documentar o procedimento"
+  );
+
+  ok("Blindagem 8.6 (0 JSON.parse direto, escape Scala/Guide, Hub idempotente, memoryStorage, paridade CI & docs) OK");
+  }
   } catch (e) {
     fail(`eventBus.js / scalaTuning.js guard falhou: ${e.message}`);
   }

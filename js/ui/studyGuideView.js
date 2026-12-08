@@ -1,8 +1,8 @@
-import { studyT } from "../core/i18nStudyLocales.js";
 // @ts-check
+import { sanitizeExternalUrl, escapeHtml } from "../core/uiRuntime.js";
+import { studyT } from "../core/i18nStudyLocales.js";
 import { uiIcon, setIconButtonContent } from "./icons.js";
-import {
-  loadPracticeStats,
+import { loadPracticeStats,
   loadMasteryMap,
   computeLessonReviewInfo,
   getDueReviews,
@@ -138,9 +138,9 @@ function buildStudyDossierHtml(lessonId, isEn) {
       <div class="study-rep-head">
         <div>
           <div class="study-rep-piece">${ref.piece}</div>
-          <div class="study-rep-artist">${ref.artist}</div>
+          <div class="study-rep-artist">${escapeHtml(ref.artist)}</div>
         </div>
-        <a class="ghost-btn compact-btn study-rep-link" href="${ref.searchUrl}" target="_blank" rel="noopener noreferrer" title="${studyT(state.lang, "sgListenRefTitle")}">
+        <a class="ghost-btn compact-btn study-rep-link" href="${escapeHtml(sanitizeExternalUrl(ref.searchUrl) || "#")}" target="_blank" rel="noopener noreferrer" title="${studyT(state.lang, "sgListenRefTitle")}">
           ▶ ${studyT(state.lang, "sgListenRefBtn")}
         </a>
       </div>

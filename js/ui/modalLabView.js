@@ -350,13 +350,13 @@ export function createModalLabController(deps) {
           const offTxt = off === null ? "Maqam" : `${off >= 0 ? "+" : ""}${off.toFixed(1)}¢`;
           return `<span class="sa-risha-step"><strong>${item.deg}</strong><small>${offTxt}</small></span>`;
         }).join("");
-        const sclTextVal = (savedScl?.rawText || SAMPLE_SCALA_TEXT).replace(/</g, "&lt;");
+        const sclTextVal = escapeLabHtml(savedScl?.rawText || SAMPLE_SCALA_TEXT);
         bodyHtml = `
           <div class="sa-workflow-list">${profileCards}</div>
           <div class="sa-lab-preview-box">
             <div class="sa-lab-subhead" style="margin-top:0;">
               <strong>${toolT(lg, "mlActiveAdj")}</strong>
-              <span>${savedScl && activeTemp === "custom_scl" ? savedScl.description : activeTemp}</span>
+              <span>${escapeLabHtml(savedScl && activeTemp === "custom_scl" ? savedScl.description : activeTemp)}</span>
             </div>
             <div class="sa-risha-strip" style="margin-top:8px;">${previewChips}</div>
           </div>
