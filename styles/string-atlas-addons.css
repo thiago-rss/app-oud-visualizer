@@ -717,71 +717,6 @@ body[data-theme="light"] #oud-neck .note-node[data-jewel-free="1"] .free-hover-l
   font-size: 0.82rem;
 }
 
-.sa-audio-dock {
-  position: fixed;
-  left: 1rem;
-  bottom: 1rem;
-  z-index: 9980;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.4rem 0.55rem;
-  border-radius: 999px;
-  border: 1px solid var(--sa-border);
-  background: var(--sa-surface-elevated);
-  color: var(--sa-text);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-}
-
-.sa-audio-dock[hidden] {
-  display: none !important;
-}
-
-.sa-dock-pills {
-  display: inline-flex;
-  gap: 0.3rem;
-}
-
-.sa-dock-pill,
-.sa-dock-panic {
-  appearance: none;
-  border: 1px solid var(--sa-border);
-  background: var(--sa-surface);
-  color: var(--sa-text);
-  border-radius: 999px;
-  padding: 0.24rem 0.6rem;
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.sa-dock-pill.is-on {
-  border-color: var(--sa-brass);
-  color: var(--sa-brass);
-}
-
-.sa-dock-pill.is-live {
-  border-color: var(--sa-emerald);
-  color: var(--sa-emerald);
-}
-
-.sa-dock-panic {
-  border-color: var(--sa-ruby);
-  color: var(--sa-ruby);
-}
-
-.sa-dock-panic:hover {
-  background: var(--sa-ruby);
-  color: #ffffff;
-}
-
-@media (max-width: 768px) {
-  .sa-audio-dock {
-    bottom: 4.5rem;
-    left: 0.75rem;
-    max-width: calc(100vw - 1.5rem);
-  }
-}
 
 /* --- Polimento UX v3.11 (String Atlas v8.8–v8.9): Color-Scheme, Focus Rings, Popover A4, Braço Vivo & Inspetor --- */
 html,
@@ -2716,7 +2651,10 @@ body[data-theme="light"] .sa-cb-symbol {
 
 @media (max-width: 768px) {
   .study-quick-pills {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 }
 
@@ -4978,4 +4916,98 @@ body.theme-light .sa-rep-lvl-4 { background: rgba(168, 42, 72, 0.18); color: #7c
 body.theme-light .sa-jazz-chords-bar code {
   color: #6b4310;
 }
+}
+
+/* ==========================================================================
+   Bloco 2 — Precisão Fina (±4¢) Sempre Ativa + Popover Informativo -> Manual
+   ========================================================================== */
+.sa-strobe-heading {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.sa-strobe-badge {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--sa-brass);
+  white-space: nowrap;
+}
+
+.sa-strobe-info-btn {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid var(--sa-border);
+  background: var(--sa-surface);
+  color: var(--sa-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-style: italic;
+  font-family: Georgia, serif;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.sa-strobe-info-btn:hover,
+.sa-strobe-info-btn.is-active {
+  border-color: var(--sa-brass);
+  color: var(--sa-brass);
+  background: var(--sa-surface-elevated);
+}
+
+.sa-strobe-info-popover {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  z-index: 60;
+  width: min(300px, calc(100vw - 2.4rem));
+  padding: 0.72rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid var(--sa-border);
+  background: var(--sa-surface-elevated);
+  color: var(--sa-text);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.sa-strobe-info-popover[hidden] {
+  display: none !important;
+}
+
+.sa-strobe-pop-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--sa-brass);
+}
+
+.sa-strobe-pop-body {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--sa-text);
+}
+
+.sa-strobe-manual-btn {
+  align-self: flex-start;
+  margin-top: 0.1rem;
+}
+
+@media (max-width: 768px) {
+  .sa-strobe-row {
+    gap: 0.4rem;
+  }
+
+  .sa-strobe-track {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
 }

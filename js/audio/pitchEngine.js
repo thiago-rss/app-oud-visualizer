@@ -631,10 +631,24 @@ export function resolvePitchTarget(
     const absOff = Math.abs(centsOff);
     const pc = PITCH_CLASSES_24[playedPitchClassQ] || PITCH_CLASSES_24[0];
 
+    // Guia passivo das 6 ordens: identifica se a nota cromática tocada coincide com alguma corda solta
+    const tuning = DB.tunings.find(x => x.id === state.tuningId) || DB.tunings[0];
+    let matchedCourse = null;
+    if (tuning && Array.isArray(tuning.courses)) {
+      let bestDiff = 95;
+      for (const cObj of tuning.courses) {
+        const diff = Math.abs(1200 * Math.log2(freqHz / cObj.freq_hz));
+        if (diff < bestDiff) {
+          bestDiff = diff;
+          matchedCourse = cObj;
+        }
+      }
+    }
+
     /** @type {IntonationStatus} */
     let status = "OFF";
-    if (absOff <= 7) status = "IN_TUNE";
-    else if (absOff <= 20) status = "CLOSE";
+    if (absOff <= 6) status = "IN_TUNE";
+    else if (absOff <= 18) status = "CLOSE";
 
     return {
       active: true,
@@ -659,9 +673,9 @@ export function resolvePitchTarget(
       meterCents: Math.max(-50, Math.min(50, centsOff)),
       inScale: true,
       status,
-      direction: absOff <= 7 ? "OK" : (centsOff < 0 ? "FLAT" : "SHARP"),
-      courseNumber: null,
-      courseLabel: ""
+      direction: absOff <= 6 ? "OK" : (centsOff < 0 ? "FLAT" : "SHARP"),
+      courseNumber: matchedCourse ? matchedCourse.course : null,
+      courseLabel: matchedCourse ? matchedCourse.label : ""
     };
   }
 

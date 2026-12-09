@@ -833,62 +833,7 @@ export function createCommandPaletteController(deps) {
   let lastDockRenderKey = "";
 
   function updateAudioTransportDock() {
-    if (typeof document === "undefined" || !document.body) return;
-    const act = deps.getAudioActivity?.() || { drone: false, iqa: false, mic: false };
-    const hasAny = Boolean(act.drone || act.iqa || act.mic);
-
-    let dock = document.getElementById("sa-audio-transport-dock");
-    if (!hasAny) {
-      lastDockRenderKey = "";
-      if (dock) dock.hidden = true;
-      return;
-    }
-
-    if (!dock) {
-      dock = document.createElement("div");
-      dock.id = "sa-audio-transport-dock";
-      dock.className = "sa-audio-dock";
-      dock.setAttribute("role", "region");
-      dock.setAttribute("aria-label", toolT(getLang(), "cpDockAria"));
-      document.body.appendChild(dock);
-    }
-
-    const lg = getLang();
-    const dockKey = `${act.drone ? 1 : 0}|${act.iqa ? 1 : 0}|${act.mic ? 1 : 0}|${lg}`;
-    if (!dock.hidden && lastDockRenderKey === dockKey) return;
-    lastDockRenderKey = dockKey;
-    const badges = [];
-    if (act.drone) {
-      badges.push(`<button type="button" class="sa-dock-pill is-on" data-dock-act="drone"> Drone</button>`);
-    }
-    if (act.iqa) {
-      badges.push(`<button type="button" class="sa-dock-pill is-on" data-dock-act="iqa"> Iqa'</button>`);
-    }
-    if (act.mic) {
-      badges.push(`<button type="button" class="sa-dock-pill is-live" data-dock-act="mic">● ${toolT(lg, "cpDockLive")}</button>`);
-    }
-
-    dock.hidden = false;
-    dock.innerHTML = `
-      <div class="sa-dock-pills">${badges.join("")}</div>
-      <button type="button" class="sa-dock-panic" id="sa-dock-panic-btn" title="Esc">
-         ${toolT(lg, "cpDockStopAll")} <kbd class="sa-kbd">Esc</kbd>
-      </button>
-    `;
-
-    dock.querySelector("[data-dock-act='drone']")?.addEventListener("click", () => {
-      deps.onToggleDrone?.();
-      window.setTimeout(updateAudioTransportDock, 40);
-    });
-    dock.querySelector("[data-dock-act='iqa']")?.addEventListener("click", () => {
-      deps.onToggleIqa?.();
-      window.setTimeout(updateAudioTransportDock, 40);
-    });
-    dock.querySelector("[data-dock-act='mic']")?.addEventListener("click", () => {
-      deps.onToggleMic?.();
-      window.setTimeout(updateAudioTransportDock, 70);
-    });
-    dock.querySelector("#sa-dock-panic-btn")?.addEventListener("click", triggerPanicStop);
+    // Dock flutuante removido: indicador de atividade vive nos botões dedicados.
   }
 
   function bindGlobalShortcuts() {
@@ -967,9 +912,7 @@ export function createCommandPaletteController(deps) {
       return;
     }
     updateAudioTransportDock();
-    if (dockPollTimer === null) {
-      dockPollTimer = window.setInterval(updateAudioTransportDock, 600);
-    }
+    // Dock flutuante removido: indicador de atividade agora vive diretamente nos botões dedicados.
   }
 
   if (typeof window !== "undefined") {

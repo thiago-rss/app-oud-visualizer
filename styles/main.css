@@ -3699,3 +3699,219 @@ body[data-palette="kufic"] {
 
 .ui-svg-icon, .ui-svg-icon *, .ui-ico-slot, .ui-ico-slot * { pointer-events: none; }
 }
+
+/* ==========================================================================
+   Bloco 2 — Botão Mic SVG no Topo Desktop & Caixa do Microfone Simplificada
+   ========================================================================== */
+.header-mic-btn {
+  position: relative;
+}
+
+.header-mic-btn.active-toggle {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+
+.header-mic-btn.is-listening {
+  border-color: var(--plum);
+  box-shadow: 0 0 0 2px var(--plum-soft);
+}
+
+.tuner-essential-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+}
+
+.tuner-essential-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.tuner-settings-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tuner-settings-btn.is-active {
+  border-color: var(--accent);
+  color: var(--accent-bright);
+  background: var(--accent-soft);
+}
+
+.tuner-input-row.tuner-input-drawer[hidden] {
+  display: none !important;
+}
+
+.tuner-input-row.tuner-input-drawer {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+}
+
+.tuner-advanced-chips-slot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.tuner-courses-guide-lbl {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  margin-inline-end: 2px;
+}
+
+.live-tuner-bar.is-minimized .tuner-essential-row {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .header-mic-btn {
+    display: none !important;
+  }
+
+  .tuner-essential-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .tuner-essential-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .tuner-essential-actions > button {
+    justify-content: center;
+    min-height: 36px;
+    padding-inline: 8px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .tuner-vu-cluster {
+    width: 100%;
+  }
+
+  .tuner-courses-strip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+  }
+}
+
+/* ==========================================================================
+   Restyling Mobile (<= 768px) — Cabeçalho do Microfone & Leitura Compacta
+   ========================================================================== */
+@media (max-width: 768px) {
+  .live-tuner-bar {
+    padding: 9px 10px 10px;
+    gap: 8px;
+  }
+
+  .tuner-top-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "status actions"
+      "modes  modes";
+    align-items: center;
+    gap: 8px;
+  }
+
+  .tuner-title-cluster {
+    display: contents;
+  }
+
+  .tuner-status-pill {
+    grid-area: status;
+    justify-self: start;
+    max-width: 100%;
+    min-height: 30px;
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tuner-title-cluster > .segmented-pills {
+    grid-area: modes;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    padding: 3px;
+    gap: 4px;
+  }
+
+  .tuner-title-cluster > .segmented-pills .tuner-mode-btn {
+    justify-content: center;
+    min-height: 34px;
+    padding: 5px 10px;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .tuner-top-actions {
+    grid-area: actions;
+    justify-self: end;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px;
+  }
+
+  .tuner-top-actions > button {
+    min-height: 30px;
+    padding: 4px 9px;
+    font-size: 0.72rem;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .tuner-mini-readout {
+    display: none;
+    min-width: 84px;
+    height: 30px;
+    padding: 0 9px;
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+  }
+
+  .live-tuner-bar.is-minimized {
+    padding: 7px 10px;
+  }
+
+  .live-tuner-bar.is-minimized .tuner-top-row {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: "status readout actions";
+    gap: 6px;
+  }
+
+  .live-tuner-bar.is-minimized .tuner-mini-readout {
+    grid-area: readout;
+    display: inline-flex;
+  }
+
+  .live-tuner-bar.is-minimized .tuner-top-actions > button {
+    min-height: 28px;
+    padding: 3px 8px;
+    font-size: 0.7rem;
+  }
+}

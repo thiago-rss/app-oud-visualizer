@@ -644,17 +644,17 @@ function renderStudyGuidePane() {
 
   const courseDrawerHtml = courseDrawerOpen ? `
     <div class="study-course-drawer">
-      <div class="study-nav-bar" style="margin-bottom:8px;">
+      <div class="study-nav-bar">
         <div class="study-nav-selectors">
           <select id="study-level-select" class="study-level-select" aria-label="${studyT(state.lang, "sgFilterLevelAria")}">
             ${levelOptionsHtml}
           </select>
           <div class="study-chapter-nav">
-            <button type="button" class="ghost-btn compact-btn" id="btn-study-prev-mod" ${prevMod ? `data-target-mod="${prevMod.id}"` : "disabled"} title="${studyT(state.lang, "sgPrevChapterTitle")}">◀</button>
+            <button type="button" class="ghost-btn compact-btn btn-study-prev-mod" data-study-nav="prev" ${prevMod ? `data-target-mod="${prevMod.id}"` : "disabled"} title="${studyT(state.lang, "sgPrevChapterTitle")}">◀</button>
             <select id="study-chapter-select" class="study-chapter-select" aria-label="${studyT(state.lang, "sgSelectChapterAria")}">
               ${chapterOptionsHtml}
             </select>
-            <button type="button" class="ghost-btn compact-btn" id="btn-study-next-mod" ${nextMod ? `data-target-mod="${nextMod.id}"` : "disabled"} title="${studyT(state.lang, "sgNextChapterTitle")}">▶</button>
+            <button type="button" class="ghost-btn compact-btn btn-study-next-mod" data-study-nav="next" ${nextMod ? `data-target-mod="${nextMod.id}"` : "disabled"} title="${studyT(state.lang, "sgNextChapterTitle")}">▶</button>
           </div>
         </div>
         <div class="study-nav-progress">
@@ -670,9 +670,6 @@ function renderStudyGuidePane() {
           ` : ""}
         </div>
       </div>
-      <div class="study-lesson-stepper" role="group" aria-label="${locMod.title}">
-        ${lessonStepperHtml}
-      </div>
     </div>
   ` : "";
 
@@ -683,9 +680,9 @@ function renderStudyGuidePane() {
       </button>
 
       <div class="study-quick-stepper">
-        <button type="button" class="ghost-btn compact-btn study-icon-btn" id="btn-study-prev-mod" ${prevMod ? `data-target-mod="${prevMod.id}"` : "disabled"} title="${studyT(state.lang, "sgPrevChapterTitle")}">◀</button>
+        <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-prev-mod" id="btn-study-prev-mod" data-study-nav="prev" ${prevMod ? `data-target-mod="${prevMod.id}"` : "disabled"} title="${studyT(state.lang, "sgPrevChapterTitle")}">◀</button>
         <div class="study-quick-pills">${lessonStepperHtml}</div>
-        <button type="button" class="ghost-btn compact-btn study-icon-btn" id="btn-study-next-mod" ${nextMod ? `data-target-mod="${nextMod.id}"` : "disabled"} title="${studyT(state.lang, "sgNextChapterTitle")}">▶</button>
+        <button type="button" class="ghost-btn compact-btn study-icon-btn btn-study-next-mod" id="btn-study-next-mod" data-study-nav="next" ${nextMod ? `data-target-mod="${nextMod.id}"` : "disabled"} title="${studyT(state.lang, "sgNextChapterTitle")}">▶</button>
       </div>
 
       <div class="study-progress-meter" title="${doneCount}/${totalCount} (${pct}%)">
@@ -847,14 +844,20 @@ function renderStudyGuidePane() {
     const sel = /** @type {HTMLSelectElement} */ (ev.currentTarget);
     switchStudyModule(sel.value);
   });
-  pane.querySelector("#btn-study-prev-mod")?.addEventListener("click", (ev) => {
-    const modId = /** @type {HTMLElement} */ (ev.currentTarget).dataset.targetMod;
-    if (modId) switchStudyModule(modId);
+  pane.querySelectorAll(".btn-study-prev-mod, .btn-study-next-mod").forEach((btn) => {
+    btn.addEventListener("click", (ev) => {
+      const modId = /** @type {HTMLElement} */ (ev.currentTarget).dataset.targetMod;
+      if (modId) switchStudyModule(modId);
+    });
   });
-  pane.querySelector("#btn-study-next-mod")?.addEventListener("click", (ev) => {
-    const modId = /** @type {HTMLElement} */ (ev.currentTarget).dataset.targetMod;
-    if (modId) switchStudyModule(modId);
-  });
+
+  // Centraliza horizontalmente a lição ativa no carrossel mobile sem rolar a página na vertical
+  const quickPillsEl = pane.querySelector(".study-quick-pills");
+  const activePillEl = quickPillsEl?.querySelector(".study-lesson-pill.is-selected");
+  if (quickPillsEl instanceof HTMLElement && activePillEl instanceof HTMLElement && quickPillsEl.scrollWidth > quickPillsEl.clientWidth + 4) {
+    const targetLeft = activePillEl.offsetLeft - (quickPillsEl.clientWidth - activePillEl.clientWidth) / 2;
+    quickPillsEl.scrollLeft = Math.max(0, targetLeft);
+  }
 
 
 

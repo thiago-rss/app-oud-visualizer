@@ -138,7 +138,29 @@ export const MANUAL_CHAPTERS = [
           "3 live listening modes (24-TET YIN): Maqam 24-TET (checks traditional cents_dev), Pure 24-TET (exact 50¢ steps), and 6-Course Tuner.",
           "±4¢ Strobe and Bass Stabilizer: smooths low bass courses (< 115 Hz) while snapping instantly on melodic leaps.",
           "10-Second Room Calibration: samples ambient noise and sets the Noise Gate automatically.",
-          "Line-In (DI / USB) Mode: switch from Mic to Line (DI) when using a piezo pickup or audio interface to bypass browser voice processing, isolate channels (Auto, Ch 1, Ch 2), and monitor dBFS VU / CLIP."
+          "Line-In (DI / USB) Mode: open the collapsible Input menu to switch from Mic to Line (DI) when using a piezo pickup or audio interface, isolate channels (Auto, Ch 1, Ch 2), and monitor dBFS VU / CLIP."
+        ]
+      },
+      {
+        headingPt: "Precisão Fina (±4¢) & Estrobo Contínuo",
+        headingEn: "Fine Tuning (±4¢) & Always-On Strobe",
+        paragraphsPt: [
+          "A faixa de Precisão Fina (±4¢) permanece sempre ativa na base do detector de afinação e funciona como um afinador estroboscópico óptico de alta sensibilidade. Enquanto a agulha tradicional mostra o desvio amplo (-50¢ a +50¢), o estrobo reage a microdesvios quase imperceptíveis a olho nu.",
+          "Quando as barras deslizam para a esquerda (♭ −), a nota está ligeiramente baixa; quando deslizam para a direita (♯ +), está alta. Quanto mais lento o movimento, mais perto você está do centro exato — ao entrar na janela de ±4 cents, a faixa trava em verde confirmando a intonação cravada."
+        ],
+        paragraphsEn: [
+          "The Fine Tuning (±4¢) strip stays always active at the bottom of the pitch bar and acts as a high-sensitivity optical strobe tuner. While the standard needle displays broad pitch offset (-50¢ to +50¢), the strobe reacts smoothly to subtle micro-deviations.",
+          "When the bands drift left (♭ −), the pitch is slightly flat; when they drift right (♯ +), it is slightly sharp. Slower drift means you are approaching the center — once inside the ±4 cent window, the track locks green to confirm spot-on intonation."
+        ],
+        bulletsPt: [
+          "Afinador Cromático + Guia das 6 Ordens: no modo Afinador, qualquer nota tocada é lida cromaticamente em 24-TET enquanto a faixa das 6 ordens destaca automaticamente a corda correspondente e oferece tom de referência.",
+          "Estabilizador de Bordões (< 115 Hz): aplica mediana adaptativa para eliminar tremores nas cordas graves (como C2 e F2) sem atrasar saltos melódicos.",
+          "Uso em Quartos de Tom: no modo Escala Ativa, a trava ±4¢ valida tanto notas naturais quanto os desvios microtonais tradicionais (cents_dev) de cada Maqam."
+        ],
+        bulletsEn: [
+          "Chromatic Tuner + 6-Course Guide: in Tuner mode, any note is tracked chromatically in 24-TET while the 6-course strip highlights matching open courses and provides reference tones.",
+          "Bass Stabilizer (< 115 Hz): applies adaptive median smoothing to calm low bass courses (such as C2 and F2) without lagging on melodic leaps.",
+          "Quarter-Tone Intonation: in Active Scale mode, the ±4¢ lock validates both diatonic degrees and the traditional microtonal cents_dev of each Maqam."
         ]
       }
     ]

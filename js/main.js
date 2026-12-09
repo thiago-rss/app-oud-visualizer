@@ -2583,22 +2583,29 @@ function initApp() {
       setActiveHeaderMenu(null);
     }
 
-    // Gatilho no Menu ⋯: abre/fecha Escuta 24-TET & Afinador
-    if (target.closest("#btn-open-live-tuner")) {
+    // Gatilho no topo Desktop (#btn-header-mic) ou Menu ⋯: abre/fecha caixa do Microfone & Afinador
+    if (target.closest("#btn-header-mic")) {
       e.preventDefault();
       if (isTunerBarOpen) {
         closeLiveTunerBar();
       } else {
-        openLiveTunerBar("MAQAM_24TET", true);
+        openLiveTunerBar(undefined, true);
       }
       setActiveHeaderMenu(null);
       return;
     }
 
-    // Gatilho na barra inferior Mobile: alterna Modo Microfone / Linha ON/OFF
+    // Menu expansível de Entrada / Interface / Canais / Ajustes dentro da caixa do microfone
+    if (target.closest("#btn-tuner-settings-toggle")) {
+      e.preventDefault();
+      tunerController.toggleInputDrawer?.();
+      return;
+    }
+
+    // Gatilho na barra inferior Mobile: alterna caixa do Microfone (Mic)
     if (target.closest("#btn-mob-mic")) {
       e.preventDefault();
-      if (isPitchListening()) {
+      if (isTunerBarOpen || isPitchListening()) {
         closeLiveTunerBar();
       } else {
         openLiveTunerBar(undefined, true);
@@ -2610,11 +2617,11 @@ function initApp() {
       return;
     }
 
-    // Gatilho no Popover 0 (Afinação & Qarar): abre direto no Afinador das 6 Ordens
+    // Gatilho no Popover 0 (Afinação & Qarar): abre direto no Afinador Cromático (+ Guia das 6 Ordens)
     if (target.closest("#btn-popover-open-tuner")) {
       e.preventDefault();
       tunerController.setTunerMinimized?.(false);
-      openLiveTunerBar("TUNER", true);
+      openLiveTunerBar("CHROMATIC_24TET", true);
       return;
     }
 
@@ -3786,7 +3793,7 @@ function ensureStringAtlasBridge() {
     onToggleMic: () => {
       const btn =
         document.getElementById("btn-tuner-mic-toggle") ||
-        document.getElementById("btn-open-live-tuner") ||
+        document.getElementById("btn-header-mic") ||
         document.getElementById("btn-mob-mic");
       if (btn) btn.click();
     },

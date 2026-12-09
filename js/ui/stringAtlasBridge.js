@@ -70,13 +70,7 @@ export function initStringAtlasBridge(deps) {
   const trail = new NoteTrailTracker(5, 4800);
   let currentA4 = loadSavedA4Hz();
   let currentClarity = loadNeckClarityMode();
-  let strobeEnabled = false;
-
-  try {
-    strobeEnabled = window.localStorage.getItem(STROBE_STORAGE_KEY) === "1";
-  } catch {
-    strobeEnabled = false;
-  }
+  const strobeEnabled = true;
 
   let strobePhase = 0;
 
@@ -869,14 +863,27 @@ export function initStringAtlasBridge(deps) {
       tunerBar.appendChild(addon);
     }
 
-    const en = isEn();
+    const advSlot = document.getElementById("tuner-advanced-chips-slot");
+
     const syncAddonChipLabels = () => {
       const lang = getLang();
-      const stBtn = document.getElementById("sa-btn-strobe-toggle");
-      if (stBtn) {
-        stBtn.textContent = `◎ ${toolT(lang, "sbStrobeBtn")}`;
-        stBtn.classList.toggle("is-active", strobeEnabled);
+      const fineLbl = document.getElementById("sa-strobe-label-text");
+      if (fineLbl) {
+        fineLbl.textContent = toolT(lang, "sbStrobeBtn");
       }
+
+      const infoBtn = document.getElementById("sa-btn-strobe-info");
+      if (infoBtn) {
+        infoBtn.title = toolT(lang, "sbStrobeInfoTitle");
+        infoBtn.setAttribute("aria-label", toolT(lang, "sbStrobeInfoTitle"));
+      }
+
+      const popTitle = document.getElementById("sa-strobe-pop-title");
+      if (popTitle) popTitle.textContent = toolT(lang, "sbStrobeBtn");
+      const popBody = document.getElementById("sa-strobe-pop-body");
+      if (popBody) popBody.textContent = toolT(lang, "sbStrobeInfoShort");
+      const popManual = document.getElementById("sa-btn-strobe-manual");
+      if (popManual) popManual.textContent = toolT(lang, "sbStrobeReadManual");
 
       const prefs = getLivePitchOverlayPrefs();
       const unisonBtn = document.getElementById("sa-btn-unison-mode");
@@ -914,44 +921,14 @@ export function initStringAtlasBridge(deps) {
       if (trailNode) trailNode.setAttribute("aria-label", toolT(lang, "sbTrailAria"));
     };
 
-    if (!addon.dataset.mounted) {
-      addon.dataset.mounted = "1";
-      addon.innerHTML = `
-        <div class="sa-strobe-row">
-          <button type="button" id="sa-btn-strobe-toggle" class="sa-mini-chip ${strobeEnabled ? "is-active" : ""}">
-            ◎ ${toolT(getLang(), "sbStrobeBtn")}
-          </button>
-          <button type="button" id="sa-btn-unison-mode" class="sa-mini-chip"></button>
-          <button type="button" id="sa-btn-bass-bias" class="sa-mini-chip"></button>
-          <button type="button" id="sa-btn-live-trail" class="sa-mini-chip"></button>
-          <button type="button" id="sa-btn-unison-rings" class="sa-mini-chip"></button>
-          <div id="sa-strobe-track" class="sa-strobe-track ${strobeEnabled ? "" : "is-hidden"}" aria-hidden="true">
-            <div id="sa-strobe-bands" class="sa-strobe-bands"></div>
-            <span id="sa-strobe-status" class="sa-strobe-status">±4¢</span>
-          </div>
-          <div id="sa-note-trail" class="sa-note-trail" aria-label="${toolT(getLang(), "sbTrailAria")}"></div>
-        </div>
+    if (advSlot && !advSlot.dataset.mounted) {
+      advSlot.dataset.mounted = "1";
+      advSlot.innerHTML = `
+        <button type="button" id="sa-btn-unison-mode" class="sa-mini-chip"></button>
+        <button type="button" id="sa-btn-bass-bias" class="sa-mini-chip"></button>
+        <button type="button" id="sa-btn-live-trail" class="sa-mini-chip"></button>
+        <button type="button" id="sa-btn-unison-rings" class="sa-mini-chip"></button>
       `;
-
-      const toggleBtn = document.getElementById("sa-btn-strobe-toggle");
-      if (toggleBtn) {
-        toggleBtn.addEventListener("click", () => {
-          strobeEnabled = !strobeEnabled;
-          try {
-            window.localStorage.setItem(STROBE_STORAGE_KEY, strobeEnabled ? "1" : "0");
-          } catch {
-            // ignore
-          }
-          toggleBtn.classList.toggle("is-active", strobeEnabled);
-          document.getElementById("sa-strobe-track")?.classList.toggle("is-hidden", !strobeEnabled);
-          showToast(
-            strobeEnabled
-              ? toolT(getLang(), "sbStrobeOn")
-              : toolT(getLang(), "sbStrobeOff"),
-            { type: "info", durationMs: 1600 }
-          );
-        });
-      }
 
       const unisonBtn = document.getElementById("sa-btn-unison-mode");
       if (unisonBtn) {
@@ -1009,10 +986,74 @@ export function initStringAtlasBridge(deps) {
       }
     }
 
+    if (!addon.dataset.mounted) {
+      addon.dataset.mounted = "1";
+      const lang = getLang();
+      addon.innerHTML = `
+        <div class="sa-strobe-row">
+          <div class="sa-strobe-heading">
+            <span class="sa-strobe-badge" id="sa-strobe-label-text">${toolT(lang, "sbStrobeBtn")}</span>
+            <button type="button" id="sa-btn-strobe-info" class="sa-strobe-info-btn" aria-expanded="false" aria-controls="sa-strobe-info-popover" aria-label="${toolT(lang, "sbStrobeInfoTitle")}" title="${toolT(lang, "sbStrobeInfoTitle")}">i</button>
+            <div id="sa-strobe-info-popover" class="sa-strobe-info-popover" role="dialog" hidden>
+              <strong id="sa-strobe-pop-title" class="sa-strobe-pop-title">${toolT(lang, "sbStrobeBtn")}</strong>
+              <p id="sa-strobe-pop-body" class="sa-strobe-pop-body">${toolT(lang, "sbStrobeInfoShort")}</p>
+              <button type="button" id="sa-btn-strobe-manual" class="sa-mini-chip is-active sa-strobe-manual-btn">${toolT(lang, "sbStrobeReadManual")}</button>
+            </div>
+          </div>
+          <div id="sa-strobe-track" class="sa-strobe-track" aria-hidden="true">
+            <div id="sa-strobe-bands" class="sa-strobe-bands"></div>
+            <span id="sa-strobe-status" class="sa-strobe-status">±4¢</span>
+          </div>
+          <div id="sa-note-trail" class="sa-note-trail" aria-label="${toolT(lang, "sbTrailAria")}"></div>
+        </div>
+      `;
+
+      const infoBtn = document.getElementById("sa-btn-strobe-info");
+      const infoPop = document.getElementById("sa-strobe-info-popover");
+      const manualBtn = document.getElementById("sa-btn-strobe-manual");
+
+      const closeInfoPop = () => {
+        if (!infoPop || !infoBtn) return;
+        infoPop.hidden = true;
+        infoBtn.setAttribute("aria-expanded", "false");
+        infoBtn.classList.remove("is-active");
+      };
+
+      if (infoBtn && infoPop) {
+        infoBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const willOpen = infoPop.hidden;
+          infoPop.hidden = !willOpen;
+          infoBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+          infoBtn.classList.toggle("is-active", willOpen);
+        });
+
+        document.addEventListener("click", (ev) => {
+          if (infoPop.hidden) return;
+          const tNode = /** @type {Node | null} */ (ev.target);
+          if (tNode && !infoPop.contains(tNode) && !infoBtn.contains(tNode)) {
+            closeInfoPop();
+          }
+        });
+
+        document.addEventListener("keydown", (ev) => {
+          if (ev.key === "Escape" && !infoPop.hidden) {
+            closeInfoPop();
+          }
+        });
+      }
+
+      if (manualBtn) {
+        manualBtn.addEventListener("click", () => {
+          closeInfoPop();
+          openManualModal("tuning-and-di");
+        });
+      }
+    }
+
     syncAddonChipLabels();
     return addon;
   }
-
   /**
    * Atualiza o Estrobo (±4¢) e o Rastro de Notas a cada frame de detecção do pitchEngine.js.
    * @param {any} detection

@@ -58,6 +58,17 @@ export const MANUAL_CHAPTER_LOCALES = {
             "Estrobo ±4¢ y Estabilizador de Graves: suaviza las órdenes graves (< 115 Hz) mientras responde al instante en saltos melódicos.",
             "Calibración de Sala: mide el ruido ambiente y ajusta automáticamente la puerta de ruido (Noise Gate).",
             "Modo Línea (DI / USB): cambia de Mic a Línea (DI) al usar pastilla piezo o interfaz de audio para desactivar filtros de voz del navegador, aislar canales (Auto, Canal 1, Canal 2) y vigilar el medidor dBFS / CLIP."
+          ]        },
+        {
+          "heading": "Precisión Fina (±4¢) y Estrobo Continuo",
+          "paragraphs": [
+            "La banda de Precisión Fina (±4¢) permanece siempre activa en la parte inferior del detector y funciona como un afinador estroboscópico óptico de alta sensibilidad para detectar microdesvíos.",
+            "Si las barras se desplazan a la izquierda (♭ −), la nota está ligeramente baja; hacia la derecha (♯ +), está alta. Al entrar en la ventana de ±4 cents, la banda se bloquea en verde confirmando la afinación exacta."
+          ],
+          "bullets": [
+            "Afinador Cromático + Guía de 6 Órdenes: en modo Afinador cualquier nota se lee cromáticamente en 24-TET mientras la barra de 6 órdenes sirve de guía y referencia sonora.",
+            "Estabilizador de Graves (< 115 Hz): suaviza los bordones graves sin retrasar saltos melódicos rápidos.",
+            "Uso en Cuartos de Tono: en Escala Activa, el bloqueo ±4¢ valida los desvíos microtonales tradicionales (cents_dev) de cada Maqam."
           ]
         }
       ]
@@ -209,6 +220,17 @@ export const MANUAL_CHAPTER_LOCALES = {
             "Stroboscope ±4¢ et Stabilisateur de Graves : lisse les chœurs graves (< 115 Hz) tout en réagissant instantanément aux sauts mélodiques.",
             "Calibrage de Salle : mesure le bruit ambiant et règle automatiquement le seuil du Noise Gate.",
             "Mode Ligne (DI / USB) : passez de Micro à Ligne (DI) avec un capteur piézo ou une interface audio pour contourner le traitement vocal du navigateur, isoler les canaux (Auto, Canal 1, Canal 2) et surveiller le VU dBFS / CLIP."
+          ]        },
+        {
+          "heading": "Précision Fine (±4¢) et Stroboscope Continu",
+          "paragraphs": [
+            "La bande de Précision Fine (±4¢) reste toujours active au bas du détecteur et agit comme un accordeur stroboscopique optique de haute sensibilité pour révéler les micro-écarts.",
+            "Lorsque les bandes glissent à gauche (♭ −), la note est légèrement basse ; vers la droite (♯ +), elle est haute. Dans la fenêtre de ±4 cents, la bande se verrouille en vert pour confirmer une justesse exacte."
+          ],
+          "bullets": [
+            "Accordeur Chromatique + Guide 6 Chœurs : en mode Accordeur, chaque note est lue chromatiquement en 24-TET tandis que la barre des 6 chœurs sert de repère et de note de référence.",
+            "Stabilisateur des Graves (< 115 Hz) : lisse les bourdons graves sans ralentir les sauts mélodiques.",
+            "Justesse des Quarts de Ton : en Gamme Active, le verrouillage ±4¢ valide les écarts microtonaux traditionnels (cents_dev) de chaque Maqam."
           ]
         }
       ]
@@ -360,6 +382,17 @@ export const MANUAL_CHAPTER_LOCALES = {
             "مؤشر الدقة ±4¢ ومثبّت القرار: يهدّئ قراءة الأوتار الغليظة (< 115 Hz) مع استجابة فورية للقفزات اللحنية.",
             "معايرة الغرفة: تقيس ضوضاء المكان وتضبط بوابة الضوضاء (Noise Gate) تلقائياً.",
             "وضع الخط المباشر (DI / USB): بدّل من الميكروفون إلى الخط عند استخدام لاقط بيزو أو كارت صوت لتجاوز معالجة الصوت بالمتصفح وعزل القنوات ومراقبة مستوى dBFS / CLIP."
+          ]        },
+        {
+          "heading": "الدقة الفائقة (±4¢) والستروبوسكوب الدائم",
+          "paragraphs": [
+            "يبقى شريط الدقة الفائقة (±4¢) مفعّلاً دائماً أسفل الموالف ويعمل كموالف ستروبوسكوبي بصري عالي الحساسية لكشف الانحرافات الصوتية الدقيقة.",
+            "عندما تتحرك الخطوط يساراً (♭ −) تكون النغمة منخفضة قليلاً، وعندما تتحرك يميناً (♯ +) تكون مرتفعة. وعند الدخول ضمن نطاق ±4 سنت يثبت الشريط بالأخضر تأكيداً لضبط النغمة بدقة."
+          ],
+          "bullets": [
+            "موالف كروماتيكي + دليل 6 أوتار: في وضع الموالف تُقرأ أي نغمة كروماتيكياً بنظام 24-TET بينما يضيء شريط الأوتار الستة كدليل ومرجع صوتي.",
+            "مثبّت القرارات (< 115 Hz): يقلل التذبذب في الأوتار الغليظة دون إبطاء القفزات اللحنية.",
+            "دقة أرباع التون: في وضع المقام النشط يتحقق قفل ±4¢ من الانحرافات الميكروتونية التقليدية لكل مقام."
           ]
         }
       ]
@@ -511,6 +544,17 @@ export const MANUAL_CHAPTER_LOCALES = {
             "±4¢ Stroboskop ve Pes Dengeleyici: melodik atlamalarda anında tepki verirken pes telleri (< 115 Hz) pürüzsüzleştirir.",
             "Oda Kalibrasyonu: ortam gürültüsünü ölçer ve Gürültü Kapısını (Noise Gate) otomatik ayarlar.",
             "Hat Girişi (DI / USB) Modu: piezo manyetik veya ses kartı kullanırken tarayıcı ses filtrelerini devre dışı bırakmak, kanalları ayırmak ve dBFS VU / CLIP izlemek için Mic'ten Hat (DI) moduna geçin."
+          ]        },
+        {
+          "heading": "Hassas Ayar (±4¢) ve Sürekli Stroboskop",
+          "paragraphs": [
+            "Hassas Ayar (±4¢) şeridi akort çubuğunun altında her zaman aktiftir ve en ince perde sapmalarını gösteren yüksek hassasiyetli bir optik stroboskop gibi çalışır.",
+            "Şeritler sola kayıyorsa (♭ −) ses hafif pesttir; sağa kayıyorsa (♯ +) hafif tizdir. ±4 sent aralığına girdiğinizde şerit yeşile kilitlenerek tam entonasyonu onaylar."
+          ],
+          "bullets": [
+            "Kromatik Akort + 6 Tel Rehberi: Akort modunda her nota 24-TET kromatik olarak okunur; 6 tel şeridi ise eşleşen açık teli vurgular ve referans sesi sunar.",
+            "Bas Dengeleyici (< 115 Hz): kalın bas tellerindeki dalgalanmayı yumuşatır, melodik sıçramalarda gecikme yaratmaz.",
+            "Çeyrek Ses Entonasyonu: Aktif Makam modunda ±4¢ kilidi her makamın geleneksel mikrotonal sapmalarını doğrular."
           ]
         }
       ]

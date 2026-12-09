@@ -60,6 +60,12 @@
         </div>
       </div>
 
+      <!-- Botão Direto de Microfone & Afinador (Desktop) -->
+      <button id="btn-header-mic" class="header-menu-btn header-mic-btn desktop-only-btn" type="button" aria-pressed="false" aria-label="Microfone e Afinador" title="Microfone, Escala Ativa & Afinador">
+        <span class="ui-ico-slot" data-ui-icon="mic" data-ui-icon-size="17" aria-hidden="true"></span>
+        <span id="header-mic-dot" class="menu-status-dot menu-mic-dot" style="display:none;" aria-hidden="true"></span>
+      </button>
+
       <!-- Seletor Visual de 10 Temas Estéticos × 10 Formas Artísticas (v4.0.0) -->
       <div class="theme-picker-shell" id="theme-picker-shell">
         <button id="btn-theme-picker" class="header-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Temas estéticos" title="Temas Estéticos (7 paletas)">
@@ -80,7 +86,6 @@
         <button id="btn-header-menu" class="header-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu do aplicativo" title="Opções, Escuta, Afinador, Drone, Timbre & Preferências">
           <span class="menu-dots-icon ui-ico-slot" data-ui-icon="more" data-ui-icon-size="18" aria-hidden="true"></span>
           <span id="menu-drone-dot" class="menu-status-dot" style="display:none;" title="Drone ativo"></span>
-          <span id="menu-mic-dot" class="menu-status-dot menu-mic-dot" style="display:none;" title="Microfone ativo"></span>
         </button>
 
         <div class="header-dropdown-popover header-menu-popover" id="header-menu-popover" role="menu" aria-hidden="true">
@@ -90,7 +95,6 @@
             <button type="button" class="mobile-sheet-close" aria-label="Fechar">✕</button>
           </div>
           <div class="menu-section-label" data-i18n="menuSecStudy">Áudio & Estudo</div>
- <button data-ui-icon="mic" data-ui-icon-size="14" id="btn-open-live-tuner" class="menu-item-btn mobile-hide-item" type="button" role="menuitem" data-i18n="btnMenuLiveTuner"> Afinador & Escuta ao Vivo</button>
  <button data-ui-icon="volume" data-ui-icon-size="14" id="btn-drone" class="menu-item-btn mobile-hide-item" type="button" role="menuitem"> Drone: OFF</button>
  <button data-ui-icon="oud" data-ui-icon-size="14" id="btn-timbre-profile" class="menu-item-btn" type="button" role="menuitem"> Timbre: Sírio (Damasco)</button>
  <button data-ui-icon="volume" data-ui-icon-size="14" id="btn-sympathetic-resonance" class="menu-item-btn" type="button" role="menuitem"> Ressonância Simpática: ON</button>
@@ -494,31 +498,51 @@
         </div>
       </div>
 
-      <!-- Faixa Retrátil de Escuta 24-TET, Modo Linha (Interface) & Afinador 6 Ordens -->
+      <!-- Faixa Retrátil de Escuta 24-TET & Afinador Cromático -->
       <div id="live-tuner-bar" class="live-tuner-bar" style="display:none;" aria-live="polite">
         <div class="tuner-top-row">
           <div class="tuner-title-cluster">
             <span id="tuner-status-pill" class="tuner-status-pill">● Microfone pausado</span>
             <span id="tuner-mini-readout" class="tuner-mini-readout" aria-label="Leitura compacta">— · 0¢</span>
             <div class="segmented-pills" role="group" aria-label="Modo do detector de afinação">
- <button data-ui-icon="target" data-ui-icon-size="14" type="button" class="tuner-mode-btn selected" data-tuner-mode="MAQAM_24TET" data-i18n="tunerModeMaqam"> Escala Ativa</button>
- <button data-ui-icon="ruler" data-ui-icon-size="14" type="button" class="tuner-mode-btn" data-tuner-mode="CHROMATIC_24TET" data-i18n="tunerModeChromatic"> Cromático (1/4 Tom)</button>
- <button data-ui-icon="oud" data-ui-icon-size="14" type="button" class="tuner-mode-btn" data-tuner-mode="TUNER" data-i18n="tunerModeCourses"> Afinar 6 Ordens</button>
+              <button data-ui-icon="target" data-ui-icon-size="14" type="button" class="tuner-mode-btn selected" data-tuner-mode="MAQAM_24TET" data-i18n="tunerModeMaqam"> Escala Ativa</button>
+              <button data-ui-icon="tuning" data-ui-icon-size="14" type="button" class="tuner-mode-btn" data-tuner-mode="CHROMATIC_24TET" data-i18n="tunerModeChromatic"> Afinador</button>
             </div>
           </div>
           <div class="segmented-pills tuner-top-actions">
- <button data-ui-icon="mic" data-ui-icon-size="14" type="button" id="btn-tuner-mic-toggle" class="primary compact-btn"> Ligar Microfone</button>
             <button type="button" id="btn-minimize-tuner-bar" class="ghost-btn compact-btn" aria-expanded="true" aria-label="Minimizar afinador" title="Minimizar afinador">▴ Minimizar</button>
             <button type="button" id="btn-close-tuner-bar" class="ghost-btn compact-btn" aria-label="Fechar afinador">✕</button>
           </div>
         </div>
 
-        <!-- Faixa de Roteamento de Entrada (Microfone vs. Interface em Linha + Canal + Gate + VU) -->
-        <div id="tuner-input-row" class="tuner-input-row">
+        <!-- Faixa Essencial Constante: Ligar Microfone + Calibrar + Medidor dB + Expansor de Entrada -->
+        <div class="tuner-essential-row">
+          <div class="tuner-essential-actions">
+            <button data-ui-icon="mic" data-ui-icon-size="14" type="button" id="btn-tuner-mic-toggle" class="primary compact-btn"> Ligar Microfone</button>
+            <button type="button" id="btn-tuner-calibrate" class="ghost-btn compact-btn tuner-calibrate-btn" title="Mede o ruído da sala por 3 segundos e ajusta a sensibilidade automaticamente">Calibrar</button>
+            <button type="button" id="btn-tuner-settings-toggle" class="ghost-btn compact-btn tuner-settings-btn" aria-expanded="false" aria-controls="tuner-input-row">
+              <span class="ui-ico-slot" data-ui-icon="sliders" data-ui-icon-size="13" aria-hidden="true"></span>
+              <span class="tuner-settings-label">Entrada ▾</span>
+            </button>
+          </div>
+
+          <div class="tuner-vu-cluster" aria-label="Medidor de nível de entrada (VU)">
+            <span class="tuner-vu-label">IN</span>
+            <div class="tuner-vu-track">
+              <div class="tuner-vu-fill" id="tuner-vu-fill"></div>
+              <div class="tuner-vu-gate-mark" id="tuner-vu-gate-mark" title="Limiar do Noise Gate"></div>
+            </div>
+            <span class="tuner-vu-db" id="tuner-vu-db">-∞ dB</span>
+            <span class="tuner-clip-badge" id="tuner-clip-badge" aria-hidden="true">CLIP</span>
+          </div>
+        </div>
+
+        <!-- Menu Expansível de Roteamento & Ajustes de Entrada (Recolhido por padrão) -->
+        <div id="tuner-input-row" class="tuner-input-row tuner-input-drawer" hidden>
           <div class="tuner-input-controls">
             <div class="segmented-pills" role="group" aria-label="Perfil da entrada de áudio">
- <button data-ui-icon="mic" data-ui-icon-size="14" type="button" class="tuner-profile-btn selected" data-input-profile="MIC"> Mic</button>
- <button data-ui-icon="lineIn" data-ui-icon-size="14" type="button" class="tuner-profile-btn" data-input-profile="LINE"> Cabo / Interface</button>
+              <button data-ui-icon="mic" data-ui-icon-size="14" type="button" class="tuner-profile-btn selected" data-input-profile="MIC"> Mic</button>
+              <button data-ui-icon="lineIn" data-ui-icon-size="14" type="button" class="tuner-profile-btn" data-input-profile="LINE"> Cabo / Interface</button>
             </div>
 
             <select id="select-tuner-device" class="tuner-input-select" aria-label="Dispositivo de entrada de áudio">
@@ -536,21 +560,8 @@
               <option value="0.008" selected data-i18n="tunerGateMed">Sens: Média (Padrão)</option>
               <option value="0.018" data-i18n="tunerGateLow">Sens: Baixa (Ambiente)</option>
             </select>
-
-            <button type="button" id="btn-tuner-calibrate" class="ghost-btn compact-btn tuner-calibrate-btn" title="Mede o ruído da sala por 3 segundos e ajusta a sensibilidade automaticamente">
- Calibrar Mic
-            </button>
           </div>
-
-          <div class="tuner-vu-cluster" aria-label="Medidor de nível de entrada (VU)">
-            <span class="tuner-vu-label">IN</span>
-            <div class="tuner-vu-track">
-              <div class="tuner-vu-fill" id="tuner-vu-fill"></div>
-              <div class="tuner-vu-gate-mark" id="tuner-vu-gate-mark" title="Limiar do Noise Gate"></div>
-            </div>
-            <span class="tuner-vu-db" id="tuner-vu-db">-∞ dB</span>
-            <span class="tuner-clip-badge" id="tuner-clip-badge" aria-hidden="true">CLIP</span>
-          </div>
+          <div id="tuner-advanced-chips-slot" class="tuner-advanced-chips-slot"></div>
         </div>
 
         <div class="tuner-meter-row">
@@ -583,10 +594,11 @@
           </div>
         </div>
 
-        <!-- Seletor das 6 Ordens (exibido apenas no modo Afinador 6 Ordens) -->
+        <!-- Guia das 6 Ordens (exibido dentro do Afinador Cromático) -->
         <div id="tuner-courses-strip" class="tuner-courses-strip" style="display:none;">
+          <span id="tuner-courses-guide-lbl" class="tuner-courses-guide-lbl">Guia 6 Ordens</span>
           <div id="tuner-courses-list" class="tuner-courses-list"></div>
- <button data-ui-icon="volume" data-ui-icon-size="14" type="button" id="btn-tuner-ref-tone" class="plum-btn compact-btn" data-i18n="btnTunerRefTone"> Ouvir Referência</button>
+          <button data-ui-icon="volume" data-ui-icon-size="14" type="button" id="btn-tuner-ref-tone" class="plum-btn compact-btn" data-i18n="btnTunerRefTone"> Ouvir Referência</button>
         </div>
 
         <div id="tuner-feedback-msg" class="tuner-feedback-msg"></div>
@@ -720,7 +732,7 @@
     </button>
     <button type="button" id="btn-mob-mic" class="mob-tab-btn" aria-pressed="false">
       <span class="mob-tab-ico" data-ui-icon="mic" data-ui-icon-size="18" aria-hidden="true"></span>
-      <span class="mob-tab-lbl">Afinar</span>
+      <span class="mob-tab-lbl">Mic</span>
     </button>
     <button type="button" id="btn-mob-tools" class="mob-tab-btn" aria-haspopup="true" aria-expanded="false">
       <span class="mob-tab-ico" data-ui-icon="studio" data-ui-icon-size="18" aria-hidden="true"></span>

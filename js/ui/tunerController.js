@@ -24,6 +24,7 @@ export function createTunerController(deps) {
   let micCalTimer = 0;
   let micCalTickTimer = 0;
   let tunerMinimized = false;
+  let inputDrawerOpen = false;
   try {
     tunerMinimized = window.localStorage?.getItem("oud_tuner_minimized_v1") === "1";
   } catch {
@@ -46,6 +47,15 @@ export function createTunerController(deps) {
 
   function toggleTunerMinimized() {
     setTunerMinimized(!tunerMinimized);
+  }
+
+  /**
+   * Alterna a visibilidade do menu expansível de entrada/interface dentro da caixa do microfone.
+   * @param {boolean} [nextState]
+   */
+  function toggleInputDrawer(nextState) {
+    inputDrawerOpen = typeof nextState === "boolean" ? nextState : !inputDrawerOpen;
+    syncLiveTunerUI();
   }
 
   function isTunerMinimized() {
@@ -156,17 +166,18 @@ export function createTunerController(deps) {
     const btnMobMic = document.getElementById("btn-mob-mic");
     if (!btnMobMic) return;
     const listeningNow = deps.isPitchListening();
+    const isBarOpen = deps.isTunerBarOpen ? deps.isTunerBarOpen() : false;
     const isLine = deps.getPitchInputProfile() === "LINE";
 
-    btnMobMic.classList.toggle("active-toggle", listeningNow);
-    btnMobMic.setAttribute("aria-pressed", listeningNow ? "true" : "false");
+    btnMobMic.classList.toggle("active-toggle", listeningNow || isBarOpen);
+    btnMobMic.setAttribute("aria-pressed", (listeningNow || isBarOpen) ? "true" : "false");
 
     const icoEl = btnMobMic.querySelector(".mob-tab-ico");
     const lblEl = btnMobMic.querySelector(".mob-tab-lbl");
     const iconName = isLine ? "lineIn" : "mic";
     const lbl = isLine
-      ? (listeningNow ? toolT(deps.getState().lang, "tunLineOn") : toolT(deps.getState().lang, "tunLine"))
-      : (listeningNow ? toolT(deps.getState().lang, "tunLiveOn") : toolT(deps.getState().lang, "tunTuner"));
+      ? toolT(deps.getState().lang, "tunLine")
+      : toolT(deps.getState().lang, "tunMobMic");
     if (icoEl && lblEl) {
       icoEl.innerHTML = uiIcon(iconName, { size: 18 });
       lblEl.textContent = lbl;
@@ -188,18 +199,11 @@ export function createTunerController(deps) {
     const lockedCourse = deps.getLockedTunerCourse();
     const latestDet = deps.getLatestPitchDetection ? deps.getLatestPitchDetection() : null;
 
-    const autoBtn = document.createElement("button");
-    autoBtn.type = "button";
-    autoBtn.className = `tuner-course-btn ${lockedCourse === null ? "is-locked" : ""}`;
-    autoBtn.dataset.courseLock = "AUTO";
-    autoBtn.textContent = toolT(st.lang, "tunAuto");
-    autoBtn.title = toolT(st.lang, "tunAutoTitle");
-    container.appendChild(autoBtn);
-
     const orderedCourses = [...tuning.courses].sort((a, b) => b.course - a.course);
     orderedCourses.forEach((cObj) => {
       const isLocked = lockedCourse === cObj.course;
-      const isDetected = latestDet?.mode === "TUNER" && latestDet.courseNumber === cObj.course;
+      const isTunerGuide = latestDet?.mode === "CHROMATIC_24TET" || latestDet?.mode === "TUNER";
+      const isDetected = isTunerGuide && latestDet?.courseNumber === cObj.course;
       const isInTune = isDetected && latestDet?.status === "IN_TUNE";
 
       const btn = document.createElement("button");
@@ -252,7 +256,7 @@ export function createTunerController(deps) {
         dirHint.textContent = isLine
           ? toolT(st.lang, "tunClickStartLine")
           : toolT(st.lang, "tunClickStartMic");
-      } else if (mode === "TUNER") {
+      } else if (mode === "CHROMATIC_24TET" || mode === "TUNER") {
         const locked = deps.getLockedTunerCourse();
         const tunings = deps.getTunings();
         const tuning = tunings.find((/** @type {any} */ x) => x.id === st.tuningId) || tunings[0];
@@ -268,7 +272,7 @@ export function createTunerController(deps) {
           : toolT(st.lang, "tunListeningMic");
       }
 
-      if (mode === "TUNER") {
+      if (mode === "CHROMATIC_24TET" || mode === "TUNER") {
         document.querySelectorAll(".tuner-course-btn").forEach((el) => {
           el.classList.remove("is-detected", "is-in-tune");
         });
@@ -296,6 +300,9 @@ export function createTunerController(deps) {
 
     if (det.mode === "TUNER") {
       noteSub.textContent = `${det.courseLabel} • ${det.arabicName} (${det.targetFreqHz.toFixed(1)} Hz)`;
+    } else if (det.mode === "CHROMATIC_24TET") {
+      const coursePart = det.courseLabel ? ` • ${det.courseLabel}` : "";
+      noteSub.textContent = `${det.noteName}${det.octave} • ${det.arabicName}${coursePart}`;
     } else {
       const degPart = det.degree ? ` • ${toolT(st.lang, "ovlDegShort")} ${det.degree}` : "";
       const tradPart = det.traditionalCentsDev !== 0
@@ -305,7 +312,7 @@ export function createTunerController(deps) {
     }
 
     const isVert = st.orientation === "VERTICAL";
-    if (det.mode === "TUNER") {
+    if (det.mode === "TUNER" || (det.mode === "CHROMATIC_24TET" && det.courseNumber !== null)) {
       if (det.direction === "OK") {
         dirHint.textContent = toolT(st.lang, "tunCourseInTune");
       } else if (det.direction === "FLAT") {
@@ -340,10 +347,10 @@ export function createTunerController(deps) {
     noteSub.title = noteSub.textContent || "";
     dirHint.title = dirHint.textContent || "";
 
-    if (det.mode === "TUNER") {
+    if (det.mode === "CHROMATIC_24TET" || det.mode === "TUNER") {
       document.querySelectorAll(".tuner-course-btn").forEach((el) => {
         const btn = /** @type {HTMLElement} */ (el);
-        const isMatch = btn.dataset.courseLock === String(det.courseNumber);
+        const isMatch = det.courseNumber !== null && btn.dataset.courseLock === String(det.courseNumber);
         btn.classList.toggle("is-detected", isMatch);
         btn.classList.toggle("is-in-tune", isMatch && det.status === "IN_TUNE");
       });
@@ -380,23 +387,46 @@ export function createTunerController(deps) {
       btnMin.title = label;
     }
 
-    const micDot = document.getElementById("menu-mic-dot");
-    if (micDot) {
-      micDot.style.display = listeningNow ? "block" : "none";
+
+    const headerMicBtn = document.getElementById("btn-header-mic");
+    if (headerMicBtn) {
+      headerMicBtn.classList.toggle("active-toggle", listeningNow || isBarOpen);
+      headerMicBtn.classList.toggle("is-listening", listeningNow);
+      headerMicBtn.setAttribute("aria-pressed", (listeningNow || isBarOpen) ? "true" : "false");
+      const micTip = toolT(st.lang, "tunBtnLiveIdle").trim();
+      headerMicBtn.title = micTip;
+      headerMicBtn.setAttribute("aria-label", micTip);
+      const icoSlot = headerMicBtn.querySelector(".ui-ico-slot");
+      if (icoSlot) {
+        icoSlot.innerHTML = uiIcon(isLine ? "lineIn" : "mic", { size: 17 });
+      }
+    }
+    const headerMicDot = document.getElementById("header-mic-dot");
+    if (headerMicDot) {
+      headerMicDot.style.display = listeningNow ? "block" : "none";
+    }
+
+    const inputRow = document.getElementById("tuner-input-row");
+    if (inputRow) {
+      inputRow.hidden = !inputDrawerOpen;
+      inputRow.style.display = inputDrawerOpen ? "flex" : "none";
+    }
+    const btnSettings = document.getElementById("btn-tuner-settings-toggle");
+    if (btnSettings) {
+      btnSettings.classList.toggle("is-active", inputDrawerOpen);
+      btnSettings.setAttribute("aria-expanded", inputDrawerOpen ? "true" : "false");
+      const setIco = btnSettings.querySelector(".ui-ico-slot");
+      if (setIco && !setIco.innerHTML.trim()) {
+        setIco.innerHTML = uiIcon("sliders", { size: 13 });
+      }
+      const lblSpan = btnSettings.querySelector(".tuner-settings-label");
+      if (lblSpan) {
+        lblSpan.textContent = `${toolT(st.lang, "tunInputMenu")} ${inputDrawerOpen ? "▴" : "▾"}`;
+      }
     }
 
     syncMobileMicButton();
 
-    const btnMenuTuner = document.getElementById("btn-open-live-tuner");
-    if (btnMenuTuner) {
-      btnMenuTuner.classList.toggle("active-toggle", listeningNow || isBarOpen);
-      const menuTunerLbl = listeningNow
-        ? (isLine
-          ? toolT(st.lang, "tunBtnLineActive")
-          : toolT(st.lang, "tunBtnLiveActive"))
-        : toolT(st.lang, "tunBtnLiveIdle");
-      setIconButtonContent(btnMenuTuner, "mic", menuTunerLbl, 14);
-    }
 
     const btnPopoverTuner = document.getElementById("btn-popover-open-tuner");
     if (btnPopoverTuner) {
@@ -437,16 +467,15 @@ export function createTunerController(deps) {
       setIconButtonContent(btnMicToggle, "mic", micToggleLbl, 14);
     }
 
+    const effectiveUiMode = mode === "TUNER" ? "CHROMATIC_24TET" : mode;
     document.querySelectorAll(".tuner-mode-btn").forEach((el) => {
       const btn = /** @type {HTMLElement} */ (el);
       const btnMode = btn.dataset.tunerMode;
-      btn.classList.toggle("selected", btnMode === mode);
+      btn.classList.toggle("selected", btnMode === effectiveUiMode);
       if (btnMode === "MAQAM_24TET") {
         setIconButtonContent(btn, "target", toolT(st.lang, "tunModeScale"), 14);
       } else if (btnMode === "CHROMATIC_24TET") {
-        setIconButtonContent(btn, "ruler", toolT(st.lang, "tunModeChrom"), 14);
-      } else if (btnMode === "TUNER") {
-        setIconButtonContent(btn, "oud", toolT(st.lang, "tunMode6Course"), 14);
+        setIconButtonContent(btn, "tuning", toolT(st.lang, "tunModeTuner"), 14);
       }
     });
 
@@ -501,11 +530,16 @@ export function createTunerController(deps) {
 
     renderAudioInputDeviceOptions();
 
+    const isTunerMode = mode === "CHROMATIC_24TET" || mode === "TUNER";
     const coursesStrip = document.getElementById("tuner-courses-strip");
     if (coursesStrip) {
-      coursesStrip.style.display = mode === "TUNER" ? "flex" : "none";
+      coursesStrip.style.display = isTunerMode ? "flex" : "none";
     }
-    if (mode === "TUNER") {
+    const guideLbl = document.getElementById("tuner-courses-guide-lbl");
+    if (guideLbl) {
+      guideLbl.textContent = toolT(st.lang, "tunCoursesGuide");
+    }
+    if (isTunerMode) {
       renderTunerCoursesList();
     }
 
@@ -649,6 +683,7 @@ export function createTunerController(deps) {
     cancelMicCalibration,
     setTunerMinimized,
     toggleTunerMinimized,
+    toggleInputDrawer,
     isTunerMinimized,
   };
 }

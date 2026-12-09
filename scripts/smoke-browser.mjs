@@ -885,7 +885,7 @@ try {
       // A) Auditoria dos 7 temas com Afinador aberto (cobrindo <select>, VU, botões segmentados e superfícies nos 7 temas)
       document.getElementById("btn-header-menu")?.click();
       await wait(80);
-      document.getElementById("btn-open-live-tuner")?.click();
+      document.getElementById("btn-header-mic")?.click();
       await wait(110);
 
       const themeResults = [];
@@ -919,7 +919,7 @@ try {
       // 1) Afinador ao Vivo
       document.getElementById("btn-header-menu")?.click();
       await wait(80);
-      document.getElementById("btn-open-live-tuner")?.click();
+      document.getElementById("btn-header-mic")?.click();
       await wait(110);
       const tunerEl = document.getElementById("live-tuner-bar");
       modals.tuner = {
@@ -1173,7 +1173,7 @@ try {
       const tunerBar = document.getElementById("live-tuner-bar");
       const btnMin = document.getElementById("btn-minimize-tuner-bar");
       if (!tunerBar || getComputedStyle(tunerBar).display === "none") {
-        document.getElementById("btn-open-live-tuner")?.click();
+        document.getElementById("btn-header-mic")?.click();
         await sleep(160);
       }
       if (tunerBar?.classList.contains("is-minimized")) {
