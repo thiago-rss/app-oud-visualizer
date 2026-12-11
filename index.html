@@ -27,22 +27,22 @@
   <!-- Cabeçalho Ultralimpo: Marca + Cápsula de Áudio + Menu (⋯) -->
   <header class="studio-header">
     <div class="brand">
-      <svg class="brand-rosette" viewBox="0 0 64 64" aria-hidden="true">
-        <circle cx="32" cy="32" r="30" fill="#17120f" stroke="#c99a49" stroke-width="2"/>
-        <circle cx="32" cy="32" r="25" fill="none" stroke="#c49be0" stroke-width="0.9" stroke-dasharray="2.5,2.5"/>
-        <g stroke="#c99a49" stroke-width="1.2" fill="rgba(201, 154, 73, 0.14)">
-          <rect x="16" y="16" width="32" height="32" />
-          <rect x="16" y="16" width="32" height="32" transform="rotate(45 32 32)" />
+      <svg id="brand-medallion" class="brand-rosette" viewBox="0 0 120 120" fill="none" stroke="var(--accent, #dfb86c)" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="60" cy="60" r="56" fill="var(--bg-elevated, #211c17)" stroke="var(--accent, #dfb86c)" stroke-opacity="0.58" stroke-width="2.4"/>
+        <circle cx="60" cy="60" r="49" fill="none" stroke="var(--accent, #dfb86c)" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="2.5 5"/>
+        <g transform="translate(14 14) scale(0.7667)" stroke="var(--accent, #dfb86c)" stroke-width="2.4">
+          <circle cx="60" cy="60" r="47" stroke-dasharray="2.5 5.5"/>
+          <rect x="31" y="31" width="58" height="58"/>
+          <rect x="31" y="31" width="58" height="58" transform="rotate(45 60 60)"/>
+          <circle cx="60" cy="60" r="12"/>
         </g>
-        <circle cx="32" cy="32" r="8" fill="none" stroke="#e2d9c8" stroke-width="1.2"/>
-        <circle cx="32" cy="32" r="3" fill="#c99a49"/>
       </svg>
       <div class="brand-titles">
         <div class="brand-kicker">Sayr Audio Labs</div>
         <h1>Oud Visualizer</h1>
         <div class="brand-subtitle">
           <span data-i18n="appSubtitle">Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação</span>
-          <span class="badge">v5.11.0</span>
+          <span class="badge">v5.12.0</span>
         </div>
       </div>
     </div>
@@ -124,6 +124,11 @@
  <button data-ui-icon="keyboard" data-ui-icon-size="14" id="btn-menu-shortcuts" class="menu-item-btn mobile-hide-item" type="button" role="menuitem"> Atalhos de Teclado (?)</button>
  <button data-ui-icon="diagnostics" data-ui-icon-size="14" id="btn-menu-diagnostics" class="menu-item-btn" type="button" role="menuitem"> Diagnóstico do Estúdio</button>
  <button data-ui-icon="refresh" data-ui-icon-size="14" id="btn-menu-rearm-audio" class="menu-item-btn" type="button" role="menuitem"> Reativar Áudio</button>
+          <div class="menu-divider"></div>
+          <div class="menu-section-label">Sayr Audio Labs Hub</div>
+ <button data-ui-icon="melograph" data-ui-icon-size="14" id="btn-hub-melograph" class="menu-item-btn" type="button" role="menuitem"> Sayr Melograph</button>
+ <button data-ui-icon="tuning" data-ui-icon-size="14" id="btn-hub-fretlab" class="menu-item-btn" type="button" role="menuitem"> Sayr FretLab</button>
+ <button data-ui-icon="compass" data-ui-icon-size="14" id="btn-hub-portal" class="menu-item-btn" type="button" role="menuitem"> Sayr Hub</button>
           <div id="header-menu-pwa-slot"></div>
         </div>
       </div>

@@ -13,6 +13,7 @@ import {
 } from "../core/themes.js";
 import { showToast } from "./toastView.js";
 import { t } from "../core/i18n.js";
+import { getVisualPrefsFromHash } from "../core/urlState.js";
 
 const SHAPE_STORAGE_KEY = "sayr_arch_shape_v1";
 
@@ -36,7 +37,7 @@ function saveShapeOverride(shapeId) {
   return norm;
 }
 
-function getMotifBadgeSvg(motifId) {
+function getMotifBodyMarkup(motifId) {
   let body = "";
   switch (motifId) {
     case "cairo_shamsa":
@@ -89,7 +90,27 @@ function getMotifBadgeSvg(motifId) {
       body = '<circle cx="60" cy="60" r="47" stroke-dasharray="2.5 5.5"/><rect x="31" y="31" width="58" height="58"/><rect x="31" y="31" width="58" height="58" transform="rotate(45 60 60)"/><circle cx="60" cy="60" r="12"/>';
       break;
   }
-  return `<svg viewBox="0 0 120 120" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  return body;
+}
+
+function getMotifBadgeSvg(motifId) {
+  return `<svg viewBox="0 0 120 120" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${getMotifBodyMarkup(motifId)}</svg>`;
+}
+
+function syncBrandMedallion(theme) {
+  if (typeof document === "undefined" || !theme) return;
+  const med = document.getElementById("brand-medallion");
+  if (!med) return;
+  const motif = theme.motifId || "sadaf_octagram";
+  if (med.dataset.renderedMotif === motif) return;
+  med.dataset.renderedMotif = motif;
+  med.setAttribute("viewBox", "0 0 120 120");
+  med.innerHTML =
+    '<circle cx="60" cy="60" r="56" fill="var(--bg-elevated, #211c17)" stroke="var(--accent, #dfb86c)" stroke-opacity="0.58" stroke-width="2.4"/>' +
+    '<circle cx="60" cy="60" r="49" fill="none" stroke="var(--accent, #dfb86c)" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="2.5 5"/>' +
+    '<g transform="translate(14 14) scale(0.7667)" fill="none" stroke="var(--accent, #dfb86c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
+    getMotifBodyMarkup(motif) +
+    "</g>";
 }
 
 const CYCLE_ICON_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
@@ -102,12 +123,18 @@ const CYCLE_ICON_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="no
  */
 export function createThemePickerController(deps) {
   const initialState = deps.getState?.() || {};
-  let activeThemePalette = loadSavedThemePalette(initialState.theme || "dark");
-  let activeShapeOverride = loadSavedShapeOverride();
+  const hashVisual = getVisualPrefsFromHash();
+  let activeThemePalette = hashVisual?.themeId
+    ? saveThemePalette(hashVisual.themeId)
+    : loadSavedThemePalette(initialState.theme || "dark");
+  let activeShapeOverride = hashVisual?.archId
+    ? saveShapeOverride(hashVisual.archId)
+    : loadSavedShapeOverride();
   if (initialState && typeof initialState === "object") {
     initialState.theme = activeThemePalette.mode;
   }
   applyStudioThemeToDom(activeThemePalette.id, activeShapeOverride);
+  syncBrandMedallion(activeThemePalette);
 
   let isOpen = false;
 
@@ -149,6 +176,7 @@ export function createThemePickerController(deps) {
   function selectShape(shapeId) {
     activeShapeOverride = saveShapeOverride(shapeId);
     applyStudioThemeToDom(activeThemePalette.id, activeShapeOverride);
+  syncBrandMedallion(activeThemePalette);
     renderMenu();
     const st = deps.getState?.() || {};
     const isPt = (st.lang || "pt") === "pt";
@@ -166,6 +194,7 @@ export function createThemePickerController(deps) {
     const st = deps.getState?.();
     if (st && typeof st === "object") st.theme = activeThemePalette.mode;
     applyStudioThemeToDom(activeThemePalette.id, null);
+    syncBrandMedallion(activeThemePalette);
     renderMenu();
     deps.onThemeSelected?.(activeThemePalette);
     const isPt = (st?.lang || "pt") === "pt";
@@ -283,6 +312,7 @@ export function createThemePickerController(deps) {
       st.theme = activeThemePalette.mode;
     }
     applyStudioThemeToDom(activeThemePalette.id, null);
+    syncBrandMedallion(activeThemePalette);
     renderMenu();
     setOpen(false);
     deps.onThemeSelected?.(activeThemePalette);

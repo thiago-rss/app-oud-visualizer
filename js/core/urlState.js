@@ -234,6 +234,12 @@ function buildCompactPayload(state, opts = {}) {
   if (opts?.assignmentBpm !== undefined && opts?.assignmentBpm !== null && Number.isFinite(Number(opts.assignmentBpm))) {
     d.tbpm = Math.max(50, Math.min(175, Math.round(Number(opts.assignmentBpm))));
   }
+  if (opts?.themeId && typeof opts.themeId === "string" && opts.themeId.trim().length > 0) {
+    d.th = opts.themeId.trim().slice(0, 32);
+  }
+  if (opts?.archId && typeof opts.archId === "string" && opts.archId.trim().length > 0) {
+    d.arch = opts.archId.trim().slice(0, 24);
+  }
 
   return d;
 }
@@ -269,7 +275,8 @@ export function decodeStateToken(token) {
  */
 function applyCompactPayloadToState(state, d) {
   if (!d || typeof d !== "object") return;
-  if (typeof d.l === "string" && SUPPORTED_LANGS.includes(/** @type {any} */ (d.l))) state.lang = normalizeAppLang(d.l);
+  const rawLang = typeof d.lang === "string" ? d.lang : d.l;
+  if (typeof rawLang === "string" && SUPPORTED_LANGS.includes(/** @type {any} */ (rawLang))) state.lang = normalizeAppLang(rawLang);
   if (typeof d.tr === "string" && VALID_TRADITIONS.has(d.tr)) state.tradition = d.tr;
   if (typeof d.o === "string" && VALID_ORIENTATIONS.has(d.o)) {
     state.orientation = /** @type {"HORIZONTAL"|"VERTICAL"} */ (d.o);
@@ -278,8 +285,28 @@ function applyCompactPayloadToState(state, d) {
   if (typeof d.m === "string" && VALID_MODES.has(d.m)) {
     state.mode = /** @type {"MAQAM"|"JINS"|"SCALE"|"CHORD"|"CADENCE"} */ (d.m);
   }
-  if (typeof d.i === "string" && d.i.trim().length > 0 && d.i.trim().length <= 80) {
-    state.entityId = d.i.trim();
+  const rawEntity = typeof d.i === "string" && d.i.trim()
+    ? d.i.trim()
+    : (typeof d.e === "string" && d.e.trim()
+      ? d.e.trim()
+      : (typeof d.s === "string" && d.s.trim() ? d.s.trim() : ""));
+  if (rawEntity && rawEntity.length <= 80) {
+    const candidates = [rawEntity, rawEntity.startsWith("maqam_") ? rawEntity : "maqam_" + rawEntity];
+    const matchedMaqam = (DB.maqamat || []).find((x) => candidates.includes(x.id));
+    const matchedJins = (DB.ajnas || []).find((x) => candidates.includes(x.id));
+    const matchedScale = (DB.scales || []).find((x) => candidates.includes(x.id));
+    if (matchedMaqam) {
+      state.mode = "MAQAM";
+      state.entityId = matchedMaqam.id;
+    } else if (matchedJins) {
+      state.mode = "JINS";
+      state.entityId = matchedJins.id;
+    } else if (matchedScale) {
+      state.mode = "SCALE";
+      state.entityId = matchedScale.id;
+    } else if (typeof d.i === "string" && d.i.trim()) {
+      state.entityId = d.i.trim();
+    }
   }
   if (d.r !== undefined) state.rootQ = parseBoundedInt(d.r, state.rootQ, 0, 23);
   if (d.a !== undefined && d.a !== null && Number.isFinite(Number(d.a))) {
@@ -594,4 +621,72 @@ export function syncStateToUrl(state, opts = {}) {
     return base;
   }
   return `${base}#s=${shareToken}`;
+}
+
+export const SAYR_HUB_URLS = Object.freeze({
+  melograph: "https://thiago-rss.github.io/app-sayr-melograph/",
+  fretlab: "https://thiago-rss.github.io/app-sayr-fretlab/",
+  portal: "https://thiago-rss.github.io/app-sayr-fretlab/hub.html"
+});
+
+/**
+ * Extrai preferências visuais cross-app (tema Sayr e arquitetura) presentes no hash #s=... de entrada.
+ * @returns {{ themeId: string | null, archId: string | null } | null}
+ */
+export function getVisualPrefsFromHash() {
+  const opaque = readOpaquePayloadFromLocation();
+  if (!opaque || typeof opaque !== "object") return null;
+  const themeId = typeof opaque.th === "string" && opaque.th.trim() ? opaque.th.trim().slice(0, 32) : null;
+  const archId = typeof opaque.arch === "string" && opaque.arch.trim() ? opaque.arch.trim().slice(0, 24) : null;
+  if (!themeId && !archId) return null;
+  return { themeId, archId };
+}
+
+/**
+ * Gera URLs HTTPS interoperáveis (#s=...) para os demais estúdios Sayr Audio Labs,
+ * propagando Maqam/escala, tônica, A4, idioma, tema Sayr e arquitetura.
+ * @param {any} state
+ * @param {{ themeId?: string, archId?: string, a4Hz?: number }} [visual]
+ */
+export function buildSayrHubUrls(state, visual = {}) {
+  const entityId = String(state?.entityId || "maqam_rast").trim().slice(0, 48);
+  const rootQ = parseBoundedInt(state?.rootQ, 0, 0, 23);
+  const a4Hz = parseBoundedInt(visual?.a4Hz, 440, 415, 446);
+  const lang = normalizeAppLang(state?.lang || "pt");
+  const th = String(visual?.themeId || "damascus_oud").trim().slice(0, 32);
+  const arch = String(visual?.archId || "fluid").trim().slice(0, 24);
+  const mode = state?.mode === "JINS" || state?.mode === "SCALE" ? state.mode : "MAQAM";
+
+  const meloPayload = {
+    v: 1,
+    m: mode,
+    e: entityId,
+    r: rootQ,
+    j: state?.jinsFilter || "ALL",
+    t: "arabic_24tet",
+    c: "",
+    a: a4Hz,
+    i: "oud",
+    tol: 8,
+    th,
+    arch,
+    l: lang,
+    lang
+  };
+
+  const fretPayload = {
+    v: 1,
+    e: entityId,
+    r: rootQ,
+    a: a4Hz,
+    th,
+    arch,
+    lang
+  };
+
+  return {
+    melograph: SAYR_HUB_URLS.melograph + "#s=" + utf8ToBase64Url(JSON.stringify(meloPayload)),
+    fretlab: SAYR_HUB_URLS.fretlab + "#s=" + utf8ToBase64Url(JSON.stringify(fretPayload)),
+    portal: SAYR_HUB_URLS.portal
+  };
 }

@@ -12,7 +12,7 @@ import {
   computePositionRegionSequence,
   computeAnchoredOctavePath
 } from "./core/modalEngine.js";
-import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getAssignmentFromHash, getCustomMaqamParamFromHash , getMotifParamFromHash } from "./core/urlState.js";
+import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getAssignmentFromHash, getCustomMaqamParamFromHash, getMotifParamFromHash, buildSayrHubUrls } from "./core/urlState.js";
 import { executeStudioWorkflowPreset } from "./core/studioProfiles.js";
 import { loadMixerLevels, saveMixerLevels, computeTapTempoFromTaps, computeSpeedTrainerBpm } from "./core/rhythmTransport.js";
 import { createThemePickerController } from "./ui/themePickerController.js";
@@ -3371,9 +3371,27 @@ function initApp() {
     renderStudyGuidePane();
   });
 
+  const getHubVisualContext = () => ({
+    themeId: themePickerCtrl.getActivePalette()?.id || "damascus_oud",
+    archId: document.documentElement.getAttribute("data-shape") || "fluid",
+    a4Hz: Number(typeof loadSavedA4Hz === "function" ? loadSavedA4Hz() : 440) || 440
+  });
+
+  const openHubTarget = (which) => {
+    const urls = buildSayrHubUrls(state, getHubVisualContext());
+    const targetUrl = urls[which];
+    if (targetUrl) window.open(targetUrl, "_blank", "noopener,noreferrer");
+    setActiveHeaderMenu(null);
+  };
+
+  document.getElementById("btn-hub-melograph")?.addEventListener("click", () => openHubTarget("melograph"));
+  document.getElementById("btn-hub-fretlab")?.addEventListener("click", () => openHubTarget("fretlab"));
+  document.getElementById("btn-hub-portal")?.addEventListener("click", () => openHubTarget("portal"));
+
   const btnShare = document.getElementById("btn-share");
   btnShare?.addEventListener("click", async () => {
-    const shareUrl = syncStateToUrl(state, buildUrlSyncOpts());
+    const vis = getHubVisualContext();
+    const shareUrl = syncStateToUrl(state, { ...buildUrlSyncOpts(), themeId: vis.themeId, archId: vis.archId });
     try {
       await navigator.clipboard.writeText(shareUrl);
       setIconButtonContent(btnShare, "share", t(state.lang, "btnShareCopied"), 14);
