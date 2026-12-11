@@ -149,3 +149,73 @@ export function applyTemperamentToCentsMap(baseCentsMap, intervals, profileId = 
   });
   return out;
 }
+
+export const EDO_PRESETS = Object.freeze([12, 17, 19, 22, 24, 31, 41, 53]);
+
+/**
+ * Gera um arquivo Scala (.scl) válido para uma divisão igual da oitava (N-EDO).
+ * @param {number} divisions
+ * @returns {string}
+ */
+export function generateEdoScl(divisions) {
+  const n = Math.max(5, Math.min(72, Math.round(Number(divisions) || 24)));
+  const lines = [
+    "! sayr_" + n + "edo.scl",
+    n + "-EDO Equal Division of the Octave (Sayr Lab)",
+    " " + n,
+    "!"
+  ];
+  const step = 1200 / n;
+  for (let i = 1; i <= n; i++) {
+    lines.push(" " + (step * i).toFixed(4));
+  }
+  return lines.join("\n");
+}
+
+/**
+ * Gera um arquivo Scala (.scl) a partir de razões (ex.: "9/8, 11/9, 4/3, 3/2, 2/1") ou valores em cents.
+ * @param {string} rawList
+ * @param {string} [title]
+ * @returns {string | null}
+ */
+export function generateRatiosScl(rawList, title = "Custom Just Ratios (Sayr Lab)") {
+  const tokens = String(rawList || "")
+    .split(/[\s,;]+/)
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 48);
+
+  /** @type {Array<{ label: string, cents: number }>} */
+  const entries = [];
+  for (const tok of tokens) {
+    if (/^\d+\/\d+$/.test(tok)) {
+      const [num, den] = tok.split("/").map(Number);
+      if (num > 0 && den > 0) {
+        const cents = 1200 * Math.log2(num / den);
+        if (Number.isFinite(cents) && cents > 0 && cents <= 2400) {
+          entries.push({ label: tok, cents });
+        }
+      }
+    } else if (/^\d+(?:\.\d+)?$/.test(tok)) {
+      const cents = Number(tok);
+      if (Number.isFinite(cents) && cents > 0 && cents <= 2400) {
+        entries.push({ label: cents.toFixed(3), cents });
+      }
+    }
+  }
+  if (!entries.length) return null;
+
+  entries.sort((a, b) => a.cents - b.cents);
+  if (Math.abs(entries[entries.length - 1].cents - 1200) > 1.5 && entries[entries.length - 1].cents < 1200) {
+    entries.push({ label: "2/1", cents: 1200 });
+  }
+
+  const safeTitle = sanitizeTextField(title, 80) || "Custom Just Ratios";
+  return [
+    "! sayr_custom_ratios.scl",
+    safeTitle,
+    " " + entries.length,
+    "!",
+    ...entries.map((e) => " " + e.label)
+  ].join("\n");
+}

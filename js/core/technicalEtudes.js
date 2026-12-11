@@ -253,6 +253,47 @@ export function generateTechnicalEtude(state, lesson, kind) {
     };
   }
 
+  if (kind === "LINEAR_STRING") {
+    /** @type {TechnicalEtudeStep[]} */
+    const steps = [];
+    const asc = pool.slice(0, Math.min(pool.length, 8));
+    const desc = asc.length > 2 ? [...asc].reverse().slice(1) : [];
+    const pathNotes = [...asc, ...desc];
+    pathNotes.forEach((n, idx) => {
+      steps.push(toEtudeStep(n, idx, idx % 2 === 0 ? "DOWN" : "UP", idx === 0 || idx === asc.length - 1 ? 380 : 275));
+    });
+    return {
+      kind: /** @type {any} */ ("LINEAR_STRING"),
+      title: lang === "en" ? "Single-String Linear Phrasing" : "Fraseado Linear em Corda Única",
+      subtitle: lang === "en" ? "Horizontal glissando & alternate Risha" : "Consciência horizontal e Risha alternada",
+      focusTip: lang === "en"
+        ? "Slide smoothly into neutral degrees without lifting the finger; keep Risha strictly alternating."
+        : "Deslize entre os graus neutros mantendo o contato com a madeira; alterne Risha para baixo e para cima.",
+      steps
+    };
+  }
+
+  if (kind === "SKIP_LEAPS") {
+    /** @type {TechnicalEtudeStep[]} */
+    const steps = [];
+    const seqIdx = [0, 2, 4, 1, 3, 5, 2, 4, 6, 3, 5, 0];
+    seqIdx.forEach((pi, idx) => {
+      const note = pool[pi % pool.length];
+      if (!note) return;
+      const isAccent = idx % 5 === 0 || idx % 5 === 3;
+      steps.push(toEtudeStep(note, steps.length, isAccent ? "DOWN" : (idx % 2 === 0 ? "DOWN" : "UP"), isAccent ? 340 : 265));
+    });
+    return {
+      kind: /** @type {any} */ ("SKIP_LEAPS"),
+      title: lang === "en" ? "Intervallic Leaps & Asymmetric Accents" : "Saltos Intervalares & Células Assimétricas",
+      subtitle: lang === "en" ? "Broken 3rds/4ths in 3+2 phrasing" : "Terças e quartas modais em agrupamento 3+2",
+      focusTip: lang === "en"
+        ? "Accent the 1st and 4th notes of every 5-note cell to unlock melodic independence across courses."
+        : "Acentue a 1a e a 4a nota de cada bloco de 5 notas para destravar saltos entre ordens.",
+      steps
+    };
+  }
+
   // MICRO_FOCUS: destaca graus microtonais (pitchClass.micro ou |centsDev| > 0) intercalados com a tônica
   /** @type {TechnicalEtudeStep[]} */
   const steps = [];
@@ -276,4 +317,23 @@ export function generateTechnicalEtude(state, lesson, kind) {
     focusTip: studyT(lang, "etMicroTip"),
     steps
   };
+}
+
+export const PARAMETRIC_ETUDE_KINDS = Object.freeze([
+  "BROKEN_THIRDS",
+  "GROUPS_OF_3",
+  "BARIOLAGE_PEDAL",
+  "MICRO_FOCUS",
+  "LINEAR_STRING",
+  "SKIP_LEAPS"
+]);
+
+/**
+ * Gera uma célula técnica paramétrica sobre qualquer Maqam/Escala ativo sem exigir lição fixa.
+ * @param {any} state
+ * @param {string} [kind="BROKEN_THIRDS"]
+ */
+export function generateFreeParametricEtude(state, kind = "BROKEN_THIRDS") {
+  const safeKind = PARAMETRIC_ETUDE_KINDS.includes(/** @type {any} */ (kind)) ? kind : "BROKEN_THIRDS";
+  return generateTechnicalEtude(state, null, /** @type {any} */ (safeKind));
 }

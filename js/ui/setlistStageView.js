@@ -27,9 +27,11 @@ import {
 } from "../core/setlistStore.js";
 import {
   buildOudpackPayload,
+  buildSayrpackPayload,
   inspectOudpackJson,
   mergeOudpackData,
-  slugifyOudpackFilename
+  slugifyOudpackFilename,
+  slugifySayrpackFilename
 } from "../core/oudpackCodec.js";
 
 /**
@@ -256,7 +258,7 @@ export function createSetlistStageController(deps) {
       const title = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-op-title"))?.value || defTitle;
       const author = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-op-author"))?.value || "";
       const description = /** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-op-desc"))?.value || "";
-      const payload = buildOudpackPayload({
+      const payload = buildSayrpackPayload({
         meta: { title, author, description },
         selection: {
           setlists: Boolean(/** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-op-inc-sl"))?.checked),
@@ -267,7 +269,7 @@ export function createSetlistStageController(deps) {
           snapshots: Boolean(/** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-op-inc-snp"))?.checked)
         }
       });
-      const filename = slugifyOudpackFilename(title);
+      const filename = slugifySayrpackFilename(title);
       triggerDownloadText(filename, JSON.stringify(payload, null, 2));
       showToast(toolT(getLang(), "opExportedToast", { file: filename }), { type: "success", icon: "packageBox" });
       shell.close("export");
@@ -325,7 +327,7 @@ export function createSetlistStageController(deps) {
           <div class="sa-modal-section">
             <label class="sa-pill-btn sa-file-label">
               ${uiIcon("upload", { size: 14 })} ${escapeHtml(toolT(lg, "opImportBtn"))}
-              <input type="file" id="sa-op-file-input" accept=".oudpack,.json,application/json" hidden />
+              <input type="file" id="sa-op-file-input" accept=".sayrpack,.oudpack,.json,application/json" hidden />
             </label>
             ${previewHtml}
           </div>

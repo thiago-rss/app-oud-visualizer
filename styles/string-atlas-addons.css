@@ -5011,3 +5011,144 @@ body.theme-light .sa-jazz-chords-bar code {
     min-width: 0;
   }
 }
+
+/* === SAYR_ONDA4A_VAMP_EDO_V1 === */
+.sa-vamp-edo-card {
+  width: min(680px, calc(100vw - 24px));
+  max-height: min(86vh, 720px);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sa-ve-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sa-ve-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sa-ve-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.sa-ve-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.sa-ve-select,
+.sa-ve-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.84rem;
+}
+
+.sa-ve-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 8px;
+}
+
+.sa-ve-step-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: start;
+}
+
+.sa-ve-step-card.is-playing {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--bg-elevated));
+}
+
+.sa-ve-step-num {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.sa-ve-step-card small {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.sa-ve-status-row,
+.sa-ve-etude-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sa-ve-edo-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sa-ve-ratios-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sa-ve-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.sa-ve-cells-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sa-ve-cell-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+  font-size: 0.78rem;
+}
+
+.sa-ve-cell-chip.is-accent {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.sa-ve-cell-chip small {
+  font-size: 0.66rem;
+  color: var(--text-muted);
+}
+/* === /SAYR_ONDA4A_VAMP_EDO_V1 === */

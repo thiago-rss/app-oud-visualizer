@@ -2,6 +2,7 @@
 import { escapeHtml } from "../core/uiRuntime.js";
 import { registerModal } from "./modalManager.js";
 import { uiIcon, setIconButtonContent } from "./icons.js";
+import { openVampEdoStudioModal } from "./vampEdoStudioView.js";
 /**
  * String Atlas Bridge para o App Oud Visualizer (v3.8+)
  * Integra de forma não-invasiva e modular:
@@ -443,6 +444,10 @@ export function initStringAtlasBridge(deps) {
           <span class="sa-tool-row-head">${uiIcon("folder", { size: 15 })} <strong>${toolT(lang, "slHubTitle")}</strong></span>
           <small>${toolT(lang, "slHubSub")}</small>
         </button>
+        <button type="button" id="sa-btn-hub-vamp-edo" class="sa-tool-row-btn">
+          <span class="sa-tool-row-head">${uiIcon("lab", { size: 15 })} <strong>${lang === "en" ? "Vamp · N-EDO · Cells" : "Vamp · Lab N-EDO · Células"}</strong></span>
+          <small>${lang === "en" ? "Modal loop vamp, EDO->.scl & parametric cells" : "Vamp modal em loop, N-EDO->.scl e células técnicas"}</small>
+        </button>
         <button type="button" id="sa-btn-hub-scordatura" class="sa-tool-row-btn">
           <span class="sa-tool-row-head">${uiIcon("sparkle", { size: 15 })} <strong>${t(lang, "btnSavedTunings")}</strong></span>
           <small>${toolT(lang, "sbSaveTuningTitle")}</small>
@@ -634,6 +639,10 @@ export function initStringAtlasBridge(deps) {
           case "sa-btn-hub-export":
             closeStudioHub();
             openExportAndSnapshotsModal();
+            break;
+          case "sa-btn-hub-vamp-edo":
+            closeStudioHub();
+            openVampEdoStudio();
             break;
           case "sa-btn-hub-scordatura":
             closeStudioHub();
@@ -1853,6 +1862,27 @@ export function initStringAtlasBridge(deps) {
   function openSetlistModal() {
     ensureSetlistCtrl().then((ctrl) => ctrl?.openModal?.()).catch(() => {});
   }
+  function openVampEdoStudio() {
+    openVampEdoStudioModal({
+      getState: () => deps.getState?.() || {},
+      applyStatePatch: (patch) => {
+        if (!patch) return;
+        if (typeof deps.applyStatePatch === "function") {
+          deps.applyStatePatch(patch);
+        } else {
+          const st = deps.getState?.();
+          if (st) Object.assign(st, patch);
+          deps.onSyncAndRefresh?.();
+          deps.refreshAll?.();
+        }
+      },
+      onRefreshAll: () => {
+        deps.onSyncAndRefresh?.();
+        deps.refreshAll?.();
+      }
+    });
+  }
+
   function openOudpackExport() {
     ensureSetlistCtrl().then((ctrl) => ctrl?.openOudpackExportModal?.()).catch(() => {});
   }
@@ -2108,6 +2138,7 @@ export function initStringAtlasBridge(deps) {
   registerModal("setlistStage", openSetlistModal);
   registerModal("oudpackExport", openOudpackExport);
   registerModal("oudpackImport", openOudpackImport);
+  registerModal("vampEdoStudio", openVampEdoStudio);
 
   bindA11yKeyboardSupport();
   maybeAutoShowOnboardingLazy();

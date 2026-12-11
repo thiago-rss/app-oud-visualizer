@@ -13,6 +13,7 @@ import { loadCustomMaqamSpecs, saveCustomMaqamSpec } from "./modalLab.js";
 import { loadSavedMotifs, saveMotifRecord } from "./dulabRepertoire.js";
 
 export const OUDPACK_SCHEMA = "oudpack/v1";
+export const SAYRPACK_SCHEMA = "sayrpack/v1";
 export const OUDPACK_MAX_BYTES = 512 * 1024; // 512 KB
 
 /**
@@ -27,6 +28,28 @@ export function slugifyOudpackFilename(title) {
     .replace(/^-+|-+$/g, "")
     .slice(0, 48);
   return `${base || "oud-study-pack"}.oudpack`;
+}
+
+/**
+ * @param {string} title
+ */
+export function slugifySayrpackFilename(title) {
+  return slugifyOudpackFilename(title).replace(/\.oudpack$/, ".sayrpack");
+}
+
+/**
+ * Monta um payload universal .sayrpack (sayrpack/v1) interoperável com Sayr FretLab e Melograph.
+ * @param {Parameters<typeof buildOudpackPayload>[0]} [opts]
+ */
+export function buildSayrpackPayload(opts = {}) {
+  const base = buildOudpackPayload(opts);
+  return {
+    ...base,
+    schema: SAYRPACK_SCHEMA,
+    app: "oud-visualizer",
+    stageSetlist: base.content.setlists[0]?.items || [],
+    snapshots: base.content.snapshots
+  };
 }
 
 /**
@@ -113,11 +136,34 @@ export function inspectOudpackJson(jsonText) {
   if (!parsed || typeof parsed !== "object") {
     return { ok: false, error: "INVALID_JSON" };
   }
-  if (parsed.schema !== OUDPACK_SCHEMA || !parsed.content || typeof parsed.content !== "object") {
+  const isOudSchema = parsed.schema === OUDPACK_SCHEMA && parsed.content && typeof parsed.content === "object";
+  const isSayrSchema = parsed.schema === SAYRPACK_SCHEMA;
+  if (!isOudSchema && !isSayrSchema) {
     return { ok: false, error: "INVALID_SCHEMA" };
   }
 
-  const rawContent = parsed.content;
+  const rawContent = (parsed.content && typeof parsed.content === "object")
+    ? parsed.content
+    : {
+        setlists: Array.isArray(parsed.stageSetlist) && parsed.stageSetlist.length
+          ? [{
+              id: "sayr_import_" + Date.now().toString(36),
+              name: sanitizeTextField(parsed.meta?.title || "Sayr Pack Setlist", 64) || "Sayr Pack Setlist",
+              items: parsed.stageSetlist.slice(0, 40).map((it, idx) => ({
+                id: sanitizeTextField(it?.id || ("item_" + idx), 40),
+                title: sanitizeTextField(it?.title || it?.label || ("Item " + (idx + 1)), 64),
+                mode: "MAQAM",
+                entityId: sanitizeTextField(String(it?.scaleId || it?.entityId || "rast").replace(/^maqam_/, ""), 48),
+                rootQ: Number.isFinite(Number(it?.rootQ)) ? (((Math.trunc(Number(it.rootQ)) % 24) + 24) % 24) : 0,
+                bpm: Math.max(50, Math.min(175, Math.round(Number(it?.bpm) || 92)))
+              }))
+            }]
+          : [],
+        snapshots: Array.isArray(parsed.snapshots) ? parsed.snapshots : [],
+        customTunings: Array.isArray(parsed.customTunings) ? parsed.customTunings : [],
+        customMaqamat: [],
+        savedMotifs: []
+      };
   const setlists = (Array.isArray(rawContent.setlists) ? rawContent.setlists : [])
     .map(normalizeSetlist)
     .filter(Boolean)
