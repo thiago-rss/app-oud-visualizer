@@ -2391,9 +2391,9 @@ function syncControlsWithState() {
       btnArp.style.display = "none";
     }
 
-    if (btnAudioCaret) btnAudioCaret.style.display = hasSecondaryAudio ? "inline-flex" : "none";
     const hasRashOption = Boolean(document.getElementById("btn-play-rash"));
     const anySecondaryAudio = hasSecondaryAudio || hasRashOption;
+    if (btnAudioCaret) btnAudioCaret.style.display = anySecondaryAudio ? "inline-flex" : "none";
     if (audioCapsule) audioCapsule.classList.toggle("is-single-action", !anySecondaryAudio);
     if (!anySecondaryAudio && activeHeaderMenu === "audio") {
       setActiveHeaderMenu(null);

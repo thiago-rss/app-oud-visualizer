@@ -4317,4 +4317,10 @@ html body .audio-split-capsule .audio-split-caret {
   white-space: nowrap;
   line-height: 1.25;
 }
+
+html body .audio-split-capsule.is-single-action .audio-split-main,
+html[dir="rtl"] body .audio-split-capsule.is-single-action .audio-split-main {
+  border-radius: var(--atelier-radius-pill);
+  padding: 9px 18px;
+}
 /* === /SAYR_FIX_PLAY_SCALE_BTN_V1 === */
