@@ -3961,3 +3961,287 @@ html body #live-tuner-bar .tuner-input-drawer {
     border-radius: 999px;
   }
 }
+
+/* === SAYR_UNIFIED_ARCHITECTURES_V2 === */
+/* 4 Arquiteturas Estruturais Sayr + Galeria Visual de 16 Cartões (unlayered) */
+html[data-shape="fluid"],
+body[data-shape="fluid"] {
+  --sayr-radius-panel: 18px;
+  --sayr-radius-card: 14px;
+  --sayr-radius-ctrl: 999px;
+}
+
+html[data-shape="faceted"],
+body[data-shape="faceted"] {
+  --sayr-radius-panel: 8px;
+  --sayr-radius-card: 7px;
+  --sayr-radius-ctrl: 12px;
+}
+
+html[data-shape="editorial"],
+body[data-shape="editorial"] {
+  --sayr-radius-panel: 14px;
+  --sayr-radius-card: 12px;
+  --sayr-radius-ctrl: 16px;
+}
+
+html[data-shape="monolith"],
+body[data-shape="monolith"] {
+  --sayr-radius-panel: 4px;
+  --sayr-radius-card: 3px;
+  --sayr-radius-ctrl: 12px;
+}
+
+html[data-shape] nav.unified-command-bar,
+html[data-shape] .sa-stage-toolbar {
+  border-radius: var(--sayr-radius-ctrl, 999px);
+}
+
+html[data-shape] .studio-deck,
+html[data-shape] .theme-picker-popover,
+html[data-shape] .study-lesson-card,
+html[data-shape] .study-mission-card,
+html[data-shape] .sayr-highlight-box {
+  border-radius: var(--sayr-radius-panel, 16px);
+}
+
+html[data-shape="faceted"] .studio-deck,
+html[data-shape="faceted"] nav.unified-command-bar,
+html[data-shape="monolith"] .studio-deck,
+html[data-shape="monolith"] nav.unified-command-bar {
+  border-color: var(--border-strong);
+}
+
+html[data-shape="monolith"] .studio-header h1,
+html[data-shape="monolith"] .brand-title {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Popover de Galeria Artística (mesma linguagem do Sayr FretLab e Melograph) */
+html body #theme-picker-popover.theme-picker-popover {
+  width: min(560px, calc(100vw - 28px));
+  min-width: 0;
+  max-height: min(82vh, 680px);
+  padding: 14px 14px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#theme-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sayr-oud-gallery-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sayr-oud-gallery-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sayr-oud-gallery-title strong {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.sayr-oud-wcag-tag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.sayr-oud-cycle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: var(--sayr-radius-ctrl, 999px);
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.sayr-oud-cycle-btn:hover {
+  border-color: var(--border-strong);
+  color: var(--accent);
+}
+
+/* Barra segmentada de 4 Arquiteturas: sempre 1 linha real com 4 colunas iguais */
+.sayr-oud-shape-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--sayr-radius-card, 12px);
+}
+
+.sayr-oud-shape-btn {
+  width: 100%;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--sayr-radius-card, 10px);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.73rem;
+  font-weight: 600;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sayr-oud-shape-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text-main);
+  border-color: transparent;
+}
+
+.sayr-oud-shape-btn.is-active {
+  background: var(--bg-popover);
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.sayr-oud-section-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Grade 2×4 de Cartões Atmosféricos (8 Escuros + 8 Claros) */
+.sayr-oud-gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.sayr-oud-theme-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  padding: 9px 10px;
+  border-radius: var(--sayr-radius-card, 12px);
+  border: 1px solid color-mix(in srgb, var(--tc-ink) 16%, transparent);
+  background:
+    radial-gradient(circle at 86% 18%, color-mix(in srgb, var(--tc-accent) 20%, transparent), transparent 62%),
+    linear-gradient(135deg, var(--tc-panel) 0%, var(--tc-bg) 100%);
+  color: var(--tc-ink);
+  text-align: start;
+  white-space: normal;
+  transition: transform 120ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.sayr-oud-theme-card:hover {
+  transform: translateY(-1px);
+  background:
+    radial-gradient(circle at 86% 18%, color-mix(in srgb, var(--tc-accent) 28%, transparent), transparent 62%),
+    linear-gradient(135deg, var(--tc-panel) 0%, var(--tc-bg) 100%);
+  border-color: var(--tc-accent);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+}
+
+.sayr-oud-theme-card.is-active {
+  border: 1.5px solid var(--tc-accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--tc-accent) 28%, transparent);
+}
+
+.sayr-oud-card-emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--tc-accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tc-accent) 32%, transparent);
+  color: var(--tc-accent);
+}
+
+.sayr-oud-card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sayr-oud-card-title {
+  font-size: 0.80rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--tc-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sayr-oud-card-tag {
+  font-size: 0.66rem;
+  line-height: 1.15;
+  color: var(--tc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sayr-oud-card-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.sayr-oud-card-swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--tc-ink) 28%, transparent);
+}
+
+@media (max-width: 768px) {
+  html body #theme-picker-popover.theme-picker-popover.open {
+    width: 100%;
+    max-width: 100%;
+    max-height: 82dvh;
+    padding: 12px 14px 20px;
+  }
+}
+
+@media (max-width: 420px) {
+  .sayr-oud-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* === /SAYR_UNIFIED_ARCHITECTURES_V2 === */
+

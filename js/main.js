@@ -2156,8 +2156,9 @@ function syncControlsWithState() {
   document.documentElement.setAttribute("data-theme", state.theme);
   document.body.setAttribute("data-theme", state.theme);
   document.body.classList.toggle("theme-light", state.theme === "light");
-  document.documentElement.setAttribute("data-palette", themePickerCtrl.getActivePalette().id);
-  document.body.setAttribute("data-palette", themePickerCtrl.getActivePalette().id);
+  const activeDomPalette = themePickerCtrl.getActivePalette().oudPalette || themePickerCtrl.getActivePalette().id;
+  document.documentElement.setAttribute("data-palette", activeDomPalette);
+  document.body.setAttribute("data-palette", activeDomPalette);
   renderThemePickerMenu();
   document.body.setAttribute("data-orientation", state.orientation);
   document.body.setAttribute("data-zen", isZenMode ? "true" : "false");

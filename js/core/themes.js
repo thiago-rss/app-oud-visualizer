@@ -1,41 +1,238 @@
 // @ts-check
 /**
- * themes.js — Galeria de 10 Temas Estéticos × 10 Formas Artísticas (v5.8.0) para o Oud SVG & Pauta (v4.0.0)
+ * themes.js — Galeria Unificada de 16 Temas WCAG AA/AAA × 16 Motivos × 4 Arquiteturas
+ * Fonte canônica compartilhada (Sayr Audio Labs: App-Oud-Visualizer + app-sayr-fretlab)
  */
 
-export const THEME_PALETTE_STORAGE_KEY = "oud_theme_palette_v1";
+export const THEME_PALETTE_STORAGE_KEY = "sayr_theme_palette_v1";
+export const LEGACY_THEME_PALETTE_STORAGE_KEY = "oud_theme_palette_v1";
+export const THEME_MODE_STORAGE_KEY = "sayr_theme_mode_v1";
+export const LEGACY_THEME_MODE_STORAGE_KEY = "oud_theme_pref";
+export const THEME_STORAGE_KEY = "sayr_melo_theme_v1";
 
-export const STUDIO_THEMES = Object.freeze([
-  Object.freeze({
-    id: "layl",
-    artisticForm: "arabesque",
-    mode: "dark",
- icon: "",
-    namePt: "Layl · Damasco Clássico",
-    nameEn: "Layl · Classic Damascus",
+export const ARCHITECTURES = Object.freeze([
+  Object.freeze({ id: "fluid", labelPt: "Fluido", labelEn: "Fluid" }),
+  Object.freeze({ id: "faceted", labelPt: "Facetado", labelEn: "Faceted" }),
+  Object.freeze({ id: "editorial", labelPt: "Editorial", labelEn: "Editorial" }),
+  Object.freeze({ id: "monolith", labelPt: "Monolito", labelEn: "Monolith" })
+]);
+
+export const VALID_ARCHITECTURE_IDS = new Set(ARCHITECTURES.map((a) => a.id));
+
+const SHAPE_ALIAS_MAP = Object.freeze({
+  pill_liquid: "fluid",
+  chamfer_architectural: "faceted",
+  arch_editorial: "editorial",
+  monolith_swiss: "monolith"
+});
+
+// Mapa legado para Sayr FretLab / Melograph (preserva aliases históricos exatos)
+const LEGACY_THEME_MAP = Object.freeze({
+  layl: "damascus_oud",
+  nahar: "fez_ivory",
+  analog70s: "baghdad_cedar",
+  doom: "chiaroscuro",
+  djent: "aleppo_obsidian",
+  avant: "kufic_linen",
+  brasilidade: "andalus_sand",
+  shoegaze: "isfahan_lapis",
+  kintsugi: "tezhip_parchment",
+  bluenote: "cairo_night",
+  bosphorus: "cairo_night",
+  baghdad: "baghdad_cedar",
+  oled: "samarqand_teal",
+  timbuktu: "istanbul_ebony",
+  andalus: "andalus_sand",
+  brasilia: "bosphorus_day",
+  ukiyoe: "cordoba_stone",
+  manuscript: "levant_marble",
+  isfahan: "isfahan_lapis",
+  aleppo: "aleppo_obsidian",
+  fez: "fez_ivory",
+  tezhip: "tezhip_parchment",
+  kufic: "kufic_linen"
+});
+
+// Mapeamento bijetor 1:1 dos 16 IDs clássicos do App-Oud-Visualizer
+const OUD_LEGACY_THEME_MAP = Object.freeze({
+  layl: "damascus_oud",
+  bosphorus: "cairo_night",
+  timbuktu: "istanbul_ebony",
+  baghdad: "baghdad_cedar",
+  isfahan: "isfahan_lapis",
+  aleppo: "aleppo_obsidian",
+  chiaroscuro: "chiaroscuro",
+  oled: "samarqand_teal",
+  fez: "fez_ivory",
+  tezhip: "tezhip_parchment",
+  kufic: "kufic_linen",
+  andalus: "andalus_sand",
+  ukiyoe: "cordoba_stone",
+  nahar: "nile_papyrus",
+  manuscript: "levant_marble",
+  brasilia: "bosphorus_day"
+});
+
+const DEFAULT_DARK_GEMS = Object.freeze({
+  root: ["#ef6b6b", "#b92b2b", "#6e1616"],
+  ghammaz: ["#f3c969", "#c6831c", "#6d4309"],
+  fixed: ["#7692b8", "#3b5984", "#1e3250"],
+  micro: ["#d8b4f8", "#8b4db8", "#481e6b"],
+  sayr: "#e2b963",
+  sayrActive: "#c49be0"
+});
+
+const DEFAULT_LIGHT_GEMS = Object.freeze({
+  root: ["#ea6363", "#b82828", "#6e1414"],
+  ghammaz: ["#f0c15a", "#bd7915", "#693e06"],
+  fixed: ["#6e8eb8", "#345480", "#1b304d"],
+  micro: ["#c89cf0", "#7b3fa8", "#431b63"],
+  sayr: "#a66c18",
+  sayrActive: "#6b3f8c"
+});
+
+function buildStaffFallback(theme) {
+  const isLight = theme.scheme === "light";
+  return Object.freeze({
+    bg: theme.bgPanel || (isLight ? "#faf5ec" : "#15100d"),
+    border: theme.borderStrong || (isLight ? "rgba(143, 94, 28, 0.34)" : "rgba(201, 154, 73, 0.30)"),
+    staffLine: isLight ? "rgba(82, 60, 38, 0.36)" : "rgba(226, 217, 200, 0.30)",
+    clef: theme.accentGold || (isLight ? "#8f5e1c" : "#d4a84f"),
+    textMain: theme.textPrimary || (isLight ? "#2b1e14" : "#efe6d8"),
+    textMuted: theme.textMuted || (isLight ? "#6b5540" : "#b5a694"),
+    gold: theme.accentGold || (isLight ? "#8f5e1c" : "#d4a84f"),
+    plum: theme.accentMicro || (isLight ? "#6b3f8c" : "#c49be0"),
+    plumSoft: isLight ? "rgba(107, 63, 140, 0.12)" : "rgba(196, 155, 224, 0.14)",
+    plumSolid: theme.accentMicro || (isLight ? "#6b3f8c" : "#7e4ca3"),
+    rootFill: theme.statusDanger || "#c53030",
+    ghammazFill: theme.accentGold || "#c6831c",
+    fixedFill: theme.accentCompare || "#3b5984",
+    microFill: theme.accentMicro || "#8b4db8",
+    stemColor: isLight ? "rgba(43, 30, 20, 0.68)" : "rgba(239, 230, 216, 0.70)",
+    inspBg: theme.bgElevated || (isLight ? "#f3ebdd" : "#1d1612")
+  });
+}
+
+function normalizeTheme(raw) {
+  const scheme = raw.scheme === "light" || raw.mode === "light" ? "light" : "dark";
+  const baseLuthier = raw.luthier || {};
+  const gemsDefault = scheme === "light" ? DEFAULT_LIGHT_GEMS : DEFAULT_DARK_GEMS;
+
+  const luthier = Object.freeze({
+    ...baseLuthier,
+    palette: Object.freeze({
+      raqma: scheme === "light" ? "#452718" : "#2b1c14",
+      ...(baseLuthier.palette || {})
+    }),
+    pegbox: Object.freeze({
+      chamberBot: scheme === "light" ? "#26150b" : "#18100b",
+      purfling: scheme === "light" ? "#f5e3be" : "#ebe1ce",
+      purflingOpacity: "0.80",
+      pegLight: scheme === "light" ? "#6f3c1e" : "#3b2e27",
+      pegDark: scheme === "light" ? "#2a1408" : "#120c09",
+      crownShape: "octagram",
+      ...(baseLuthier.pegbox || {})
+    }),
+    gems: Object.freeze({
+      ...gemsDefault,
+      ...(baseLuthier.gems || {})
+    }),
+    staff: Object.freeze({
+      ...buildStaffFallback({ ...raw, scheme }),
+      ...(baseLuthier.staff || {})
+    })
+  });
+
+  return Object.freeze({
+    ...raw,
+    scheme,
+    mode: scheme,
+    icon: raw.icon ?? "",
+    metaColor: raw.metaColor || raw.themeColor || raw.bgPrimary,
+    guitarArtisticForm: raw.artisticForm,
+    luthier
+  });
+}
+
+const RAW_THEMES = [
+  {
+    id: "damascus_oud",
+    oudPalette: "layl",
+    oudArtisticForm: "arabesque",
+    name: "Damasco",
+    namePt: "Damasco · Sadaf & Nogueira",
+    nameEn: "Damascus · Sadaf & Walnut",
+    scheme: "dark",
+    motifId: "sadaf_octagram",
+    material: "wood",
+    shape: "fluid",
+    eraPt: "Escuro Quente",
+    eraEn: "Warm Dark",
+    ornamentTagPt: "Sadaf · Fluido",
+    ornamentTagEn: "Sadaf · Fluid",
     subtitlePt: "Abeto âmbar, ébano profundo, latão e ameixa",
     subtitleEn: "Amber spruce, deep ebony, aged brass & plum",
-    metaColor: "#100d0b",
-    swatches: ["#b98a55", "#17120f", "#c99a49"],
-    luthier: Object.freeze({
+    descPt: "Campo escuro âmbar-marfim com geometria abstrata e contraste AAA.",
+    descEn: "Warm amber-ivory dark field with abstract geometry and AAA contrast.",
+    fontPreview: '"Cinzel", Georgia, serif',
+    bgPrimary: "#110e0b",
+    bgPanel: "#191511",
+    bgElevated: "#211c17",
+    bgControl: "#2b241e",
+    textPrimary: "#f2eadf",
+    textMuted: "#bfb3a3",
+    accentGold: "#dfb86c",
+    accentMicro: "#c8a3de",
+    accentCompare: "#7bb8de",
+    ambientA: "#2a2016",
+    ambientB: "#1c171c",
+    statusOk: "#5bc994",
+    statusWarn: "#e3a452",
+    statusDanger: "#e07575",
+    borderSubtle: "rgba(242, 234, 223, 0.12)",
+    borderStrong: "rgba(223, 184, 108, 0.34)",
+    inlayStyle: "armorial_sun",
+    nodeShape: "jewel",
+    themeColor: "#110e0b",
+    fretboardHex: "#191511",
+    swatches: ["#110e0b", "#211c17", "#dfb86c", "#7bb8de", "#c8a3de"],
+    fretboard: {
+      woodStops: ["#211c17", "#191511", "#110e0b"],
+      bindingColor: "rgba(223, 184, 108, 0.34)",
+      inlayStyle: "armorial_sun",
+      inlayFill: "#dfb86c",
+      inlayStroke: "#7bb8de",
+      nodeShape: "jewel",
+      bindingStroke: "#dfb86c",
+      fretStops: ["#bfb3a3", "#f2eadf", "#2b241e"],
+      grainColor: "transparent",
+      grainStyle: "#dfb86c",
+      headstockFill: "#dfb86c",
+      nutStops: ["#dfb86c", "#2b241e", "#bfb3a3"],
+      sideDotColor: "#dfb86c",
+      stringPlain: "#dfb86c",
+      stringWound: "#dfb86c"
+    },
+    artisticForm: "orbital",
+    luthier: {
       palette: {
         soundboard: "#bd8d57",
         soundboardEdge: "#744c26",
         ebony: "#17120f",
-        ebonyLight: "#26201c",
+        ebonyLight: "#29201b",
         ebonyDark: "#0b0807",
-        rosetteRing: "#d1a14d",
-        inlayStripe: "#e5dccb",
-        sadaf: "#e8dfd0",
+        rosetteRing: "#d4a64e",
+        inlayStripe: "#ece2cf",
+        sadaf: "#efe5d4",
         raqma: "#2b1c14",
         bassString: "#cf9342",
         trebleString: "#dde5ef"
       },
       pegbox: {
-        woodLight: "#513421",
+        woodLight: "#573924",
         woodMid: "#2e1c11",
-        woodDark: "#160d07",
-        chamberTop: "#090604",
+        woodDark: "#140b06",
+        chamberTop: "#080503",
         chamberBot: "#18100b",
         purfling: "#ebe1ce",
         purflingOpacity: "0.78",
@@ -45,123 +242,257 @@ export const STUDIO_THEMES = Object.freeze([
         collar: "#e1b760",
         eye: "#f5edde",
         crownShape: "octagram"
-      },
-      gems: {
-        root: ["#ef6b6b", "#b92b2b", "#6e1616"],
-        ghammaz: ["#f3c969", "#c6831c", "#6d4309"],
-        fixed: ["#7692b8", "#3b5984", "#1e3250"],
-        micro: ["#d8b4f8", "#8b4db8", "#481e6b"],
-        sayr: "#e2b963",
-        sayrActive: "#c49be0"
-      },
-      staff: {
-        bg: "#15100d",
-        border: "rgba(201, 154, 73, 0.30)",
-        staffLine: "rgba(226, 217, 200, 0.32)",
-        clef: "#d4a84f",
-        textMain: "#efe6d8",
-        textMuted: "#b5a694",
-        gold: "#d4a84f",
-        plum: "#c49be0",
-        plumSoft: "rgba(196, 155, 224, 0.14)",
-        plumSolid: "#7e4ca3",
-        rootFill: "#c53030",
-        ghammazFill: "#c6831c",
-        fixedFill: "#7692b8",
-        microFill: "#b278db",
-        stemColor: "rgba(239, 230, 216, 0.68)",
-        inspBg: "#1d1612"
       }
-    })
-  }),
-  Object.freeze({
-    id: "bosphorus",
-    artisticForm: "iznik",
-    mode: "dark",
- icon: "",
-    namePt: "Bosphorus · Istambul",
-    nameEn: "Bosphorus · Istanbul Night",
+    }
+  },
+  {
+    id: "cairo_night",
+    oudPalette: "bosphorus",
+    oudArtisticForm: "iznik",
+    name: "Cairo",
+    namePt: "Cairo · Shamsa & Índigo",
+    nameEn: "Cairo · Shamsa & Indigo",
+    scheme: "dark",
+    motifId: "cairo_shamsa",
+    material: "lacquer",
+    shape: "fluid",
+    eraPt: "Azul Profundo",
+    eraEn: "Deep Indigo",
+    ornamentTagPt: "Shamsa · Fluido",
+    ornamentTagEn: "Shamsa · Fluid",
     subtitlePt: "Abeto claro anatólio, espelho ardósia & prata-azul",
     subtitleEn: "Pale Anatolian spruce, slate ebony & silver-blue",
-    metaColor: "#0c131d",
-    swatches: ["#d9c8a8", "#121a26", "#7cb7d4"],
-    luthier: Object.freeze({
+    descPt: "Azul noturno sóbrio com acentos dourados e linhas ciano.",
+    descEn: "Sober night indigo with gold accents and crisp cyan lines.",
+    fontPreview: '"Space Grotesk", sans-serif',
+    bgPrimary: "#0b1017",
+    bgPanel: "#121923",
+    bgElevated: "#182230",
+    bgControl: "#202d3f",
+    textPrimary: "#edf2f7",
+    textMuted: "#a8b7c9",
+    accentGold: "#e3bc6b",
+    accentMicro: "#c9a3de",
+    accentCompare: "#73bfe3",
+    ambientA: "#162436",
+    ambientB: "#1e1a14",
+    statusOk: "#57cf98",
+    statusWarn: "#e6aa57",
+    statusDanger: "#e37878",
+    borderSubtle: "rgba(220, 234, 248, 0.12)",
+    borderStrong: "rgba(227, 188, 107, 0.34)",
+    inlayStyle: "doom_monolith",
+    nodeShape: "brass_ring",
+    themeColor: "#0b1017",
+    fretboardHex: "#121923",
+    swatches: ["#0b1017", "#182230", "#e3bc6b", "#73bfe3", "#c9a3de"],
+    fretboard: {
+      woodStops: ["#182230", "#121923", "#0b1017"],
+      bindingColor: "rgba(227, 188, 107, 0.34)",
+      inlayStyle: "doom_monolith",
+      inlayFill: "#e3bc6b",
+      inlayStroke: "#73bfe3",
+      nodeShape: "brass_ring",
+      bindingStroke: "#e3bc6b",
+      fretStops: ["#a8b7c9", "#edf2f7", "#202d3f"],
+      grainColor: "transparent",
+      grainStyle: "#e3bc6b",
+      headstockFill: "#e3bc6b",
+      nutStops: ["#e3bc6b", "#202d3f", "#a8b7c9"],
+      sideDotColor: "#e3bc6b",
+      stringPlain: "#e3bc6b",
+      stringWound: "#e3bc6b"
+    },
+    artisticForm: "lyre_wing",
+    luthier: {
       palette: {
-        soundboard: "#dccba9",
-        soundboardEdge: "#917d5a",
-        ebony: "#111824",
-        ebonyLight: "#1e293b",
-        ebonyDark: "#080d14",
-        rosetteRing: "#d8b874",
-        inlayStripe: "#e2edf7",
+        soundboard: "#d9c6a3",
+        soundboardEdge: "#85704e",
+        ebony: "#101826",
+        ebonyLight: "#1f2d45",
+        ebonyDark: "#070c14",
+        rosetteRing: "#e2bd6d",
+        inlayStripe: "#dfeef9",
         sadaf: "#a9d4ea",
         raqma: "#182334",
-        bassString: "#d6b06b",
+        bassString: "#d8b26a",
         trebleString: "#e4f0fb"
       },
       pegbox: {
-        woodLight: "#2a3950",
-        woodMid: "#182334",
-        woodDark: "#0b111b",
-        chamberTop: "#06090f",
+        woodLight: "#2b3e5a",
+        woodMid: "#182538",
+        woodDark: "#0a101a",
+        chamberTop: "#05080e",
         chamberBot: "#121b29",
         purfling: "#cfe4f5",
         purflingOpacity: "0.72",
-        trim: "#d8b874",
+        trim: "#e0b964",
         pegLight: "#28364a",
         pegDark: "#0d131d",
         collar: "#a9d4ea",
         eye: "#f0f7ff",
         crownShape: "lozenge"
-      },
-      gems: {
-        root: ["#f47681", "#c63547", "#731a25"],
-        ghammaz: ["#f6dc8d", "#cfa041", "#785714"],
-        fixed: ["#8fc9e8", "#3d7ea6", "#1d4561"],
-        micro: ["#a6e3e9", "#3ba2b8", "#1a5666"],
-        sayr: "#ecd08d",
-        sayrActive: "#8fc9e8"
-      },
-      staff: {
-        bg: "#101826",
-        border: "rgba(124, 183, 212, 0.34)",
-        staffLine: "rgba(205, 224, 245, 0.32)",
-        clef: "#d8b874",
-        textMain: "#eaf0f8",
-        textMuted: "#9db4d0",
-        gold: "#d8b874",
-        plum: "#7cb7d4",
-        plumSoft: "rgba(124, 183, 212, 0.16)",
-        plumSolid: "#3d7ea6",
-        rootFill: "#d64555",
-        ghammazFill: "#cfa041",
-        fixedFill: "#6eb5dc",
-        microFill: "#4ec2d4",
-        stemColor: "rgba(234, 240, 248, 0.7)",
-        inspBg: "#162133"
       }
-    })
-  }),
-  Object.freeze({
-    id: "baghdad",
-    artisticForm: "mesopotamia",
-    mode: "dark",
- icon: "",
-    namePt: "Baghdad · Cedro & Esmeralda",
-    nameEn: "Baghdad · Cedar & Emerald",
+    }
+  },
+  {
+    id: "istanbul_ebony",
+    oudPalette: "timbuktu",
+    oudArtisticForm: "african",
+    name: "Istambul",
+    namePt: "Istambul · Tulipa & Laca",
+    nameEn: "Istanbul · Tulip & Lacquer",
+    scheme: "dark",
+    motifId: "istanbul_tulip",
+    material: "lacquer",
+    shape: "editorial",
+    eraPt: "Editorial Escuro",
+    eraEn: "Dark Editorial",
+    ornamentTagPt: "Tulipa · Editorial",
+    ornamentTagEn: "Tulip · Editorial",
+    subtitlePt: "Superfície carmesim profunda, ouro suave e tipografia editorial",
+    subtitleEn: "Deep crimson lacquer, soft gold & editorial typography",
+    descPt: "Superfície carmesim profunda com tipografia editorial e ouro suave.",
+    descEn: "Deep crimson surface with editorial typography and soft gold.",
+    fontPreview: '"Cormorant Garamond", Georgia, serif',
+    bgPrimary: "#140d10",
+    bgPanel: "#1d1317",
+    bgElevated: "#26191e",
+    bgControl: "#312027",
+    textPrimary: "#f5ecee",
+    textMuted: "#c9b2b9",
+    accentGold: "#e3b96d",
+    accentMicro: "#dda1bc",
+    accentCompare: "#80bddc",
+    ambientA: "#2b161d",
+    ambientB: "#211b14",
+    statusOk: "#5dce98",
+    statusWarn: "#e6a855",
+    statusDanger: "#e87b88",
+    borderSubtle: "rgba(245, 228, 234, 0.13)",
+    borderStrong: "rgba(227, 185, 109, 0.35)",
+    inlayStyle: "archtop_split_block",
+    nodeShape: "bloom",
+    themeColor: "#140d10",
+    fretboardHex: "#1d1317",
+    swatches: ["#140d10", "#26191e", "#e3b96d", "#80bddc", "#dda1bc"],
+    fretboard: {
+      woodStops: ["#26191e", "#1d1317", "#140d10"],
+      bindingColor: "rgba(227, 185, 109, 0.35)",
+      inlayStyle: "archtop_split_block",
+      inlayFill: "#e3b96d",
+      inlayStroke: "#80bddc",
+      nodeShape: "bloom",
+      bindingStroke: "#e3b96d",
+      fretStops: ["#c9b2b9", "#f5ecee", "#312027"],
+      grainColor: "transparent",
+      grainStyle: "#e3b96d",
+      headstockFill: "#e3b96d",
+      nutStops: ["#e3b96d", "#312027", "#c9b2b9"],
+      sideDotColor: "#e3b96d",
+      stringPlain: "#e3b96d",
+      stringWound: "#e3b96d"
+    },
+    artisticForm: "botanical_crown",
+    luthier: {
+      palette: {
+        soundboard: "#c78c6c",
+        soundboardEdge: "#6e322e",
+        ebony: "#1e0e14",
+        ebonyLight: "#331823",
+        ebonyDark: "#0e0609",
+        rosetteRing: "#ebb65e",
+        inlayStripe: "#f5e2e8",
+        sadaf: "#f5dce4",
+        raqma: "#3a1624",
+        bassString: "#db9c58",
+        trebleString: "#f2e8ec"
+      },
+      pegbox: {
+        woodLight: "#6b293b",
+        woodMid: "#3f1622",
+        woodDark: "#1b080e",
+        chamberTop: "#0c0407",
+        chamberBot: "#210b13",
+        purfling: "#f4e1e8",
+        purflingOpacity: "0.78",
+        trim: "#ebb65e",
+        pegLight: "#54202e",
+        pegDark: "#1d090f",
+        collar: "#f2c374",
+        eye: "#fff0f5",
+        crownShape: "octagram"
+      }
+    }
+  },
+  {
+    id: "baghdad_cedar",
+    oudPalette: "baghdad",
+    oudArtisticForm: "mesopotamia",
+    name: "Bagdá",
+    namePt: "Bagdá · Astrolábio & Cedro",
+    nameEn: "Baghdad · Astrolabe & Cedar",
+    scheme: "dark",
+    motifId: "baghdad_astrolabe",
+    material: "wood",
+    shape: "faceted",
+    eraPt: "Cedro Facetado",
+    eraEn: "Faceted Cedar",
+    ornamentTagPt: "Astrolábio · Facetado",
+    ornamentTagEn: "Astrolabe · Faceted",
     subtitlePt: "Tampo de cedro vermelho, jacarandá, cobre & esmeralda",
     subtitleEn: "Red cedar top, dark rosewood, copper & emerald",
-    metaColor: "#0f1411",
-    swatches: ["#b5673e", "#221510", "#4bb88a"],
-    luthier: Object.freeze({
+    descPt: "Cedro e cobre em geometria chanfrada de estúdio.",
+    descEn: "Cedar and bronze in precision faceted studio geometry.",
+    fontPreview: '"Chakra Petch", sans-serif',
+    bgPrimary: "#130f0b",
+    bgPanel: "#1c1610",
+    bgElevated: "#251d16",
+    bgControl: "#30261d",
+    textPrimary: "#f4ece2",
+    textMuted: "#c7b5a3",
+    accentGold: "#e6ae5c",
+    accentMicro: "#d1a0b6",
+    accentCompare: "#7abed4",
+    ambientA: "#2b1d12",
+    ambientB: "#152124",
+    statusOk: "#5fce96",
+    statusWarn: "#e6a450",
+    statusDanger: "#e37770",
+    borderSubtle: "rgba(244, 232, 218, 0.13)",
+    borderStrong: "rgba(230, 174, 92, 0.36)",
+    inlayStyle: "avant_crosshair",
+    nodeShape: "hex",
+    themeColor: "#130f0b",
+    fretboardHex: "#1c1610",
+    swatches: ["#130f0b", "#251d16", "#e6ae5c", "#7abed4", "#d1a0b6"],
+    fretboard: {
+      woodStops: ["#251d16", "#1c1610", "#130f0b"],
+      bindingColor: "rgba(230, 174, 92, 0.36)",
+      inlayStyle: "avant_crosshair",
+      inlayFill: "#e6ae5c",
+      inlayStroke: "#7abed4",
+      nodeShape: "hex",
+      bindingStroke: "#e6ae5c",
+      fretStops: ["#c7b5a3", "#f4ece2", "#30261d"],
+      grainColor: "transparent",
+      grainStyle: "#e6ae5c",
+      headstockFill: "#e6ae5c",
+      nutStops: ["#e6ae5c", "#30261d", "#c7b5a3"],
+      sideDotColor: "#e6ae5c",
+      stringPlain: "#e6ae5c",
+      stringWound: "#e6ae5c"
+    },
+    artisticForm: "terraces",
+    luthier: {
       palette: {
         soundboard: "#ba6c42",
         soundboardEdge: "#683219",
         ebony: "#1e1410",
-        ebonyLight: "#2e1f19",
+        ebonyLight: "#302019",
         ebonyDark: "#0e0806",
-        rosetteRing: "#e09a60",
-        inlayStripe: "#e4d8c5",
+        rosetteRing: "#e49d5d",
+        inlayStripe: "#e8dcc8",
         sadaf: "#7cdcb2",
         raqma: "#182820",
         bassString: "#e09452",
@@ -175,200 +506,446 @@ export const STUDIO_THEMES = Object.freeze([
         chamberBot: "#1c100a",
         purfling: "#c8e8d8",
         purflingOpacity: "0.72",
-        trim: "#de955b",
+        trim: "#e49d5d",
         pegLight: "#5c2f1b",
         pegDark: "#210e07",
-        collar: "#e39d62",
+        collar: "#e8a86a",
         eye: "#7cdcb2",
         crownShape: "octagram"
-      },
-      gems: {
-        root: ["#f07962", "#bf3d28", "#6d1f12"],
-        ghammaz: ["#f3be7a", "#cc7d35", "#703f12"],
-        fixed: ["#7cb5a0", "#3a7a64", "#1b4436"],
-        micro: ["#7df0bf", "#2fa877", "#14593d"],
-        sayr: "#e8aa74",
-        sayrActive: "#6ee0b0"
-      },
-      staff: {
-        bg: "#121b16",
-        border: "rgba(212, 141, 85, 0.34)",
-        staffLine: "rgba(214, 232, 220, 0.30)",
-        clef: "#e09a60",
-        textMain: "#edf2ec",
-        textMuted: "#9cb5a4",
-        gold: "#e09a60",
-        plum: "#4bb88a",
-        plumSoft: "rgba(75, 184, 138, 0.16)",
-        plumSolid: "#2e8f67",
-        rootFill: "#cf4b36",
-        ghammazFill: "#d48640",
-        fixedFill: "#5ca38a",
-        microFill: "#46cc96",
-        stemColor: "rgba(237, 242, 236, 0.68)",
-        inspBg: "#18241d"
       }
-    })
-  }),
-  Object.freeze({
-    id: "oled",
-    artisticForm: "artdeco",
-    mode: "dark",
- icon: "",
-    namePt: "Stage OLED · Concerto Preto",
-    nameEn: "Stage OLED · Concert Black",
-    subtitlePt: "Oud negro de concerto, ouro luminoso e alto contraste",
-    subtitleEn: "Obsidian concert Oud, radiant gold & high contrast",
-    metaColor: "#050507",
-    swatches: ["#1e1c20", "#050507", "#f2c66d"],
-    luthier: Object.freeze({
+    }
+  },
+  {
+    id: "isfahan_lapis",
+    oudPalette: "isfahan",
+    oudArtisticForm: "safavid",
+    name: "Isfahan",
+    namePt: "Isfahan · Girih & Lápis",
+    nameEn: "Isfahan · Girih & Lapis",
+    scheme: "dark",
+    motifId: "isfahan_girih",
+    material: "ceramic",
+    shape: "faceted",
+    eraPt: "Mineral Azul",
+    eraEn: "Mineral Blue",
+    ornamentTagPt: "Girih · Facetado",
+    ornamentTagEn: "Girih · Faceted",
+    subtitlePt: "Lápis-lazúli safávida, ouro 24k & turquesa Firuze",
+    subtitleEn: "Safavid lapis lazuli, 24k gold & Firuze turquoise",
+    descPt: "Azul mineral fosco com malha geométrica e brilho turquesa.",
+    descEn: "Matte mineral blue with geometric lattice and turquoise highlights.",
+    fontPreview: '"Syne", sans-serif',
+    bgPrimary: "#0c121e",
+    bgPanel: "#131c2e",
+    bgElevated: "#1a263d",
+    bgControl: "#22314f",
+    textPrimary: "#edf2fa",
+    textMuted: "#aabbd4",
+    accentGold: "#e3bf6e",
+    accentMicro: "#bea6e6",
+    accentCompare: "#6bc9c4",
+    ambientA: "#162745",
+    ambientB: "#10292c",
+    statusOk: "#5bd19d",
+    statusWarn: "#e6ad5a",
+    statusDanger: "#e67c84",
+    borderSubtle: "rgba(218, 230, 250, 0.14)",
+    borderStrong: "rgba(107, 201, 196, 0.36)",
+    inlayStyle: "armorial_sun",
+    nodeShape: "hex",
+    themeColor: "#0c121e",
+    fretboardHex: "#131c2e",
+    swatches: ["#0c121e", "#1a263d", "#e3bf6e", "#6bc9c4", "#bea6e6"],
+    fretboard: {
+      woodStops: ["#1a263d", "#131c2e", "#0c121e"],
+      bindingColor: "rgba(107, 201, 196, 0.36)",
+      inlayStyle: "armorial_sun",
+      inlayFill: "#e3bf6e",
+      inlayStroke: "#6bc9c4",
+      nodeShape: "hex",
+      bindingStroke: "#e3bf6e",
+      fretStops: ["#aabbd4", "#edf2fa", "#22314f"],
+      grainColor: "transparent",
+      grainStyle: "#e3bf6e",
+      headstockFill: "#e3bf6e",
+      nutStops: ["#e3bf6e", "#22314f", "#aabbd4"],
+      sideDotColor: "#e3bf6e",
+      stringPlain: "#e3bf6e",
+      stringWound: "#e3bf6e"
+    },
+    artisticForm: "ogival",
+    luthier: {
       palette: {
-        soundboard: "#2d2927",
-        soundboardEdge: "#111012",
-        ebony: "#07070a",
-        ebonyLight: "#16161d",
-        ebonyDark: "#000000",
-        rosetteRing: "#f2c66d",
-        inlayStripe: "#f5e9cf",
-        sadaf: "#f2c66d",
+        soundboard: "#b89054",
+        soundboardEdge: "#5c4223",
+        ebony: "#0e182c",
+        ebonyLight: "#1c2d4f",
+        ebonyDark: "#060c18",
+        rosetteRing: "#e5b95a",
+        inlayStripe: "#6fd1d4",
+        sadaf: "#f2e5c6",
+        raqma: "#1b2c4c",
+        bassString: "#d9a44a",
+        trebleString: "#dfeef7"
+      },
+      pegbox: {
+        woodLight: "#264275",
+        woodMid: "#152748",
+        woodDark: "#091224",
+        chamberTop: "#050a16",
+        chamberBot: "#121f38",
+        purfling: "#72d4d7",
+        purflingOpacity: "0.82",
+        trim: "#e6ba5e",
+        pegLight: "#2a416b",
+        pegDark: "#0e172a",
+        collar: "#6fd1d4",
+        eye: "#f7eedb",
+        crownShape: "octagram"
+      }
+    }
+  },
+  {
+    id: "aleppo_obsidian",
+    oudPalette: "aleppo",
+    oudArtisticForm: "khatam",
+    name: "Alepo",
+    namePt: "Alepo · Hexagrama & Basalto",
+    nameEn: "Aleppo · Hexagram & Basalt",
+    scheme: "dark",
+    motifId: "aleppo_hexagram",
+    material: "stone",
+    shape: "monolith",
+    eraPt: "Grafite Técnico",
+    eraEn: "Technical Slate",
+    ornamentTagPt: "Hexagrama · Monolito",
+    ornamentTagEn: "Hexagram · Monolith",
+    subtitlePt: "Basalto grafite, madrepérola fria & bronze técnico",
+    subtitleEn: "Graphite basalt, cool mother-of-pearl & technical bronze",
+    descPt: "Basalto minimalista de precisão com contraste metálico neutro.",
+    descEn: "Minimalist basalt surface with neutral metallic contrast.",
+    fontPreview: '"JetBrains Mono", monospace',
+    bgPrimary: "#0f1215",
+    bgPanel: "#171b20",
+    bgElevated: "#1f252c",
+    bgControl: "#293038",
+    textPrimary: "#eff3f6",
+    textMuted: "#aeb9c4",
+    accentGold: "#dcc07b",
+    accentMicro: "#b8a8e0",
+    accentCompare: "#7dc0e3",
+    ambientA: "#1c242c",
+    ambientB: "#1d1b16",
+    statusOk: "#58cf98",
+    statusWarn: "#e3aa56",
+    statusDanger: "#e37878",
+    borderSubtle: "rgba(226, 236, 245, 0.12)",
+    borderStrong: "rgba(220, 192, 123, 0.34)",
+    inlayStyle: "offset_block",
+    nodeShape: "hex",
+    themeColor: "#0f1215",
+    fretboardHex: "#171b20",
+    swatches: ["#0f1215", "#1f252c", "#dcc07b", "#7dc0e3", "#b8a8e0"],
+    fretboard: {
+      woodStops: ["#1f252c", "#171b20", "#0f1215"],
+      bindingColor: "rgba(220, 192, 123, 0.34)",
+      inlayStyle: "offset_block",
+      inlayFill: "#dcc07b",
+      inlayStroke: "#7dc0e3",
+      nodeShape: "hex",
+      bindingStroke: "#dcc07b",
+      fretStops: ["#aeb9c4", "#eff3f6", "#293038"],
+      grainColor: "transparent",
+      grainStyle: "#dcc07b",
+      headstockFill: "#dcc07b",
+      nutStops: ["#dcc07b", "#293038", "#aeb9c4"],
+      sideDotColor: "#dcc07b",
+      stringPlain: "#dcc07b",
+      stringWound: "#dcc07b"
+    },
+    artisticForm: "faceted_prism",
+    luthier: {
+      palette: {
+        soundboard: "#8a929e",
+        soundboardEdge: "#414954",
+        ebony: "#14191f",
+        ebonyLight: "#242d36",
+        ebonyDark: "#090c0f",
+        rosetteRing: "#e0bc6c",
+        inlayStripe: "#e4ecf2",
+        sadaf: "#e4edf5",
+        raqma: "#252c36",
+        bassString: "#cfa862",
+        trebleString: "#e4edf6"
+      },
+      pegbox: {
+        woodLight: "#36414c",
+        woodMid: "#202830",
+        woodDark: "#0e1217",
+        chamberTop: "#070a0d",
+        chamberBot: "#151a20",
+        purfling: "#e4ecf2",
+        purflingOpacity: "0.80",
+        trim: "#e0bc6c",
+        pegLight: "#2e3740",
+        pegDark: "#101418",
+        collar: "#d6e2ec",
+        eye: "#f5f9fc",
+        crownShape: "octagram"
+      }
+    }
+  },
+  {
+    id: "chiaroscuro",
+    oudPalette: "chiaroscuro",
+    oudArtisticForm: "baroque",
+    name: "Chiaroscuro",
+    namePt: "Chiaroscuro · Abertura & Ébano",
+    nameEn: "Chiaroscuro · Aperture & Ebony",
+    scheme: "dark",
+    motifId: "chiaroscuro_aperture",
+    material: "obsidian",
+    shape: "monolith",
+    eraPt: "Monolito Puro",
+    eraEn: "Pure Monolith",
+    ornamentTagPt: "Abertura · Monolito",
+    ornamentTagEn: "Aperture · Monolith",
+    subtitlePt: "Preto absoluto de concerto, ouro luminoso e alto contraste",
+    subtitleEn: "Obsidian concert black, radiant gold & high contrast",
+    descPt: "Preto absoluto de estúdio com contraste AAA e traço silencioso.",
+    descEn: "Absolute studio black with AAA contrast and quiet precision lines.",
+    fontPreview: '"Space Mono", monospace',
+    bgPrimary: "#080808",
+    bgPanel: "#111111",
+    bgElevated: "#1a1a1a",
+    bgControl: "#242424",
+    textPrimary: "#f5f5f5",
+    textMuted: "#b5b5b5",
+    accentGold: "#e5c87a",
+    accentMicro: "#ccaee6",
+    accentCompare: "#82bfe8",
+    ambientA: "#1a1a1a",
+    ambientB: "#121212",
+    statusOk: "#5cd69a",
+    statusWarn: "#e8b058",
+    statusDanger: "#e87a7a",
+    borderSubtle: "rgba(255, 255, 255, 0.13)",
+    borderStrong: "rgba(229, 200, 122, 0.38)",
+    inlayStyle: "avant_crosshair",
+    nodeShape: "bauhaus",
+    themeColor: "#080808",
+    fretboardHex: "#111111",
+    swatches: ["#080808", "#1a1a1a", "#e5c87a", "#82bfe8", "#ccaee6"],
+    fretboard: {
+      woodStops: ["#1a1a1a", "#111111", "#080808"],
+      bindingColor: "rgba(229, 200, 122, 0.38)",
+      inlayStyle: "avant_crosshair",
+      inlayFill: "#e5c87a",
+      inlayStroke: "#82bfe8",
+      nodeShape: "bauhaus",
+      bindingStroke: "#e5c87a",
+      fretStops: ["#b5b5b5", "#f5f5f5", "#242424"],
+      grainColor: "transparent",
+      grainStyle: "#e5c87a",
+      headstockFill: "#e5c87a",
+      nutStops: ["#e5c87a", "#242424", "#b5b5b5"],
+      sideDotColor: "#e5c87a",
+      stringPlain: "#e5c87a",
+      stringWound: "#e5c87a"
+    },
+    artisticForm: "artdeco",
+    luthier: {
+      palette: {
+        soundboard: "#302c2a",
+        soundboardEdge: "#121114",
+        ebony: "#070709",
+        ebonyLight: "#18181f",
+        ebonyDark: "#010102",
+        rosetteRing: "#f4c86a",
+        inlayStripe: "#f5ebd4",
+        sadaf: "#f4c86a",
         raqma: "#131116",
         bassString: "#f0b956",
         trebleString: "#f2f5fa"
       },
       pegbox: {
-        woodLight: "#25242b",
-        woodMid: "#131318",
-        woodDark: "#050507",
+        woodLight: "#292830",
+        woodMid: "#15151b",
+        woodDark: "#060608",
         chamberTop: "#000000",
         chamberBot: "#0c0c11",
-        purfling: "#f2c66d",
+        purfling: "#f4c86a",
         purflingOpacity: "0.86",
-        trim: "#f2c66d",
+        trim: "#f4c86a",
         pegLight: "#2c2a33",
         pegDark: "#09090d",
-        collar: "#f5cc74",
+        collar: "#f7d078",
         eye: "#ffffff",
         crownShape: "octagram"
-      },
-      gems: {
-        root: ["#ff7878", "#dc2f2f", "#801212"],
-        ghammaz: ["#ffe082", "#e5a624", "#825508"],
-        fixed: ["#8bb8ff", "#3d74cc", "#1a3b75"],
-        micro: ["#e7b8ff", "#a855f7", "#581c87"],
-        sayr: "#f5cc74",
-        sayrActive: "#e0b3ff"
-      },
-      staff: {
-        bg: "#09090d",
-        border: "rgba(242, 198, 109, 0.42)",
-        staffLine: "rgba(245, 240, 232, 0.34)",
-        clef: "#f2c66d",
-        textMain: "#ffffff",
-        textMuted: "#b3adb8",
-        gold: "#f2c66d",
-        plum: "#d8a8ff",
-        plumSoft: "rgba(216, 168, 255, 0.18)",
-        plumSolid: "#9d5be0",
-        rootFill: "#ef4444",
-        ghammazFill: "#eab308",
-        fixedFill: "#60a5fa",
-        microFill: "#c084fc",
-        stemColor: "rgba(255, 255, 255, 0.78)",
-        inspBg: "#12121a"
       }
-    })
-  }),
-  Object.freeze({
-    id: "timbuktu",
-    artisticForm: "african",
-    mode: "dark",
-    icon: "",
-    namePt: "Timbuktu · Savana & Ouro",
-    nameEn: "Timbuktu · Savanna & Gold",
-    subtitlePt: "Índigo profundo, ébano quente, ocre solar e terracota Ndebele",
-    subtitleEn: "Deep indigo, warm ebony, solar ochre & Ndebele terracotta",
-    metaColor: "#110d0b",
-    swatches: ["#d89234", "#1b1412", "#c8522d"],
-    luthier: Object.freeze({
+    }
+  },
+  {
+    id: "samarqand_teal",
+    oudPalette: "oled",
+    oudArtisticForm: "artdeco",
+    name: "Samarqand",
+    namePt: "Samarqand · Mosaico & Turquesa",
+    nameEn: "Samarkand · Mosaic & Teal",
+    scheme: "dark",
+    motifId: "samarqand_mosaic",
+    material: "ceramic",
+    shape: "faceted",
+    eraPt: "Verde-Azul Escuro",
+    eraEn: "Deep Mineral Teal",
+    ornamentTagPt: "Mosaico · Facetado",
+    ornamentTagEn: "Mosaic · Faceted",
+    subtitlePt: "Turquesa mineral profunda, ouro quente & ciano harmônico",
+    subtitleEn: "Deep mineral teal, warm gold & harmonic cyan",
+    descPt: "Turquesa mineral profunda com acentos dourados e ciano.",
+    descEn: "Deep mineral teal with warm gold and cyan harmonic accents.",
+    fontPreview: '"Plus Jakarta Sans", sans-serif',
+    bgPrimary: "#0a1517",
+    bgPanel: "#112023",
+    bgElevated: "#172b2f",
+    bgControl: "#1f383d",
+    textPrimary: "#eaf4f4",
+    textMuted: "#a3bebe",
+    accentGold: "#e3bc6d",
+    accentMicro: "#c9a6e0",
+    accentCompare: "#70cfe0",
+    ambientA: "#122e33",
+    ambientB: "#211c12",
+    statusOk: "#5bd49e",
+    statusWarn: "#e6ae5a",
+    statusDanger: "#e67c7c",
+    borderSubtle: "rgba(214, 240, 240, 0.14)",
+    borderStrong: "rgba(112, 207, 224, 0.36)",
+    inlayStyle: "armorial_sun",
+    nodeShape: "ceramic",
+    themeColor: "#0a1517",
+    fretboardHex: "#112023",
+    swatches: ["#0a1517", "#172b2f", "#e3bc6d", "#70cfe0", "#c9a6e0"],
+    fretboard: {
+      woodStops: ["#172b2f", "#112023", "#0a1517"],
+      bindingColor: "rgba(112, 207, 224, 0.36)",
+      inlayStyle: "armorial_sun",
+      inlayFill: "#e3bc6d",
+      inlayStroke: "#70cfe0",
+      nodeShape: "ceramic",
+      bindingStroke: "#e3bc6d",
+      fretStops: ["#a3bebe", "#eaf4f4", "#1f383d"],
+      grainColor: "transparent",
+      grainStyle: "#e3bc6d",
+      headstockFill: "#e3bc6d",
+      nutStops: ["#e3bc6d", "#1f383d", "#a3bebe"],
+      sideDotColor: "#e3bc6d",
+      stringPlain: "#e3bc6d",
+      stringWound: "#e3bc6d"
+    },
+    artisticForm: "totem",
+    luthier: {
       palette: {
-        soundboard: "#b96d34",
-        soundboardEdge: "#612c14",
-        ebony: "#181210",
-        ebonyLight: "#2c201b",
-        ebonyDark: "#0b0807",
-        rosetteRing: "#e8b343",
-        inlayStripe: "#f3e2be",
-        sadaf: "#f5e6c8",
-        raqma: "#2b1610",
-        bassString: "#e09c3e",
-        trebleString: "#ede4d4"
+        soundboard: "#2d8084",
+        soundboardEdge: "#124246",
+        ebony: "#0b2024",
+        ebonyLight: "#15363c",
+        ebonyDark: "#051113",
+        rosetteRing: "#f2c45e",
+        inlayStripe: "#d4f5f2",
+        sadaf: "#94ece6",
+        raqma: "#122e33",
+        bassString: "#e4b054",
+        trebleString: "#e0f7f6"
       },
       pegbox: {
-        woodLight: "#5d2e17",
-        woodMid: "#34180c",
-        woodDark: "#150904",
-        chamberTop: "#0a0503",
-        chamberBot: "#1c0e08",
-        purfling: "#f3dfb6",
-        purflingOpacity: "0.84",
-        trim: "#eab443",
-        pegLight: "#4c2614",
-        pegDark: "#180b05",
-        collar: "#edb94a",
-        eye: "#fff2d6",
-        crownShape: "lozenge"
-      },
-      gems: {
-        root: ["#f06d4f", "#c4381e", "#6e1b0c"],
-        ghammaz: ["#f6c858", "#cf8d1b", "#704808"],
-        fixed: ["#66a6b8", "#2d6d82", "#153a47"],
-        micro: ["#e5a9f2", "#9e53b8", "#4d1f5e"],
-        sayr: "#ebb546",
-        sayrActive: "#e5a9f2"
-      },
-      staff: {
-        bg: "#15100e",
-        border: "rgba(232, 179, 67, 0.34)",
-        staffLine: "rgba(243, 226, 190, 0.32)",
-        clef: "#e8b343",
-        textMain: "#f6ecdc",
-        textMuted: "#bfa993",
-        gold: "#e8b343",
-        plum: "#e5a9f2",
-        plumSoft: "rgba(229, 169, 242, 0.14)",
-        plumSolid: "#9e53b8",
-        rootFill: "#c4381e",
-        ghammazFill: "#cf8d1b",
-        fixedFill: "#66a6b8",
-        microFill: "#c274d9",
-        stemColor: "rgba(246, 236, 220, 0.72)",
-        inspBg: "#1e1613"
+        woodLight: "#1b4f54",
+        woodMid: "#0f3236",
+        woodDark: "#071a1c",
+        chamberTop: "#041012",
+        chamberBot: "#0c2427",
+        purfling: "#c8f2ef",
+        purflingOpacity: "0.78",
+        trim: "#f2c45e",
+        pegLight: "#184347",
+        pegDark: "#081b1d",
+        collar: "#7ae3dc",
+        eye: "#eefcfa",
+        crownShape: "octagram"
       }
-    })
-  }),
-  Object.freeze({
-    id: "nahar",
-    artisticForm: "egyptian",
-    mode: "light",
- icon: "",
-    namePt: "Nahar · Cairo Dourado",
-    nameEn: "Nahar · Golden Cairo",
-    subtitlePt: "Abeto mel envelhecido, jacarandá e pergaminho claro",
-    subtitleEn: "Aged honey spruce, rosewood & warm parchment",
-    metaColor: "#f4eee4",
-    swatches: ["#d4a262", "#261710", "#8f5e1c"],
-    luthier: Object.freeze({
+    }
+  },
+  {
+    id: "fez_ivory",
+    oudPalette: "fez",
+    oudArtisticForm: "zellij",
+    name: "Fez",
+    namePt: "Fez · Zellige & Marfim",
+    nameEn: "Fez · Zellige & Ivory",
+    scheme: "light",
+    motifId: "fez_zellige",
+    material: "ceramic",
+    shape: "faceted",
+    eraPt: "Claro Mineral",
+    eraEn: "Light Mineral",
+    ornamentTagPt: "Zellige · Facetado",
+    ornamentTagEn: "Zellige · Faceted",
+    subtitlePt: "Estuque marfim Tadelakt, ocre e azul-Fez de alta leitura",
+    subtitleEn: "Ivory Tadelakt stucco, warm ochre & Fez cobalt",
+    descPt: "Marfim luminoso com acentos ocre e cobalto de alta leitura.",
+    descEn: "Luminous ivory with ochre and cobalt studio accents.",
+    fontPreview: '"Fraunces", Georgia, serif',
+    bgPrimary: "#f2ede4",
+    bgPanel: "#e8e1d5",
+    bgElevated: "#f9f6f0",
+    bgControl: "#dcd3c3",
+    textPrimary: "#1c1712",
+    textMuted: "#52493f",
+    accentGold: "#7c4d0e",
+    accentMicro: "#652e8a",
+    accentCompare: "#165285",
+    ambientA: "#e6dccb",
+    ambientB: "#dce3eb",
+    statusOk: "#136641",
+    statusWarn: "#854a0a",
+    statusDanger: "#9e2424",
+    borderSubtle: "rgba(28, 23, 18, 0.14)",
+    borderStrong: "rgba(124, 77, 14, 0.38)",
+    inlayStyle: "armorial_sun",
+    nodeShape: "ceramic",
+    themeColor: "#f2ede4",
+    fretboardHex: "#e8e1d5",
+    swatches: ["#f2ede4", "#f9f6f0", "#7c4d0e", "#165285", "#652e8a"],
+    fretboard: {
+      woodStops: ["#f9f6f0", "#e8e1d5", "#f2ede4"],
+      bindingColor: "rgba(124, 77, 14, 0.38)",
+      inlayStyle: "armorial_sun",
+      inlayFill: "#7c4d0e",
+      inlayStroke: "#165285",
+      nodeShape: "ceramic",
+      bindingStroke: "#7c4d0e",
+      fretStops: ["#52493f", "#dcd3c3", "#1c1712"],
+      grainColor: "transparent",
+      grainStyle: "#7c4d0e",
+      headstockFill: "#7c4d0e",
+      nutStops: ["#7c4d0e", "#dcd3c3", "#52493f"],
+      sideDotColor: "#7c4d0e",
+      stringPlain: "#7c4d0e",
+      stringWound: "#7c4d0e"
+    },
+    artisticForm: "solar_horizon",
+    luthier: {
       palette: {
         soundboard: "#d6a464",
         soundboardEdge: "#95612c",
-        ebony: "#251711",
-        ebonyLight: "#38241b",
-        ebonyDark: "#140c08",
-        rosetteRing: "#b37b2c",
+        ebony: "#241711",
+        ebonyLight: "#39251b",
+        ebonyDark: "#130b07",
+        rosetteRing: "#b87d2a",
         inlayStripe: "#f6ecd8",
         sadaf: "#f2e4c8",
         raqma: "#452718",
-        bassString: "#c78332",
+        bassString: "#c98634",
         trebleString: "#f4efe6"
       },
       pegbox: {
@@ -385,56 +962,258 @@ export const STUDIO_THEMES = Object.freeze([
         collar: "#e3b254",
         eye: "#fff6e5",
         crownShape: "octagram"
-      },
-      gems: {
-        root: ["#ea6363", "#b82828", "#6e1414"],
-        ghammaz: ["#f0c15a", "#bd7915", "#693e06"],
-        fixed: ["#6e8eb8", "#345480", "#1b304d"],
-        micro: ["#c89cf0", "#7b3fa8", "#431b63"],
-        sayr: "#a66c18",
-        sayrActive: "#6b3f8c"
-      },
-      staff: {
-        bg: "#faf5ec",
-        border: "rgba(143, 94, 28, 0.34)",
-        staffLine: "rgba(82, 60, 38, 0.42)",
-        clef: "#8f5e1c",
-        textMain: "#2b1e14",
-        textMuted: "#6b5540",
-        gold: "#8f5e1c",
-        plum: "#6b3f8c",
-        plumSoft: "rgba(107, 63, 140, 0.11)",
-        plumSolid: "#6b3f8c",
-        rootFill: "#c53030",
-        ghammazFill: "#c6831c",
-        fixedFill: "#3b5984",
-        microFill: "#6b3f8c",
-        stemColor: "rgba(43, 30, 20, 0.65)",
-        inspBg: "#f3ebdd"
       }
-    })
-  }),
-  Object.freeze({
-    id: "andalus",
-    artisticForm: "artnouveau",
-    mode: "light",
- icon: "",
-    namePt: "Al-Andalus · Córdoba",
-    nameEn: "Al-Andalus · Córdoba",
+    }
+  },
+  {
+    id: "tezhip_parchment",
+    oudPalette: "tezhip",
+    oudArtisticForm: "tezhip",
+    name: "Tezhip",
+    namePt: "Tezhip · Iluminura & Pergaminho",
+    nameEn: "Tezhip · Illuminated & Vellum",
+    scheme: "light",
+    motifId: "tezhip_shamsa",
+    material: "vellum",
+    shape: "editorial",
+    eraPt: "Papel Editorial",
+    eraEn: "Editorial Paper",
+    ornamentTagPt: "Iluminura · Editorial",
+    ornamentTagEn: "Illuminated · Editorial",
+    subtitlePt: "Papel Ahar creme, sépia caligráfica & ouro fosco",
+    subtitleEn: "Warm Ahar paper, calligraphic sepia & matte gold",
+    descPt: "Papel arquivístico claro com contraste profundo para longas sessões.",
+    descEn: "Light archival paper tone with deep contrast for long study sessions.",
+    fontPreview: '"Playfair Display", Georgia, serif',
+    bgPrimary: "#f2eadc",
+    bgPanel: "#e7ddc9",
+    bgElevated: "#faf5eb",
+    bgControl: "#dbd0b8",
+    textPrimary: "#21180e",
+    textMuted: "#574835",
+    accentGold: "#7e490a",
+    accentMicro: "#702a73",
+    accentCompare: "#175080",
+    ambientA: "#e6d8be",
+    ambientB: "#e8d6d2",
+    statusOk: "#14663f",
+    statusWarn: "#82480a",
+    statusDanger: "#9e2328",
+    borderSubtle: "rgba(33, 24, 14, 0.15)",
+    borderStrong: "rgba(126, 73, 10, 0.40)",
+    inlayStyle: "doom_monolith",
+    nodeShape: "hanko",
+    themeColor: "#f2eadc",
+    fretboardHex: "#e7ddc9",
+    swatches: ["#f2eadc", "#faf5eb", "#7e490a", "#175080", "#702a73"],
+    fretboard: {
+      woodStops: ["#faf5eb", "#e7ddc9", "#f2eadc"],
+      bindingColor: "rgba(126, 73, 10, 0.40)",
+      inlayStyle: "doom_monolith",
+      inlayFill: "#7e490a",
+      inlayStroke: "#175080",
+      nodeShape: "hanko",
+      bindingStroke: "#7e490a",
+      fretStops: ["#574835", "#dbd0b8", "#21180e"],
+      grainColor: "transparent",
+      grainStyle: "#7e490a",
+      headstockFill: "#7e490a",
+      nutStops: ["#7e490a", "#dbd0b8", "#574835"],
+      sideDotColor: "#7e490a",
+      stringPlain: "#7e490a",
+      stringWound: "#7e490a"
+    },
+    artisticForm: "sumie_wave",
+    luthier: {
+      palette: {
+        soundboard: "#e4d3b3",
+        soundboardEdge: "#b09164",
+        ebony: "#1d2530",
+        ebonyLight: "#2f3c4e",
+        ebonyDark: "#10151c",
+        rosetteRing: "#c48d2d",
+        inlayStripe: "#faf3e4",
+        sadaf: "#fcf7ec",
+        raqma: "#4a241d",
+        bassString: "#c88d32",
+        trebleString: "#e8eff7"
+      },
+      pegbox: {
+        woodLight: "#384f6e",
+        woodMid: "#213147",
+        woodDark: "#111a27",
+        chamberTop: "#0b121c",
+        chamberBot: "#172538",
+        purfling: "#f7eedb",
+        purflingOpacity: "0.82",
+        trim: "#d49f3a",
+        pegLight: "#5c2f29",
+        pegDark: "#24110e",
+        collar: "#e0ac44",
+        eye: "#fff8eb",
+        crownShape: "rosette"
+      }
+    }
+  },
+  {
+    id: "kufic_linen",
+    oudPalette: "kufic",
+    oudArtisticForm: "kufic",
+    name: "Kufic",
+    namePt: "Kufic · Labirinto & Linho",
+    nameEn: "Kufic · Maze & Linen",
+    scheme: "light",
+    motifId: "kufic_maze",
+    material: "linen",
+    shape: "monolith",
+    eraPt: "Grade Clara",
+    eraEn: "Light Grid",
+    ornamentTagPt: "Labirinto · Monolito",
+    ornamentTagEn: "Maze · Monolith",
+    subtitlePt: "Linho frio ortogonal, nanquim carvão & bronze escovado",
+    subtitleEn: "Cool orthogonal linen, charcoal ink & brushed bronze",
+    descPt: "Superfície ortogonal limpa sobre linho frio de estúdio.",
+    descEn: "Clean orthogonal surface over cool studio linen.",
+    fontPreview: '"Work Sans", sans-serif',
+    bgPrimary: "#f1f2f4",
+    bgPanel: "#e6e8ec",
+    bgElevated: "#fafafa",
+    bgControl: "#d8dce3",
+    textPrimary: "#14171c",
+    textMuted: "#4a515c",
+    accentGold: "#6e4b10",
+    accentMicro: "#58308c",
+    accentCompare: "#145082",
+    ambientA: "#e2e5ea",
+    ambientB: "#eae7e1",
+    statusOk: "#136643",
+    statusWarn: "#82490a",
+    statusDanger: "#9e2328",
+    borderSubtle: "rgba(20, 23, 28, 0.15)",
+    borderStrong: "rgba(20, 23, 28, 0.34)",
+    inlayStyle: "offset_block",
+    nodeShape: "bauhaus",
+    themeColor: "#f1f2f4",
+    fretboardHex: "#e6e8ec",
+    swatches: ["#f1f2f4", "#fafafa", "#6e4b10", "#145082", "#58308c"],
+    fretboard: {
+      woodStops: ["#fafafa", "#e6e8ec", "#f1f2f4"],
+      bindingColor: "rgba(20, 23, 28, 0.34)",
+      inlayStyle: "offset_block",
+      inlayFill: "#6e4b10",
+      inlayStroke: "#145082",
+      nodeShape: "bauhaus",
+      bindingStroke: "#6e4b10",
+      fretStops: ["#4a515c", "#d8dce3", "#14171c"],
+      grainColor: "transparent",
+      grainStyle: "#6e4b10",
+      headstockFill: "#6e4b10",
+      nutStops: ["#6e4b10", "#d8dce3", "#4a515c"],
+      sideDotColor: "#6e4b10",
+      stringPlain: "#6e4b10",
+      stringWound: "#6e4b10"
+    },
+    artisticForm: "bauhaus",
+    luthier: {
+      palette: {
+        soundboard: "#e6dfd0",
+        soundboardEdge: "#beb095",
+        ebony: "#232730",
+        ebonyLight: "#363c4a",
+        ebonyDark: "#12151a",
+        rosetteRing: "#8c5a20",
+        inlayStripe: "#f5f5f2",
+        sadaf: "#d2dce8",
+        raqma: "#353942",
+        bassString: "#a6753d",
+        trebleString: "#eef2f6"
+      },
+      pegbox: {
+        woodLight: "#404654",
+        woodMid: "#262a34",
+        woodDark: "#12141a",
+        chamberTop: "#0a0b0e",
+        chamberBot: "#1c1f26",
+        purfling: "#e8e4da",
+        purflingOpacity: "0.80",
+        trim: "#a87030",
+        pegLight: "#3a3f4a",
+        pegDark: "#15171c",
+        collar: "#c49558",
+        eye: "#f8fafc",
+        crownShape: "lozenge"
+      }
+    }
+  },
+  {
+    id: "andalus_sand",
+    oudPalette: "andalus",
+    oudArtisticForm: "artnouveau",
+    name: "Andalus",
+    namePt: "Andalus · Arco & Terracota",
+    nameEn: "Andalus · Arch & Sandstone",
+    scheme: "light",
+    motifId: "andalus_arch",
+    material: "stone",
+    shape: "editorial",
+    eraPt: "Areia Editorial",
+    eraEn: "Warm Sand",
+    ornamentTagPt: "Arco · Editorial",
+    ornamentTagEn: "Arch · Editorial",
     subtitlePt: "Cipreste solar, golpeador terracota & azul azulejo",
     subtitleEn: "Sunlit cypress, terracotta pickguard & tile cobalt",
-    metaColor: "#f5efe7",
-    swatches: ["#e3c492", "#b8502e", "#2b5c8f"],
-    luthier: Object.freeze({
+    descPt: "Areia cálida com acentos terracota em equilíbrio editorial.",
+    descEn: "Warm sand surface with soft terracotta editorial accents.",
+    fontPreview: '"Cormorant Garamond", Georgia, serif',
+    bgPrimary: "#f3eae2",
+    bgPanel: "#e8dcd1",
+    bgElevated: "#fbf6f1",
+    bgControl: "#dbccbe",
+    textPrimary: "#221610",
+    textMuted: "#59463b",
+    accentGold: "#854312",
+    accentMicro: "#732c70",
+    accentCompare: "#16537d",
+    ambientA: "#e8d5c6",
+    ambientB: "#e8dec8",
+    statusOk: "#15633e",
+    statusWarn: "#85450a",
+    statusDanger: "#9c2424",
+    borderSubtle: "rgba(34, 22, 16, 0.15)",
+    borderStrong: "rgba(133, 67, 18, 0.38)",
+    inlayStyle: "archtop_split_block",
+    nodeShape: "bloom",
+    themeColor: "#f3eae2",
+    fretboardHex: "#e8dcd1",
+    swatches: ["#f3eae2", "#fbf6f1", "#854312", "#16537d", "#732c70"],
+    fretboard: {
+      woodStops: ["#fbf6f1", "#e8dcd1", "#f3eae2"],
+      bindingColor: "rgba(133, 67, 18, 0.38)",
+      inlayStyle: "archtop_split_block",
+      inlayFill: "#854312",
+      inlayStroke: "#16537d",
+      nodeShape: "bloom",
+      bindingStroke: "#854312",
+      fretStops: ["#59463b", "#dbccbe", "#221610"],
+      grainColor: "transparent",
+      grainStyle: "#854312",
+      headstockFill: "#854312",
+      nutStops: ["#854312", "#dbccbe", "#59463b"],
+      sideDotColor: "#854312",
+      stringPlain: "#854312",
+      stringWound: "#854312"
+    },
+    artisticForm: "stained_glass",
+    luthier: {
       palette: {
-        soundboard: "#e5c798",
-        soundboardEdge: "#aa7947",
-        ebony: "#2d1d16",
-        ebonyLight: "#442c21",
-        ebonyDark: "#190f0b",
+        soundboard: "#e5c696",
+        soundboardEdge: "#aa7745",
+        ebony: "#2d1c15",
+        ebonyLight: "#452c21",
+        ebonyDark: "#180e0a",
         rosetteRing: "#b8502e",
         inlayStripe: "#f8f0e2",
-        sadaf: "#5d93c4",
+        sadaf: "#6ca0cf",
         raqma: "#6b2f1c",
         bassString: "#cc7a3d",
         trebleString: "#f7f3eb"
@@ -451,464 +1230,168 @@ export const STUDIO_THEMES = Object.freeze([
         pegLight: "#783a22",
         pegDark: "#2e140a",
         collar: "#e09a5c",
-        eye: "#8bbbe8",
+        eye: "#9ac5ec",
         crownShape: "octagram"
-      },
-      gems: {
-        root: ["#eb7352", "#b83d1e", "#6e1f0d"],
-        ghammaz: ["#f0bc68", "#c47c22", "#6e400c"],
-        fixed: ["#669bd1", "#2b5c8f", "#173759"],
-        micro: ["#7ec4cf", "#2a7f8f", "#144854"],
-        sayr: "#b8502e",
-        sayrActive: "#2b5c8f"
-      },
-      staff: {
-        bg: "#fffaf3",
-        border: "rgba(184, 80, 46, 0.34)",
-        staffLine: "rgba(76, 56, 45, 0.38)",
-        clef: "#b8502e",
-        textMain: "#251a15",
-        textMuted: "#765f50",
-        gold: "#b8502e",
-        plum: "#2b5c8f",
-        plumSoft: "rgba(43, 92, 143, 0.12)",
-        plumSolid: "#2b5c8f",
-        rootFill: "#b83d1e",
-        ghammazFill: "#c47c22",
-        fixedFill: "#2b5c8f",
-        microFill: "#2a7f8f",
-        stemColor: "rgba(37, 26, 21, 0.68)",
-        inspBg: "#f5ece0"
       }
-    })
-  }),
-  Object.freeze({
-    id: "brasilia",
-    artisticForm: "vanguarda",
-    mode: "light",
-    icon: "",
-    namePt: "Brasília · Vanguarda & Azulejo",
-    nameEn: "Brasília · Avant-Garde & Tile",
-    subtitlePt: "Cal luminoso, azul Athos Bulcão, amarelo solar e terracota marajoara",
-    subtitleEn: "Luminous whitewash, Athos Bulcão cobalt, solar yellow & Marajoara clay",
-    metaColor: "#f3f1eb",
-    swatches: ["#1c5aa6", "#f4f1ea", "#d48a1c"],
-    luthier: Object.freeze({
-      palette: {
-        soundboard: "#e4d2b4",
-        soundboardEdge: "#b39062",
-        ebony: "#182436",
-        ebonyLight: "#273954",
-        ebonyDark: "#0f1724",
-        rosetteRing: "#1f5da8",
-        inlayStripe: "#f6f2e8",
-        sadaf: "#f8f4ec",
-        raqma: "#1d3557",
-        bassString: "#c77d1e",
-        trebleString: "#dbe4f0"
-      },
-      pegbox: {
-        woodLight: "#2c4c78",
-        woodMid: "#1a304f",
-        woodDark: "#0e1b2e",
-        chamberTop: "#0a1321",
-        chamberBot: "#15253d",
-        purfling: "#f2e6cf",
-        purflingOpacity: "0.84",
-        trim: "#dfa02e",
-        pegLight: "#233d63",
-        pegDark: "#0f1b2e",
-        collar: "#e3a634",
-        eye: "#fff8eb",
-        crownShape: "lozenge"
-      },
-      gems: {
-        root: ["#e3533b", "#b5331f", "#66180d"],
-        ghammaz: ["#ebb434", "#bf8011", "#6b4404"],
-        fixed: ["#3e7bc4", "#1d5394", "#0e2d54"],
-        micro: ["#a668cf", "#6f3599", "#3b1757"],
-        sayr: "#1f5da8",
-        sayrActive: "#bf8011"
-      },
-      staff: {
-        bg: "#faf8f3",
-        border: "rgba(31, 93, 168, 0.28)",
-        staffLine: "rgba(24, 36, 54, 0.28)",
-        clef: "#1f5da8",
-        textMain: "#162030",
-        textMuted: "#54647a",
-        gold: "#bf8011",
-        plum: "#6f3599",
-        plumSoft: "rgba(111, 53, 153, 0.12)",
-        plumSolid: "#6f3599",
-        rootFill: "#b5331f",
-        ghammazFill: "#bf8011",
-        fixedFill: "#1d5394",
-        microFill: "#7c3fa8",
-        stemColor: "rgba(22, 32, 48, 0.72)",
-        inspBg: "#f2efe7"
-      }
-    })
-  }),
-  Object.freeze({
-    id: "ukiyoe",
-    artisticForm: "ukiyoe",
-    mode: "light",
-    icon: "",
-    namePt: "Kyoto · Washi & Índigo",
-    nameEn: "Kyoto · Washi & Indigo",
-    subtitlePt: "Papel washi marfim, azul Aizome, ouro Kintsugi e selo vermelhão",
-    subtitleEn: "Ivory washi paper, Aizome indigo, Kintsugi gold & vermilion seal",
-    metaColor: "#f6f2e8",
-    swatches: ["#21426b", "#f6f2e8", "#c84630"],
-    luthier: Object.freeze({
-      palette: {
-        soundboard: "#e8dac0",
-        soundboardEdge: "#b89c72",
-        ebony: "#1b2430",
-        ebonyLight: "#2c394a",
-        ebonyDark: "#10161f",
-        rosetteRing: "#c79434",
-        inlayStripe: "#faf5ea",
-        sadaf: "#fcf8ef",
-        raqma: "#23364f",
-        bassString: "#c88d32",
-        trebleString: "#e5ecf5"
-      },
-      pegbox: {
-        woodLight: "#334b6b",
-        woodMid: "#1f3047",
-        woodDark: "#101a28",
-        chamberTop: "#0b121c",
-        chamberBot: "#172538",
-        purfling: "#f7eedb",
-        purflingOpacity: "0.82",
-        trim: "#d49f3a",
-        pegLight: "#7c2d20",
-        pegDark: "#33110b",
-        collar: "#e0ac44",
-        eye: "#fff8eb",
-        crownShape: "rosette"
-      },
-      gems: {
-        root: ["#dd533c", "#b33320", "#63180c"],
-        ghammaz: ["#e6b347", "#b87f14", "#664306"],
-        fixed: ["#3e6999", "#21466e", "#102740"],
-        micro: ["#9b68ba", "#6a3a8a", "#3a1b4f"],
-        sayr: "#c79434",
-        sayrActive: "#b33320"
-      },
-      staff: {
-        bg: "#fcf9f2",
-        border: "rgba(33, 66, 107, 0.26)",
-        staffLine: "rgba(27, 36, 48, 0.28)",
-        clef: "#21426b",
-        textMain: "#1c232d",
-        textMuted: "#5c6673",
-        gold: "#b87f14",
-        plum: "#6a3a8a",
-        plumSoft: "rgba(106, 58, 138, 0.11)",
-        plumSolid: "#6a3a8a",
-        rootFill: "#b33320",
-        ghammazFill: "#b87f14",
-        fixedFill: "#21466e",
-        microFill: "#7a479c",
-        stemColor: "rgba(28, 35, 45, 0.72)",
-        inspBg: "#f3eee3"
-      }
-    })
-  }),
-  Object.freeze({
-    id: "manuscript",
-    artisticForm: "bauhaus",
-    mode: "light",
- icon: "",
-    namePt: "Manuscript · Gravura",
-    nameEn: "Manuscript · Engraving",
-    subtitlePt: "Tampo marfim de estúdio, espelho grafite & tinta nítida",
-    subtitleEn: "Studio ivory top, matte graphite neck & crisp ink",
-    metaColor: "#f4f4f1",
-    swatches: ["#e8e0ce", "#25282e", "#2c4a6e"],
-    luthier: Object.freeze({
-      palette: {
-        soundboard: "#eae2d0",
-        soundboardEdge: "#c4b69a",
-        ebony: "#252830",
-        ebonyLight: "#363b47",
-        ebonyDark: "#14161b",
-        rosetteRing: "#8c5820",
-        inlayStripe: "#f5f5f2",
-        sadaf: "#cbd5e1",
-        raqma: "#353942",
-        bassString: "#9c6d38",
-        trebleString: "#eef2f6"
-      },
-      pegbox: {
-        woodLight: "#3d424d",
-        woodMid: "#252830",
-        woodDark: "#121418",
-        chamberTop: "#0a0b0e",
-        chamberBot: "#1c1f26",
-        purfling: "#e8e4da",
-        purflingOpacity: "0.80",
-        trim: "#a36c2e",
-        pegLight: "#3a3f4a",
-        pegDark: "#15171c",
-        collar: "#c49558",
-        eye: "#f8fafc",
-        crownShape: "lozenge"
-      },
-      gems: {
-        root: ["#e35d5d", "#a82424", "#611111"],
-        ghammaz: ["#e3b054", "#9e6616", "#593608"],
-        fixed: ["#6688ad", "#2c4a6e", "#162940"],
-        micro: ["#9b82c7", "#5c3f8f", "#311f52"],
-        sayr: "#8c5820",
-        sayrActive: "#2c4a6e"
-      },
-      staff: {
-        bg: "#ffffff",
-        border: "rgba(44, 74, 110, 0.28)",
-        staffLine: "rgba(24, 26, 31, 0.36)",
-        clef: "#181a1f",
-        textMain: "#181a1f",
-        textMuted: "#5e6673",
-        gold: "#8c5820",
-        plum: "#2c4a6e",
-        plumSoft: "rgba(44, 74, 110, 0.10)",
-        plumSolid: "#2c4a6e",
-        rootFill: "#a82424",
-        ghammazFill: "#9e6616",
-        fixedFill: "#2c4a6e",
-        microFill: "#5c3f8f",
-        stemColor: "rgba(24, 26, 31, 0.72)",
-        inspBg: "#f5f5f2"
-      }
-    })
-  }),
-  Object.freeze({
-    id: "isfahan",
-    artisticForm: "safavid",
-    mode: "dark",
-    icon: "",
-    namePt: "Isfahan · Miniatura & Lápis",
-    nameEn: "Isfahan · Miniature & Lapis",
-    subtitlePt: "Lápis-lazúli safávida, ouro 24k, turquesa Firuze & romã",
-    subtitleEn: "Safavid lapis lazuli, 24k gold, Firuze turquoise & pomegranate",
-    metaColor: "#0b101c",
-    swatches: ["#1a3566", "#dfb152", "#47b5ba"],
-    luthier: Object.freeze({
-      palette: {
-        soundboard: "#b89054",
-        soundboardEdge: "#5c4223",
-        ebony: "#10192b",
-        ebonyLight: "#1d2c48",
-        ebonyDark: "#080d18",
-        rosetteRing: "#e2b557",
-        inlayStripe: "#6fd1d4",
-        sadaf: "#f2e5c6",
-        raqma: "#1b2c4c",
-        bassString: "#d9a44a",
-        trebleString: "#dfeef7"
-      },
-      pegbox: {
-        woodLight: "#263f6e",
-        woodMid: "#152544",
-        woodDark: "#0a1224",
-        chamberTop: "#060b16",
-        chamberBot: "#121f38",
-        purfling: "#72d4d7",
-        purflingOpacity: "0.82",
-        trim: "#e6ba5e",
-        pegLight: "#2a416b",
-        pegDark: "#0e172a",
-        collar: "#ecc46c",
-        eye: "#f7eedb",
-        crownShape: "octagram"
-      },
-      gems: {
-        root: ["#f06e74", "#bd2f3c", "#6c1620"],
-        ghammaz: ["#f5cf72", "#cf9423", "#704d0a"],
-        fixed: ["#6ed1d5", "#2d8d94", "#15494e"],
-        micro: ["#c6b4f8", "#7b5cc9", "#3d2674"],
-        sayr: "#e6ba5e",
-        sayrActive: "#6ed1d5"
-      },
-      staff: {
-        bg: "#101727",
-        border: "rgba(223, 177, 82, 0.34)",
-        staffLine: "rgba(215, 226, 244, 0.32)",
-        clef: "#dfb152",
-        textMain: "#f3ecdd",
-        textMuted: "#9aa9c4",
-        gold: "#dfb152",
-        plum: "#56c2c6",
-        plumSoft: "rgba(86, 194, 198, 0.14)",
-        plumSolid: "#2d8d94",
-        rootFill: "#c93542",
-        ghammazFill: "#cf9423",
-        fixedFill: "#56c2c6",
-        microFill: "#9d80e6",
-        stemColor: "rgba(243, 236, 221, 0.72)",
-        inspBg: "#162035"
-      }
-    })
-  }),
-  Object.freeze({
-    id: "aleppo",
-    artisticForm: "khatam",
-    mode: "dark",
-    icon: "",
-    namePt: "Alepo · Marchetaria & Sadaf",
-    nameEn: "Aleppo · Marquetry & Sadaf",
-    subtitlePt: "Jacarandá-violeta, nogueira defumada, madrepérola & bronze",
-    subtitleEn: "Violet rosewood, smoked walnut, cool mother-of-pearl & bronze",
-    metaColor: "#120d11",
-    swatches: ["#4a2a3f", "#d9a76a", "#e4dae8"],
-    luthier: Object.freeze({
-      palette: {
-        soundboard: "#b98d62",
-        soundboardEdge: "#68422a",
-        ebony: "#1a1218",
-        ebonyLight: "#2c202a",
-        ebonyDark: "#0d080c",
-        rosetteRing: "#dcb076",
-        inlayStripe: "#ece4f0",
-        sadaf: "#efe8f2",
-        raqma: "#382132",
-        bassString: "#cfa063",
-        trebleString: "#e6e2ee"
-      },
-      pegbox: {
-        woodLight: "#573248",
-        woodMid: "#341c2b",
-        woodDark: "#190c14",
-        chamberTop: "#0d060a",
-        chamberBot: "#21121c",
-        purfling: "#f0e7f4",
-        purflingOpacity: "0.84",
-        trim: "#deb074",
-        pegLight: "#492c3e",
-        pegDark: "#180d14",
-        collar: "#e6bf86",
-        eye: "#f9f3fc",
-        crownShape: "octagram"
-      },
-      gems: {
-        root: ["#ef7382", "#b83148", "#6b1727"],
-        ghammaz: ["#f2cb7a", "#c48b34", "#6e4a12"],
-        fixed: ["#9fb6d8", "#4d6b94", "#263a57"],
-        micro: ["#e2c4f4", "#9c66c4", "#512b70"],
-        sayr: "#deb074",
-        sayrActive: "#d2a9e8"
-      },
-      staff: {
-        bg: "#191217",
-        border: "rgba(217, 167, 106, 0.32)",
-        staffLine: "rgba(232, 222, 236, 0.30)",
-        clef: "#d9a76a",
-        textMain: "#f4eef2",
-        textMuted: "#ab9aa6",
-        gold: "#d9a76a",
-        plum: "#c8a2d6",
-        plumSoft: "rgba(200, 162, 214, 0.14)",
-        plumSolid: "#8a5ea3",
-        rootFill: "#c23950",
-        ghammazFill: "#c48b34",
-        fixedFill: "#89a4cc",
-        microFill: "#c292df",
-        stemColor: "rgba(244, 238, 242, 0.70)",
-        inspBg: "#221820"
-      }
-    })
-  }),
-  Object.freeze({
-    id: "chiaroscuro",
+    }
+  },
+  {
+    id: "cordoba_stone",
+    oudPalette: "ukiyoe",
+    oudArtisticForm: "ukiyoe",
+    name: "Córdoba",
+    namePt: "Córdoba · Nervuras & Calcário",
+    nameEn: "Córdoba · Ribs & Limestone",
+    scheme: "light",
+    motifId: "cordoba_ribs",
+    material: "stone",
+    shape: "editorial",
+    eraPt: "Pedra Editorial",
+    eraEn: "Editorial Stone",
+    ornamentTagPt: "Nervuras · Editorial",
+    ornamentTagEn: "Ribs · Editorial",
+    subtitlePt: "Calcário claro, linhas arquitetônicas & bronze suave",
+    subtitleEn: "Light limestone, architectural ribs & soft bronze",
+    descPt: "Pedra neutra clara cortada por linhas geométricas sutis.",
+    descEn: "Neutral light limestone crossed by subtle geometric lines.",
+    fontPreview: '"DM Sans", sans-serif',
+    bgPrimary: "#eeece7",
+    bgPanel: "#e3e0d8",
+    bgElevated: "#f7f6f2",
+    bgControl: "#d6d2c7",
+    textPrimary: "#1c1a17",
+    textMuted: "#504c45",
+    accentGold: "#754a12",
+    accentMicro: "#663182",
+    accentCompare: "#174e7c",
+    ambientA: "#e3ddd3",
+    ambientB: "#e3d9d6",
+    statusOk: "#156341",
+    statusWarn: "#82480a",
+    statusDanger: "#9e2424",
+    borderSubtle: "rgba(28, 26, 23, 0.15)",
+    borderStrong: "rgba(117, 74, 18, 0.36)",
+    inlayStyle: "avant_crosshair",
+    nodeShape: "hex",
+    themeColor: "#eeece7",
+    fretboardHex: "#e3e0d8",
+    swatches: ["#eeece7", "#f7f6f2", "#754a12", "#174e7c", "#663182"],
+    fretboard: {
+      woodStops: ["#f7f6f2", "#e3e0d8", "#eeece7"],
+      bindingColor: "rgba(117, 74, 18, 0.36)",
+      inlayStyle: "avant_crosshair",
+      inlayFill: "#754a12",
+      inlayStroke: "#174e7c",
+      nodeShape: "hex",
+      bindingStroke: "#754a12",
+      fretStops: ["#504c45", "#d6d2c7", "#1c1a17"],
+      grainColor: "transparent",
+      grainStyle: "#754a12",
+      headstockFill: "#754a12",
+      nutStops: ["#754a12", "#d6d2c7", "#504c45"],
+      sideDotColor: "#754a12",
+      stringPlain: "#754a12",
+      stringWound: "#754a12"
+    },
     artisticForm: "baroque",
-    mode: "dark",
-    icon: "",
-    namePt: "Chiaroscuro · Alaúde Barroco",
-    nameEn: "Chiaroscuro · Baroque Lute",
-    subtitlePt: "Sombra queimada, carvalho antigo, ouro pictórico & carmim",
-    subtitleEn: "Burnt umber, aged oak, painterly gold & Venetian carmine",
-    metaColor: "#0f0b09",
-    swatches: ["#7a4822", "#d89b44", "#b8453a"],
-    luthier: Object.freeze({
+    luthier: {
       palette: {
-        soundboard: "#c48f4e",
-        soundboardEdge: "#6e4219",
-        ebony: "#1a110b",
-        ebonyLight: "#2e2016",
-        ebonyDark: "#0c0704",
-        rosetteRing: "#dfa248",
-        inlayStripe: "#efe0c4",
-        sadaf: "#f2e2c4",
+        soundboard: "#c9975a",
+        soundboardEdge: "#7a4d22",
+        ebony: "#231812",
+        ebonyLight: "#38271d",
+        ebonyDark: "#120c08",
+        rosetteRing: "#b36e28",
+        inlayStripe: "#f2e6d0",
+        sadaf: "#f4ead8",
         raqma: "#3f2214",
-        bassString: "#d18f3b",
-        trebleString: "#ede3d2"
+        bassString: "#c78538",
+        trebleString: "#f2ebe0"
       },
       pegbox: {
-        woodLight: "#693b1d",
-        woodMid: "#3e210e",
-        woodDark: "#1c0e05",
-        chamberTop: "#0e0602",
+        woodLight: "#694022",
+        woodMid: "#402411",
+        woodDark: "#1d1007",
+        chamberTop: "#0e0703",
         chamberBot: "#241308",
         purfling: "#f0deb9",
         purflingOpacity: "0.78",
-        trim: "#dfa248",
+        trim: "#c98534",
         pegLight: "#542e16",
         pegDark: "#1b0d05",
-        collar: "#e8b55d",
+        collar: "#dfa450",
         eye: "#faf0dc",
         crownShape: "octagram"
-      },
-      gems: {
-        root: ["#f06c5e", "#b8362a", "#6b1b14"],
-        ghammaz: ["#f5ca6e", "#c98520", "#6e450a"],
-        fixed: ["#8aa6bd", "#466885", "#22384c"],
-        micro: ["#e5b3cf", "#a65585", "#5c2647"],
-        sayr: "#e0a54b",
-        sayrActive: "#d98276"
-      },
-      staff: {
-        bg: "#17110d",
-        border: "rgba(216, 155, 68, 0.34)",
-        staffLine: "rgba(236, 220, 198, 0.30)",
-        clef: "#d89b44",
-        textMain: "#f5eadb",
-        textMuted: "#ae9a85",
-        gold: "#d89b44",
-        plum: "#d4756a",
-        plumSoft: "rgba(212, 117, 106, 0.14)",
-        plumSolid: "#a6453b",
-        rootFill: "#c43a2d",
-        ghammazFill: "#c98520",
-        fixedFill: "#7d9ab3",
-        microFill: "#c97aa8",
-        stemColor: "rgba(245, 234, 219, 0.70)",
-        inspBg: "#211812"
       }
-    })
-  }),
-  Object.freeze({
-    id: "fez",
-    artisticForm: "zellij",
-    mode: "light",
-    icon: "",
-    namePt: "Fez · Zellij & Cedro",
-    nameEn: "Fez · Zellij & Cedar",
-    subtitlePt: "Estuque marfim Tadelakt, esmeralda Zellij & azul-Fez",
-    subtitleEn: "Ivory Tadelakt stucco, Zellij emerald & Fez cobalt",
-    metaColor: "#f2efe6",
-    swatches: ["#0f6b56", "#214e8a", "#c9954c"],
-    luthier: Object.freeze({
+    }
+  },
+  {
+    id: "nile_papyrus",
+    oudPalette: "nahar",
+    oudArtisticForm: "egyptian",
+    name: "Nilo",
+    namePt: "Nilo · Lótus & Papiro",
+    nameEn: "Nile · Lotus & Papyrus",
+    scheme: "light",
+    motifId: "nile_lotus",
+    material: "vellum",
+    shape: "fluid",
+    eraPt: "Verde Mineral",
+    eraEn: "Mineral Sage",
+    ornamentTagPt: "Lótus · Fluido",
+    ornamentTagEn: "Lotus · Fluid",
+    subtitlePt: "Papiro mineral sereno, cedro mel & leitura descansada",
+    subtitleEn: "Serene mineral papyrus, honey spruce & rested legibility",
+    descPt: "Verde mineral claro sereno com leitura descansada.",
+    descEn: "Serene light mineral sage with effortless readability.",
+    fontPreview: '"Shippori Mincho", serif',
+    bgPrimary: "#edf2ec",
+    bgPanel: "#e0e8df",
+    bgElevated: "#f7faf6",
+    bgControl: "#d2ddd0",
+    textPrimary: "#141e16",
+    textMuted: "#425446",
+    accentGold: "#6b4d0e",
+    accentMicro: "#613085",
+    accentCompare: "#14547a",
+    ambientA: "#d8e5d8",
+    ambientB: "#e6e2d3",
+    statusOk: "#12633c",
+    statusWarn: "#80480a",
+    statusDanger: "#9c2424",
+    borderSubtle: "rgba(20, 30, 22, 0.14)",
+    borderStrong: "rgba(18, 99, 60, 0.36)",
+    inlayStyle: "pearl_dot",
+    nodeShape: "ceramic",
+    themeColor: "#edf2ec",
+    fretboardHex: "#e0e8df",
+    swatches: ["#edf2ec", "#f7faf6", "#6b4d0e", "#14547a", "#613085"],
+    fretboard: {
+      woodStops: ["#f7faf6", "#e0e8df", "#edf2ec"],
+      bindingColor: "rgba(18, 99, 60, 0.36)",
+      inlayStyle: "pearl_dot",
+      inlayFill: "#6b4d0e",
+      inlayStroke: "#14547a",
+      nodeShape: "ceramic",
+      bindingStroke: "#6b4d0e",
+      fretStops: ["#425446", "#d2ddd0", "#141e16"],
+      grainColor: "transparent",
+      grainStyle: "#6b4d0e",
+      headstockFill: "#6b4d0e",
+      nutStops: ["#6b4d0e", "#d2ddd0", "#425446"],
+      sideDotColor: "#6b4d0e",
+      stringPlain: "#6b4d0e",
+      stringWound: "#6b4d0e"
+    },
+    artisticForm: "mosaic_star",
+    luthier: {
       palette: {
-        soundboard: "#d2a264",
-        soundboardEdge: "#8d5d2b",
-        ebony: "#182822",
-        ebonyLight: "#283e36",
-        ebonyDark: "#0d1713",
-        rosetteRing: "#147a63",
+        soundboard: "#cfa266",
+        soundboardEdge: "#855a2c",
+        ebony: "#162720",
+        ebonyLight: "#254035",
+        ebonyDark: "#0b1611",
+        rosetteRing: "#187c64",
         inlayStripe: "#f3ecdc",
         sadaf: "#f5f0e2",
         raqma: "#1d453b",
@@ -916,10 +1399,10 @@ export const STUDIO_THEMES = Object.freeze([
         trebleString: "#f4f2ea"
       },
       pegbox: {
-        woodLight: "#235447",
-        woodMid: "#15362e",
+        woodLight: "#245749",
+        woodMid: "#15382f",
         woodDark: "#0a1c17",
-        chamberTop: "#071310",
+        chamberTop: "#06120f",
         chamberBot: "#122c25",
         purfling: "#f2ead6",
         purflingOpacity: "0.84",
@@ -929,186 +1412,292 @@ export const STUDIO_THEMES = Object.freeze([
         collar: "#d9a857",
         eye: "#faf6ec",
         crownShape: "octagram"
-      },
-      gems: {
-        root: ["#e6635c", "#b32c28", "#6b1513"],
-        ghammaz: ["#eab852", "#b37416", "#663f08"],
-        fixed: ["#3fa68f", "#136e5a", "#093d31"],
-        micro: ["#789ee0", "#275394", "#142c54"],
-        sayr: "#0f6b56",
-        sayrActive: "#214e8a"
-      },
-      staff: {
-        bg: "#fbf9f3",
-        border: "rgba(15, 107, 86, 0.30)",
-        staffLine: "rgba(24, 48, 40, 0.36)",
-        clef: "#0f6b56",
-        textMain: "#132520",
-        textMuted: "#4b655c",
-        gold: "#0f6b56",
-        plum: "#214e8a",
-        plumSoft: "rgba(33, 78, 138, 0.11)",
-        plumSolid: "#214e8a",
-        rootFill: "#b82e29",
-        ghammazFill: "#b37416",
-        fixedFill: "#136e5a",
-        microFill: "#214e8a",
-        stemColor: "rgba(19, 37, 32, 0.68)",
-        inspBg: "#f2eee3"
       }
-    })
-  }),
-  Object.freeze({
-    id: "tezhip",
-    artisticForm: "tezhip",
-    mode: "light",
-    icon: "",
-    namePt: "Tezhip · Ouro & Tulipa",
-    nameEn: "Tezhip · Gold & Tulip",
-    subtitlePt: "Papel Ahar creme, sépia caligráfica, ouro fosco & tulipa Lale",
-    subtitleEn: "Warm Ahar paper, calligraphic sepia, matte gold & Lale tulip red",
-    metaColor: "#f5efe4",
-    swatches: ["#9c2f2f", "#b88a35", "#3d2b22"],
-    luthier: Object.freeze({
+    }
+  },
+  {
+    id: "levant_marble",
+    oudPalette: "manuscript",
+    oudArtisticForm: "bauhaus",
+    name: "Levante",
+    namePt: "Levante · Ablaq & Mármore",
+    nameEn: "Levant · Ablaq & Marble",
+    scheme: "light",
+    motifId: "levant_ablaq",
+    material: "stone",
+    shape: "monolith",
+    eraPt: "Mármore Claro",
+    eraEn: "Light Marble",
+    ornamentTagPt: "Ablaq · Monolito",
+    ornamentTagEn: "Ablaq · Monolith",
+    subtitlePt: "Mármore suave, contraste violeta & ocre arquitetônico",
+    subtitleEn: "Soft marble, architectural plum & warm ochre contrast",
+    descPt: "Mármore suave com contraste violeta e ocre arquitetônico.",
+    descEn: "Soft marble tone with architectural plum and ochre contrast.",
+    fontPreview: '"Oswald", sans-serif',
+    bgPrimary: "#f2eef2",
+    bgPanel: "#e7e1e7",
+    bgElevated: "#faf8fa",
+    bgControl: "#dad2da",
+    textPrimary: "#1e161e",
+    textMuted: "#534653",
+    accentGold: "#754910",
+    accentMicro: "#69298a",
+    accentCompare: "#174e82",
+    ambientA: "#e5dce5",
+    ambientB: "#e6e0d8",
+    statusOk: "#146340",
+    statusWarn: "#82480a",
+    statusDanger: "#9c232b",
+    borderSubtle: "rgba(30, 22, 30, 0.14)",
+    borderStrong: "rgba(105, 41, 138, 0.36)",
+    inlayStyle: "doom_monolith",
+    nodeShape: "hanko",
+    themeColor: "#f2eef2",
+    fretboardHex: "#e7e1e7",
+    swatches: ["#f2eef2", "#faf8fa", "#754910", "#174e82", "#69298a"],
+    fretboard: {
+      woodStops: ["#faf8fa", "#e7e1e7", "#f2eef2"],
+      bindingColor: "rgba(105, 41, 138, 0.36)",
+      inlayStyle: "doom_monolith",
+      inlayFill: "#754910",
+      inlayStroke: "#174e82",
+      nodeShape: "hanko",
+      bindingStroke: "#754910",
+      fretStops: ["#534653", "#dad2da", "#1e161e"],
+      grainColor: "transparent",
+      grainStyle: "#754910",
+      headstockFill: "#754910",
+      nutStops: ["#754910", "#dad2da", "#534653"],
+      sideDotColor: "#754910",
+      stringPlain: "#754910",
+      stringWound: "#754910"
+    },
+    artisticForm: "monolith_portal",
+    luthier: {
       palette: {
-        soundboard: "#d9b179",
-        soundboardEdge: "#9c6d39",
-        ebony: "#261a15",
-        ebonyLight: "#3b2a22",
-        ebonyDark: "#140d0a",
-        rosetteRing: "#b8862e",
-        inlayStripe: "#f8efdc",
-        sadaf: "#f6ecd6",
-        raqma: "#692222",
-        bassString: "#bf8134",
-        trebleString: "#f7f1e6"
+        soundboard: "#d5c6d4",
+        soundboardEdge: "#8f798e",
+        ebony: "#241826",
+        ebonyLight: "#3a273d",
+        ebonyDark: "#120b14",
+        rosetteRing: "#8c4e96",
+        inlayStripe: "#f5eef5",
+        sadaf: "#efe4f2",
+        raqma: "#382132",
+        bassString: "#b8844c",
+        trebleString: "#f4eef7"
       },
       pegbox: {
-        woodLight: "#6f2e2b",
-        woodMid: "#471c1a",
-        woodDark: "#240d0c",
-        chamberTop: "#140706",
-        chamberBot: "#2c1110",
-        purfling: "#f4e1b8",
+        woodLight: "#57365c",
+        woodMid: "#351f38",
+        woodDark: "#180d1a",
+        chamberTop: "#0d060e",
+        chamberBot: "#21121c",
+        purfling: "#f0e7f4",
         purflingOpacity: "0.84",
-        trim: "#c9963b",
-        pegLight: "#593529",
-        pegDark: "#21120d",
-        collar: "#dfb156",
-        eye: "#fff6e5",
+        trim: "#b88248",
+        pegLight: "#492c3e",
+        pegDark: "#180d14",
+        collar: "#d6a468",
+        eye: "#faf2fc",
         crownShape: "octagram"
-      },
-      gems: {
-        root: ["#e35d5d", "#a32727", "#611313"],
-        ghammaz: ["#ecc060", "#b57d18", "#664308"],
-        fixed: ["#6d8fb0", "#325678", "#1a3147"],
-        micro: ["#c28ed9", "#784294", "#422054"],
-        sayr: "#9c2f2f",
-        sayrActive: "#7d5818"
-      },
-      staff: {
-        bg: "#fcf8f0",
-        border: "rgba(156, 47, 47, 0.28)",
-        staffLine: "rgba(58, 40, 30, 0.36)",
-        clef: "#9c2f2f",
-        textMain: "#241914",
-        textMuted: "#685244",
-        gold: "#9c2f2f",
-        plum: "#7d5818",
-        plumSoft: "rgba(125, 88, 24, 0.12)",
-        plumSolid: "#7d5818",
-        rootFill: "#a32727",
-        ghammazFill: "#9e6b14",
-        fixedFill: "#325678",
-        microFill: "#784294",
-        stemColor: "rgba(36, 25, 20, 0.68)",
-        inspBg: "#f3ece0"
       }
-    })
-  }),
-  Object.freeze({
-    id: "kufic",
-    artisticForm: "kufic",
-    mode: "light",
-    icon: "",
-    namePt: "Kufic · Caligrafia & Pedra",
-    nameEn: "Kufic · Calligraphy & Stone",
-    subtitlePt: "Travertino claro, nanquim carvão, turquesa mineral & bronze",
-    subtitleEn: "Warm travertine, charcoal ink, mineral turquoise & brushed bronze",
-    metaColor: "#efede8",
-    swatches: ["#1d5d66", "#232629", "#9e7440"],
-    luthier: Object.freeze({
+    }
+  },
+  {
+    id: "bosphorus_day",
+    oudPalette: "brasilia",
+    oudArtisticForm: "vanguarda",
+    name: "Bósforo",
+    namePt: "Bósforo · Rosa Náutica & Safira",
+    nameEn: "Bosphorus · Compass & Sapphire",
+    scheme: "light",
+    motifId: "bosphorus_compass",
+    material: "ceramic",
+    shape: "fluid",
+    eraPt: "Azul Claro",
+    eraEn: "Light Mist",
+    ornamentTagPt: "Rosa Náutica · Fluido",
+    ornamentTagEn: "Compass · Fluid",
+    subtitlePt: "Porcelana clara diurna, azul safira & latão solar",
+    subtitleEn: "Daylight porcelain, sapphire blue & solar brass",
+    descPt: "Porcelana clara nítida com leitura limpa à luz do dia.",
+    descEn: "Crisp porcelain tone built for daylight clarity.",
+    fontPreview: '"Space Grotesk", sans-serif',
+    bgPrimary: "#ecf1f6",
+    bgPanel: "#dfe7ef",
+    bgElevated: "#f7fafc",
+    bgControl: "#d0dce8",
+    textPrimary: "#121c26",
+    textMuted: "#415263",
+    accentGold: "#734a0e",
+    accentMicro: "#5b2f8f",
+    accentCompare: "#125088",
+    ambientA: "#d7e3ef",
+    ambientB: "#e6e2d5",
+    statusOk: "#126341",
+    statusWarn: "#82480a",
+    statusDanger: "#9e2229",
+    borderSubtle: "rgba(18, 28, 38, 0.14)",
+    borderStrong: "rgba(18, 80, 136, 0.36)",
+    inlayStyle: "avant_crosshair",
+    nodeShape: "brass_ring",
+    themeColor: "#ecf1f6",
+    fretboardHex: "#dfe7ef",
+    swatches: ["#ecf1f6", "#f7fafc", "#734a0e", "#125088", "#5b2f8f"],
+    fretboard: {
+      woodStops: ["#f7fafc", "#dfe7ef", "#ecf1f6"],
+      bindingColor: "rgba(18, 80, 136, 0.36)",
+      inlayStyle: "avant_crosshair",
+      inlayFill: "#734a0e",
+      inlayStroke: "#125088",
+      nodeShape: "brass_ring",
+      bindingStroke: "#734a0e",
+      fretStops: ["#415263", "#d0dce8", "#121c26"],
+      grainColor: "transparent",
+      grainStyle: "#734a0e",
+      headstockFill: "#734a0e",
+      nutStops: ["#734a0e", "#d0dce8", "#415263"],
+      sideDotColor: "#734a0e",
+      stringPlain: "#734a0e",
+      stringWound: "#734a0e"
+    },
+    artisticForm: "neoconcrete",
+    luthier: {
       palette: {
-        soundboard: "#d7ccb9",
-        soundboardEdge: "#9c8f7a",
-        ebony: "#1e2226",
-        ebonyLight: "#31373d",
-        ebonyDark: "#101214",
-        rosetteRing: "#1f6a73",
-        inlayStripe: "#f4f2ed",
-        sadaf: "#f2efe8",
-        raqma: "#28363a",
-        bassString: "#a87e45",
-        trebleString: "#f4f3ef"
+        soundboard: "#dfd0b4",
+        soundboardEdge: "#ab8b5e",
+        ebony: "#162436",
+        ebonyLight: "#263c57",
+        ebonyDark: "#0c1521",
+        rosetteRing: "#1f5da8",
+        inlayStripe: "#f5f2ea",
+        sadaf: "#f8f5ee",
+        raqma: "#1d3557",
+        bassString: "#c77d1e",
+        trebleString: "#dce6f2"
       },
       pegbox: {
-        woodLight: "#38444a",
-        woodMid: "#222a2e",
-        woodDark: "#111517",
-        chamberTop: "#0a0d0e",
-        chamberBot: "#1a2024",
-        purfling: "#ebe7de",
+        woodLight: "#2c4c78",
+        woodMid: "#1a304f",
+        woodDark: "#0e1b2e",
+        chamberTop: "#091220",
+        chamberBot: "#15253d",
+        purfling: "#f2e6cf",
         purflingOpacity: "0.84",
-        trim: "#26747e",
-        pegLight: "#3d4247",
-        pegDark: "#171a1c",
-        collar: "#b88a4d",
-        eye: "#f7f5f0",
-        crownShape: "octagram"
-      },
-      gems: {
-        root: ["#dc5e56", "#a82d26", "#631713"],
-        ghammaz: ["#d9a74f", "#9e6b18", "#593b0a"],
-        fixed: ["#3e9ba6", "#1b626b", "#0d383d"],
-        micro: ["#8d82c9", "#51468f", "#2c2454"],
-        sayr: "#1d5d66",
-        sayrActive: "#7a572c"
-      },
-      staff: {
-        bg: "#f9f8f5",
-        border: "rgba(29, 93, 102, 0.30)",
-        staffLine: "rgba(24, 26, 28, 0.36)",
-        clef: "#1d5d66",
-        textMain: "#181a1c",
-        textMuted: "#545b63",
-        gold: "#1d5d66",
-        plum: "#7a572c",
-        plumSoft: "rgba(122, 87, 44, 0.12)",
-        plumSolid: "#7a572c",
-        rootFill: "#a82d26",
-        ghammazFill: "#9e6b18",
-        fixedFill: "#1b626b",
-        microFill: "#51468f",
-        stemColor: "rgba(24, 26, 28, 0.72)",
-        inspBg: "#eeece6"
+        trim: "#dfa02e",
+        pegLight: "#233d63",
+        pegDark: "#0f1b2e",
+        collar: "#e3a634",
+        eye: "#fff8eb",
+        crownShape: "lozenge"
       }
+    }
+  }
+];
+
+// Catálogo canônico (Sayr FretLab & Melograph: artisticForm = formas de guitarra)
+export const THEMES = Object.freeze(RAW_THEMES.map(normalizeTheme));
+export const SAYR_THEMES = THEMES;
+
+// Visão canônica para App-Oud-Visualizer (mesmas 16 paletas, artisticForm = formas do Oud)
+export const STUDIO_THEMES = Object.freeze(
+  THEMES.map((th) =>
+    Object.freeze({
+      ...th,
+      artisticForm: th.oudArtisticForm,
+      guitarArtisticForm: th.artisticForm
     })
-  })
+  )
+);
+
+export const VALID_THEME_IDS = new Set([
+  ...THEMES.map((t) => t.id),
+  ...Object.keys(LEGACY_THEME_MAP),
+  ...Object.keys(OUD_LEGACY_THEME_MAP)
 ]);
 
+export function normalizeShapeId(shapeId) {
+  const key = String(shapeId || "").trim();
+  if (!key) return null;
+  const mapped = Object.prototype.hasOwnProperty.call(SHAPE_ALIAS_MAP, key)
+    ? SHAPE_ALIAS_MAP[/** @type {keyof typeof SHAPE_ALIAS_MAP} */ (key)]
+    : key;
+  return VALID_ARCHITECTURE_IDS.has(mapped) ? mapped : null;
+}
+
+export function resolveThemeId(idOrMode) {
+  const key = String(idOrMode || "").trim().toLowerCase();
+  if (!key) return THEMES[0].id;
+  if (key === "light") return "fez_ivory";
+  if (key === "dark") return THEMES[0].id;
+  if (THEMES.some((t) => t.id === key)) return key;
+  if (Object.prototype.hasOwnProperty.call(LEGACY_THEME_MAP, key)) {
+    return LEGACY_THEME_MAP[/** @type {keyof typeof LEGACY_THEME_MAP} */ (key)];
+  }
+  return THEMES[0].id;
+}
+
+export function getThemeById(idOrMode) {
+  const resolved = resolveThemeId(idOrMode);
+  return THEMES.find((t) => t.id === resolved) || THEMES[0];
+}
+
+// Contrato Sayr FretLab / Melograph (data-theme = theme.id)
+export function applyThemeToDocument(id, shapeId = null) {
+  const th = getThemeById(id);
+  const arch = normalizeShapeId(shapeId) || th.shape;
+
+  if (typeof document !== "undefined") {
+    const root = document.documentElement;
+    root.dataset.theme = th.id;
+    root.dataset.colorScheme = th.scheme;
+    root.dataset.motif = th.motifId;
+    root.dataset.material = th.material;
+    root.dataset.shape = arch;
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute("content", th.themeColor || th.metaColor || th.bgPrimary);
+    }
+  }
+
+  return th;
+}
+
+// Contrato App-Oud-Visualizer (mapeamento bijetor 1:1 para STUDIO_THEMES)
 export function resolveStudioTheme(idOrMode) {
   const key = String(idOrMode || "").trim().toLowerCase();
-  const exact = STUDIO_THEMES.find((t) => t.id === key);
-  if (exact) return exact;
-  if (key === "light") return STUDIO_THEMES.find((t) => t.id === "nahar") || STUDIO_THEMES[4];
+  if (!key || key === "dark") return STUDIO_THEMES[0];
+  if (key === "light") {
+    return STUDIO_THEMES.find((t) => t.id === "nile_papyrus") || STUDIO_THEMES.find((t) => t.mode === "light") || STUDIO_THEMES[0];
+  }
+  const direct = STUDIO_THEMES.find((t) => t.id === key);
+  if (direct) return direct;
+  if (Object.prototype.hasOwnProperty.call(OUD_LEGACY_THEME_MAP, key)) {
+    const mappedId = OUD_LEGACY_THEME_MAP[/** @type {keyof typeof OUD_LEGACY_THEME_MAP} */ (key)];
+    return STUDIO_THEMES.find((t) => t.id === mappedId) || STUDIO_THEMES[0];
+  }
+  if (Object.prototype.hasOwnProperty.call(LEGACY_THEME_MAP, key)) {
+    const mappedId = LEGACY_THEME_MAP[/** @type {keyof typeof LEGACY_THEME_MAP} */ (key)];
+    return STUDIO_THEMES.find((t) => t.id === mappedId) || STUDIO_THEMES[0];
+  }
   return STUDIO_THEMES[0];
 }
 
 export function getActiveStudioTheme() {
   if (typeof document !== "undefined") {
-    const pal = document.documentElement.getAttribute("data-palette") || document.body?.getAttribute("data-palette");
+    const pal =
+      document.documentElement.dataset.sayrTheme ||
+      document.documentElement.getAttribute("data-palette") ||
+      document.body?.getAttribute("data-palette") ||
+      document.documentElement.dataset.theme ||
+      document.body?.dataset.theme;
     if (pal) return resolveStudioTheme(pal);
-    const mode = document.documentElement.getAttribute("data-theme") || document.body?.getAttribute("data-theme");
+
+    const mode =
+      document.documentElement.dataset.colorScheme ||
+      document.body?.dataset.colorScheme;
     if (mode) return resolveStudioTheme(mode);
   }
   return STUDIO_THEMES[0];
@@ -1117,7 +1706,10 @@ export function getActiveStudioTheme() {
 export function loadSavedThemePalette(fallbackMode = "dark") {
   try {
     if (typeof window !== "undefined" && window.localStorage) {
-      const saved = window.localStorage.getItem(THEME_PALETTE_STORAGE_KEY);
+      const saved =
+        window.localStorage.getItem(THEME_PALETTE_STORAGE_KEY) ||
+        window.localStorage.getItem(THEME_STORAGE_KEY) ||
+        window.localStorage.getItem(LEGACY_THEME_PALETTE_STORAGE_KEY);
       if (saved) return resolveStudioTheme(saved);
     }
   } catch {}
@@ -1129,24 +1721,44 @@ export function saveThemePalette(themeId) {
   try {
     if (typeof window !== "undefined" && window.localStorage) {
       window.localStorage.setItem(THEME_PALETTE_STORAGE_KEY, theme.id);
-      window.localStorage.setItem("oud_theme_pref", theme.mode);
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme.id);
+      window.localStorage.setItem(LEGACY_THEME_PALETTE_STORAGE_KEY, theme.id);
+      window.localStorage.setItem(THEME_MODE_STORAGE_KEY, theme.scheme);
+      window.localStorage.setItem(LEGACY_THEME_MODE_STORAGE_KEY, theme.scheme);
     }
   } catch {}
   return theme;
 }
 
-export function applyStudioThemeToDom(themeId) {
-  const theme = resolveStudioTheme(themeId);
+export function applyStudioThemeToDom(themeId, shapeId = null) {
+  const th = resolveStudioTheme(themeId);
+  const arch = normalizeShapeId(shapeId) || th.shape;
+  const legacyPal = th.oudPalette || th.id;
+
   if (typeof document !== "undefined") {
-    document.documentElement.setAttribute("data-theme", theme.mode);
-    document.documentElement.setAttribute("data-palette", theme.id);
+    const root = document.documentElement;
+    root.setAttribute("data-theme", th.mode);
+    root.setAttribute("data-palette", legacyPal);
+    root.dataset.sayrTheme = th.id;
+    root.dataset.colorScheme = th.scheme;
+    root.dataset.motif = th.motifId;
+    root.dataset.material = th.material;
+    root.dataset.shape = arch;
+
     if (document.body) {
-      document.body.setAttribute("data-theme", theme.mode);
-      document.body.setAttribute("data-palette", theme.id);
-      document.body.classList.toggle("theme-light", theme.mode === "light");
+      document.body.setAttribute("data-theme", th.mode);
+      document.body.setAttribute("data-palette", legacyPal);
+      document.body.dataset.sayrTheme = th.id;
+      document.body.dataset.colorScheme = th.scheme;
+      document.body.dataset.shape = arch;
+      document.body.classList.toggle("theme-light", th.mode === "light");
     }
+
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", theme.metaColor);
+    if (metaTheme) {
+      metaTheme.setAttribute("content", th.metaColor || th.themeColor || th.bgPrimary);
+    }
   }
-  return theme;
+
+  return th;
 }
