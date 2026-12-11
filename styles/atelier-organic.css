@@ -4275,3 +4275,46 @@ html[data-shape="monolith"] .studio-header #brand-medallion.brand-rosette {
   filter: drop-shadow(0 0 0 transparent);
 }
 /* === /SAYR_UNIFIED_BRAND_HEADER_V1 === */
+
+/* === SAYR_FIX_PLAY_SCALE_BTN_V1 === */
+/* Garante que o botão Tocar Escala / Maqam nunca seja cortado ou espremido */
+html body header.studio-header .header-actions {
+  flex: 0 0 auto;
+  min-width: fit-content;
+  gap: 8px;
+}
+
+html body .audio-split-capsule {
+  display: inline-flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  min-width: fit-content;
+  overflow: visible;
+}
+
+html body .audio-split-capsule .audio-split-main,
+html body #btn-play-scale {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-width: max-content;
+  width: auto;
+  padding: 9px 16px 9px 18px;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.25;
+}
+
+html body .audio-split-capsule .audio-split-caret {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  padding: 9px 12px 9px 10px;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+/* === /SAYR_FIX_PLAY_SCALE_BTN_V1 === */
