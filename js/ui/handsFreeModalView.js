@@ -9,6 +9,16 @@ import { toolT } from "../core/i18nToolsLocales.js";
 import { HANDS_FREE_ACTIONS, formatTriggerLabel } from "../core/handsFreePedal.js";
 import { uiIcon } from "./icons.js";
 import { showToast } from "./toastView.js";
+import { midiMpeBridge } from "../audio/midiMpeBridge.js";
+
+const MPE_UI_COPY = {
+  pt: { title: "Web MIDI / MPE (Microtonal)", connect: "Conectar MIDI / MPE", connected: "Conectado", idle: "Desconectado", out: "Saída MIDI", inp: "Entrada MIDI", none: "Nenhuma porta", mpe: "MPE 15 ch", range: "Bend", thru: "MIDI In -> Áudio", test: "Testar ¼ tom" },
+  en: { title: "Web MIDI / MPE (Microtonal)", connect: "Connect MIDI / MPE", connected: "Connected", idle: "Disconnected", out: "MIDI Out", inp: "MIDI In", none: "No port", mpe: "MPE 15 ch", range: "Bend", thru: "MIDI In -> Audio", test: "Test ¼ tone" },
+  es: { title: "Web MIDI / MPE (Microtonal)", connect: "Conectar MIDI / MPE", connected: "Conectado", idle: "Desconectado", out: "Salida MIDI", inp: "Entrada MIDI", none: "Sin puerto", mpe: "MPE 15 ch", range: "Bend", thru: "MIDI In -> Audio", test: "Probar ¼ tono" },
+  fr: { title: "Web MIDI / MPE (Microtonal)", connect: "Connecter MIDI / MPE", connected: "Connecté", idle: "Déconnecté", out: "Sortie MIDI", inp: "Entrée MIDI", none: "Aucun port", mpe: "MPE 15 ch", range: "Bend", thru: "MIDI In -> Audio", test: "Tester ¼ ton" },
+  ar: { title: "Web MIDI / MPE (رباعي النغمة)", connect: "اتصال MIDI / MPE", connected: "متصل", idle: "غير متصل", out: "مخرج MIDI", inp: "مدخل MIDI", none: "لا يوجد منفذ", mpe: "MPE 15 ch", range: "انحناء", thru: "MIDI In -> صوت", test: "اختبار ربع تون" },
+  tr: { title: "Web MIDI / MPE (Mikrotonal)", connect: "MIDI / MPE Bağlan", connected: "Bağlı", idle: "Bağlı değil", out: "MIDI Çıkış", inp: "MIDI Giriş", none: "Port yok", mpe: "MPE 15 ch", range: "Bend", thru: "MIDI In -> Ses", test: "¼ ton dene" }
+};
 
 /**
  * @param {{
@@ -130,6 +140,51 @@ export function createHandsFreeModalController(deps) {
           </div>
         </div>
 
+        <div class="sa-hf-box sa-mpe-box">
+          <div class="sa-hf-box-head">
+            <strong>${escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).title)}</strong>
+            <span class="sa-hf-status ${midiMpeBridge.connected ? "is-ok" : ""}">${escapeHtml(midiMpeBridge.connected ? (MPE_UI_COPY[lg] || MPE_UI_COPY.pt).connected : (MPE_UI_COPY[lg] || MPE_UI_COPY.pt).idle)}</span>
+          </div>
+          <div class="sa-hf-box-actions">
+            <button type="button" id="sa-mpe-connect" class="sa-mini-chip ${midiMpeBridge.connected ? "is-active" : ""}" ${!midiMpeBridge.supported ? "disabled" : ""}>
+              ${escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).connect)}
+            </button>
+            <label class="sa-hf-toggle">
+              <input type="checkbox" id="sa-mpe-enabled" ${midiMpeBridge.mpeEnabled ? "checked" : ""} />
+              <span>${escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).mpe)}</span>
+            </label>
+            <label class="sa-hf-toggle">
+              <input type="checkbox" id="sa-mpe-thru" ${midiMpeBridge.inputThruAudio ? "checked" : ""} />
+              <span>${escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).thru)}</span>
+            </label>
+            <select id="sa-mpe-range" class="sa-mini-chip" aria-label="Pitch Bend Range">
+              <option value="2" ${midiMpeBridge.bendRangeSemitones === 2 ? "selected" : ""}>${escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).range)} ±2st</option>
+              <option value="48" ${midiMpeBridge.bendRangeSemitones === 48 ? "selected" : ""}>${escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).range)} ±48st</option>
+            </select>
+            <button type="button" id="sa-mpe-test" class="sa-mini-chip" ${!midiMpeBridge.connected ? "disabled" : ""}>
+              ${escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).test)}
+            </button>
+          </div>
+          <div class="sa-hf-box-actions">
+            <label class="sa-hf-toggle">
+              <span>${escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).out)}</span>
+              <select id="sa-mpe-out" class="sa-mini-chip">
+                ${midiMpeBridge.getStatus().outputs.length
+                  ? midiMpeBridge.getStatus().outputs.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (p.id === midiMpeBridge.selectedOutputId ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>').join("")
+                  : '<option value="">' + escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).none) + '</option>'}
+              </select>
+            </label>
+            <label class="sa-hf-toggle">
+              <span>${escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).inp)}</span>
+              <select id="sa-mpe-in" class="sa-mini-chip">
+                ${midiMpeBridge.getStatus().inputs.length
+                  ? midiMpeBridge.getStatus().inputs.map((p) => '<option value="' + escapeHtml(p.id) + '"' + (p.id === midiMpeBridge.selectedInputId ? ' selected' : '') + '>' + escapeHtml(p.name) + '</option>').join("")
+                  : '<option value="">' + escapeHtml((MPE_UI_COPY[lg] || MPE_UI_COPY.pt).none) + '</option>'}
+              </select>
+            </label>
+          </div>
+        </div>
+
         <div class="sa-hf-monitor">
           <span>${toolT(lg, "hfLastSignal")}:</span>
           <strong>${snap.lastSignalLabel || toolT(lg, "hfWaitingSignal")}</strong>
@@ -155,6 +210,29 @@ export function createHandsFreeModalController(deps) {
         { type: ok ? "success" : "warn", icon: "pedal", durationMs: 2200 }
       );
       renderModal();
+    });
+    modalBackdrop.querySelector("#sa-mpe-connect")?.addEventListener("click", async () => {
+      const ok = await midiMpeBridge.connect();
+      showToast(ok ? "Web MIDI / MPE OK" : (midiMpeBridge.error || "Web MIDI / MPE"), { type: ok ? "success" : "warn", icon: "pedal", durationMs: 2200 });
+      renderModal();
+    });
+    modalBackdrop.querySelector("#sa-mpe-enabled")?.addEventListener("change", (ev) => {
+      midiMpeBridge.setConfig({ mpeEnabled: /** @type {HTMLInputElement} */ (ev.target).checked });
+    });
+    modalBackdrop.querySelector("#sa-mpe-thru")?.addEventListener("change", (ev) => {
+      midiMpeBridge.setConfig({ inputThruAudio: /** @type {HTMLInputElement} */ (ev.target).checked });
+    });
+    modalBackdrop.querySelector("#sa-mpe-range")?.addEventListener("change", (ev) => {
+      midiMpeBridge.setConfig({ bendRangeSemitones: Number(/** @type {HTMLSelectElement} */ (ev.target).value) === 48 ? 48 : 2 });
+    });
+    modalBackdrop.querySelector("#sa-mpe-out")?.addEventListener("change", (ev) => {
+      midiMpeBridge.setOutputPort(/** @type {HTMLSelectElement} */ (ev.target).value);
+    });
+    modalBackdrop.querySelector("#sa-mpe-in")?.addEventListener("change", (ev) => {
+      midiMpeBridge.setInputPort(/** @type {HTMLSelectElement} */ (ev.target).value);
+    });
+    modalBackdrop.querySelector("#sa-mpe-test")?.addEventListener("click", () => {
+      midiMpeBridge.sendNoteQ(103, { durationSec: 0.75, velocity: 0.8 });
     });
     modalBackdrop.querySelector("#sa-hf-midi-en")?.addEventListener("change", (ev) => {
       deps.pedalCtrl.setMidiEnabled(/** @type {HTMLInputElement} */ (ev.target).checked);

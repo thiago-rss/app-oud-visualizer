@@ -202,10 +202,18 @@ export function inspectOudpackJson(jsonText) {
     total: setlists.length + customTunings.length + customMaqamat.length + savedMotifs.length + snapshots.length
   };
 
+  const assignment = sanitizeOudAssignment(parsed.assignment);
+  const studentReport = sanitizeOudStudentReport(parsed.studentReport);
+  const kind = sanitizeTextField(parsed.kind || "", 32) || null;
+
   return {
     ok: true,
+    kind,
     meta,
     counts,
+    assignment,
+    studentReport,
+    session: parsed.session && typeof parsed.session === "object" ? parsed.session : null,
     normalized: {
       setlists,
       customTunings,
@@ -314,4 +322,144 @@ export function mergeOudpackData(normalized, adapters = {}) {
     imported.snapshots;
 
   return imported;
+}
+
+/**
+ * Sanitiza uma tarefa pedagógica (Professor -> Aluno) em sayrpack/v1.
+ * @param {any} raw
+ */
+export function sanitizeOudAssignment(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const title = sanitizeTextField(raw.title || "", 80);
+  if (!title) return null;
+  const checklist = Array.isArray(raw.checklist)
+    ? raw.checklist.map((item) => sanitizeTextField(item, 96)).filter(Boolean).slice(0, 6)
+    : [];
+  return {
+    id: sanitizeTextField(raw.id || ("asg_" + Date.now().toString(36)), 40),
+    title,
+    teacher: sanitizeTextField(raw.teacher || "", 60),
+    lessonId: sanitizeTextField(raw.lessonId || "", 48),
+    instructions: sanitizeTextField(raw.instructions || "", 360),
+    targetBpm: Math.max(40, Math.min(220, Math.round(Number(raw.targetBpm) || 90))),
+    targetMinutes: Math.max(3, Math.min(120, Math.round(Number(raw.targetMinutes) || 15))),
+    mode: raw.mode === "JINS" || raw.mode === "SCALE" ? raw.mode : "MAQAM",
+    entityId: sanitizeTextField(String(raw.entityId || raw.scaleId || "rast").replace(/^maqam_/, ""), 48),
+    rootQ: Number.isFinite(Number(raw.rootQ)) ? (((Math.trunc(Number(raw.rootQ)) % 24) + 24) % 24) : 0,
+    tuningId: sanitizeTextField(raw.tuningId || "", 48),
+    iqaId: sanitizeTextField(raw.iqaId || "", 48),
+    checklist: checklist.length ? checklist : ["Afinação e tônica (Qarar)", "Execução limpa no BPM alvo", "Cadência final (Qafla)"],
+    createdAt: sanitizeTextField(raw.createdAt || new Date().toISOString(), 40)
+  };
+}
+
+/**
+ * Sanitiza um relatório de prática do aluno (Aluno -> Professor) em sayrpack/v1.
+ * @param {any} raw
+ */
+export function sanitizeOudStudentReport(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const totalSteps = Math.max(0, Math.min(20, Math.trunc(Number(raw.totalSteps) || 0)));
+  const completedSteps = Math.max(0, Math.min(totalSteps || 20, Math.trunc(Number(raw.completedSteps) || 0)));
+  const fallbackPct = totalSteps > 0 ? Math.round((completedSteps / totalSteps) * 100) : 0;
+  const scorePct = Math.max(0, Math.min(100, Math.round(Number.isFinite(Number(raw.scorePct)) ? Number(raw.scorePct) : fallbackPct)));
+  return {
+    assignmentId: sanitizeTextField(raw.assignmentId || "", 48),
+    assignmentTitle: sanitizeTextField(raw.assignmentTitle || "Tarefa", 80),
+    studentName: sanitizeTextField(raw.studentName || "Aluno", 60),
+    teacher: sanitizeTextField(raw.teacher || "", 60),
+    completedSteps,
+    totalSteps,
+    checkedItems: Array.isArray(raw.checkedItems)
+      ? raw.checkedItems.map((x) => sanitizeTextField(x, 96)).filter(Boolean).slice(0, 12)
+      : [],
+    scorePct,
+    practicedMinutes: Math.max(0, Math.min(360, Math.round(Number(raw.practicedMinutes) || 0))),
+    achievedBpm: Math.max(0, Math.min(260, Math.round(Number(raw.achievedBpm) || 0))),
+    notes: sanitizeTextField(raw.notes || "", 360),
+    submittedAt: sanitizeTextField(raw.submittedAt || new Date().toISOString(), 40)
+  };
+}
+
+/**
+ * Constrói um pacote .sayrpack de Tarefa do Professor (interoperável com FretLab e Melograph).
+ * @param {any} state
+ * @param {any} formMeta
+ */
+export function buildTeacherAssignmentSayrpack(state = {}, formMeta = {}) {
+  const entityId = sanitizeTextField(String(state.entityId || state.maqamId || "rast"), 48);
+  const assignment = sanitizeOudAssignment({
+    ...formMeta,
+    title: formMeta.title || ("Estudo · " + entityId),
+    mode: state.mode || "MAQAM",
+    entityId,
+    rootQ: Number.isFinite(Number(state.rootQ)) ? Number(state.rootQ) : 0,
+    tuningId: state.tuningId || "",
+    iqaId: state.iqaId || ""
+  });
+  const base = buildSayrpackPayload({
+    title: assignment?.title || "Tarefa Oud",
+    author: assignment?.teacher || "",
+    description: assignment?.instructions || ""
+  });
+  return {
+    ...base,
+    app: "oud-visualizer",
+    kind: "teacher-assignment",
+    session: {
+      mode: assignment?.mode || "MAQAM",
+      entityId: assignment?.entityId || "rast",
+      rootQ: assignment?.rootQ || 0,
+      bpm: assignment?.targetBpm || 90,
+      tuningId: assignment?.tuningId || ""
+    },
+    assignment
+  };
+}
+
+/**
+ * Constrói um pacote .sayrpack de Relatório do Aluno (Aluno -> Professor).
+ * @param {any} state
+ * @param {any} assignment
+ * @param {any} reportMeta
+ */
+export function buildStudentReportSayrpack(state = {}, assignment = null, reportMeta = {}) {
+  const cleanAsg = sanitizeOudAssignment(assignment);
+  const checklist = cleanAsg?.checklist || [];
+  const checkedIndices = Array.isArray(reportMeta.checkedIndices) ? reportMeta.checkedIndices : [];
+  const checkedItems = checkedIndices
+    .map((idx) => checklist[idx])
+    .filter((s) => typeof s === "string" && s.trim());
+  const studentReport = sanitizeOudStudentReport({
+    assignmentId: cleanAsg?.id || "",
+    assignmentTitle: cleanAsg?.title || reportMeta.assignmentTitle || "Sessão Oud",
+    studentName: reportMeta.studentName || "Aluno",
+    teacher: cleanAsg?.teacher || "",
+    completedSteps: checkedItems.length,
+    totalSteps: checklist.length,
+    checkedItems,
+    scorePct: checklist.length ? Math.round((checkedItems.length / checklist.length) * 100) : 100,
+    practicedMinutes: reportMeta.practicedMinutes ?? cleanAsg?.targetMinutes ?? 15,
+    achievedBpm: reportMeta.achievedBpm ?? Number(state.bpm) ?? cleanAsg?.targetBpm ?? 90,
+    notes: reportMeta.notes || "",
+    submittedAt: new Date().toISOString()
+  });
+  const base = buildSayrpackPayload({
+    title: "Relatório · " + (studentReport?.studentName || "Aluno"),
+    author: studentReport?.studentName || "",
+    description: studentReport?.notes || ""
+  });
+  return {
+    ...base,
+    app: "oud-visualizer",
+    kind: "student-report",
+    session: {
+      mode: state.mode || cleanAsg?.mode || "MAQAM",
+      entityId: String(state.entityId || cleanAsg?.entityId || "rast"),
+      rootQ: Number.isFinite(Number(state.rootQ)) ? Number(state.rootQ) : (cleanAsg?.rootQ || 0),
+      bpm: Number(state.bpm) || cleanAsg?.targetBpm || 90
+    },
+    assignment: cleanAsg,
+    studentReport
+  };
 }

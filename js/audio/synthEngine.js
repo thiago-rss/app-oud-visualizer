@@ -1,3 +1,4 @@
+import { midiMpeBridge } from "./midiMpeBridge.js";
 // @ts-check
 import { createMasterOutputRack, loadSavedSignalChainState, saveSignalChainState, normalizeMasterConfig } from "./audioSignalChain.js";
 import { clampA4Hz, scaleFreqToA4, loadSavedA4Hz } from "../core/pitchStabilizer.js";
@@ -1966,6 +1967,9 @@ function scheduleOrganicRishaTransient(ctx, bodyDest, safeVol, startAt, spec) {
 export function playPluckedNote(freq, duration = 1.45, volume = 0.38, opts = {}) {
   freq = scaleFreqToA4(freq, currentReferenceA4Hz);
   if (!Number.isFinite(freq) || freq <= 20) return;
+  if (!opts?.fromMidiIn && midiMpeBridge.connected && midiMpeBridge.selectedOutputId) {
+    midiMpeBridge.sendNoteFreq(freq, { durationSec: duration, velocity: volume, refA4Hz: currentReferenceA4Hz });
+  }
 
   const rishaDir = opts && (opts.risha === "UP" || opts.risha === "DOWN") ? opts.risha : null;
   const rrIdx = rishaRoundRobinCursor++;
@@ -2947,6 +2951,14 @@ export function stopIqaEngine() {
 
 // --- Diapasão Global A4 (415–446 Hz) ---
 let currentReferenceA4Hz = loadSavedA4Hz();
+if (!midiMpeBridge.onInputNote) {
+  midiMpeBridge.onInputNote = (ev) => {
+    if (midiMpeBridge.inputThruAudio && Number.isFinite(ev?.freqHz)) {
+      playPluckedNote(ev.freqHz, 1.35, Math.max(0.16, Math.min(0.85, (ev.velocity || 0.7) * 0.72)), { fromMidiIn: true });
+    }
+  };
+}
+
 export function setReferenceA4Hz(a4Hz) {
   currentReferenceA4Hz = clampA4Hz(a4Hz);
   if (droneNodes && audioCtx) {

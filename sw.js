@@ -91,7 +91,10 @@ const CORE_ASSETS = [
   "./js/ui/icons.js",
   "./js/ui/modalManager.js",
   "./js/ui/studioModalsView.js",
-  "./js/ui/audioCalibrationPanel.js"
+  "./js/ui/audioCalibrationPanel.js",
+  "./js/audio/workletPitchBridge.js",
+  "./js/audio/worklets/yinPitchWorklet.js",
+  "./js/audio/midiMpeBridge.js"
 ];
 
 self.addEventListener("install", (event) => {

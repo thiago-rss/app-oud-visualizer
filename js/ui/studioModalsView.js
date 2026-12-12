@@ -20,6 +20,12 @@ import {
 import { getAllStudyLessons, localizeStudyLesson } from "../core/studyGuide.js";
 import { syncStateToUrl } from "../core/urlState.js";
 import {
+  buildTeacherAssignmentSayrpack,
+  buildStudentReportSayrpack,
+  inspectOudpackJson,
+  slugifySayrpackFilename
+} from "../core/oudpackCodec.js";
+import {
   loadSnapshots,
   saveSnapshot,
   deleteSnapshot,
@@ -108,9 +114,16 @@ export function openTeacherAssignmentModal(ctx) {
           <input type="text" id="sa-assign-url-out" class="sa-coach-note-input" readonly />
         </div>
 
+        <div id="sa-assign-pack-panel" class="sa-assign-preview" hidden></div>
+
         <div class="sa-modal-actions-end">
-          <button type="button" class="sa-pill-btn" id="sa-assign-cancel">${escapeHtml(toolT(lg, "msClose"))}</button>
+          <label class="sa-pill-btn">
+            ${uiIcon("staff", { size: 14 })} ${en ? "Import .sayrpack" : "Importar .sayrpack"}
+            <input type="file" id="sa-assign-import-pack" accept=".sayrpack,.oudpack,.json" hidden />
+          </label>
+          <button type="button" class="sa-pill-btn" id="sa-assign-export-pack">${uiIcon("study", { size: 14 })} ${en ? "Export .sayrpack" : "Exportar .sayrpack"}</button>
           <button type="button" class="sa-pill-btn is-active" id="sa-assign-copy">${uiIcon("link", { size: 14 })} ${escapeHtml(toolT(lg, "sbAssignCopyBtn"))}</button>
+          <button type="button" class="sa-pill-btn" id="sa-assign-cancel">${escapeHtml(toolT(lg, "msClose"))}</button>
         </div>
       </div>
     </div>
@@ -121,6 +134,111 @@ export function openTeacherAssignmentModal(ctx) {
   modal.querySelector("#sa-assign-close")?.addEventListener("click", close);
   modal.querySelector("#sa-assign-cancel")?.addEventListener("click", close);
   shell.focusFirst();
+
+  /** @type {any} */
+  let loadedAssignment = null;
+  /** @type {Set<number>} */
+  const checkedIdx = new Set();
+
+  const renderPackPanel = (reportObj = null) => {
+    const panel = modal.querySelector("#sa-assign-pack-panel");
+    if (!panel) return;
+    if (reportObj) {
+      panel.hidden = false;
+      panel.innerHTML = [
+        "<strong>" + escapeHtml(en ? "Student Report (.sayrpack)" : "Relatório do Aluno (.sayrpack)") + "</strong>",
+        "<div>" + escapeHtml(reportObj.studentName) + " · " + escapeHtml(reportObj.assignmentTitle) + " · " + reportObj.scorePct + "% (" + reportObj.completedSteps + "/" + reportObj.totalSteps + ") · " + (reportObj.achievedBpm || "—") + " BPM</div>",
+        reportObj.notes ? "<small>" + escapeHtml(reportObj.notes) + "</small>" : ""
+      ].join("");
+      return;
+    }
+    if (!loadedAssignment) {
+      panel.hidden = true;
+      panel.innerHTML = "";
+      return;
+    }
+    panel.hidden = false;
+    const itemsHtml = (loadedAssignment.checklist || []).map((step, i) => {
+      const on = checkedIdx.has(i);
+      return '<label class="sa-hf-toggle"><input type="checkbox" data-sa-asg-step="' + i + '"' + (on ? " checked" : "") + " /><span>" + escapeHtml(step) + "</span></label>";
+    }).join("");
+    panel.innerHTML = [
+      "<strong>" + escapeHtml(loadedAssignment.title) + (loadedAssignment.teacher ? " · " + escapeHtml(loadedAssignment.teacher) : "") + "</strong>",
+      loadedAssignment.instructions ? "<small>" + escapeHtml(loadedAssignment.instructions) + "</small>" : "",
+      "<div>" + itemsHtml + "</div>",
+      '<div class="sa-assign-row-2">',
+      '<input type="text" id="sa-student-name" class="sa-coach-note-input" maxlength="60" placeholder="' + escapeHtml(en ? "Student name" : "Nome do aluno") + '" />',
+      '<input type="text" id="sa-student-notes" class="sa-coach-note-input" maxlength="200" placeholder="' + escapeHtml(en ? "Session notes" : "Observações da prática") + '" />',
+      "</div>",
+      '<button type="button" class="sa-pill-btn is-active" id="sa-export-student-report">' + escapeHtml(en ? "Export Student Report .sayrpack" : "Exportar Relatório do Aluno .sayrpack") + "</button>"
+    ].join("");
+
+    panel.querySelectorAll("[data-sa-asg-step]").forEach((cb) => {
+      cb.addEventListener("change", (ev) => {
+        const idx = Number(cb.getAttribute("data-sa-asg-step"));
+        if (/** @type {HTMLInputElement} */ (ev.target).checked) checkedIdx.add(idx);
+        else checkedIdx.delete(idx);
+      });
+    });
+    panel.querySelector("#sa-export-student-report")?.addEventListener("click", () => {
+      const studentName = (/** @type {HTMLInputElement | null} */ (panel.querySelector("#sa-student-name"))?.value || "").trim() || (en ? "Student" : "Aluno");
+      const notes = (/** @type {HTMLInputElement | null} */ (panel.querySelector("#sa-student-notes"))?.value || "").trim();
+      const reportPack = buildStudentReportSayrpack(ctx.getState?.() || st, loadedAssignment, {
+        studentName,
+        notes,
+        checkedIndices: [...checkedIdx]
+      });
+      const fname = slugifySayrpackFilename("relatorio-" + studentName);
+      triggerSafeBlobDownload(JSON.stringify(reportPack, null, 2), fname, "application/json;charset=utf-8");
+      showToast(en ? "Student report .sayrpack exported!" : "Relatório do aluno (.sayrpack) exportado!", { type: "success", icon: "study", durationMs: 2400 });
+    });
+  };
+
+  modal.querySelector("#sa-assign-export-pack")?.addEventListener("click", () => {
+    const curLang = ctx.getLang();
+    const lesId = /** @type {HTMLSelectElement | null} */ (modal.querySelector("#sa-assign-lesson"))?.value || "";
+    const teacher = (/** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-assign-teacher"))?.value || "").trim();
+    const targetBpm = Number(/** @type {HTMLInputElement | null} */ (modal.querySelector("#sa-assign-bpm"))?.value || st.bpm || 90);
+    const note = (/** @type {HTMLTextAreaElement | null} */ (modal.querySelector("#sa-assign-note"))?.value || "").trim();
+    if (teacher) safeStorageSet(TEACHER_NAME_KEY, teacher);
+    const pack = buildTeacherAssignmentSayrpack(ctx.getState?.() || st, {
+      title: (lesId ? ("Lição " + lesId + " · ") : "") + String(st.entityId || "Oud"),
+      teacher,
+      lessonId: lesId,
+      targetBpm,
+      instructions: note || toolT(curLang, "sbAssignDefaultNote")
+    });
+    const fname = slugifySayrpackFilename(pack.assignment?.title || "tarefa-oud");
+    triggerSafeBlobDownload(JSON.stringify(pack, null, 2), fname, "application/json;charset=utf-8");
+    showToast(en ? "Assignment .sayrpack exported!" : "Tarefa .sayrpack exportada!", { type: "success", icon: "study", durationMs: 2400 });
+  });
+
+  modal.querySelector("#sa-assign-import-pack")?.addEventListener("change", async (ev) => {
+    const inp = /** @type {HTMLInputElement} */ (ev.target);
+    const file = inp.files?.[0];
+    inp.value = "";
+    if (!file) return;
+    const text = await file.text();
+    const inspected = inspectOudpackJson(text);
+    if (!inspected.ok) {
+      showToast(en ? "Invalid .sayrpack file" : "Arquivo .sayrpack inválido", { type: "warn", icon: "study", durationMs: 2400 });
+      return;
+    }
+    if (inspected.studentReport) {
+      loadedAssignment = inspected.assignment || null;
+      renderPackPanel(inspected.studentReport);
+      showToast(en ? "Student report loaded!" : "Relatório do aluno carregado!", { type: "success", icon: "study", durationMs: 2400 });
+      return;
+    }
+    if (inspected.assignment) {
+      loadedAssignment = inspected.assignment;
+      checkedIdx.clear();
+      renderPackPanel(null);
+      showToast(en ? "Assignment loaded!" : "Tarefa carregada!", { type: "success", icon: "study", durationMs: 2400 });
+      return;
+    }
+    showToast(en ? "No assignment/report found in .sayrpack" : "Nenhuma tarefa/relatório encontrado neste .sayrpack", { type: "warn", icon: "study", durationMs: 2400 });
+  });
 
   modal.querySelector("#sa-assign-copy")?.addEventListener("click", () => {
     const curLang = ctx.getLang();
