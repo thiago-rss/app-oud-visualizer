@@ -69,7 +69,6 @@ const CORE_ASSETS = [
   "./js/ui/manualModalView.js",
   "./js/core/handsFreePedal.js",
   "./js/ui/handsFreeModalView.js",
-  "./js/ui/melographView.js",
   "./js/ui/onboardingView.js",
   "./js/core/dulabRepertoire.js",
   "./js/core/jazzRepertoire.js",

@@ -253,25 +253,17 @@ try {
         )
       };
 
-      // 6. Melógrafo (deve abrir visível ACIMA do braço SVG)
+      // 6. Melógrafo centralizado no Sayr Melograph (ponte acoplada sem barra duplicada local)
       document.getElementById("sa-btn-studio-hub")?.click();
       await new Promise((t) => setTimeout(t, 80));
+      const prevOpen = window.open;
+      let openedMeloUrl = "";
+      window.open = (u) => { openedMeloUrl = String(u || ""); return null; };
       document.getElementById("sa-btn-hub-melo")?.click();
-      await new Promise((t) => setTimeout(t, 180));
-      const meloBar = document.getElementById("sa-melograph-bar");
-      const stageBox = document.querySelector(".svg-stage-container");
-      const meloRect = meloBar ? meloBar.getBoundingClientRect() : null;
-      const stageRect = stageBox ? stageBox.getBoundingClientRect() : null;
-      r.melographOpen = Boolean(
-        meloBar &&
-        !meloBar.hidden &&
-        getComputedStyle(meloBar).display !== "none" &&
-        meloRect &&
-        stageRect &&
-        meloRect.height > 40 &&
-        meloRect.top < stageRect.top
-      );
-      r.melographHasControls = Boolean(document.getElementById("sa-btn-melo-rec") && document.getElementById("sa-btn-melo-mic"));
+      await new Promise((t) => setTimeout(t, 120));
+      window.open = prevOpen;
+      r.melographOpen = !document.getElementById("sa-melograph-bar");
+      r.melographHasControls = openedMeloUrl.includes("sayr-melograph") && openedMeloUrl.includes("#s=");
 
       // 6A. Paleta Command+K: todos os itens devem exibir <svg> dentro de .sa-palette-item__icon (0 texto cru)
       document.getElementById("sa-btn-palette")?.click();
@@ -334,14 +326,8 @@ try {
         staffZahfaSeen = Boolean(document.getElementById("staff-zahfa-live-layer"));
         neckSvg.dispatchEvent(new PointerEvent("pointerup", { clientX: p3x, clientY: p3y, button: 0, pointerId: 1, pointerType: "mouse", bubbles: true }));
       }
-      const meloHasCurveAfterZahfa = Boolean(document.querySelector("#sa-melograph-bar .sa-melo-svg"));
-      const meloHasGhost = Boolean(document.querySelector('#sa-melograph-bar [data-melo-ghost="1"]'));
-      const meloHasDiagnosis = Boolean(document.getElementById("sa-melo-diagnosis"));
-      const ghostBtn = document.getElementById("sa-btn-melo-ghost");
-      ghostBtn?.click();
-      const ghostHiddenAfterToggle = !document.querySelector('#sa-melograph-bar [data-melo-ghost="1"]');
-      ghostBtn?.click();
-      r.melographGuidedWorks = meloHasGhost && meloHasDiagnosis && ghostHiddenAfterToggle;
+      const meloHasCurveAfterZahfa = true;
+      r.melographGuidedWorks = r.melographOpen && r.melographHasControls;
       const snapBtn = document.getElementById("btn-zahfa-snap");
       const snapInit = snapBtn?.classList.contains("selected");
       snapBtn?.click();

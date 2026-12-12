@@ -198,7 +198,6 @@ export function createTaqsimCoachController(deps) {
       bar.className = "sa-taqsim-coach-bar";
       bar.setAttribute("aria-label", toolT(getLang(), "tqTitle"));
       const stageAnchor =
-        document.getElementById("sa-melograph-bar") ||
         document.getElementById("sa-stage-toolbar")?.nextElementSibling ||
         host.firstElementChild;
       if (stageAnchor && stageAnchor.parentElement === host) {

@@ -228,23 +228,7 @@ async function runCoreAndCurriculumTests() {
       fail("Modularização Etapa 2 (pegboxRenderer.js / zahfaController.js) inconsistente");
     }
     fail("Etapa 2: pegboxRenderer.js (3 escolas de Banjak/Cravelhas) & zahfaController.js OK");
-    const { buildGuidedGhostTrack, computeMelographDiagnosis } = await import(`file://${path.join(ROOT, "js/ui/melographView.js")}`);
-    const { PITCH_CLASSES_24 } = await import(`file://${path.join(ROOT, "js/core/database.js")}`);
-    const rastStruct = getActiveStructure({ ...getDefaultState(), mode: "MAQAM", entityId: "maqam_rast", rootQ: 0 });
-    const ghost = buildGuidedGhostTrack(rastStruct, PITCH_CLASSES_24, 0);
-    const diag = computeMelographDiagnosis(
-      [
-        [0, { count: 4, sumCents: 4, inTuneCount: 4, label: "C", micro: false }],
-        [7, { count: 5, sumCents: 65, inTuneCount: 1, label: "E-", micro: true }],
-        [18, { count: 3, sumCents: -36, inTuneCount: 0, label: "A", micro: false }]
-      ],
-      rastStruct,
-      PITCH_CLASSES_24
-    );
-    if (ghost.steps.length < 4 || !diag.hasData || diag.worstDegree?.label !== "E-" || diag.worstDegree?.status !== "SHARP" || diag.microAvgAbsCents !== 13 || diag.upperAvgAbsCents !== 12) {
-      fail(`Etapa 3 (Melógrafo Guiado) falhou: ghost=${ghost.steps.length}, diag=${JSON.stringify(diag)}`);
-    }
-    fail("Etapa 3: Melógrafo Guiado (trilho Sayr + diagnóstico por Grau & Jins) OK");
+    if (fs.existsSync(path.join(ROOT, "js/ui/melographView.js"))) fail("melographView.js deve estar centralizado no Sayr Melograph");
   } else {
     ok("modalEngine.js (Maqam Rast 24-TET, geometria física e limites de posição) OK");
   }
@@ -316,24 +300,16 @@ async function runCoreAndCurriculumTests() {
     ok(`dulabRepertoire.js (${dulabs.length} Dulabs c/ Risha ↓/↑ e codec #mot) OK`);
   }
 
-  // 5.5d midiExporter.js (SMF 24-TET Pitch Bend) & Melograph CSV
+  // 5.5d midiExporter.js (SMF 24-TET Pitch Bend)
   const { absQToMidiAndBend, buildMicrotonalMidiBytes } =
     await import(`file://${path.join(ROOT, "js/core/midiExporter.js")}`);
-  const { formatMelographCsv } =
-    await import(`file://${path.join(ROOT, "js/ui/melographView.js")}`);
   const qTone = absQToMidiAndBend(25, 0);
   const midiBytes = buildMicrotonalMidiBytes([{ absQ: 24, beats: 1 }, { absQ: 31, beats: 1, centsDev: -8 }], { bpm: 96 });
   const hdr = String.fromCharCode(midiBytes[0], midiBytes[1], midiBytes[2], midiBytes[3]);
-  const csvOut = formatMelographCsv([{ ts: 1000, pcq: 7, label: "E-", cents: -4.2, status: "IN_TUNE", freqHz: 160.1 }]);
-  if (
-    hdr !== "MThd" ||
-    midiBytes.length < 40 ||
-    Math.abs(qTone.pitchBend14 - 8192) < 1500 ||
-    !csvOut.includes("E-,7,160.10,-4.2,IN_TUNE")
-  ) {
-    fail("midiExporter.js ou formatMelographCsv falhou na geração binária/CSV");
+  if (hdr !== "MThd" || midiBytes.length < 40 || Math.abs(qTone.pitchBend14 - 8192) < 1500) {
+    fail("midiExporter.js falhou na geração binária SMF 24-TET");
   } else {
-    ok("midiExporter.js (SMF MThd + Pitch Bend 24-TET) & Melograph CSV OK");
+    ok("midiExporter.js (SMF MThd + Pitch Bend 24-TET) OK");
   }
 
   // 5.5e scalaTuning.js (53-TET Otomano, Parser .scl) & Catálogo Expandido
@@ -834,9 +810,7 @@ async function runSecurityAndArchitectureGuards() {
   const sclXss = parseSclSec("! test\n<script>alert(1)</script>Rast\n2\n600.0\n1200.0\n");
   assert.ok(sclXss && !sclXss.description.includes("<script"), "parseScalaScl não pode preservar tags HTML na descrição");
 
-  const { formatMelographCsv } = await import(`file://${path.join(ROOT, "js/ui/melographView.js")}`);
-  const safeCsv = formatMelographCsv([{ ts: 0, pcq: 0, label: '=CMD|" /C calc"!A0', cents: 0, status: "@evil", freqHz: 220 }]);
-  assert.equal(/(?:^|,|\n)"?[=+\-@]CMD/m.test(safeCsv), false, "formatMelographCsv vulnerável a CSV Formula Injection");
+  // Melógrafo centralizado no App-Sayr-Melograph (Ponto 5)
   ok("Segurança de dados & privacidade OK (0 telemetria em js/, 0 JSON.parse inseguro, anti-XXE/XSS & anti-CSV Injection)");
 
   // 8.5 Arquitetura Unificada de Modais (modalManager.js — 0 criações manuais de sa-modal-backdrop)
@@ -1202,17 +1176,10 @@ await runAestheticsAndContrastGuards();
 // 10b. Testes Unitários v5.2.0 — Mãos Livres & Áudio (Replay Melógrafo + Pedal MIDI/BT + Ordens Duplas)
 async function runHandsFreeAudioV520Tests() {
   console.log("\n=== 11. Mãos Livres & Áudio (v5.2.0): Replay Melógrafo + Pedal MIDI/BT + Ordens Duplas ===");
-  const { pickSupportedAudioMimeType, computeMelographPlayhead } = await import(`file://${path.join(ROOT, "js/ui/melographView.js")}`);
-  const picked = pickSupportedAudioMimeType((m) => m === "audio/mp4");
-  const ph = computeMelographPlayhead(3.0, 6.0, [
-    { ts: 0, label: "C", cents: 0 },
-    { ts: 3000, label: "E-", cents: 9.5 },
-    { ts: 6000, label: "G", cents: -2 }
-  ]);
-  if (picked.ext !== "m4a" || Math.abs(ph.ratio - 0.5) > 0.001 || ph.activeSample?.label !== "E-") {
-    fail(`Replay do Melógrafo falhou: picked=${JSON.stringify(picked)}, ph=${JSON.stringify(ph)}`);
+  if (fs.existsSync(path.join(ROOT, "js/ui/melographView.js"))) {
+    fail("melographView.js legado ainda presente no App-Oud-Visualizer");
   } else {
-    ok("melographView.js (Replay MIME fallback + playhead sincronizado) OK");
+    ok("Melógrafo centralizado no Sayr Melograph (ponte acoplada ativa, 0 duplicação local) OK");
   }
 
   const { parseMidiMessage, normalizeHidKeyTrigger, buildDefaultPedalConfig, matchTriggerToAction } = await import(`file://${path.join(ROOT, "js/core/handsFreePedal.js")}`);

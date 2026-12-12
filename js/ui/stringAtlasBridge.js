@@ -1439,41 +1439,41 @@ export function initStringAtlasBridge(deps) {
 
   /** @type {Promise<any> | null} */
   let meloLoadPromise = null;
-  function ensureMeloCtrl() {
-    if (meloCtrl) return Promise.resolve(meloCtrl);
-    if (!meloLoadPromise) {
-      meloLoadPromise = import("./melographView.js")
-        .then((mod) => {
-          meloCtrl = mod.createMelographController({
-            getState: deps.getState,
-            getPitchClasses24: deps.getPitchClasses24,
-            getActiveStructure: (st) => getActiveStructure(st),
-            getA4Hz: () => currentA4,
-            isPitchListening: () => Boolean(deps.isPitchListening?.()),
-            getInputMediaStream: () => deps.getInputMediaStream?.() || null,
-            onOpenLivePitch: () => deps.onOpenLivePitch?.(),
-            onPanelToggle: (isOpen) => {
-              const btn = document.getElementById("sa-btn-hub-melo");
-              if (btn) btn.classList.toggle("is-active", Boolean(isOpen));
-            }
-          });
-          return meloCtrl;
-        })
-        .catch((err) => {
-          meloLoadPromise = null;
-          throw err;
+  function openExternalSayrMelograph() {
+    try {
+      const st = deps.getState?.() || {};
+      if (typeof BroadcastChannel === "function") {
+        const ch = new BroadcastChannel("sayr-audio-labs-sync");
+        ch.postMessage({
+          type: "SAYR_SYNC_STATE",
+          src: "oud",
+          mode: st.mode || "MAQAM",
+          entityId: st.entityId || "rast",
+          rootQ: st.rootQ ?? 0,
+          a4Hz: currentA4 || 440,
+          instrumentProfileId: "oud",
+          lang: st.lang || "pt"
         });
+        ch.close();
+      }
+    } catch {}
+    const hubBtn = document.getElementById("btn-hub-melograph");
+    if (hubBtn) {
+      hubBtn.dataset.lastCoupledOpen = String(Date.now());
+      hubBtn.click();
     }
-    return meloLoadPromise;
   }
+
+  function ensureMeloCtrl() {
+    return Promise.resolve(null);
+  }
+
   function toggleMelographPanel() {
-    ensureMeloCtrl().then((ctrl) => {
-      if (ctrl?.togglePanel) ctrl.togglePanel();
-      else ctrl?.toggleRecording?.();
-    }).catch(() => {});
+    openExternalSayrMelograph();
   }
+
   function toggleMelographRecording() {
-    ensureMeloCtrl().then((ctrl) => ctrl?.toggleRecording?.()).catch(() => {});
+    openExternalSayrMelograph();
   }
 
   pedalCtrl = createHandsFreePedalController({
