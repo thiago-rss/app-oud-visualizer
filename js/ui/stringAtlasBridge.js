@@ -468,40 +468,49 @@ export function initStringAtlasBridge(deps) {
     // Popover 3 (Ritmo & Áudio): Mixer Independente, Tap Tempo & Diapasão Global A4
     const p3Slot = document.getElementById("popover-3-studio-audio-slot");
     if (p3Slot) {
+      const curDc = deps.getDoubleCourseMode?.() || "luthier";
+      const dcRowHtml = [
+        { id: "single", lbl: toolT(lang, "dcSingle") },
+        { id: "subtle", lbl: toolT(lang, "dcSubtle") },
+        { id: "luthier", lbl: toolT(lang, "dcLuthier") }
+      ].map((item) => `<button type="button" class="sa-mini-chip ${curDc === item.id ? "is-active" : ""}" data-sa-dc-mode="${item.id}">${item.lbl}</button>`).join("");
+
       p3Slot.innerHTML = `
-        <div class="sa-popover-studio-title">
-          <span>${uiIcon("sliders", { size: 14 })} ${t(lang, "lblStudioMixer")}</span>
+        <div class="sa-p3-quick-bar">
           <button type="button" id="sa-btn-popover-tap" class="sa-mini-chip" title="${toolT(getLang(), "sbTapTitle")}">${uiIcon("timer", { size: 14 })} Tap Tempo</button>
-        </div>
-        <div class="sa-popover-mixer-grid">
-          <label><span>Oud</span><input type="range" id="sa-mixer-oud" min="0" max="1.4" step="0.05" value="${Number(mixLevels.oud ?? 1).toFixed(2)}" /></label>
-          <label><span>Drone</span><input type="range" id="sa-mixer-drone" min="0" max="1.4" step="0.05" value="${Number(mixLevels.drone ?? 1).toFixed(2)}" /></label>
-          <label><span>${t(lang, "lblRhythmShort")}</span><input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${Number(mixLevels.iqa ?? 1).toFixed(2)}" /></label>
-          <label><span>${t(lang, "lblRoomShort")}</span><input type="range" id="sa-mixer-room" min="0" max="1.4" step="0.05" value="${Number(mixLevels.room ?? 0.7).toFixed(2)}" /></label>
+          <span class="sa-p3-quick-meta">A4 · <strong id="sa-a4-pop-val">${a4Label}</strong></span>
         </div>
 
-        <div class="sa-popover-studio-title" style="margin-top:4px;">
-          <span>${uiIcon("oud", { size: 14 })} ${toolT(lang, "dcTitle")}</span>
-        </div>
-        <div class="sa-dc-mode-row" role="group" aria-label="${toolT(lang, "dcTitle")}">
-          ${(() => {
-            const curDc = deps.getDoubleCourseMode?.() || "luthier";
-            return [
-              { id: "single", lbl: toolT(lang, "dcSingle") },
-              { id: "subtle", lbl: toolT(lang, "dcSubtle") },
-              { id: "luthier", lbl: toolT(lang, "dcLuthier") }
-            ].map((item) => `<button type="button" class="sa-mini-chip ${curDc === item.id ? "is-active" : ""}" data-sa-dc-mode="${item.id}">${item.lbl}</button>`).join("");
-          })()}
-        </div>
+        <details class="sa-p3-accordion">
+          <summary class="sa-p3-acc-summary">
+            <span class="sa-p3-acc-title">${uiIcon("sliders", { size: 14 })} ${t(lang, "lblStudioMixer")}</span>
+            <span class="sa-p3-acc-caret" aria-hidden="true">▾</span>
+          </summary>
+          <div class="sa-p3-acc-body">
+            <div class="sa-popover-mixer-grid">
+              <label><span>Oud</span><input type="range" id="sa-mixer-oud" min="0" max="1.4" step="0.05" value="${Number(mixLevels.oud ?? 1).toFixed(2)}" /></label>
+              <label><span>Drone</span><input type="range" id="sa-mixer-drone" min="0" max="1.4" step="0.05" value="${Number(mixLevels.drone ?? 1).toFixed(2)}" /></label>
+              <label><span>${t(lang, "lblRhythmShort")}</span><input type="range" id="sa-mixer-iqa" min="0" max="1.4" step="0.05" value="${Number(mixLevels.iqa ?? 1).toFixed(2)}" /></label>
+              <label><span>${t(lang, "lblRoomShort")}</span><input type="range" id="sa-mixer-room" min="0" max="1.4" step="0.05" value="${Number(mixLevels.room ?? 0.7).toFixed(2)}" /></label>
+            </div>
+          </div>
+        </details>
 
-        <div class="sa-popover-studio-title" style="margin-top:4px;">
-          <span>${uiIcon("staff", { size: 14 })} ${t(lang, "lblConcertPitch")}</span>
-          <strong id="sa-a4-pop-val">${a4Label}</strong>
-        </div>
-        <div class="sa-a4-presets">${a4PresetsHtml}</div>
-        <div class="sa-a4-slider-row">
-          <input type="range" id="sa-a4-slider" class="sa-a4-slider" min="${MIN_A4_HZ}" max="${MAX_A4_HZ}" step="0.5" value="${currentA4}" aria-label="A4 Hz" />
-        </div>
+        <details class="sa-p3-accordion">
+          <summary class="sa-p3-acc-summary">
+            <span class="sa-p3-acc-title">${uiIcon("oud", { size: 14 })} ${toolT(lang, "dcTitle")} &amp; ${t(lang, "lblConcertPitch")}</span>
+            <span class="sa-p3-acc-caret" aria-hidden="true">▾</span>
+          </summary>
+          <div class="sa-p3-acc-body">
+            <div class="sa-dc-mode-row" role="group" aria-label="${toolT(lang, "dcTitle")}">
+              ${dcRowHtml}
+            </div>
+            <div class="sa-a4-presets" style="margin-top:8px;">${a4PresetsHtml}</div>
+            <div class="sa-a4-slider-row">
+              <input type="range" id="sa-a4-slider" class="sa-a4-slider" min="${MIN_A4_HZ}" max="${MAX_A4_HZ}" step="0.5" value="${currentA4}" aria-label="A4 Hz" />
+            </div>
+          </div>
+        </details>
       `;
     }
 

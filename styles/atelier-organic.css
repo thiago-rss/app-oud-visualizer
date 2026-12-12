@@ -4333,3 +4333,88 @@ html body[data-theme="light"] #header-menu-popover.sayr-unified-menu .sayr-hub-p
 html body #audio-dropdown.audio-dropdown-popover {
   min-width: 248px;
 }
+
+
+/* === SAYR OUD PANEL-3 COMPACT ACCORDIONS (Patch B1) === */
+html body #panel-3.cmd-popover.open {
+  max-height: min(76vh, 560px);
+  display: flex;
+  flex-direction: column;
+}
+html body #panel-3.cmd-popover .popover-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 10px;
+}
+html body #panel-3 .sa-popover-studio-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+html body[data-theme="light"] #panel-3 .sa-popover-studio-section {
+  border-top-color: rgba(45, 32, 18, 0.12);
+}
+html body .sa-p3-quick-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+html body .sa-p3-quick-meta {
+  font-size: 11.5px;
+  opacity: 0.86;
+  font-variant-numeric: tabular-nums;
+}
+html body .sa-p3-accordion {
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.03);
+  overflow: hidden;
+}
+html body[data-theme="light"] .sa-p3-accordion {
+  border-color: rgba(45, 32, 18, 0.14);
+  background: rgba(45, 32, 18, 0.03);
+}
+html body .sa-p3-acc-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 600;
+  user-select: none;
+}
+html body .sa-p3-acc-summary::-webkit-details-marker {
+  display: none;
+}
+html body .sa-p3-acc-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body .sa-p3-acc-caret {
+  font-size: 11px;
+  opacity: 0.72;
+  transition: transform 0.16s ease;
+  flex-shrink: 0;
+}
+html body .sa-p3-accordion[open] .sa-p3-acc-caret {
+  transform: rotate(180deg);
+}
+html body .sa-p3-acc-body {
+  padding: 0 11px 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 9px;
+}
+html body[data-theme="light"] .sa-p3-acc-body {
+  border-top-color: rgba(45, 32, 18, 0.1);
+}
