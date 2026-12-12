@@ -630,7 +630,7 @@ export function syncStateToUrl(state, opts = {}) {
 export const SAYR_HUB_URLS = Object.freeze({
   melograph: "https://thiago-rss.github.io/app-sayr-melograph/",
   fretlab: "https://thiago-rss.github.io/app-sayr-fretlab/",
-  portal: "https://thiago-rss.github.io/app-sayr-fretlab/hub.html"
+  portal: "https://thiago-rss.github.io/sayr-audio-labs/"
 });
 
 /**
