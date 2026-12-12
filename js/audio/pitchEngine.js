@@ -1,4 +1,5 @@
 // @ts-check
+import { createCaptureConditioner, loadSavedSignalChainState, saveSignalChainState, normalizeCaptureConfig, runLiveNoiseFloorCalibration } from "./audioSignalChain.js";
 import {
   DEFAULT_A4_HZ,
   clampA4Hz,
@@ -107,6 +108,8 @@ let channelMixer = null;
 /** @type {AnalyserNode | null} */
 let meterAnalyser = null;
 /** @type {BiquadFilterNode | null} */
+let captureConditioner = null;
+let captureSignalConfig = loadSavedSignalChainState().capture;
 let sidechainHPF = null;
 /** @type {BiquadFilterNode | null} */
 let sidechainLPF = null;
@@ -1119,7 +1122,9 @@ export async function startPitchListening(config) {
     ch2Gain.connect(channelMixer);
 
     channelMixer.connect(meterAnalyser);
-    channelMixer.connect(sidechainHPF);
+    captureConditioner = createCaptureConditioner(micAudioCtx, captureSignalConfig);
+    channelMixer.connect(captureConditioner.input);
+    captureConditioner.output.connect(sidechainHPF);
     sidechainHPF.connect(sidechainLPF);
     sidechainLPF.connect(analyser);
     analyser.connect(silentSinkGain);
@@ -1193,6 +1198,8 @@ export function stopPitchListening() {
   safeDisconnect(ch2Gain);
   safeDisconnect(channelMixer);
   safeDisconnect(meterAnalyser);
+  try { captureConditioner?.disconnect(); } catch {}
+  captureConditioner = null;
   safeDisconnect(sidechainHPF);
   safeDisconnect(sidechainLPF);
   safeDisconnect(analyser);
@@ -1567,4 +1574,34 @@ export function applyStabilizerToDetection(rawResult, rawHz) {
     isTargetStable: stableTarget,
     strobe
   };
+}
+
+export function setCaptureSignalConfig(patch = {}) {
+  captureSignalConfig = normalizeCaptureConfig(patch, captureSignalConfig);
+  if (captureConditioner) captureConditioner.applyConfig(captureSignalConfig);
+  const saved = loadSavedSignalChainState();
+  saveSignalChainState({ capture: captureSignalConfig, master: saved.master }, { broadcast: true });
+  return { ...captureSignalConfig };
+}
+
+export function getCaptureSignalConfig() {
+  return { ...captureSignalConfig };
+}
+
+export function applyCapturePreset(presetId) {
+  if (captureConditioner) {
+    captureSignalConfig = captureConditioner.applyPreset(presetId);
+  } else {
+    captureSignalConfig = normalizeCaptureConfig({ presetId }, captureSignalConfig);
+  }
+  const saved = loadSavedSignalChainState();
+  saveSignalChainState({ capture: captureSignalConfig, master: saved.master }, { broadcast: true });
+  return { ...captureSignalConfig };
+}
+
+export async function calibrateCaptureNoiseFloor(opts = {}) {
+  const res = await runLiveNoiseFloorCalibration(meterAnalyser || analyser, opts);
+  setPitchNoiseGate(res.suggestedGate);
+  setCaptureSignalConfig({ trimGain: res.recommendedTrimGain });
+  return res;
 }

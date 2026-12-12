@@ -1914,6 +1914,27 @@ async function runLivePitchAndNeckMappingV511Tests() {
 
 await runLivePitchAndNeckMappingV511Tests();
 
+console.log("\n=== 18. Motor de Áudio Universal & Cadeia de Sinal (Ponto 6) ===");
+{
+  const regMod = await import("file://" + path.join(ROOT, "js/audio/instrumentAudioRegistry.js"));
+  const chainMod = await import("file://" + path.join(ROOT, "js/audio/audioSignalChain.js"));
+  const allProfs = regMod.listInstrumentAudioProfiles();
+  regMod.registerInstrumentAudioProfile({ id: "sitar_test", family: "plucked", namePt: "Sitar", minHz: 65, maxHz: 1100, baseOctave: 3 });
+  const sitar = regMod.getInstrumentAudioProfile("sitar_test");
+  const removed = regMod.unregisterInstrumentAudioProfile("sitar_test");
+  const hfpSafe = regMod.resolveInstrumentCaptureSettings("violin_kamancheh", 16000);
+  const calNoisy = chainMod.analyzeNoiseFloorSamples([0.025, 0.031, 0.028, 0.035, 0.032]);
+  const rt = chainMod.parseSignalChainState(chainMod.serializeSignalChainState({
+    capture: { ...chainMod.CAPTURE_PRESETS.PIEZO_DI, trimGain: 1.65 },
+    master: { ...chainMod.MASTER_FX_PRESETS.WARM_WOOD, eqLowDb: 2.5 }
+  }));
+  if (allProfs.length < 10 || sitar.id !== "sitar_test" || !removed || hfpSafe.lpfHz > 7040 || calNoisy.quality !== "NOISY" || Math.abs(rt.capture.trimGain - 1.65) > 0.01 || Math.abs(rt.master.eqLowDb - 2.5) > 0.01) {
+    fail("Motor de áudio universal (Ponto 6) falhou no contrato de registro/cadeia/auto-calibração");
+  } else {
+    ok("Motor de Áudio Universal Ponto 6 (" + allProfs.length + " perfis, extensível, Nyquist 16kHz HFP & auto-calibração) OK");
+  }
+}
+
 
 console.log("");
 if (failures > 0) {

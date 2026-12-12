@@ -1,5 +1,6 @@
 // @ts-check
 import { createTunerController, gateRmsToVuPct } from "./ui/tunerController.js";
+import { mountAudioCalibrationPanel } from "./ui/audioCalibrationPanel.js";
 import { createOverlaysAndModals } from "./ui/overlaysAndModals.js";
 import { createStudyGuideView } from "./ui/studyGuideView.js";
 import { createDeckPanelsView } from "./ui/deckPanelsView.js";
@@ -21,7 +22,7 @@ import {
   saveArtisticForm,
   resolveEffectiveArtisticForm
 } from "./ui/artisticFormRenderer.js";
-import { setStudioMixerLevels } from "./audio/synthEngine.js";
+import { setStudioMixerLevels, setMasterSignalConfig, getMasterSignalConfig, applyMasterFxPreset } from "./audio/synthEngine.js";
 import { mergeCustomMaqamatIntoDb, decodeCustomMaqamParam, encodeCustomMaqamParam } from "./core/modalLab.js";
 import { createFrameBudgetTracker, collectStudioDiagnostics, installRuntimeStabilityGuard } from "./core/diagnostics.js";
 installRuntimeStabilityGuard();
@@ -96,6 +97,10 @@ import {
   getPitchInputDeviceId,
   listAudioInputDevices,
   setPitchNoiseGate,
+  setCaptureSignalConfig,
+  getCaptureSignalConfig,
+  applyCapturePreset,
+  calibrateCaptureNoiseFloor,
   getPitchNoiseGate,
   setLockedTunerCourse,
   getLockedTunerCourse,
@@ -3910,6 +3915,27 @@ if (typeof document !== "undefined") {
     });
   } else {
     window.setTimeout(ensureStringAtlasBridge, 0);
+  }
+}
+
+if (typeof document !== "undefined" && !document.body?.dataset.oudCalibBound) {
+  if (document.body) document.body.dataset.oudCalibBound = "1";
+  const calibSlot = document.getElementById("oud-audio-calib-slot");
+  if (calibSlot) {
+    mountAudioCalibrationPanel(calibSlot, {
+      lang: state.lang || "pt",
+      showRoomControl: false,
+      getCaptureConfig: getCaptureSignalConfig,
+      setCaptureConfig: setCaptureSignalConfig,
+      applyCapturePreset,
+      getMasterConfig: getMasterSignalConfig,
+      setMasterConfig: setMasterSignalConfig,
+      applyMasterPreset: applyMasterFxPreset,
+      isListening: isPitchListening,
+      calibrateNoiseFloor: calibrateCaptureNoiseFloor,
+      onCalibrationResult: () => { syncLiveTunerUI(); },
+      onNotify: (msg) => { showToast(msg); }
+    });
   }
 }
 

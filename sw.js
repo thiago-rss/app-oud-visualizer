@@ -43,6 +43,8 @@ const CORE_ASSETS = [
   "./js/core/technicalEtudes.js",
   "./js/audio/synthEngine.js",
   "./js/audio/pitchEngine.js",
+  "./js/audio/instrumentAudioRegistry.js",
+  "./js/audio/audioSignalChain.js",
   "./js/ui/neckRenderer.js",
   "./js/ui/neckOverlaysRenderer.js",
   "./js/ui/neckLivePitchOverlay.js",
@@ -87,7 +89,8 @@ const CORE_ASSETS = [
   "./js/ui/mobileSheetGestures.js",
   "./js/ui/icons.js",
   "./js/ui/modalManager.js",
-  "./js/ui/studioModalsView.js"
+  "./js/ui/studioModalsView.js",
+  "./js/ui/audioCalibrationPanel.js"
 ];
 
 self.addEventListener("install", (event) => {

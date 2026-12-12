@@ -1,4 +1,5 @@
 // @ts-check
+import { createMasterOutputRack, loadSavedSignalChainState, saveSignalChainState, normalizeMasterConfig } from "./audioSignalChain.js";
 import { clampA4Hz, scaleFreqToA4, loadSavedA4Hz } from "../core/pitchStabilizer.js";
 import { PITCH_CLASSES_24 } from "../core/database.js";
 import { computeHumanizedIqaStep } from "../core/rhythmTransport.js";
@@ -227,6 +228,8 @@ let activeRashStoppers = [];
 let audioCtx = null;
 /** @type {GainNode | null} */
 let masterGain = null;
+let masterSignalRack = null;
+let masterSignalConfig = loadSavedSignalChainState().master;
 /** @type {DynamicsCompressorNode | null} */
 let masterLimiter = null;
 /** @type {WaveShaperNode | null} */
@@ -931,6 +934,8 @@ function createAudioContextSafe() {
  * @returns {AudioContext | null}
  */
 function teardownAudioGraphReferences() {
+  try { masterSignalRack?.disconnect(); } catch {}
+  masterSignalRack = null;
   safeDisconnectNode(masterGain);
   safeDisconnectNode(masterLimiter);
   safeDisconnectNode(oudBodyInput);
@@ -1087,7 +1092,9 @@ function ensureAudioContext() {
     softClipper.curve = createTransparentMasterSoftClipCurve();
     softClipper.oversample = "2x";
 
-    masterGain.connect(limiter);
+    masterSignalRack = createMasterOutputRack(ctx, masterSignalConfig, { includeRoom: false, includeLimiter: false });
+    masterGain.connect(masterSignalRack.input);
+    masterSignalRack.output.connect(limiter);
     roomReverbBus = createProceduralRoomBus(ctx, masterGain, limiter);
     limiter.connect(softClipper);
     softClipper.connect(ctx.destination);
@@ -3029,4 +3036,27 @@ export function setStudioMixerLevels(levels = {}) {
 
 export function getStudioMixerLevels() {
   return { oud: studioOudMixGain, drone: studioDroneMixGain, iqa: studioIqaMixGain, room: studioRoomMixGain };
+}
+
+export function setMasterSignalConfig(patch = {}) {
+  masterSignalConfig = normalizeMasterConfig(patch, masterSignalConfig);
+  if (masterSignalRack) masterSignalRack.applyConfig(masterSignalConfig);
+  const saved = loadSavedSignalChainState();
+  saveSignalChainState({ capture: saved.capture, master: masterSignalConfig }, { broadcast: true });
+  return { ...masterSignalConfig };
+}
+
+export function getMasterSignalConfig() {
+  return { ...masterSignalConfig };
+}
+
+export function applyMasterFxPreset(presetId) {
+  if (masterSignalRack) {
+    masterSignalConfig = masterSignalRack.applyPreset(presetId);
+  } else {
+    masterSignalConfig = normalizeMasterConfig({ presetId }, masterSignalConfig);
+  }
+  const saved = loadSavedSignalChainState();
+  saveSignalChainState({ capture: saved.capture, master: masterSignalConfig }, { broadcast: true });
+  return { ...masterSignalConfig };
 }
