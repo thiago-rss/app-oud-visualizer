@@ -1392,6 +1392,180 @@ repertoire: [
         listenForEn: "Unified tone, dynamics, and narrative connecting classical Arabic forms with contemporary Jazz."
       }
     ]
+  },
+  "les_73_center_acoustic_beating": {
+    "tagsPt": [
+      "Centro Acústico",
+      "5ª Pura 3/2",
+      "Batimento Hz",
+      "Sayr Melograph"
+    ],
+    "tagsEn": [
+      "Acoustic Center",
+      "Pure 5th 3/2",
+      "Beating Hz",
+      "Sayr Melograph"
+    ],
+    "structurePt": "A razão 3/2 (702 cents) é a âncora física da audição modal: antes de lapidar quartos de tom, o ouvido exige estabilidade absoluta entre o Qarar e a 5ª.",
+    "structureEn": "The 3/2 ratio (702 cents) is the physical anchor of modal hearing: before refining quarter-tones, the ear needs rock-solid stability between Qarar and 5th.",
+    "temperamentPt": "No braço sem trastes do Oud, um deslocamento sub-milimétrico do dedo corrige os 2 cents do 12-TET e silencia o batimento acústico.",
+    "temperamentEn": "On the fretless Oud neck, a sub-millimeter finger shift corrects the 2-cent equal-temperament offset and silences acoustic beating.",
+    "pitfallPt": "Pressionar a corda com força excessiva contra a escala, subindo a afinação durante notas sustentadas.",
+    "pitfallEn": "Pressing the string too hard against the fingerboard and pushing sustained pitches sharp.",
+    "repertoire": [
+      {
+        "piece": "Acoustic Intonation & Pure 5th Drones",
+        "artist": "Munir Bashir / Naseer Shamma",
+        "query": "Munir Bashir Oud solo acoustic resonance",
+        "listenForPt": "A clareza ressonante das quintas abertas e bordões no início de um solo de concerto.",
+        "listenForEn": "The luminous clarity of open fifths and resonant drones opening a solo concert."
+      }
+    ]
+  },
+  "les_74_zahfa_hazza_neutral_third": {
+    "tagsPt": [
+      "Bayati",
+      "Zahfa",
+      "Hazza",
+      "Articulação Microtonal"
+    ],
+    "tagsEn": [
+      "Bayati",
+      "Zahfa",
+      "Hazza",
+      "Microtonal Articulation"
+    ],
+    "structurePt": "No Maqam Bayati (D–E½♭–F–G), a 2ª neutra ganha vida por meio de aproximações suaves (Zahfa) e oscilação vocal controlada (Hazza).",
+    "structureEn": "In Maqam Bayati (D–E½♭–F–G), the neutral 2nd comes alive through gentle glides (Zahfa) and controlled vocal oscillation (Hazza).",
+    "temperamentPt": "Em 24-TET o E½♭ centra em 150¢, mas no fraseado descendente costuma inclinar-se delicadamente em direção ao Qarar D.",
+    "temperamentEn": "In 24-TET, E½♭ centers at 150¢, yet descending phrases subtly lean downward toward the Qarar D.",
+    "pitfallPt": "Usar vibrato largo e irregular que apaga a diferença expressiva entre Bayati e Kurd.",
+    "pitfallEn": "Using a wide, uneven vibrato that blurs the expressive boundary between Bayati and Kurd.",
+    "repertoire": [
+      {
+        "piece": "Taqsim Bayati (Zahfa & Hazza)",
+        "artist": "Farid al-Atrash / Riyad al-Sunbati",
+        "query": "Riyad al-Sunbati Taqsim Bayati Oud",
+        "listenForPt": "A naturalidade vocal ao acariciar o 2º grau descendo rumo à tônica.",
+        "listenForEn": "The vocal grace coloring the 2nd degree on descents into the tonic."
+      }
+    ]
+  },
+  "les_75_regional_dialects_53tet": {
+    "tagsPt": [
+      "Huzam",
+      "24-TET vs. 53-TET",
+      "Dialetos",
+      "Sama'i 10/8"
+    ],
+    "tagsEn": [
+      "Huzam",
+      "24-TET vs. 53-TET",
+      "Dialects",
+      "Sama'i 10/8"
+    ],
+    "structurePt": "Maqam Huzam nasce sobre a nota Sikah (E½♭) e constrói o Jins Hijaz a partir do 3º grau G, formando um laboratório privilegiado de dialetos.",
+    "structureEn": "Maqam Huzam begins on Sikah (E½♭) and builds Jins Hijaz from the 3rd degree G, creating an ideal laboratory for regional dialects.",
+    "temperamentPt": "O sistema otomano 53-TET divide a oitava em komas de 22.6¢, situando o Segah ligeiramente mais brilhante que a marca fixa de 24-TET.",
+    "temperamentEn": "Ottoman 53-TET divides the octave into 22.6¢ komas, placing Segah slightly brighter than the fixed 24-TET mark.",
+    "pitfallPt": "Assumir que existe apenas uma altura fixa para a nota Sikah e ignorar o contexto regional do repertório.",
+    "pitfallEn": "Assuming only one fixed pitch exists for Sikah and overlooking the regional context of the repertoire.",
+    "repertoire": [
+      {
+        "piece": "Hüzam & Huzam Regional Comparison",
+        "artist": "Yurdal Tokcan / Sabah Fakhri",
+        "query": "Yurdal Tokcan Huzam Oud Taksim",
+        "listenForPt": "O brilho mais alto do grau Sikah em Istambul comparado à suavidade redonda do Cairo.",
+        "listenForEn": "The brighter Sikah inflection in Istanbul compared against Cairo's rounded warmth."
+      }
+    ]
+  },
+  "les_76_quartal_non_tertian_voicings": {
+    "tagsPt": [
+      "Harmonia Quartal",
+      "Acordes Abertos",
+      "Oud Moderno",
+      "Jazz Modal"
+    ],
+    "tagsEn": [
+      "Quartal Harmony",
+      "Open Voicings",
+      "Modern Oud",
+      "Modal Jazz"
+    ],
+    "structurePt": "A afinação do Oud em quartas justas torna os voicings quartais de três e quatro vozes extremamente idiomáticos e ressonantes.",
+    "structureEn": "The Oud's fourths tuning makes three- and four-voice quartal voicings remarkably idiomatic and resonant.",
+    "temperamentPt": "Quartas puras (498¢) vibram com máxima transparência acústica quando apoiadas contra uma ordem solta.",
+    "temperamentEn": "Pure fourths (498¢) ring with peak acoustic transparency when paired against an open course.",
+    "pitfallPt": "Rasguear todas as ordens com rigidez em vez de dosar o ataque da Risha corda por corda.",
+    "pitfallEn": "Strumming every course rigidly instead of balancing Risha articulation course by course.",
+    "repertoire": [
+      {
+        "piece": "The Astounding Eyes of Rita / Blue Camel",
+        "artist": "Anouar Brahem / Rabih Abou-Khalil",
+        "query": "Anouar Brahem Oud quartal harmony ECM",
+        "listenForPt": "Os acordes abertos e suspensos que sustentam a improvisação modal em música de câmara.",
+        "listenForEn": "Open, suspended voicings anchoring modal improvisation in contemporary chamber settings."
+      }
+    ]
+  },
+  "les_77_symmetries_double_aug2": {
+    "tagsPt": [
+      "Nawa Athar",
+      "Simetria",
+      "Dupla 2ª Aumentada",
+      "Aqsaq 9/8"
+    ],
+    "tagsEn": [
+      "Nawa Athar",
+      "Symmetry",
+      "Double Augmented 2nd",
+      "Aqsaq 9/8"
+    ],
+    "structurePt": "Maqam Nawa Athar une Jins Nikriz na base e Jins Hijaz no topo, criando duas segundas aumentadas simétricas ao redor do pivô G.",
+    "structureEn": "Maqam Nawa Athar joins lower Jins Nikriz with upper Jins Hijaz, forming two symmetrical augmented seconds around pivot G.",
+    "temperamentPt": "As duas segundas aumentadas pedem afinação equilibrada para soar nobres e cantáveis sem aspereza.",
+    "temperamentEn": "Both augmented seconds call for balanced intonation so they sing nobly rather than sounding harsh.",
+    "pitfallPt": "Perder a pulsação assimétrica do ciclo 9/8 (2+2+2+3) ao atravessar o salto F# para G.",
+    "pitfallEn": "Losing the asymmetrical 9/8 (2+2+2+3) pulse when crossing the F# to G leap.",
+    "repertoire": [
+      {
+        "piece": "Longa Nawa Athar",
+        "artist": "Riyad al-Sunbati / Simon Shaheen",
+        "query": "Longa Nawa Athar Oud",
+        "listenForPt": "A tensão arquitetônica equilibrada entre os dois polos de segunda aumentada.",
+        "listenForEn": "Balanced architectural tension between both augmented-second poles."
+      }
+    ]
+  },
+  "les_78_microtonal_edo_scl_frontier": {
+    "tagsPt": [
+      "Lídio ♭7",
+      "Série Harmônica",
+      "Scala (.scl)",
+      "Fronteira EDO"
+    ],
+    "tagsEn": [
+      "Lydian ♭7",
+      "Harmonic Series",
+      "Scala (.scl)",
+      "EDO Frontier"
+    ],
+    "structurePt": "A escala acústica (1–2–3–#4–5–6–b7) condensa a cor dos harmônicos superiores, ligando tradições modais e microtonalidade experimental.",
+    "structureEn": "The acoustic scale (1–2–3–#4–5–6–b7) distills upper-harmonic colors, bridging modal traditions and experimental microtonality.",
+    "temperamentPt": "Por meio de arquivos Scala (.scl), é possível explorar 19-TET, 31-TET e Entonação Justa diretamente no sintetizador do estúdio.",
+    "temperamentEn": "Via Scala (.scl) files, you can audition 19-TET, 31-TET, and Just Intonation directly inside the studio synth.",
+    "pitfallPt": "Tratar a microtonalidade experimental apenas como cálculo abstrato sem construir uma melodia cantável sobre o bordão.",
+    "pitfallEn": "Treating experimental tuning as abstract math without shaping a singable melody over the drone.",
+    "repertoire": [
+      {
+        "piece": "Armorial & Spectral Modal Dialogues",
+        "artist": "Hermeto Pascoal / Quinteto Armorial / Dhafer Youssef",
+        "query": "Quinteto Armorial rabeca modal Lydian b7",
+        "listenForPt": "O encontro orgânico entre pulso brasileiro, fraseado modal e cores da série harmônica.",
+        "listenForEn": "The organic blend of Brazilian groove, modal phrasing, and harmonic-series color."
+      }
+    ]
   }
 };
 

@@ -1395,7 +1395,7 @@ async function runJazzRepertoireV550Tests() {
   const { STUDY_MODULES, getAllStudyLessons } = await import(`file://${path.join(ROOT, "js/core/studyGuide.js")}`);
   const { STUDY_DOSSIERS } = await import(`file://${path.join(ROOT, "js/core/studyDossiers.js")}`);
   const totalLessons = getAllStudyLessons().length;
-  if (STUDY_MODULES.length < 24 || totalLessons < 72 || Object.keys(STUDY_DOSSIERS).length < 72) {
+  if (STUDY_MODULES.length < 26 || totalLessons < 78 || Object.keys(STUDY_DOSSIERS).length < 78) {
     fail(`Expansão curricular v5.5.0 incompleta: caps=${STUDY_MODULES.length}, lições=${totalLessons}, dossiês=${Object.keys(STUDY_DOSSIERS).length}`);
   } else {
     ok(`Expansão Curricular v5.5.0 (${STUDY_MODULES.length} capítulos · ${totalLessons} lições · ${Object.keys(STUDY_DOSSIERS).length} dossiês nos 6 idiomas) OK`);

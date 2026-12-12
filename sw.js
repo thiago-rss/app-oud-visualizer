@@ -24,6 +24,7 @@ const CORE_ASSETS = [
   "./js/core/i18nStudyLocales.js",
   "./js/core/i18nStudyContentLocales.js",
   "./js/core/i18nStudyCh5Locales.js",
+  "./js/core/i18nStudyCh6Locales.js",
   "./js/core/manualContent.js",
   "./js/core/studyGuide.js",
   "./js/ui/setlistStageView.js",
