@@ -1189,17 +1189,7 @@ body[data-theme="light"] .sa-header-controls-btn.is-active {
 }
 
 /* --- Melógrafo ao Vivo & Raio-X de Taqsim (v3.17) --- */
-.sa-melograph-bar {
-  margin-top: 0.45rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: 12px;
-  border: 1px solid var(--sa-border);
-  background: var(--sa-surface);
-  color: var(--sa-text);
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
+
 
 .sa-melo-header {
   display: flex;
@@ -2020,7 +2010,6 @@ body[data-theme="light"] .sa-mini-chip.is-active {
    v4.0.0 — Parte Inferior Limpa (Guia de Estudos, Tutor Recolhível & Melógrafo)
    ========================================================================== */
 #sa-stage-footer-bar[hidden],
-#sa-melograph-bar[hidden],
 .sa-coach-accordion-body[hidden] {
   display: none !important;
 }
@@ -4010,13 +3999,8 @@ body[data-theme="light"] .tuner-calibrate-btn.is-calibrating {
 }
 
 /* Melógrafo no topo do palco (v5.0.1) */
-.sa-melograph-bar {
-  margin: 0.45rem 0.65rem 0.2rem;
-}
-.sa-melograph-bar.is-opening {
-  animation: saMeloReveal 0.36s ease-out;
-  border-color: var(--accent);
-}
+
+
 @keyframes saMeloReveal {
   from {
     opacity: 0;

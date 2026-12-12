@@ -57,6 +57,7 @@ import { syncStateToUrl } from "../core/urlState.js";
  * @typedef {{
  *   getState: () => any,
  *   DB: any,
+ *   initialA4Hz?: number | null,
  *   onA4Changed?: (a4Hz: number) => void,
  *   onClarityChanged?: (mode: string) => void,
  *   onCustomTuningsChanged?: (selectedTuningId?: string) => void
@@ -69,7 +70,9 @@ import { syncStateToUrl } from "../core/urlState.js";
  */
 export function initStringAtlasBridge(deps) {
   const trail = new NoteTrailTracker(5, 4800);
-  let currentA4 = loadSavedA4Hz();
+  let currentA4 = (typeof deps.initialA4Hz === "number" && Number.isFinite(deps.initialA4Hz))
+    ? saveA4Hz(clampA4Hz(deps.initialA4Hz))
+    : loadSavedA4Hz();
   let currentClarity = loadNeckClarityMode();
   const strobeEnabled = true;
 
@@ -113,7 +116,6 @@ export function initStringAtlasBridge(deps) {
         paletteCtrl?.updateAudioTransportDock?.();
         liveFxCtrl?.renderInspectorStrip?.();
         coachCtrl?.renderCoachStrip?.();
-        meloCtrl?.renderMelographBar?.();
         paletteCtrl?.setPollingPaused?.(false);
       }, 120);
     };
@@ -426,11 +428,9 @@ export function initStringAtlasBridge(deps) {
           <span class="sa-tool-row-head">${uiIcon("ear", { size: 15 })} <strong>${t(lang, "toolEarTrainerTitle")}</strong></span>
           <small>${t(lang, "toolEarTrainerSub")}</small>
         </button>
-        <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn ${meloCtrl?.isPanelVisible?.() ? "is-active" : ""}">
+        <button type="button" id="sa-btn-hub-melo" class="sa-tool-row-btn">
           <span class="sa-tool-row-head">${uiIcon("melograph", { size: 15 })} <strong>${t(lang, "toolMelographTitle")}</strong></span>
-          <small>${meloCtrl?.isPanelVisible?.()
-            ? t(lang, "toolMelographOnSub")
-            : t(lang, "toolMelographOffSub")}</small>
+          <small>${t(lang, "toolMelographOffSub")}</small>
         </button>
         <button type="button" id="sa-btn-hub-pedal" class="sa-tool-row-btn">
           <span class="sa-tool-row-head">${uiIcon("pedal", { size: 15 })} <strong>${toolT(lang, "hfHubTitle")}</strong></span>
@@ -1437,8 +1437,6 @@ export function initStringAtlasBridge(deps) {
     window.setTimeout(syncFreeModeSummary, 25);
   }
 
-  /** @type {Promise<any> | null} */
-  let meloLoadPromise = null;
   function openExternalSayrMelograph() {
     try {
       const st = deps.getState?.() || {};
@@ -1464,10 +1462,6 @@ export function initStringAtlasBridge(deps) {
     }
   }
 
-  function ensureMeloCtrl() {
-    return Promise.resolve(null);
-  }
-
   function toggleMelographPanel() {
     openExternalSayrMelograph();
   }
@@ -1485,7 +1479,6 @@ export function initStringAtlasBridge(deps) {
         case "toggle_drone": deps.onToggleDrone?.(); break;
         case "play_active": deps.onPlayActive?.(); break;
         case "melo_rec": toggleMelographRecording(); break;
-        case "melo_replay": ensureMeloCtrl().then((ctrl) => ctrl?.toggleAudioReplay?.()).catch(() => {}); break;
         case "next_sayr": deps.onStepSayrPhrase?.(1); break;
         case "prev_sayr": deps.onStepSayrPhrase?.(-1); break;
         case "cycle_clarity": {
@@ -1496,7 +1489,6 @@ export function initStringAtlasBridge(deps) {
         }
         case "toggle_zen": deps.onToggleZen?.(); break;
         case "panic_stop":
-          meloCtrl?.stopAudioReplay?.();
           deps.onPanicStopAll?.();
           break;
         default: break;

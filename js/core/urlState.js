@@ -310,7 +310,11 @@ function applyCompactPayloadToState(state, d) {
   }
   if (d.r !== undefined) state.rootQ = parseBoundedInt(d.r, state.rootQ, 0, 23);
   if (d.a !== undefined && d.a !== null && Number.isFinite(Number(d.a))) {
-    state.anchorAbsQ = Math.min(240, Math.max(-48, Math.trunc(Number(d.a))));
+    const numA = Math.trunc(Number(d.a));
+    // Evita colisão com a4Hz (415..446 Hz) enviado pelos apps irmãos (Sayr FretLab / Melograph)
+    if (numA >= -48 && numA <= 240) {
+      state.anchorAbsQ = numA;
+    }
   }
   if (d.op !== undefined) state.octavePathOnly = Boolean(d.op);
   if (typeof d.od === "string" && VALID_DIRS.has(d.od)) {
@@ -633,13 +637,21 @@ export const SAYR_HUB_URLS = Object.freeze({
  * Extrai preferências visuais cross-app (tema Sayr e arquitetura) presentes no hash #s=... de entrada.
  * @returns {{ themeId: string | null, archId: string | null } | null}
  */
-export function getVisualPrefsFromHash() {
-  const opaque = readOpaquePayloadFromLocation();
+export function getVisualPrefsFromHash(hashOverride = "") {
+  let opaque = null;
+  if (typeof hashOverride === "string" && hashOverride.trim()) {
+    const m = hashOverride.trim().match(/^#?s=([A-Za-z0-9_-]{4,2048})$/);
+    if (m) opaque = decodeStateToken(m[1]);
+  } else {
+    opaque = readOpaquePayloadFromLocation();
+  }
   if (!opaque || typeof opaque !== "object") return null;
   const themeId = typeof opaque.th === "string" && opaque.th.trim() ? opaque.th.trim().slice(0, 32) : null;
   const archId = typeof opaque.arch === "string" && opaque.arch.trim() ? opaque.arch.trim().slice(0, 24) : null;
-  if (!themeId && !archId) return null;
-  return { themeId, archId };
+  const rawA4 = Number(opaque.a4 ?? opaque.a);
+  const a4Hz = Number.isFinite(rawA4) && rawA4 >= 415 && rawA4 <= 446 ? Math.round(rawA4) : null;
+  if (!themeId && !archId && !a4Hz) return null;
+  return { themeId, archId, a4Hz };
 }
 
 /**

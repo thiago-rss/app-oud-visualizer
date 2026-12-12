@@ -13,7 +13,7 @@ import {
   computePositionRegionSequence,
   computeAnchoredOctavePath
 } from "./core/modalEngine.js";
-import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getAssignmentFromHash, getCustomMaqamParamFromHash, getMotifParamFromHash, buildSayrHubUrls } from "./core/urlState.js";
+import { getInitialStateFromUrl, syncStateToUrl, getStudyLessonIdFromHash, getAssignmentFromHash, getCustomMaqamParamFromHash, getMotifParamFromHash, buildSayrHubUrls, getVisualPrefsFromHash } from "./core/urlState.js";
 import { executeStudioWorkflowPreset } from "./core/studioProfiles.js";
 import { loadMixerLevels, saveMixerLevels, computeTapTempoFromTaps, computeSpeedTrainerBpm } from "./core/rhythmTransport.js";
 import { createThemePickerController } from "./ui/themePickerController.js";
@@ -123,6 +123,7 @@ const urlCustomMaqam = decodeCustomMaqamParam(getCustomMaqamParamFromHash(), DB.
 mergeCustomMaqamatIntoDb(DB.maqamat, DB.ajnas, urlCustomMaqam);
 
 const state = getInitialStateFromUrl();
+const initialHashVisual = getVisualPrefsFromHash();
 if (urlCustomMaqam) {
   state.mode = "MAQAM";
   state.entityId = urlCustomMaqam.id;
@@ -2244,13 +2245,6 @@ function syncControlsWithState() {
   document.getElementById("btn-chord-voicing")?.classList.toggle("selected", state.chordVoicingOnly);
   document.getElementById("btn-chord-all")?.classList.toggle("selected", !state.chordVoicingOnly);
 
-  const btnTheme = document.getElementById("btn-theme");
-  if (btnTheme) {
-    const themeTxt = state.theme === "light"
-      ? t(state.lang, "btnThemeDark")
-      : t(state.lang, "btnThemeLight");
-    setIconButtonContent(btnTheme, state.theme === "light" ? "moon" : "sun", " " + themeTxt.trim(), 14);
-  }
 
   const btnTimbre = document.getElementById("btn-timbre-profile");
   if (btnTimbre) {
@@ -2303,11 +2297,7 @@ function syncControlsWithState() {
       : t(state.lang, "btnHandRight");
   }
 
-  const btnLang = document.getElementById("btn-lang");
   const activeLangMeta = LANG_META[normalizeAppLang(state.lang)] || LANG_META.pt;
-  if (btnLang) {
-    setIconButtonContent(btnLang, "globe", ` ${activeLangMeta.labelPrefix}: ${activeLangMeta.nativeName} (${activeLangMeta.short})`, 14);
-  }
   document.querySelectorAll("#lang-switcher-row [data-set-lang]").forEach((pill) => {
     const code = pill.getAttribute("data-set-lang");
     const isSel = code === activeLangMeta.code;
@@ -2746,7 +2736,7 @@ function initApp() {
       return;
     }
 
-    if (target.closest("#btn-theme, #btn-zen-theme")) {
+    if (target.closest("#btn-zen-theme")) {
       e.preventDefault();
       toggleAppTheme();
       return;
@@ -2996,19 +2986,6 @@ function initApp() {
     });
   });
 
-  document.getElementById("btn-lang")?.addEventListener("click", () => {
-    const idx = SUPPORTED_LANGS.indexOf(normalizeAppLang(state.lang));
-    const nextLang = SUPPORTED_LANGS[(idx + 1) % SUPPORTED_LANGS.length];
-    commitStatePatch({ lang: nextLang }, { syncControls: false, refresh: false });
-    try {
-      localStorage.setItem("oud_lang_pref", nextLang);
-    } catch {
-      // Ignora
-    }
-    syncControlsWithState();
-    refreshAll();
-    hydrateExtendedLangIfNeeded(nextLang);
-  });
 
   // Se o app já iniciar em ES/FR/AR/TR (preferência salva ou URL), carrega dicionários estendidos imediatamente
   hydrateExtendedLangIfNeeded(state.lang);
@@ -3663,6 +3640,7 @@ function ensureStringAtlasBridge() {
     stringAtlasBridge = initStringAtlasBridge({
     getState: () => state,
     DB,
+    initialA4Hz: initialHashVisual?.a4Hz ?? null,
     onA4Changed: (a4Hz) => {
       setReferenceA4Hz(a4Hz);
       setPitchReferenceA4Hz(a4Hz);

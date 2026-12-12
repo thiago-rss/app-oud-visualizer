@@ -42,7 +42,7 @@
         <h1>Oud Visualizer</h1>
         <div class="brand-subtitle">
           <span data-i18n="appSubtitle">Estúdio interativo para Oud: explore escalas microtonais, partitura, ritmos e afinação</span>
-          <span class="badge">v5.12.1</span>
+          <span class="badge">v5.13.0</span>
         </div>
       </div>
     </div>
@@ -54,9 +54,15 @@
         <button class="primary audio-split-caret" id="btn-audio-menu" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Mais opções de reprodução">▾</button>
 
         <div class="header-dropdown-popover audio-dropdown-popover" id="audio-dropdown" role="menu" aria-hidden="true">
- <button data-ui-icon="dulab" data-ui-icon-size="14" id="btn-play-taqsim" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnPlayTaqsim"> Ouvir Fraseado (Taqsim)</button>
- <button data-ui-icon="oud" data-ui-icon-size="14" id="btn-play-rash" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnPlayRash"> Ouvir Trêmolo (Rash)</button>
- <button data-ui-icon="note" data-ui-icon-size="14" id="btn-arp-chord" class="menu-item-btn" type="button" role="menuitem" style="display:none;" data-i18n="btnArp"> Arpejar</button>
+          <div class="menu-section-label" data-i18n="menuSecStudy">Reprodução</div>
+          <button data-ui-icon="dulab" data-ui-icon-size="14" id="btn-play-taqsim" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnPlayTaqsim"> Ouvir Fraseado (Taqsim)</button>
+          <button data-ui-icon="oud" data-ui-icon-size="14" id="btn-play-rash" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnPlayRash"> Ouvir Trêmolo (Rash)</button>
+          <button data-ui-icon="note" data-ui-icon-size="14" id="btn-arp-chord" class="menu-item-btn" type="button" role="menuitem" style="display:none;" data-i18n="btnArp"> Arpejar</button>
+          <div class="menu-divider"></div>
+          <div class="menu-section-label">Som do Instrumento</div>
+          <button data-ui-icon="volume" data-ui-icon-size="14" id="btn-drone" class="menu-item-btn mobile-hide-item" type="button" role="menuitem"> Drone: OFF</button>
+          <button data-ui-icon="oud" data-ui-icon-size="14" id="btn-timbre-profile" class="menu-item-btn" type="button" role="menuitem"> Timbre: Sírio (Damasco)</button>
+          <button data-ui-icon="volume" data-ui-icon-size="14" id="btn-sympathetic-resonance" class="menu-item-btn" type="button" role="menuitem"> Ressonância Simpática: ON</button>
         </div>
       </div>
 
@@ -88,24 +94,14 @@
           <span id="menu-drone-dot" class="menu-status-dot" style="display:none;" title="Drone ativo"></span>
         </button>
 
-        <div class="header-dropdown-popover header-menu-popover" id="header-menu-popover" role="menu" aria-hidden="true">
+        <div class="header-dropdown-popover header-menu-popover sayr-unified-menu" id="header-menu-popover" role="menu" aria-hidden="true">
           <div class="mobile-sheet-grabber" aria-hidden="true"></div>
           <div class="mobile-sheet-header">
-            <strong class="mobile-sheet-title"><span class="ui-ico-slot" data-ui-icon="settings" data-ui-icon-size="16" aria-hidden="true"></span> Menu & Preferências</strong>
+            <strong class="mobile-sheet-title"><span class="ui-ico-slot" data-ui-icon="settings" data-ui-icon-size="16" aria-hidden="true"></span> Menu &amp; Preferências</strong>
             <button type="button" class="mobile-sheet-close" aria-label="Fechar">✕</button>
           </div>
-          <div class="menu-section-label" data-i18n="menuSecStudy">Áudio & Estudo</div>
- <button data-ui-icon="volume" data-ui-icon-size="14" id="btn-drone" class="menu-item-btn mobile-hide-item" type="button" role="menuitem"> Drone: OFF</button>
- <button data-ui-icon="oud" data-ui-icon-size="14" id="btn-timbre-profile" class="menu-item-btn" type="button" role="menuitem"> Timbre: Sírio (Damasco)</button>
- <button data-ui-icon="volume" data-ui-icon-size="14" id="btn-sympathetic-resonance" class="menu-item-btn" type="button" role="menuitem"> Ressonância Simpática: ON</button>
- <button data-ui-icon="book" data-ui-icon-size="14" id="btn-open-glossary" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnGlossary"> Glossário</button>
 
-          <div class="menu-divider"></div>
-          <div class="menu-section-label" data-i18n="menuSecPrefs">Preferências</div>
- <button data-ui-icon="eye" data-ui-icon-size="14" id="btn-menu-colorblind" class="menu-item-btn" type="button" role="menuitem"> Formas & Daltonismo: OFF</button>
- <button data-ui-icon="zen" data-ui-icon-size="14" id="btn-zen-mode" class="menu-item-btn desktop-only-btn" type="button" role="menuitem" title="Atalho: Tecla F"> Imersivo (F)</button>
- <button data-ui-icon="sun" data-ui-icon-size="14" id="btn-theme" class="menu-item-btn mobile-hide-item" type="button" role="menuitem"> Claro</button>
- <button data-ui-icon="globe" data-ui-icon-size="14" id="btn-lang" class="menu-item-btn" type="button" role="menuitem"> Idioma: Português (PT)</button>
+          <div class="menu-section-label" data-i18n="menuSecPrefs">Idioma</div>
           <div class="lang-switcher-row" id="lang-switcher-row" role="group" aria-label="Idioma / Language">
             <button type="button" class="lang-pill-btn selected" data-set-lang="pt" title="Português">PT</button>
             <button type="button" class="lang-pill-btn" data-set-lang="en" title="English">EN</button>
@@ -116,19 +112,32 @@
           </div>
 
           <div class="menu-divider"></div>
-          <div class="menu-section-label" data-i18n="menuSecApp">Aplicativo</div>
- <button data-ui-icon="books" data-ui-icon-size="14" id="btn-menu-manual" class="menu-item-btn" type="button" role="menuitem"> Manual de Instruções</button>
- <button data-ui-icon="compass" data-ui-icon-size="14" id="btn-menu-tutorial" class="menu-item-btn" type="button" role="menuitem"> Como usar o app (Tutorial)</button>
- <button data-ui-icon="link" data-ui-icon-size="14" id="btn-share" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnShare"> Compartilhar</button>
- <button data-ui-icon="study" data-ui-icon-size="14" id="btn-menu-assignment" class="menu-item-btn" type="button" role="menuitem"> Criar Tarefa (Professor)</button>
- <button data-ui-icon="keyboard" data-ui-icon-size="14" id="btn-menu-shortcuts" class="menu-item-btn mobile-hide-item" type="button" role="menuitem"> Atalhos de Teclado (?)</button>
- <button data-ui-icon="diagnostics" data-ui-icon-size="14" id="btn-menu-diagnostics" class="menu-item-btn" type="button" role="menuitem"> Diagnóstico do Estúdio</button>
- <button data-ui-icon="refresh" data-ui-icon-size="14" id="btn-menu-rearm-audio" class="menu-item-btn" type="button" role="menuitem"> Reativar Áudio</button>
+          <div class="menu-section-label" data-i18n="menuSecApp">Visual &amp; Sessão</div>
+          <div class="sayr-menu-list">
+            <button data-ui-icon="zen" data-ui-icon-size="14" id="btn-zen-mode" class="menu-item-btn desktop-only-btn" type="button" role="menuitem" title="Atalho: Tecla F"> Imersivo (F)</button>
+            <button data-ui-icon="eye" data-ui-icon-size="14" id="btn-menu-colorblind" class="menu-item-btn" type="button" role="menuitem"> Formas &amp; Daltonismo: OFF</button>
+            <button data-ui-icon="link" data-ui-icon-size="14" id="btn-share" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnShare"> Compartilhar</button>
+            <button data-ui-icon="study" data-ui-icon-size="14" id="btn-menu-assignment" class="menu-item-btn" type="button" role="menuitem"> Criar Tarefa (Professor)</button>
+          </div>
+
+          <div class="menu-divider"></div>
+          <div class="menu-section-label" data-i18n="menuSecStudy">Estúdio &amp; Ajuda</div>
+          <div class="sayr-menu-grid-2">
+            <button data-ui-icon="book" data-ui-icon-size="14" id="btn-open-glossary" class="menu-item-btn sayr-menu-compact-btn" type="button" role="menuitem" data-i18n="btnGlossary"> Glossário</button>
+            <button data-ui-icon="books" data-ui-icon-size="14" id="btn-menu-manual" class="menu-item-btn sayr-menu-compact-btn" type="button" role="menuitem"> Manual</button>
+            <button data-ui-icon="compass" data-ui-icon-size="14" id="btn-menu-tutorial" class="menu-item-btn sayr-menu-compact-btn" type="button" role="menuitem"> Tutorial</button>
+            <button data-ui-icon="keyboard" data-ui-icon-size="14" id="btn-menu-shortcuts" class="menu-item-btn sayr-menu-compact-btn mobile-hide-item" type="button" role="menuitem"> Atalhos (?)</button>
+            <button data-ui-icon="diagnostics" data-ui-icon-size="14" id="btn-menu-diagnostics" class="menu-item-btn sayr-menu-compact-btn" type="button" role="menuitem"> Diagnóstico</button>
+            <button data-ui-icon="refresh" data-ui-icon-size="14" id="btn-menu-rearm-audio" class="menu-item-btn sayr-menu-compact-btn" type="button" role="menuitem"> Reativar Áudio</button>
+          </div>
+
           <div class="menu-divider"></div>
           <div class="menu-section-label">Sayr Audio Labs Hub</div>
- <button data-ui-icon="melograph" data-ui-icon-size="14" id="btn-hub-melograph" class="menu-item-btn" type="button" role="menuitem"> Sayr Melograph</button>
- <button data-ui-icon="guitar" data-ui-icon-size="14" id="btn-hub-fretlab" class="menu-item-btn" type="button" role="menuitem"> Sayr FretLab</button>
- <button data-ui-icon="compass" data-ui-icon-size="14" id="btn-hub-portal" class="menu-item-btn" type="button" role="menuitem"> Sayr Hub</button>
+          <div class="sayr-hub-row">
+            <button data-ui-icon="melograph" data-ui-icon-size="14" id="btn-hub-melograph" class="menu-item-btn sayr-hub-pill" type="button" role="menuitem" title="Sayr Melograph"> Melograph</button>
+            <button data-ui-icon="guitar" data-ui-icon-size="14" id="btn-hub-fretlab" class="menu-item-btn sayr-hub-pill" type="button" role="menuitem" title="Sayr FretLab"> FretLab</button>
+            <button data-ui-icon="compass" data-ui-icon-size="14" id="btn-hub-portal" class="menu-item-btn sayr-hub-pill" type="button" role="menuitem" title="Sayr Audio Labs Hub"> Hub</button>
+          </div>
           <div id="header-menu-pwa-slot"></div>
         </div>
       </div>

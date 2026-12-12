@@ -15,7 +15,6 @@ export const HANDS_FREE_ACTIONS = Object.freeze([
   { id: "toggle_drone", labelKey: "hfActDrone", defaultMidi: "midi:cc:0:65", defaultHid: "hid:PageUp" },
   { id: "play_active", labelKey: "hfActPlay", defaultMidi: "midi:cc:0:66", defaultHid: "hid:Enter" },
   { id: "melo_rec", labelKey: "hfActMeloRec", defaultMidi: "midi:cc:0:67", defaultHid: "" },
-  { id: "melo_replay", labelKey: "hfActMeloReplay", defaultMidi: "midi:cc:0:68", defaultHid: "" },
   { id: "next_sayr", labelKey: "hfActNextSayr", defaultMidi: "midi:pc:0:1", defaultHid: "hid:ArrowRight" },
   { id: "prev_sayr", labelKey: "hfActPrevSayr", defaultMidi: "midi:pc:0:0", defaultHid: "hid:ArrowLeft" },
   { id: "cycle_clarity", labelKey: "hfActClarity", defaultMidi: "", defaultHid: "" },

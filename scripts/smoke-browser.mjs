@@ -390,7 +390,7 @@ try {
 
             // 7. Troca de idioma nos 6 idiomas (PT -> EN -> ES -> FR -> AR [RTL] -> TR -> PT)
             const brandKickerTxt = document.querySelector(".brand-kicker")?.textContent?.trim() || "";
-            document.getElementById("btn-lang")?.click();
+            document.querySelector('[data-set-lang="en"]')?.click();
             await new Promise((t) => setTimeout(t, 140));
             r.cmdKickerEN = (document.body.innerText.match(/cmdkicker[a-z]*/gi) || []);
             r.iconsAfterLang = document.querySelectorAll("button[data-ui-icon] > .ui-ico-slot svg").length;
