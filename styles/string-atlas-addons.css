@@ -4016,7 +4016,14 @@ body[data-theme="light"] .tuner-calibrate-btn.is-calibrating {
 #oud-neck {
   touch-action: pan-y;
 }
-#oud-neck[data-slide-touch="1"] {
+/* === ONDA M1: ZAHFA MOBILE TOUCH-ACTION === */
+#oud-neck[data-slide-touch="1"],
+#oud-neck[data-slide-touch="1"] * {
+  touch-action: none !important;
+}
+#oud-neck .oud-course-string,
+#oud-neck .note-group,
+#oud-neck .note-hit-area {
   touch-action: none;
 }
 #oud-neck.is-zahfa-sliding {

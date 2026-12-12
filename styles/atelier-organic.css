@@ -4418,3 +4418,48 @@ html body .sa-p3-acc-body {
 html body[data-theme="light"] .sa-p3-acc-body {
   border-top-color: rgba(45, 32, 18, 0.1);
 }
+
+
+/* === ONDA M1: MOBILE SHEET Z-INDEX & HEADER FIT === */
+@media (max-width: 768px) {
+  /* Evita truncamento "OUD VISUALI..." no mobile */
+  html body header.studio-header .brand-titles {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  html body header.studio-header .brand-titles h1 {
+    font-size: clamp(0.92rem, 3.85vw, 1.04rem) !important;
+    letter-spacing: 0.01em !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html body header.studio-header .header-actions {
+    flex-shrink: 0;
+    gap: 5px;
+  }
+
+  /* Garante que o container dos popovers suba acima do header e da barra inferior quando aberto */
+  html body .command-bar-shell:has(.cmd-popover.open),
+  html body .unified-command-bar:has(.cmd-popover.open),
+  html body section:has(> .cmd-popover.open) {
+    position: relative;
+    z-index: 150 !important;
+  }
+
+  /* Bottom-sheet dos painéis sempre limpo acima do header, com respiro seguro no topo */
+  html body .cmd-popover.open {
+    z-index: 155 !important;
+    max-height: min(76dvh, calc(100dvh - 88px)) !important;
+    bottom: 0 !important;
+    padding-top: 12px !important;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.48) !important;
+  }
+  html body .cmd-popover.open .popover-header {
+    padding-top: 2px;
+  }
+  html body .mobile-sheet-backdrop.open {
+    z-index: 140 !important;
+  }
+}

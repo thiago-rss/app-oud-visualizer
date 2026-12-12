@@ -309,7 +309,9 @@ export function bindZahfaSlideController(svg) {
     const perpDelta = Math.abs(perpCoord - drag.startPerp);
 
     if (!drag.active) {
-      if (axisDelta < 8 && perpDelta < 10) return;
+      const minAxis = ev.pointerType === "touch" ? 4 : 8;
+      const minPerp = ev.pointerType === "touch" ? 6 : 10;
+      if (axisDelta < minAxis && perpDelta < minPerp) return;
       drag.active = true;
       svg.classList.add("is-zahfa-sliding");
       try {
@@ -386,6 +388,13 @@ export function bindZahfaSlideController(svg) {
       window.setTimeout(removeSlideLayer, 140);
     }
   };
+
+  // === ONDA M1: TOUCH SCROLL GUARD (iOS Safari / Android) ===
+  svg.addEventListener("touchmove", (ev) => {
+    if (drag || svg.getAttribute("data-slide-touch") === "1") {
+      if (ev.cancelable) ev.preventDefault();
+    }
+  }, { passive: false });
 
   svg.addEventListener("pointerup", finishDrag);
   svg.addEventListener("pointercancel", finishDrag);
