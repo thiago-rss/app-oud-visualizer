@@ -630,6 +630,7 @@ export function syncStateToUrl(state, opts = {}) {
 export const SAYR_HUB_URLS = Object.freeze({
   melograph: "https://thiago-rss.github.io/app-sayr-melograph/",
   fretlab: "https://thiago-rss.github.io/app-sayr-fretlab/",
+  microlab: "https://thiago-rss.github.io/app-sayr-microlab/",
   portal: "https://thiago-rss.github.io/sayr-audio-labs/"
 });
 
@@ -696,9 +697,22 @@ export function buildSayrHubUrls(state, visual = {}) {
     lang
   };
 
+  const microPayload = {
+    v: 1,
+    e: entityId.replace(/^maqam_/, ""),
+    r: rootQ,
+    t: "arabic_24tet",
+    a: a4Hz,
+    th,
+    arch,
+    l: lang,
+    lang
+  };
+
   return {
     melograph: SAYR_HUB_URLS.melograph + "#s=" + utf8ToBase64Url(JSON.stringify(meloPayload)),
     fretlab: SAYR_HUB_URLS.fretlab + "#s=" + utf8ToBase64Url(JSON.stringify(fretPayload)),
+    microlab: SAYR_HUB_URLS.microlab + "#s=" + utf8ToBase64Url(JSON.stringify(microPayload)),
     portal: SAYR_HUB_URLS.portal
   };
 }
