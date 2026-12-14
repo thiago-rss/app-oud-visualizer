@@ -33,6 +33,15 @@ jobs:
       - name: Run full integrity, security, WCAG, CSS/DOM audit & unit tests
         run: node scripts/check.mjs
 
+      - name: Verify zero empty runtime assets
+        run: |
+          EMPTY=$(find index.html manifest.json sw.js assets styles js -type f -empty)
+          if [ -n "$EMPTY" ]; then
+            echo "ERROR: Empty runtime files found:"
+            echo "$EMPTY"
+            exit 1
+          fi
+
   e2e-browser-smoke:
     needs: integrity-check
     runs-on: ubuntu-latest
