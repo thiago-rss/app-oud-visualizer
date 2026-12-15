@@ -87,6 +87,7 @@ const CORE_ASSETS = [
   "./js/core/themes.js",
   "./js/core/securityGuard.js",
   "./js/core/sayrSyncBridge.js",
+  "./js/core/soundPhysicsEngine.js",
   "./js/core/chordBuilder.js",
   "./js/ui/chordBuilderView.js",
   "./js/ui/mobileSheetGestures.js",
