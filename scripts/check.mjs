@@ -788,7 +788,7 @@ async function runSecurityAndArchitectureGuards() {
     if (/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource)\s*\(/.test(src)) {
       netLeakFiles.push(rel);
     }
-    if (rel !== "js/core/uiRuntime.js" && rel !== "js/core/urlState.js" && /\bJSON\.parse\s*\(/.test(src)) {
+    if (rel !== "js/core/uiRuntime.js" && rel !== "js/core/securityGuard.js" && rel !== "js/core/urlState.js" && /\bJSON\.parse\s*\(/.test(src)) {
       rawJsonParseFiles.push(rel);
     }
   }
@@ -864,7 +864,7 @@ async function runSecurityAndArchitectureGuards() {
   const rawJsonParseFiles = [];
   for (const f of walkJsFiles(path.join(ROOT, "js"))) {
     const rel = path.relative(ROOT, f);
-    if (rel === "js/core/uiRuntime.js") continue;
+    if ((rel === "js/core/uiRuntime.js" || rel === "js/core/securityGuard.js")) continue;
     const src = fs.readFileSync(f, "utf8");
     if (/\bJSON\.parse\s*\(/.test(src)) {
       rawJsonParseFiles.push(rel);

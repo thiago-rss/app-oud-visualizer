@@ -1,3 +1,4 @@
+import { createSayrSyncBridge } from "./core/sayrSyncBridge.js";
 // @ts-check
 import { createTunerController, gateRmsToVuPct } from "./ui/tunerController.js";
 import { mountAudioCalibrationPanel } from "./ui/audioCalibrationPanel.js";
@@ -2493,6 +2494,65 @@ function refreshAll() {
 }
 
 function initApp() {
+  // Ponte BroadcastChannel live SSOT (sayr-core v2.0.0)
+  let __oudApplyingRemoteSync = false;
+  const __oudSyncBridge = createSayrSyncBridge({
+    appId: "oud",
+    onContextPatch: (patch) => {
+      if (!patch || __oudApplyingRemoteSync) return;
+      __oudApplyingRemoteSync = true;
+      try {
+        if (typeof state === "object" && state) {
+          if (patch.lang && typeof setLanguage === "function") setLanguage(patch.lang);
+          if (patch.themeId && typeof applyTheme === "function") applyTheme(patch.themeId, patch.archId || null);
+          if (Number.isFinite(patch.a4Hz) && typeof setPitchReferenceA4Hz === "function") {
+            setPitchReferenceA4Hz(patch.a4Hz);
+            if (typeof setReferenceA4Hz === "function") setReferenceA4Hz(patch.a4Hz);
+          }
+          if (Number.isFinite(patch.rootQ)) state.rootQ = patch.rootQ;
+          if (patch.entityId) state.entityId = patch.entityId;
+          if (patch.mode) state.mode = patch.mode;
+          if (typeof refreshAll === "function") refreshAll();
+        }
+      } finally {
+        __oudApplyingRemoteSync = false;
+      }
+    },
+    onLiveNote: (note) => {
+      if (!note || note.kind === "off" || !Number.isFinite(note.freqHz) || note.freqHz <= 20) return;
+      if (typeof window !== "undefined" && typeof CustomEvent === "function") {
+        window.dispatchEvent(new CustomEvent("oud:zahfa-live", {
+          detail: {
+            active: true,
+            freqHz: note.freqHz,
+            noteName: note.noteName || "",
+            centsOff: note.centsFrom12Tet || 0,
+            status: "CLOSE",
+            source: "sync:" + (note.src || "suite")
+          }
+        }));
+      }
+    }
+  });
+  if (typeof window !== "undefined") {
+    const __origSyncToUrl = typeof syncStateToUrl === "function" ? syncStateToUrl : null;
+    window.addEventListener("pointerup", () => {
+      if (!__oudApplyingRemoteSync && typeof state === "object" && state) {
+        __oudSyncBridge.publishContext({
+          themeId: state.themeId || state.theme,
+          archId: document.documentElement?.dataset?.shape || "fluid",
+          lang: state.lang || "pt",
+          a4Hz: Number(state.a4Hz) || 440,
+          rootQ: state.rootQ ?? 0,
+          entityId: state.entityId,
+          mode: state.mode
+        });
+      }
+    }, { passive: true });
+    window.addEventListener("pagehide", () => __oudSyncBridge.close(), { once: true });
+    if (__origSyncToUrl) void __origSyncToUrl;
+  }
+
   loadStudyProgress();
   ensureStudyGuideScaffold();
 
