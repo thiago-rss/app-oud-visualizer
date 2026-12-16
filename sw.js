@@ -56,6 +56,7 @@ const CORE_ASSETS = [
   "./js/ui/staffRenderer.js",
   "./styles/string-atlas-addons.css",
   "./styles/atelier-organic.css",
+  "./styles/sayrInstrumentarium.css",
   "./js/core/pitchStabilizer.js",
   "./js/core/neckClarity.js",
   "./js/core/customTunings.js",
@@ -110,6 +111,8 @@ const CORE_ASSETS = [
   './js/audio/workletClockBridge.js',
   './js/audio/sayrDspEngine.js',
   './js/audio/takeLabEngine.js',
+  './js/audio/polyCqtEngine.js',
+  './js/audio/microtonalTranscriber.js',
   './js/ui/workbookExporter.js'
 ];
 
