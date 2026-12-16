@@ -631,6 +631,7 @@ export const SAYR_HUB_URLS = Object.freeze({
   melograph: "https://thiago-rss.github.io/app-sayr-melograph/",
   fretlab: "https://thiago-rss.github.io/app-sayr-fretlab/",
   microlab: "https://thiago-rss.github.io/app-sayr-microlab/",
+  iqa: "https://thiago-rss.github.io/app-sayr-iqa/",
   portal: "https://thiago-rss.github.io/sayr-audio-labs/"
 });
 
@@ -713,6 +714,16 @@ export function buildSayrHubUrls(state, visual = {}) {
     melograph: SAYR_HUB_URLS.melograph + "#s=" + utf8ToBase64Url(JSON.stringify(meloPayload)),
     fretlab: SAYR_HUB_URLS.fretlab + "#s=" + utf8ToBase64Url(JSON.stringify(fretPayload)),
     microlab: SAYR_HUB_URLS.microlab + "#s=" + utf8ToBase64Url(JSON.stringify(microPayload)),
+    iqa: SAYR_HUB_URLS.iqa + "#s=" + utf8ToBase64Url(JSON.stringify({
+      v: 1,
+      src: "oud",
+      app: "iqa",
+      e: String(state?.entityId || "rast"),
+      th: String(visual?.themeId || "damascus_oud"),
+      arch: String(visual?.archId || "fluid"),
+      l: String(state?.lang || "pt"),
+      lang: String(state?.lang || "pt")
+    })),
     portal: SAYR_HUB_URLS.portal
   };
 }

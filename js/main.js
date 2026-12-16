@@ -3429,6 +3429,7 @@ function initApp() {
   document.getElementById("btn-hub-melograph")?.addEventListener("click", () => openHubTarget("melograph"));
   document.getElementById("btn-hub-fretlab")?.addEventListener("click", () => openHubTarget("fretlab"));
   document.getElementById("btn-hub-microlab")?.addEventListener("click", () => openHubTarget("microlab"));
+  document.getElementById("btn-hub-iqa")?.addEventListener("click", () => openHubTarget("iqa"));
   document.getElementById("btn-hub-portal")?.addEventListener("click", () => openHubTarget("portal"));
 
   const btnShare = document.getElementById("btn-share");
