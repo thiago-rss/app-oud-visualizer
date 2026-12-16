@@ -99,7 +99,8 @@ const CORE_ASSETS = [
   "./js/audio/worklets/yinPitchWorklet.js",
   "./js/audio/midiMpeBridge.js",
   "./js/core/sayrpackCodec.js",
-  "./js/core/bibliographyRegistry.js"
+  "./js/core/bibliographyRegistry.js",
+  "./js/audio/fieldReportEngine.js"
 ];
 
 self.addEventListener("install", (event) => {
