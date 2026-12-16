@@ -77,8 +77,8 @@ import { setMicSessionActive } from "./synthEngine.js";
  */
 
 const C2_REF_HZ = 65.40639132514966; // C2 em A4 = 440 Hz
-const MIN_OUD_HZ = 52;               // Margem abaixo do bordão C2 (65.41 Hz)
-const MAX_OUD_HZ = 780;              // Margem acima do registro agudo no tampo
+let minDetectHz = 52;               // Faixa dinâmica (padrão Oud C2)
+let maxDetectHz = 780;              // Ajustável até ~1800 Hz (Voz/Violino/Ney)
 const FFT_SIZE = 4096;               // >5 ciclos completos mesmo em 65.41 Hz
 const METER_FFT_SIZE = 512;          // Janela rápida para VU e detecção real de clip
 const YIN_WINDOW = 1536;             // Janela otimizada (~32 ms a 48 kHz) para baixa carga no mobile
@@ -218,7 +218,7 @@ function resolveSubHarmonicTau(buf, cmndf, bestTau, tauMin, tauMax, sampleRate, 
     const subVal = cmndf[subTau];
 
     if (
-      subFreq >= MIN_OUD_HZ &&
+      subFreq >= minDetectHz &&
       subVal <= Math.min(0.30, Math.max(activeThreshold * 1.65, bestVal * 1.45 + 0.06))
     ) {
       const p1 = computeGoertzelPower(buf, nSpec, sampleRate, subFreq);
@@ -264,7 +264,7 @@ function resolveSubHarmonicTau(buf, cmndf, bestTau, tauMin, tauMax, sampleRate, 
       const sub3Val = cmndf[sub3Tau];
 
       if (
-        sub3Freq >= MIN_OUD_HZ &&
+        sub3Freq >= minDetectHz &&
         sub3Freq <= 118 &&
         sub3Val <= Math.min(0.28, Math.max(activeThreshold * 1.55, bestVal * 1.4 + 0.05))
       ) {
@@ -409,10 +409,15 @@ function applyInputProfileToGraph() {
   const now = micAudioCtx.currentTime;
   const isLine = inputProfile === "LINE";
 
-  sidechainHPF.frequency.setTargetAtTime(isLine ? 55 : 48, now, 0.015);
+  const hpfHz = Math.max(40, Math.min(isLine ? 55 : 48, minDetectHz * 0.85));
+  const lpfHz = isLine
+    ? Math.max(1350, Math.min(4800, maxDetectHz * 2.2))
+    : Math.max(3600, Math.min(6000, maxDetectHz * 2.6));
+
+  sidechainHPF.frequency.setTargetAtTime(hpfHz, now, 0.015);
   sidechainHPF.Q.setTargetAtTime(0.707, now, 0.015);
 
-  sidechainLPF.frequency.setTargetAtTime(isLine ? 1350 : 3600, now, 0.015);
+  sidechainLPF.frequency.setTargetAtTime(lpfHz, now, 0.015);
   sidechainLPF.Q.setTargetAtTime(0.707, now, 0.015);
 }
 
@@ -464,9 +469,9 @@ export function detectPitchYIN(buf, sampleRate, gateOverride = noiseGateRms) {
   const rms = Math.sqrt(sumSq / len);
   if (rms < gateOverride) return null;
 
-  const tauMin = Math.max(2, Math.floor(sampleRate / MAX_OUD_HZ));
+  const tauMin = Math.max(2, Math.floor(sampleRate / maxDetectHz));
   const maxSafeTau = Math.max(tauMin + 2, len - YIN_WINDOW - 1);
-  const tauMax = Math.min(maxSafeTau, Math.ceil(sampleRate / MIN_OUD_HZ));
+  const tauMax = Math.min(maxSafeTau, Math.ceil(sampleRate / minDetectHz));
   if (tauMax <= tauMin + 2) return null;
 
   if (!yinDiffBuf || yinDiffBuf.length < tauMax + 2) {
@@ -538,7 +543,7 @@ export function detectPitchYIN(buf, sampleRate, gateOverride = noiseGateRms) {
   }
 
   const freqHz = sampleRate / refinedTau;
-  if (!Number.isFinite(freqHz) || freqHz < MIN_OUD_HZ || freqHz > MAX_OUD_HZ) {
+  if (!Number.isFinite(freqHz) || freqHz < minDetectHz || freqHz > maxDetectHz) {
     return null;
   }
 
@@ -1634,6 +1639,25 @@ export function applyStabilizerToDetection(rawResult, rawHz) {
     isTargetStable: stableTarget,
     strobe
   };
+}
+
+/**
+ * Configura a faixa útil do detector YIN (Oud, Cello, Voz, Violino, Ney).
+ * @param {number} minHz
+ * @param {number} maxHz
+ */
+export function setPitchFrequencyRange(minHz, maxHz) {
+  const safeMin = Math.max(42, Math.min(500, Number(minHz) || 52));
+  const safeMax = Math.max(safeMin + 200, Math.min(2000, Number(maxHz) || 780));
+  minDetectHz = safeMin;
+  maxDetectHz = safeMax;
+  recentFreqWindow = [];
+  applyInputProfileToGraph();
+  return { minHz: minDetectHz, maxHz: maxDetectHz };
+}
+
+export function getPitchFrequencyRange() {
+  return { minHz: minDetectHz, maxHz: maxDetectHz };
 }
 
 export function setCaptureSignalConfig(patch = {}) {
