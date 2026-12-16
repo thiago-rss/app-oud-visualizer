@@ -52,9 +52,9 @@ export const GLOSSARY_ENTRIES = [
   },
   {
     id: "sikah_interval",
-    term: "Quarto de Tom (Rub' al-Ton)",
-    arabic: "رُبْع التُّون",
-    literal: "Quarto de tom / Nota neutra",
+    term: "Grau Sikah & Terça Neutra",
+    arabic: "سِيكَاه",
+    literal: "Terceira posição / Terça neutra (E½♭)",
     category: "Teoria Modal",
     definition: "Microtonalidade característica situada entre o semitom e o tom inteiro (aproximadamente 50 cents, frequentemente ajustada entre -15 e +15 cents conforme a escola regional).",
     oudApplication: "Representado pelas estrelas octogonais em ametista e madrepérola (Sadaf) nas posições ímpares da grade 24-TET."

@@ -1,5 +1,6 @@
 // @ts-check
 import { sanitizeExternalUrl, escapeHtml } from "../core/uiRuntime.js";
+import { resolveBibliographyForLesson, getBibliographyHeading, formatCitationText } from "../core/bibliographyRegistry.js";
 import { studyT } from "../core/i18nStudyLocales.js";
 import { uiIcon, setIconButtonContent } from "./icons.js";
 import { loadPracticeStats,
@@ -133,6 +134,24 @@ function buildStudyDossierHtml(lessonId, isEn) {
     .map(tag => `<span class="study-dossier-chip">${tag}</span>`)
     .join("");
 
+  const biblioRefs = resolveBibliographyForLesson({
+    studioId: "oud",
+    lessonId: typeof lesson !== "undefined" ? lesson?.id : (state?.activeStudyLessonId || ""),
+    moduleId: typeof lesson !== "undefined" ? lesson?.moduleId : "",
+    textHint: [
+      Array.isArray(dossier.tags) ? dossier.tags.join(" ") : "",
+      dossier.structure || "",
+      dossier.temperament || ""
+    ].join(" "),
+    maxItems: 3
+  });
+  const biblioHtml = biblioRefs.map(ref => `
+    <li class="study-biblio-item">
+      <div class="study-biblio-cite">${escapeHtml(formatCitationText(ref))}</div>
+      <div class="study-biblio-note">${escapeHtml(state.lang === "pt" ? ref.notePt : ref.noteEn)}</div>
+    </li>
+  `).join("");
+
   const repertoireHtml = dossier.repertoire.map(ref => `
     <div class="study-rep-card">
       <div class="study-rep-head">
@@ -188,6 +207,11 @@ function buildStudyDossierHtml(lessonId, isEn) {
             <div class="study-rep-list">
               ${repertoireHtml}
             </div>
+          </div>
+
+          <div class="study-biblio-section">
+            <div class="study-rep-section-title">${uiIcon("books", { size: 14 })} ${escapeHtml(getBibliographyHeading(state.lang))}</div>
+            <ul class="study-biblio-list">${biblioHtml}</ul>
           </div>
         </div>
       ` : ""}

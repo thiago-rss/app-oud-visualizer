@@ -5143,3 +5143,9 @@ body.theme-light .sa-jazz-chords-bar code {
   color: var(--text-muted);
 }
 /* === /SAYR_ONDA4A_VAMP_EDO_V1 === */
+
+.study-biblio-section { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border-subtle); }
+.study-biblio-list { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+.study-biblio-item { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-subtle); background: var(--bg-panel); }
+.study-biblio-cite { font-size: 0.82rem; font-weight: 600; color: var(--text-main); }
+.study-biblio-note { font-size: 0.78rem; color: var(--text-secondary); margin-top: 2px; }
