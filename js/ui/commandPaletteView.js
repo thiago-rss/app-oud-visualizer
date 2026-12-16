@@ -158,7 +158,7 @@ export function createCommandPaletteController(deps) {
         title: toolT(lg, "cpActMelo"),
         subtitle: "YIN · Heatmap",
         keywords: "melografo raio x taqsim heatmap intonacao cents gravar",
-        run: () => deps.onToggleMelograph?.()
+        run: () => (deps.onToggleMelograph ? deps.onToggleMelograph() : document.getElementById("btn-hub-melograph")?.click())
       },
       {
         id: "act_handsfree_pedal",

@@ -3344,7 +3344,14 @@ function initApp() {
     refreshAll();
   });
 
-  document.getElementById("btn-toggle-pegbox")?.addEventListener("click", () => {
+  document.getElementById("btn-pegbox-quick-tuner")?.addEventListener("click", () => {
+  if (!state.showPegbox) {
+    state.showPegbox = true;
+    renderAll();
+  }
+  openLiveTunerBar("TUNER", true);
+});
+document.getElementById("btn-toggle-pegbox")?.addEventListener("click", () => {
     const nextVal = /** @type {any} */ (state).showPegbox === false;
     /** @type {any} */ (state).showPegbox = nextVal;
     try {
