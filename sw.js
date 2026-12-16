@@ -100,7 +100,9 @@ const CORE_ASSETS = [
   "./js/audio/midiMpeBridge.js",
   "./js/core/sayrpackCodec.js",
   "./js/core/bibliographyRegistry.js",
-  "./js/audio/fieldReportEngine.js"
+  "./js/audio/fieldReportEngine.js",
+  "./js/core/sayrUrlCodec.js",
+  "./js/ui/physicsLabView.js"
 ];
 
 self.addEventListener("install", (event) => {

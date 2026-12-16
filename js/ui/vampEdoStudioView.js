@@ -35,6 +35,7 @@ import {
   getReferenceA4Hz
 } from "../audio/synthEngine.js";
 import { showToast } from "./toastView.js";
+import { createPhysicsLabView } from "./physicsLabView.js";
 
 /**
  * @param {{
@@ -134,7 +135,8 @@ export function openVampEdoStudioModal(ctx) {
     const tabBtns = [
       { id: "vamp", ico: "dulab", label: en ? "Modal Vamp" : "Vamp Modal" },
       { id: "edo", ico: "lab", label: en ? "N-EDO & Ratios (.scl)" : "Lab N-EDO & Razões" },
-      { id: "cells", ico: "note", label: en ? "Parametric Cells" : "Células Técnicas" }
+      { id: "cells", ico: "note", label: en ? "Parametric Cells" : "Células Técnicas" },
+      { id: "physics", ico: "sparkle", label: en ? "Sound Physics" : "Física Sonora" }
     ].map((tb) => `
       <button type="button" class="sa-pill-btn ${activeTab === tb.id ? "is-active" : ""}" data-ve-tab="${tb.id}">
         ${uiIcon(tb.ico, { size: 14 })} ${escapeHtml(tb.label)}
@@ -208,6 +210,8 @@ export function openVampEdoStudioModal(ctx) {
           </div>
         </div>
       `;
+    } else if (activeTab === "physics") {
+      bodyHtml = `<div class="sa-ve-section" data-ve-physics-host="1"></div>`;
     } else {
       const etude = generateFreeParametricEtude(state, selectedEtudeKind);
       const kindLabels = {
@@ -258,6 +262,27 @@ export function openVampEdoStudioModal(ctx) {
         ${bodyHtml}
       </div>
     `;
+
+    const physHost = /** @type {HTMLElement | null} */ (modal.querySelector('[data-ve-physics-host="1"]'));
+    if (physHost) {
+      const a4Hz = getReferenceA4Hz();
+      const rootQ = Number(state.rootQ) || 0;
+      const baseHz = a4Hz * Math.pow(2, ((rootQ - 18) * 50) / 1200);
+      const rootPc = Math.round((((rootQ % 24) + 24) % 24) / 2) % 12;
+      const scaleCents = (activeStruct?.intervals || []).map((q) => (((Number(q) || 0) % 24) + 24) % 24 * 50);
+      createPhysicsLabView(physHost, {
+        getLang,
+        getBaseHz: () => baseHz,
+        getA4Hz: () => a4Hz,
+        getRootPc: () => rootPc,
+        getScaleCents: () => scaleCents,
+        onPlayFreq: (freqHz) => {
+          if (Number.isFinite(freqHz) && freqHz > 40 && freqHz < 2800) {
+            playPluckedNote(freqHz, 0.72, 0.44);
+          }
+        }
+      });
+    }
 
     modal.querySelector('[data-ve-act="close"]')?.addEventListener("click", () => shell.close("button"));
 

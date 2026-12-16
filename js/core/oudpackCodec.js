@@ -12,8 +12,9 @@ import { loadCustomTunings, importCustomTuningsJson } from "./customTunings.js";
 import { loadCustomMaqamSpecs, saveCustomMaqamSpec } from "./modalLab.js";
 import { loadSavedMotifs, saveMotifRecord } from "./dulabRepertoire.js";
 
-export const OUDPACK_SCHEMA = "oudpack/v1";
-export const SAYRPACK_SCHEMA = "sayrpack/v1";
+import { SAYRPACK_SCHEMA as CORE_SAYRPACK_SCHEMA, LEGACY_OUDPACK_SCHEMA } from "./sayrpackCodec.js";
+export const OUDPACK_SCHEMA = LEGACY_OUDPACK_SCHEMA;
+export const SAYRPACK_SCHEMA = CORE_SAYRPACK_SCHEMA;
 export const OUDPACK_MAX_BYTES = 512 * 1024; // 512 KB
 
 /**

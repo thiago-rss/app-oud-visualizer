@@ -1,3 +1,4 @@
+import { SAYR_STUDIO_URLS, encodeBase64UrlUtf8 } from "./sayrUrlCodec.js";
 import { normalizeAppLang, SUPPORTED_LANGS } from "./i18nLocales.js";
 // @ts-check
 import { DB } from "./database.js";
@@ -627,13 +628,7 @@ export function syncStateToUrl(state, opts = {}) {
   return `${base}#s=${shareToken}`;
 }
 
-export const SAYR_HUB_URLS = Object.freeze({
-  melograph: "https://thiago-rss.github.io/app-sayr-melograph/",
-  fretlab: "https://thiago-rss.github.io/app-sayr-fretlab/",
-  microlab: "https://thiago-rss.github.io/app-sayr-microlab/",
-  iqa: "https://thiago-rss.github.io/app-sayr-iqa/",
-  portal: "https://thiago-rss.github.io/sayr-audio-labs/"
-});
+export const SAYR_HUB_URLS = SAYR_STUDIO_URLS;
 
 /**
  * Extrai preferências visuais cross-app (tema Sayr e arquitetura) presentes no hash #s=... de entrada.
@@ -711,9 +706,9 @@ export function buildSayrHubUrls(state, visual = {}) {
   };
 
   return {
-    melograph: SAYR_HUB_URLS.melograph + "#s=" + utf8ToBase64Url(JSON.stringify(meloPayload)),
-    fretlab: SAYR_HUB_URLS.fretlab + "#s=" + utf8ToBase64Url(JSON.stringify(fretPayload)),
-    microlab: SAYR_HUB_URLS.microlab + "#s=" + utf8ToBase64Url(JSON.stringify(microPayload)),
+    melograph: SAYR_HUB_URLS.melograph + "#s=" + encodeBase64UrlUtf8(JSON.stringify(meloPayload)),
+    fretlab: SAYR_HUB_URLS.fretlab + "#s=" + encodeBase64UrlUtf8(JSON.stringify(fretPayload)),
+    microlab: SAYR_HUB_URLS.microlab + "#s=" + encodeBase64UrlUtf8(JSON.stringify(microPayload)),
     iqa: SAYR_HUB_URLS.iqa + "#s=" + utf8ToBase64Url(JSON.stringify({
       v: 1,
       src: "oud",
