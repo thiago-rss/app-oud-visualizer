@@ -1,3 +1,4 @@
+import { initSayrTermPopover } from './ui/termPopover.js';
 import { createSayrSyncBridge } from "./core/sayrSyncBridge.js";
 // @ts-check
 import { createTunerController, gateRmsToVuPct } from "./ui/tunerController.js";
@@ -4026,3 +4027,5 @@ if (typeof document !== "undefined" && !document.body?.dataset.oudTabBound) {
   try { if (window.localStorage?.getItem(oudFocusKey) === "1") applyOudFocus(true); } catch {}
   oudFocusBtn?.addEventListener("click", () => applyOudFocus(!document.body.classList.contains("oud-acoustic-focus")));
 }
+
+initSayrTermPopover();
