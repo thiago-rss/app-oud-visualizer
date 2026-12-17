@@ -4013,3 +4013,16 @@ if (typeof document !== "undefined" && !document.body?.dataset.oudTabBound) {
     }
   });
 }
+
+// Onda 4+5 (v2.14.0): Foco Acústico no Braço do Oud com persistência local
+{
+  const oudFocusKey = "sayr_oud_acoustic_focus_v1";
+  const oudFocusBtn = document.getElementById("btn-stage-acoustic-focus");
+  const applyOudFocus = (on) => {
+    document.body.classList.toggle("oud-acoustic-focus", Boolean(on));
+    if (oudFocusBtn) oudFocusBtn.setAttribute("aria-pressed", String(Boolean(on)));
+    try { window.localStorage?.setItem(oudFocusKey, on ? "1" : "0"); } catch {}
+  };
+  try { if (window.localStorage?.getItem(oudFocusKey) === "1") applyOudFocus(true); } catch {}
+  oudFocusBtn?.addEventListener("click", () => applyOudFocus(!document.body.classList.contains("oud-acoustic-focus")));
+}
