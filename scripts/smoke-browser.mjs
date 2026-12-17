@@ -7,6 +7,7 @@
  * Escolas de Luthieria, Melógrafo, sincronização Menus <-> Braço <-> Áudio e troca de idioma.
  */
 import http from "node:http";
+import net from "node:net";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -25,8 +26,10 @@ const MIME = {
 
 const CHROME_CANDIDATES = [
   process.env.CHROME_BIN,
+  process.env.CHROME_PATH,
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
   "/usr/bin/google-chrome",
+  "/usr/bin/google-chrome-stable",
   "/usr/bin/chromium",
   "/usr/bin/chromium-browser",
 ].filter(Boolean);
@@ -35,6 +38,19 @@ const chromeBin = CHROME_CANDIDATES.find((p) => fs.existsSync(p));
 if (!chromeBin) {
   console.error("✕ Google Chrome/Chromium não encontrado. Defina CHROME_BIN para rodar o smoke test.");
   process.exit(1);
+}
+
+function getFreePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.on("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const addr = srv.address();
+      const p = typeof addr === "object" && addr ? addr.port : 0;
+      srv.close(() => resolve(p));
+    });
+  });
 }
 
 const server = http.createServer((req, res) => {
@@ -51,40 +67,92 @@ const server = http.createServer((req, res) => {
 
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const { port } = server.address();
-const debugPort = 9230 + Math.floor(Math.random() * 400);
-const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "oud-smoke-"));
 
-const chromeArgs = [
-  "--headless=new",
-  "--no-sandbox",
-  "--disable-setuid-sandbox",
-  "--disable-dev-shm-usage",
-  "--disable-gpu",
-  "--disable-software-rasterizer",
-  "--no-first-run",
-  "--no-default-browser-check",
-  "--disable-extensions",
-  "--disable-background-networking",
-  "--disable-sync",
-  "--disable-crash-reporter",
-  "--mute-audio",
-  "--autoplay-policy=no-user-gesture-required",
-  "--remote-debugging-address=127.0.0.1",
-  `--remote-debugging-port=${debugPort}`,
-  "--remote-allow-origins=*",
-  `--user-data-dir=${userDataDir}`,
-  "about:blank"
-];
+async function launchChromeWithRetry(maxAttempts = 3) {
+  let lastErr = null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const debugPort = await getFreePort();
+    const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "oud-smoke-"));
+    const chromeArgs = [
+      "--headless=new",
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-gpu",
+      "--disable-software-rasterizer",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-extensions",
+      "--disable-background-networking",
+      "--disable-sync",
+      "--disable-crash-reporter",
+      "--mute-audio",
+      "--autoplay-policy=no-user-gesture-required",
+      "--remote-debugging-address=127.0.0.1",
+      `--remote-debugging-port=${debugPort}`,
+      "--remote-allow-origins=*",
+      `--user-data-dir=${userDataDir}`,
+      "about:blank"
+    ];
 
-let chromeStderr = "";
-let chromeExitInfo = null;
-const chrome = spawn(chromeBin, chromeArgs, { stdio: ["ignore", "ignore", "pipe"] });
-chrome.stderr?.on("data", (chunk) => {
-  if (chromeStderr.length < 4000) chromeStderr += chunk.toString("utf8");
-});
-chrome.on("exit", (code, signal) => {
-  chromeExitInfo = { code, signal };
-});
+    let chromeStderr = "";
+    let chromeExitInfo = null;
+    const chrome = spawn(chromeBin, chromeArgs, { stdio: ["ignore", "ignore", "pipe"] });
+    chrome.stderr?.on("data", (chunk) => {
+      if (chromeStderr.length < 4000) chromeStderr += chunk.toString("utf8");
+    });
+    chrome.on("exit", (code, signal) => {
+      chromeExitInfo = { code, signal };
+    });
+
+    try {
+      let page = null;
+      let triedCreateTab = false;
+      for (let i = 0; i < 125; i++) {
+        if (chromeExitInfo) {
+          throw new Error(
+            `Chrome encerrou prematuramente (code=${chromeExitInfo.code}, signal=${chromeExitInfo.signal}).\n${chromeStderr.trim()}`
+          );
+        }
+        try {
+          const res = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
+          if (res.ok) {
+            const list = await res.json();
+            page = list.find((t) => t.type === "page" && t.webSocketDebuggerUrl);
+            if (page) break;
+            if (!triedCreateTab && i >= 5) {
+              triedCreateTab = true;
+              const createRes = await fetch(`http://127.0.0.1:${debugPort}/json/new?about:blank`, { method: "PUT" }).catch(() => null);
+              if (createRes?.ok) {
+                const created = await createRes.json();
+                if (created?.webSocketDebuggerUrl) {
+                  page = created;
+                  break;
+                }
+              }
+            }
+          }
+        } catch {}
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      if (!page) {
+        throw new Error(`Chrome CDP não inicializou a tempo (${chromeBin}).\n${chromeStderr.trim()}`);
+      }
+      return { chrome, userDataDir, page };
+    } catch (err) {
+      lastErr = err;
+      try { chrome.kill("SIGKILL"); } catch {}
+      try { fs.rmSync(userDataDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 }); } catch {}
+      if (attempt < maxAttempts) {
+        console.warn(`  ! Tentativa ${attempt}/${maxAttempts} de inicializar Chrome CDP falhou; tentando novamente...`);
+        await new Promise((r) => setTimeout(r, 800 * attempt));
+      }
+    }
+  }
+  throw lastErr;
+}
+
+const { chrome, userDataDir, page } = await launchChromeWithRetry(3);
 
 let ws;
 let failed = 0;
@@ -92,39 +160,6 @@ const pass = (msg) => console.log(`  ✓ ${msg}`);
 const fail = (msg) => { console.error(`  ✕ ${msg}`); failed += 1; };
 
 try {
-  let page;
-  let triedCreateTab = false;
-  for (let i = 0; i < 125; i++) {
-    if (chromeExitInfo) {
-      throw new Error(
-        `Chrome encerrou prematuramente (code=${chromeExitInfo.code}, signal=${chromeExitInfo.signal}).\n${chromeStderr.trim()}`
-      );
-    }
-    try {
-      const res = await fetch(`http://127.0.0.1:${debugPort}/json/list`);
-      if (res.ok) {
-        const list = await res.json();
-        page = list.find((t) => t.type === "page" && t.webSocketDebuggerUrl);
-        if (page) break;
-        if (!triedCreateTab && i >= 5) {
-          triedCreateTab = true;
-          const createRes = await fetch(`http://127.0.0.1:${debugPort}/json/new?about:blank`, { method: "PUT" }).catch(() => null);
-          if (createRes?.ok) {
-            const created = await createRes.json();
-            if (created?.webSocketDebuggerUrl) {
-              page = created;
-              break;
-            }
-          }
-        }
-      }
-    } catch {}
-    await new Promise((r) => setTimeout(r, 200));
-  }
-  if (!page) {
-    throw new Error(`Chrome CDP não inicializou a tempo (${chromeBin}).\n${chromeStderr.trim()}`);
-  }
-
   ws = new WebSocket(page.webSocketDebuggerUrl);
   await new Promise((r) => ws.addEventListener("open", r, { once: true }));
 

@@ -186,10 +186,13 @@ export function createOverlaysAndModals(deps) {
       const isFocused = focusTermId === entry.id;
       card.className = `glossary-item ${isFocused ? "highlighted" : ""}`;
       card.id = `gloss-entry-${entry.id}`;
+      const arabicBadge = st.lang === "ar" && entry.arabic
+        ? `<span class="glossary-arabic" lang="ar">${deps.escapeHtml(entry.arabic)}</span>`
+        : "";
       card.innerHTML = `
         <div class="glossary-item-top">
           <span class="glossary-term-title">${deps.escapeHtml(entry.term)}</span>
-          <span class="glossary-arabic" lang="ar">${deps.escapeHtml(entry.arabic)}</span>
+          ${arabicBadge}
         </div>
         <div class="glossary-meta-row">
           <span class="glossary-literal">${deps.escapeHtml(deps.t(st.lang, "glossaryTranslationLbl"))}: "${deps.escapeHtml(entry.literal)}"</span>
@@ -276,7 +279,7 @@ export function createOverlaysAndModals(deps) {
       <div class="term-quick-head">
         <div class="term-quick-title-row">
           <strong>${deps.escapeHtml(entry.term)}</strong>
-          ${entry.arabic ? `<span class="term-quick-arabic" lang="ar">${deps.escapeHtml(entry.arabic)}</span>` : ""}
+          ${st.lang === "ar" && entry.arabic ? `<span class="term-quick-arabic" lang="ar">${deps.escapeHtml(entry.arabic)}</span>` : ""}
         </div>
         <button type="button" class="term-quick-close" id="btn-close-term-quick" aria-label="${toolT(lg, "ovlClose")}">✕</button>
       </div>

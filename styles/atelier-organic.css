@@ -4463,3 +4463,129 @@ html body[data-theme="light"] .sa-p3-acc-body {
     z-index: 140 !important;
   }
 }
+
+/* === ONDA FIX-OUD: PALCO SEM CAIXA, POPOVERS OPACOS ACIMA DO OUD & GLOSSÁRIO FIXO === */
+html body header.studio-header {
+  position: relative;
+  z-index: 120;
+}
+
+html body section.command-bar-shell {
+  position: relative;
+  z-index: 95;
+}
+
+html body main.studio-stage {
+  position: relative;
+  z-index: 10;
+}
+
+html body #popover-backdrop {
+  z-index: 90;
+}
+
+/* Remove qualquer caixa, borda ou moldura ao redor do instrumento */
+html body section.neck-showcase,
+html body[data-theme="light"] section.neck-showcase,
+html body .neck-showcase > .svg-stage-container,
+html body[data-theme="light"] .neck-showcase > .svg-stage-container {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+html body section.neck-showcase::before,
+html body .neck-showcase > .svg-stage-container::after {
+  content: none !important;
+  display: none !important;
+}
+
+/* Popovers do menu superior, temas e comandos sempre opacos e sobre toda a interface */
+html body .header-dropdown-popover,
+html body .cmd-popover,
+html body .sa-studio-hub-popover,
+html body .sa-a4-popover,
+html body #theme-picker-popover.theme-picker-popover,
+html body #header-menu-popover.sayr-unified-menu {
+  z-index: 165 !important;
+  background: color-mix(in srgb, var(--bg-popover, #1a1511) 96%, var(--bg-base, #110d0a)) !important;
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border: 1px solid color-mix(in srgb, var(--accent, #dfb86c) 38%, var(--border-subtle, rgba(255, 255, 255, 0.16))) !important;
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+html body[data-theme="light"] .header-dropdown-popover,
+html body[data-theme="light"] .cmd-popover,
+html body[data-theme="light"] .sa-studio-hub-popover,
+html body[data-theme="light"] .sa-a4-popover,
+html body[data-theme="light"] #theme-picker-popover.theme-picker-popover,
+html body[data-theme="light"] #header-menu-popover.sayr-unified-menu {
+  background: color-mix(in srgb, var(--bg-popover, #fcf8f0) 97%, #ffffff) !important;
+  border-color: color-mix(in srgb, var(--accent, #9c6b22) 32%, rgba(74, 48, 20, 0.2)) !important;
+  box-shadow:
+    0 22px 52px rgba(48, 32, 14, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;
+}
+
+/* Gaveta do Glossário Musical do Oud: fixa, opaca, fechando e ocultando 100% quando fechada */
+html body #glossary-backdrop.glossary-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 185 !important;
+  background: rgba(6, 5, 8, 0.56);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s ease, visibility 0.22s ease;
+}
+
+html body #glossary-backdrop.glossary-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+html body #glossary-drawer.glossary-drawer {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: auto !important;
+  width: min(440px, 94vw) !important;
+  max-width: 94vw !important;
+  height: 100dvh !important;
+  z-index: 195 !important;
+  background: color-mix(in srgb, var(--bg-popover, #1a1511) 97%, var(--bg-base, #110d0a)) !important;
+  border-inline-start: 1px solid color-mix(in srgb, var(--accent, #dfb86c) 38%, var(--border-subtle, rgba(255, 255, 255, 0.16))) !important;
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.58) !important;
+  transform: translateX(106%);
+  visibility: hidden;
+  pointer-events: none;
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.26s ease;
+}
+
+html body[dir="rtl"] #glossary-drawer.glossary-drawer {
+  right: auto !important;
+  left: 0 !important;
+  transform: translateX(-106%);
+  box-shadow: 20px 0 60px rgba(0, 0, 0, 0.58) !important;
+}
+
+html body #glossary-drawer.glossary-drawer.open {
+  transform: translateX(0) !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+}
+
+html body[data-theme="light"] #glossary-drawer.glossary-drawer {
+  background: color-mix(in srgb, var(--bg-popover, #fcf8f0) 98%, #ffffff) !important;
+}
+
