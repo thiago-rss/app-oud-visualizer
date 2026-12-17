@@ -2512,9 +2512,34 @@ function initApp() {
             if (typeof setReferenceA4Hz === "function") setReferenceA4Hz(patch.a4Hz);
           }
           if (Number.isFinite(patch.rootQ)) state.rootQ = patch.rootQ;
-          if (patch.entityId) state.entityId = patch.entityId;
           if (patch.mode) state.mode = patch.mode;
+          if (patch.entityId) {
+            const resolved = typeof resolveStudyEntityId === "function"
+              ? resolveStudyEntityId(state.mode || "MAQAM", patch.entityId, [patch.entityId])
+              : patch.entityId;
+            if (resolved) state.entityId = resolved;
+          }
+          if (Number.isFinite(patch.bpm) && typeof applyStudioBpmValue === "function") {
+            applyStudioBpmValue(patch.bpm);
+          }
+          if (typeof syncControlsWithState === "function") syncControlsWithState();
           if (typeof refreshAll === "function") refreshAll();
+        }
+      } finally {
+        __oudApplyingRemoteSync = false;
+      }
+    },
+    onTransportEvent: (tr) => {
+      if (!tr) return;
+      __oudApplyingRemoteSync = true;
+      try {
+        if (Number.isFinite(tr.bpm) && tr.bpm !== state.bpm && typeof applyStudioBpmValue === "function") {
+          applyStudioBpmValue(tr.bpm);
+        }
+        if (tr.action === "start" && !isIqaPlaying && typeof toggleIqaPlayback === "function") {
+          toggleIqaPlayback();
+        } else if (tr.action === "stop" && isIqaPlaying && typeof toggleIqaPlayback === "function") {
+          toggleIqaPlayback();
         }
       } finally {
         __oudApplyingRemoteSync = false;
