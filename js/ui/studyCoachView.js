@@ -18,6 +18,7 @@ import { showToast } from "./toastView.js";
 import { buildFullBackupJson, importFullBackupJson } from "../core/sessionSnapshots.js";
 import { getAllStudyLessons, localizeStudyLesson } from "../core/studyGuide.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 export const MASTERY_STORAGE_KEY = "oud_study_mastery_v1";
 export const NOTES_STORAGE_KEY = "oud_study_lesson_notes_v1";
 export const PRACTICE_STATS_STORAGE_KEY = "oud_study_practice_stats_v1";
@@ -840,7 +841,7 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
       </div>
     `;
 
-    strip.innerHTML = inPracticeTab
+    setSafeHtml(strip, inPracticeTab
       ? `
         ${drillSwitcherHtml}
         <div class="sa-drill-stage">
@@ -852,7 +853,7 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
       `
       : `
         ${masteryAndNoteHtml}
-      `;
+      `);
 
     strip.querySelectorAll("[data-sa-drill]").forEach((btn) => {
       btn.addEventListener("click", () => {

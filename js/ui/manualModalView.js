@@ -13,6 +13,7 @@ import { localizeEntity } from "../core/i18n.js";
 import { uiIcon } from "./icons.js";
 import { showToast } from "./toastView.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * Gera HTML autônomo e limpo (sem scripts inline ou handlers on*=) para impressão/PDF.
  * @param {"tunings"|"maqamat"|"routine"|"full"} sheetKind
@@ -253,8 +254,8 @@ export function createManualModalController(deps) {
 
     const navHost = modal.querySelector("#sa-manual-nav");
     const bodyHost = modal.querySelector("#sa-manual-body");
-    if (navHost) navHost.innerHTML = navHtml;
-    if (bodyHost) bodyHost.innerHTML = bodyHtml;
+    if (navHost) setSafeHtml(navHost, navHtml);
+    if (bodyHost) setSafeHtml(bodyHost, bodyHtml);
 
     modal.querySelectorAll("[data-manual-chapter]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -279,7 +280,7 @@ export function createManualModalController(deps) {
     });
     const modal = shell.el;
 
-    modal.innerHTML = `
+    setSafeHtml(modal, `
       <div class="sa-modal-card sa-manual-card">
         <div class="sa-modal-head">
           <div class="sa-manual-head-title">
@@ -311,7 +312,7 @@ export function createManualModalController(deps) {
           <div id="sa-manual-body" class="sa-manual-body" tabindex="0"></div>
         </div>
       </div>
-    `;
+    `);
 
     renderModalContent(modal);
     modal.querySelector("#sa-manual-close")?.addEventListener("click", closeModal);

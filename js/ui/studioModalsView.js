@@ -46,6 +46,7 @@ import { mountModal } from "./modalManager.js";
 import { uiIcon } from "./icons.js";
 import { showToast } from "./toastView.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 const TEACHER_NAME_KEY = "oud_teacher_name_v1";
 
 /**
@@ -75,7 +76,7 @@ export function openTeacherAssignmentModal(ctx) {
     })
   ].join("");
 
-  modal.innerHTML = `
+  setSafeHtml(modal, `
     <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(toolT(lg, "sbAssignTitle"))}">
       <div class="sa-modal-head">
         <h3>${uiIcon("study", { size: 14 })} ${escapeHtml(toolT(lg, "sbAssignTitle"))}</h3>
@@ -127,7 +128,7 @@ export function openTeacherAssignmentModal(ctx) {
         </div>
       </div>
     </div>
-  `;
+  `);
 
   modal.hidden = false;
   const close = () => { shell.close("button"); };
@@ -145,16 +146,16 @@ export function openTeacherAssignmentModal(ctx) {
     if (!panel) return;
     if (reportObj) {
       panel.hidden = false;
-      panel.innerHTML = [
+      setSafeHtml(panel, [
         "<strong>" + escapeHtml(en ? "Student Report (.sayrpack)" : "Relatório do Aluno (.sayrpack)") + "</strong>",
         "<div>" + escapeHtml(reportObj.studentName) + " · " + escapeHtml(reportObj.assignmentTitle) + " · " + reportObj.scorePct + "% (" + reportObj.completedSteps + "/" + reportObj.totalSteps + ") · " + (reportObj.achievedBpm || "—") + " BPM</div>",
         reportObj.notes ? "<small>" + escapeHtml(reportObj.notes) + "</small>" : ""
-      ].join("");
+      ].join(""));
       return;
     }
     if (!loadedAssignment) {
       panel.hidden = true;
-      panel.innerHTML = "";
+      panel.replaceChildren();
       return;
     }
     panel.hidden = false;
@@ -162,7 +163,7 @@ export function openTeacherAssignmentModal(ctx) {
       const on = checkedIdx.has(i);
       return '<label class="sa-hf-toggle"><input type="checkbox" data-sa-asg-step="' + i + '"' + (on ? " checked" : "") + " /><span>" + escapeHtml(step) + "</span></label>";
     }).join("");
-    panel.innerHTML = [
+    setSafeHtml(panel, [
       "<strong>" + escapeHtml(loadedAssignment.title) + (loadedAssignment.teacher ? " · " + escapeHtml(loadedAssignment.teacher) : "") + "</strong>",
       loadedAssignment.instructions ? "<small>" + escapeHtml(loadedAssignment.instructions) + "</small>" : "",
       "<div>" + itemsHtml + "</div>",
@@ -171,7 +172,7 @@ export function openTeacherAssignmentModal(ctx) {
       '<input type="text" id="sa-student-notes" class="sa-coach-note-input" maxlength="200" placeholder="' + escapeHtml(en ? "Session notes" : "Observações da prática") + '" />',
       "</div>",
       '<button type="button" class="sa-pill-btn is-active" id="sa-export-student-report">' + escapeHtml(en ? "Export Student Report .sayrpack" : "Exportar Relatório do Aluno .sayrpack") + "</button>"
-    ].join("");
+    ].join(""));
 
     panel.querySelectorAll("[data-sa-asg-step]").forEach((cb) => {
       cb.addEventListener("change", (ev) => {
@@ -290,7 +291,7 @@ export async function openStudioDiagnosticsModal(ctx) {
     domId: "sa-diagnostics-modal"
   });
   const modal = shell.el;
-  modal.innerHTML = `
+  setSafeHtml(modal, `
     <div class="sa-modal-card sa-diag-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(toolT(lg, "sbDiagTitle"))}">
       <div class="sa-modal-header">
         <h3>${uiIcon("diagnostics", { size: 14 })} ${escapeHtml(toolT(lg, "sbDiagTitle"))}</h3>
@@ -300,7 +301,7 @@ export async function openStudioDiagnosticsModal(ctx) {
         <p class="sa-empty-hint">${escapeHtml(toolT(lg, "sbDiagCollecting"))}</p>
       </div>
     </div>
-  `;
+  `);
 
   const closeModal = () => shell.close("button");
   modal.querySelector("#sa-diag-close")?.addEventListener("click", closeModal);
@@ -315,7 +316,7 @@ export async function openStudioDiagnosticsModal(ctx) {
       : null;
     if (!modal.isConnected) return;
     if (!report) {
-      body.innerHTML = `<p class="sa-empty-hint">${escapeHtml(toolT(curLang, "sbDiagUnavail"))}</p>`;
+      setSafeHtml(body, `<p class="sa-empty-hint">${escapeHtml(toolT(curLang, "sbDiagUnavail"))}</p>`);
       return;
     }
 
@@ -327,7 +328,7 @@ export async function openStudioDiagnosticsModal(ctx) {
     const fb = report.frameBudget;
     const stab = report.stability || { guardActive: false, incidentCount: 0 };
 
-    body.innerHTML = `
+    setSafeHtml(body, `
       <div class="sa-diag-grid">
         <div class="sa-diag-box">
           <h4>${uiIcon("volume", { size: 14 })} ${escapeHtml(toolT(curLang, "sbDiagAudioSec"))}</h4>
@@ -369,7 +370,7 @@ export async function openStudioDiagnosticsModal(ctx) {
         <button type="button" class="sa-pill-btn" id="sa-diag-refresh">${uiIcon("refresh", { size: 14 })} ${escapeHtml(toolT(curLang, "sbDiagRefresh"))}</button>
         <button type="button" class="sa-pill-btn is-active" id="sa-diag-copy">${uiIcon("clipboard", { size: 14 })} ${escapeHtml(toolT(curLang, "sbDiagCopy"))}</button>
       </div>
-    `;
+    `);
 
     body.querySelector("#sa-diag-refresh")?.addEventListener("click", () => { renderData(); });
     body.querySelector("#sa-diag-copy")?.addEventListener("click", () => {
@@ -433,7 +434,7 @@ export function openExportAndSnapshotsModal(ctx) {
           .join("")
       : `<p class="sa-empty-hint">${escapeHtml(toolT(lg, "sbSnapEmpty"))}</p>`;
 
-    modal.innerHTML = `
+    setSafeHtml(modal, `
       <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(toolT(lg, "sbExpTitle"))}">
         <div class="sa-modal-header">
           <h3>${uiIcon("camera", { size: 14 })} ${escapeHtml(toolT(lg, "sbExpTitle"))}</h3>
@@ -479,7 +480,7 @@ export function openExportAndSnapshotsModal(ctx) {
           </div>
         </div>
       </div>
-    `;
+    `);
 
     modal.querySelector("#sa-close-export-modal")?.addEventListener("click", () => shell.close("button"));
 
@@ -620,7 +621,7 @@ export function openCustomTuningsDrawer(ctx) {
       )
       .join("");
 
-    modal.innerHTML = `
+    setSafeHtml(modal, `
       <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(toolT(lg, "sbTunAria"))}">
         <div class="sa-modal-header">
           <h3>${uiIcon("sparkle", { size: 14 })} ${escapeHtml(toolT(lg, "sbTunTitle"))}</h3>
@@ -641,7 +642,7 @@ export function openCustomTuningsDrawer(ctx) {
           <div class="sa-saved-tuning-list">${savedListHtml}</div>
         </div>
       </div>
-    `;
+    `);
 
     modal.querySelector("#sa-close-tunings-modal")?.addEventListener("click", () => {
       shell.close("button");

@@ -4,6 +4,7 @@ import { setIconButtonContent } from "./icons.js";
 // @ts-check
 import { uiIcon } from "./icons.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * Cria view de renderização dos painéis do Deck, cadência, Iqa'at, radar de modulação e resumos.
  * @param {any} deps
@@ -75,7 +76,7 @@ export function createDeckPanelsView(deps) {
 function renderIqaBeatGrid() {
   const grid = document.getElementById("iqa-beat-grid");
   if (!grid) return;
-  grid.innerHTML = "";
+  grid.replaceChildren();
 
   const activeIqaBeatIdx = getActiveIqaBeatIdx ? getActiveIqaBeatIdx() : -1;
   const iqa = DB.iqaat.find(x => x.id === state.iqaId) || DB.iqaat[0];
@@ -103,7 +104,7 @@ function renderCadenceBar() {
   }
 
   bar.style.display = "flex";
-  container.innerHTML = "";
+  container.replaceChildren();
 
   const rawCad = DB.cadences.find(x => x.id === state.entityId) || DB.cadences[0];
   const cad = localizeEntity(state.lang, rawCad);
@@ -115,14 +116,14 @@ function renderCadenceBar() {
 
     const card = document.createElement("div");
     card.className = `cadence-step-card ${idx === state.cadenceStepIndex ? "active-step" : ""}`;
-    card.innerHTML = `
+    setSafeHtml(card, `
       <div class="step-roman">
         <span>${t(state.lang, "stepWord")} ${idx + 1}: ${step.roman}</span>
         <span>${idx === state.cadenceStepIndex ? t(state.lang, "activeWord") : ""}</span>
       </div>
       <div class="step-chord-name">${rootName}${chordObj.short_symbol ? " " + chordObj.short_symbol : t(state.lang, "majorWord")}</div>
       <div class="step-role">${step.role}</div>
-    `;
+    `);
 
     card.addEventListener("click", () => {
       clearAllActivePlayback();
@@ -156,8 +157,8 @@ function renderModulationRadarCard() {
     "Caminhos musicais para mudar de clima a partir da escala atual. Ouça a prévia ou aplique em 1 clique.",
     "Traditional routes via the Ghammaz and pivot degrees. Preview or modulate in 1 click."
   );
-  radarListEl.innerHTML = "";
-  if (originSlotEl) originSlotEl.innerHTML = "";
+  radarListEl.replaceChildren();
+  if (originSlotEl) originSlotEl.replaceChildren();
 
   const modulationOrigin = getModulationOrigin ? getModulationOrigin() : null;
   if (modulationOrigin) {
@@ -168,7 +169,7 @@ function renderModulationRadarCard() {
     if (!isSameAsOrigin) {
       const originBanner = document.createElement("div");
       originBanner.className = "mod-origin-banner";
-      originBanner.innerHTML = `
+      setSafeHtml(originBanner, `
         <div class="mod-origin-text">
           <span style="color:var(--text-muted); font-size:0.69rem;">${safeT("modOriginPrefix", "Origem anterior:", "Previous origin:")}</span>
           <strong>${modulationOrigin.label}</strong>
@@ -176,7 +177,7 @@ function renderModulationRadarCard() {
         <button type="button" class="primary compact-btn" id="btn-return-mod-origin">
  ${safeT("btnReturnOrigin", " Voltar à Origem", " Return to Origin")}
         </button>
-      `;
+      `);
       (originSlotEl || radarListEl).appendChild(originBanner);
 
       originBanner.querySelector("#btn-return-mod-origin")?.addEventListener("click", () => {
@@ -217,7 +218,7 @@ function renderModulationRadarCard() {
 
     const card = document.createElement("div");
     card.className = "mod-route-card";
-    card.innerHTML = `
+    setSafeHtml(card, `
       <div class="mod-route-top">
         <span class="mod-pivot-badge ${route.isGhammaz ? "is-ghammaz-pivot" : ""}">
           ${pivotLabel} → ${targetPitch.flat} (${targetPitch.arabic})
@@ -235,7 +236,7 @@ function renderModulationRadarCard() {
  ${safeT("btnApplyMod", " Modular", " Modulate")}
         </button>
       </div>
-    `;
+    `);
 
     card.querySelector(".btn-preview-mod")?.addEventListener("click", (ev) => {
       ev.stopPropagation();
@@ -310,11 +311,11 @@ function updateInfoPanel() {
     : `${entity.name} — ${t(state.lang, "rootIn")} ${effectiveRootName}`;
   descEl.textContent = entity.description;
 
-  pillsEl.innerHTML = "";
+  pillsEl.replaceChildren();
   const addPill = (/** @type {string} */ label, /** @type {string} */ val) => {
     const div = document.createElement("div");
     div.className = "meta-pill";
-    div.innerHTML = `<strong>${label}:</strong> ${val}`;
+    setSafeHtml(div, `<strong>${label}:</strong> ${val}`);
     pillsEl.appendChild(div);
   };
 
@@ -340,14 +341,14 @@ function updateInfoPanel() {
       const phrase = entity.sayr_phrases[state.sayrPhraseIndex];
       const phraseNotes = phrase.steps.map((/** @type {any} */ s) => PITCH_CLASSES_24[((safeEffRootQ + s.interval_q) % 24 + 24) % 24]?.flat || "").join(" → ");
       sayrBox.style.display = "flex";
-      sayrBox.innerHTML = `
+      setSafeHtml(sayrBox, `
         <div>
  <strong style="color:var(--plum);"> ${phrase.title}</strong>
           <div style="margin-top:3px; color:var(--text-muted);">${phrase.summary}</div>
           <div style="margin-top:4px; font-size:0.76rem; color:var(--accent);"><strong>${t(state.lang, "pillNotes")}:</strong> ${phraseNotes}</div>
         </div>
         <button type="button" id="btn-inline-taqsim" class="plum-btn compact-btn">${t(state.lang, "btnPlayPhraseInline")}</button>
-      `;
+      `);
       document.getElementById("btn-inline-taqsim")?.addEventListener("click", handlePlayTaqsim);
     } else {
       sayrBox.style.display = "none";
@@ -356,14 +357,14 @@ function updateInfoPanel() {
 
   const bridgeContainer = document.getElementById("bridge-container");
   if (bridgeContainer) {
-    bridgeContainer.innerHTML = "";
+    bridgeContainer.replaceChildren();
     if (state.mode === "MAQAM" && entity.linked_cadence) {
       const box = document.createElement("div");
       box.className = "bridge-box";
-      box.innerHTML = `
+      setSafeHtml(box, `
         <span>${t(state.lang, "bridgeQaflaPrefix")} <strong>${escapeHtml(entity.name)}</strong></span>
         <button type="button" id="btn-jump-cadence" class="primary compact-btn">${t(state.lang, "btnOpenQafla")}</button>
-      `;
+      `);
       bridgeContainer.appendChild(box);
       document.getElementById("btn-jump-cadence")?.addEventListener("click", () => {
         clearAllActivePlayback();
@@ -382,10 +383,10 @@ function updateInfoPanel() {
     if ((state.mode === "SCALE" || state.mode === "CHORD" || state.mode === "CADENCE") && entity.bridge_maqam) {
       const box = document.createElement("div");
       box.className = "bridge-box";
-      box.innerHTML = `
+      setSafeHtml(box, `
         <span>${t(state.lang, "bridgeMatrixPrefix")} <strong>${entity.bridge_text}</strong></span>
         <button type="button" id="btn-jump-maqam" class="ghost-btn compact-btn">${t(state.lang, "btnSeeMaqam")}</button>
-      `;
+      `);
       bridgeContainer.appendChild(box);
       document.getElementById("btn-jump-maqam")?.addEventListener("click", () => {
         clearAllActivePlayback();
@@ -508,7 +509,7 @@ function syncCommandBarSummaries() {
     const icoEl = el.querySelector(".mob-tab-ico");
     const lblEl = el.querySelector(".mob-tab-lbl");
     if (icoEl && lblEl) {
-      icoEl.innerHTML = uiIcon(iconName, { size: 18 });
+      setSafeHtml(icoEl, uiIcon(iconName, { size: 18 }));
       lblEl.textContent = lbl;
     } else {
       el.textContent = lbl;

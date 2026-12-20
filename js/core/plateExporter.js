@@ -1,5 +1,6 @@
 // @ts-check
 import { escapeXml } from "./uiRuntime.js";
+import { setSafeHtml } from './safeDom.js';
 /**
  * Exportação Editorial de Pranchas Didáticas (PNG 2x Retina & SVG Vetorial)
  * Migrado do String Atlas (plateExporter.js) para o App Oud Visualizer (v3.13.0).
@@ -70,7 +71,7 @@ export function buildEditorialPlateSvg(meta) {
   const footSafe = escapeXml(meta.footerNote || "App Oud Visualizer · 24-TET Studio & Luthierie");
 
   const chrome = document.createElementNS(SVG_NS, "g");
-  chrome.innerHTML = `
+  setSafeHtml(chrome, `
     <rect x="0" y="0" width="${totalW}" height="${totalH}" fill="${bg}" />
     <rect x="14" y="14" width="${totalW - 28}" height="${totalH - 28}" rx="18" fill="${cardBg}" stroke="${border}" stroke-width="1.4" opacity="0.96" />
     <text x="${padX}" y="44" fill="${titleCol}" font-family="Georgia, 'Times New Roman', serif" font-size="22" font-weight="700">${titleSafe}</text>
@@ -78,7 +79,7 @@ export function buildEditorialPlateSvg(meta) {
     <line x1="${padX}" y1="${totalH - footerH}" x2="${totalW - padX}" y2="${totalH - footerH}" stroke="${border}" stroke-width="0.9" opacity="0.55" />
     <text x="${padX}" y="${totalH - 19}" fill="${subCol}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600">${footSafe}</text>
     <text x="${totalW - padX}" y="${totalH - 19}" text-anchor="end" fill="${titleCol}" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700">● Qarar  ·  ● Ghammaz / 1/4 Tom  ·  ○ Demais Graus</text>
-  `;
+  `);
 
   wrapper.appendChild(chrome);
   wrapper.appendChild(clone);

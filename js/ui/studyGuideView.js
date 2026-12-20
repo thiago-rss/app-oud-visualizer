@@ -10,6 +10,7 @@ import { loadPracticeStats,
   formatRelativePracticeAge
 } from "../core/spacedReview.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * Cria view de renderização do Guia de Estudos, dossiês teóricos e estudos técnicos.
  * @param {any} deps
@@ -257,7 +258,7 @@ function syncEtudeCountInBadge(beatNum) {
       el.classList.add("is-counting");
       el.classList.remove("is-ramping");
     } else if (isEtudeLoopPlaying && etudeAutoRampEnabled) {
-      el.innerHTML = `${uiIcon("bolt", { size: 14 })} ${studyT(state.lang, "sgAutoSpeedLive", { spd: etudeEffectiveSpeed.toFixed(2) })}`;
+      setSafeHtml(el, `${uiIcon("bolt", { size: 14 })} ${studyT(state.lang, "sgAutoSpeedLive", { spd: etudeEffectiveSpeed.toFixed(2) })}`);
       el.classList.remove("is-counting");
       el.classList.add("is-ramping");
     } else {
@@ -697,7 +698,7 @@ function renderStudyGuidePane() {
     </div>
   ` : "";
 
-  pane.innerHTML = `
+  setSafeHtml(pane, `
     <div class="study-topbar-slim">
       <button type="button" id="btn-toggle-course-drawer" class="ghost-btn compact-btn ${courseDrawerOpen ? "is-active" : ""}" aria-expanded="${courseDrawerOpen ? "true" : "false"}">
         ${uiIcon("books", { size: 14 })} ${studyT(state.lang, "sgChaptersIndex")} ${courseDrawerOpen ? "▴" : "▾"}
@@ -723,7 +724,7 @@ function renderStudyGuidePane() {
     ${courseDrawerHtml}
 
     ${activeWorkspaceHtml}
-  `;
+  `);
 
   pane.querySelectorAll(".study-etude-kind-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -890,7 +891,7 @@ function renderStudyGuidePane() {
     const pool = curPane.querySelector("#study-etude-source-pool");
     const target = curPane.querySelector("#study-etude-host-slot") || curPane.querySelector("#study-etude-render-slot");
     if (!pool || !target) return;
-    target.innerHTML = pool.innerHTML;
+    target.replaceChildren(...Array.from(pool.childNodes).map((n) => n.cloneNode(true)));
 
     target.querySelectorAll(".study-etude-kind-btn").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -1120,11 +1121,11 @@ function ensureStudyGuideScaffold() {
     tabBtn.dataset.deckTab = "study";
     tabBtn.setAttribute("role", "tab");
     tabBtn.setAttribute("aria-selected", "false");
-    tabBtn.innerHTML = `
+    setSafeHtml(tabBtn, `
       <span>${uiIcon("study", { size: 14 })}</span>
       <span data-i18n="deckTabStudy">Guia de Estudos</span>
       <span class="deck-tab-count" id="deck-study-count">0/${getAllStudyLessons().length}</span>
-    `;
+    `);
     deckTabs.appendChild(tabBtn);
   }
 

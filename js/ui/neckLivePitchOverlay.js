@@ -175,7 +175,7 @@ export function clearLivePitchOverlayOnNeck() {
   lastPrimaryAnchor = null;
   liveNeckTrail = [];
   const layer = document.getElementById("live-pitch-layer");
-  if (layer) layer.innerHTML = "";
+  if (layer) layer.replaceChildren();
 }
 
 /**
@@ -189,7 +189,7 @@ export function updateLivePitchOverlayOnNeck(detection) {
 
   const layer = document.getElementById("live-pitch-layer");
   if (!layer) return;
-  layer.innerHTML = "";
+  layer.replaceChildren();
 
   if (!lastLiveDetection || !lastNeckRenderContext) return;
 

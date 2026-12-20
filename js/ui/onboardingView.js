@@ -2,6 +2,7 @@ import { mountModal, closeModal as closeManagedModal, hasOpenModal } from "./mod
 import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * onboardingView.js — Tutorial Interativo do Oud Visualizer (6 Passos · PT / EN)
  *
@@ -221,7 +222,7 @@ export function createOnboardingController(deps) {
         `)
         .join("");
 
-      modal.innerHTML = `
+      setSafeHtml(modal, `
         <div class="sa-modal-card sa-onb-card sa-tutorial-card" role="dialog" aria-modal="true" aria-labelledby="sa-onb-title">
           <div class="sa-modal-header sa-tutorial-header">
             <div class="sa-tutorial-title-wrap">
@@ -270,7 +271,7 @@ export function createOnboardingController(deps) {
             </div>
           </div>
         </div>
-      `;
+      `);
 
       modal.querySelector("#sa-onb-close")?.addEventListener("click", () => close(true));
       modal.querySelector("#sa-onb-skip")?.addEventListener("click", () => close(true));

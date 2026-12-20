@@ -11,6 +11,7 @@ import { uiIcon } from "./icons.js";
 import { showToast } from "./toastView.js";
 import { midiMpeBridge } from "../audio/midiMpeBridge.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 const MPE_UI_COPY = {
   pt: { title: "Web MIDI / MPE (Microtonal)", connect: "Conectar MIDI / MPE", connected: "Conectado", idle: "Desconectado", out: "Saída MIDI", inp: "Entrada MIDI", none: "Nenhuma porta", mpe: "MPE 15 ch", range: "Bend", thru: "MIDI In -> Áudio", test: "Testar ¼ tom" },
   en: { title: "Web MIDI / MPE (Microtonal)", connect: "Connect MIDI / MPE", connected: "Connected", idle: "Disconnected", out: "MIDI Out", inp: "MIDI In", none: "No port", mpe: "MPE 15 ch", range: "Bend", thru: "MIDI In -> Audio", test: "Test ¼ tone" },
@@ -100,7 +101,7 @@ export function createHandsFreeModalController(deps) {
       `;
     }).join("");
 
-    modalBackdrop.innerHTML = `
+    setSafeHtml(modalBackdrop, `
       <div class="sa-modal-card sa-hf-modal-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "hfTitle")}">
         <div class="sa-modal-head">
           <div>
@@ -199,7 +200,7 @@ export function createHandsFreeModalController(deps) {
           <button type="button" id="sa-hf-done" class="sa-mini-chip is-active">${toolT(lg, "hfDoneBtn")}</button>
         </div>
       </div>
-    `;
+    `);
 
     modalBackdrop.querySelector("#sa-hf-close")?.addEventListener("click", closeModal);
     modalBackdrop.querySelector("#sa-hf-done")?.addEventListener("click", closeModal);

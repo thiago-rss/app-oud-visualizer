@@ -11,6 +11,7 @@ import { uiIcon, setIconButtonContent } from "./icons.js";
 
 import { scaleFreqToA4, loadSavedA4Hz } from "../core/pitchStabilizer.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /**
@@ -187,7 +188,7 @@ export function createLiveNeckFxController(deps) {
       headerBtn.type = "button";
       headerBtn.id = "btn-header-legend";
       headerBtn.className = "header-menu-btn sa-header-legend-btn";
-      headerBtn.innerHTML = uiIcon("eye", { size: 16 });
+      setSafeHtml(headerBtn, uiIcon("eye", { size: 16 }));
       const insertRef =
         headerActions.querySelector(".theme-picker-shell") ||
         headerActions.querySelector("#btn-theme-picker") ||
@@ -268,7 +269,7 @@ export function createLiveNeckFxController(deps) {
     }
 
     if (!inspectedNote) {
-      strip.innerHTML = `<span class="sa-inspector-hint">${t(lang, "liveFooterHint")}</span>`;
+      setSafeHtml(strip, `<span class="sa-inspector-hint">${t(lang, "liveFooterHint")}</span>`);
       return;
     }
 
@@ -285,7 +286,7 @@ export function createLiveNeckFxController(deps) {
       ? t(lang, "staffOpenWord")
       : `q=${inspectedNote.qFromNut}`;
 
-    strip.innerHTML = `
+    setSafeHtml(strip, `
       <div class="sa-insp-main">
         <strong class="sa-insp-note">${noteLatin}</strong>
         ${noteArabic ? `<span class="sa-insp-arabic">${noteArabic}</span>` : ""}
@@ -297,7 +298,7 @@ export function createLiveNeckFxController(deps) {
         <button type="button" id="sa-insp-root" class="sa-mini-chip">${uiIcon("target", { size: 14 })} ${t(lang, "liveSetRootBtn")}</button>
         <button type="button" id="sa-insp-clear" class="sa-mini-chip" title="${t(lang, "liveClearBtn")}">✕</button>
       </div>
-    `;
+    `);
 
     strip.querySelector("#sa-insp-play")?.addEventListener("click", () => {
       if (!inspectedNote) return;

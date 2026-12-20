@@ -13,6 +13,7 @@ import { parseCourseLabel } from "../core/uiRuntime.js";
 
 import { t } from "../core/i18n.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 export const ARTISTIC_FORM_STORAGE_KEY = "oud_artistic_form_v1";
@@ -227,7 +228,7 @@ function ensureArtisticDefs(svg, palette, pegStyle) {
   const collar = pegStyle?.collar || accent;
 
   const frag = document.createElementNS(SVG_NS, "g");
-  frag.innerHTML = `
+  setSafeHtml(frag, `
     <linearGradient id="artGlassPlaneA" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="${sb}" stop-opacity="0.72" />
       <stop offset="55%" stop-color="${accent}" stop-opacity="0.28" />
@@ -276,7 +277,7 @@ function ensureArtisticDefs(svg, palette, pegStyle) {
     <filter id="artSoftShadow" x="-25%" y="-25%" width="150%" height="150%">
       <feDropShadow dx="1.2" dy="2.4" stdDeviation="2.8" flood-color="#050302" flood-opacity="0.32" />
     </filter>
-  `;
+  `);
   while (frag.firstChild) {
     defs.appendChild(frag.firstChild);
   }

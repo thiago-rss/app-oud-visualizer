@@ -1997,7 +1997,7 @@ function restartIqaIfPlaying() {
 function populateAllLocalizedSelects() {
   const selTuning = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-tuning"));
   if (selTuning) {
-    selTuning.innerHTML = "";
+    selTuning.replaceChildren();
     DB.tunings.forEach(rawT => {
       const trT = localizeEntity(state.lang, rawT);
       const opt = document.createElement("option");
@@ -2010,7 +2010,7 @@ function populateAllLocalizedSelects() {
 
   const selRoot = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-root"));
   if (selRoot) {
-    selRoot.innerHTML = "";
+    selRoot.replaceChildren();
     const qLbl = t(state.lang, "quarterToneLabel");
     PITCH_CLASSES_24.forEach(pc => {
       const opt = document.createElement("option");
@@ -2023,7 +2023,7 @@ function populateAllLocalizedSelects() {
 
   const selIqa = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-iqa"));
   if (selIqa) {
-    selIqa.innerHTML = "";
+    selIqa.replaceChildren();
     DB.iqaat.forEach(rawIq => {
       const trIq = localizeEntity(state.lang, rawIq);
       const opt = document.createElement("option");
@@ -2040,7 +2040,7 @@ function populateAllLocalizedSelects() {
 function populateEntitySelect() {
   const sel = /** @type {HTMLSelectElement | null} */ (document.getElementById("select-entity"));
   if (!sel) return;
-  sel.innerHTML = "";
+  sel.replaceChildren();
 
   /** @type {any[]} */
   let list = DB.maqamat;

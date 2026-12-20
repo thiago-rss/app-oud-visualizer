@@ -52,6 +52,7 @@ import {
   finalizeLivePitchLayer
 } from "./neckLivePitchOverlay.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 export { clearLivePitchOverlayOnNeck, updateLivePitchOverlayOnNeck };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -810,7 +811,7 @@ export function renderOudNeckSVG(
 ) {
   lastFreeExploreMeta = { selectedPitch, onNeckJewelSelect, labelMode: state?.labelMode || "NOTE_NAME", highlightedStep };
   const svg = /** @type {SVGElement} */ (/** @type {unknown} */ (document.getElementById("oud-neck")));
-  svg.innerHTML = "";
+  svg.replaceChildren();
   /** @type {{ course: number, freq: number }[]} */
   const currentChordVoicingFreqs = [];
   /** @type {{ x: number, y: number, absQ: number, modOffsetQ: number }[]} */
@@ -902,7 +903,7 @@ export function renderOudNeckSVG(
   const highlightedRegionKey = regionInteractions?.highlightedRegionNodeKey || null;
 
   const defs = document.createElementNS(SVG_NS, "defs");
-  defs.innerHTML = `
+  setSafeHtml(defs, `
     <linearGradient id="soundboardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="${palette.soundboard}" />
       <stop offset="52%" stop-color="${palette.soundboard}" />
@@ -1135,7 +1136,7 @@ export function renderOudNeckSVG(
     <marker id="sayrArrowActive" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#c49be0" />
     </marker>
-  `;
+  `);
   svg.appendChild(defs);
 
   const activeOffsetMap = new Map();

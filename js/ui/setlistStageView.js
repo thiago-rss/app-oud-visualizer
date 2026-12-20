@@ -34,6 +34,7 @@ import {
   slugifySayrpackFilename
 } from "../core/oudpackCodec.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * @param {string} filename
  * @param {string} text
@@ -177,7 +178,7 @@ export function createSetlistStageController(deps) {
       ? `<span class="sa-sl-hud-next">${escapeHtml(toolT(lg, "slNextUp"))}: <strong>${escapeHtml(next.title)}</strong></span>`
       : `<span class="sa-sl-hud-next">${escapeHtml(toolT(lg, "slEndOfSet"))}</span>`;
 
-    hud.innerHTML = `
+    setSafeHtml(hud, `
       <div class="sa-sl-hud-main">
         <span class="sa-sl-hud-counter">${curIdx + 1}/${active.items.length}</span>
         <div class="sa-sl-hud-info">
@@ -197,7 +198,7 @@ export function createSetlistStageController(deps) {
           <button type="button" id="sa-sl-hud-manage" class="sa-mini-chip">${uiIcon("folder", { size: 13 })}</button>
         </div>
       </div>
-    `;
+    `);
 
     hud.querySelector("#sa-sl-hud-prev")?.addEventListener("click", () => stepItem(-1));
     hud.querySelector("#sa-sl-hud-next")?.addEventListener("click", () => stepItem(1));
@@ -219,7 +220,7 @@ export function createSetlistStageController(deps) {
     const onlyId = opts.onlySetlistId || "";
     const defTitle = opts.defaultTitle || "Oud Visualizer Pack";
 
-    modal.innerHTML = `
+    setSafeHtml(modal, `
       <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(toolT(lg, "opModalExportTitle"))}">
         <div class="sa-modal-header">
           <h3>${uiIcon("packageBox", { size: 15 })} ${escapeHtml(toolT(lg, "opModalExportTitle"))}</h3>
@@ -250,7 +251,7 @@ export function createSetlistStageController(deps) {
           </div>
         </div>
       </div>
-    `;
+    `);
 
     modal.querySelector("#sa-op-exp-close")?.addEventListener("click", () => shell.close("button"));
 
@@ -318,7 +319,7 @@ export function createSetlistStageController(deps) {
         }
       }
 
-      modal.innerHTML = `
+      setSafeHtml(modal, `
         <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${escapeHtml(toolT(lg, "opModalImportTitle"))}">
           <div class="sa-modal-header">
             <h3>${uiIcon("packageBox", { size: 15 })} ${escapeHtml(toolT(lg, "opModalImportTitle"))}</h3>
@@ -332,7 +333,7 @@ export function createSetlistStageController(deps) {
             ${previewHtml}
           </div>
         </div>
-      `;
+      `);
 
       modal.querySelector("#sa-op-imp-close")?.addEventListener("click", () => shell.close("button"));
 
@@ -421,7 +422,7 @@ export function createSetlistStageController(deps) {
           }).join("")
         : `<p class="sa-empty-hint">${escapeHtml(toolT(lg, active ? "slEmptyItems" : "slEmptyLists"))}</p>`;
 
-      modal.innerHTML = `
+      setSafeHtml(modal, `
         <div class="sa-modal-card sa-modal-card--wide" role="dialog" aria-modal="true" aria-label="${escapeHtml(toolT(lg, "slModalTitle"))}">
           <div class="sa-modal-header">
             <h3>${uiIcon("folder", { size: 15 })} ${escapeHtml(toolT(lg, "slModalTitle"))}</h3>
@@ -465,7 +466,7 @@ export function createSetlistStageController(deps) {
             <p class="sa-sl-pedal-hint">${uiIcon("pedal", { size: 13 })} ${escapeHtml(toolT(lg, "slPedalHint"))}</p>
           </div>
         </div>
-      `;
+      `);
 
       modal.querySelector("#sa-sl-close")?.addEventListener("click", () => shell.close("button"));
 

@@ -18,6 +18,7 @@ import {
 } from "../core/chordBuilder.js";
 import { showToast } from "./toastView.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 const THIRD_OPTS = [
   { q: null, pt: "Sem 3ª", en: "No 3rd" },
   { q: 4, pt: "sus2 (2)", en: "sus2 (2)" },
@@ -194,7 +195,7 @@ export function createChordBuilderController(deps) {
           `).join("")
         : `<p class="sa-empty-hint" style="margin:4px 0;">${toolT(lg, "cbEmptySaved")}</p>`;
 
-      modal.innerHTML = `
+      setSafeHtml(modal, `
         <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "cbTitle")}">
           <div class="sa-modal-header">
             <h3>${uiIcon("chords", { size: 14 })} ${toolT(lg, "cbTitle")}</h3>
@@ -257,7 +258,7 @@ export function createChordBuilderController(deps) {
             </div>
           </div>
         </div>
-      `;
+      `);
 
       modal.querySelector("#sa-cb-close")?.addEventListener("click", closeModal);
       modal.querySelector("#sa-cb-root")?.addEventListener("change", (ev) => {

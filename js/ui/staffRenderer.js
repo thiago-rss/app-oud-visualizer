@@ -5,6 +5,7 @@ import { getActiveStructure } from "../core/modalEngine.js";
 import { playPluckedNote } from "../audio/synthEngine.js";
 import { getActiveStudioTheme } from "../core/themes.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * Mapeamento de cada uma das 24 classes de altura para degrau diatônico (0=C..6=B)
  * e tipo de acidente na pauta 24-TET.
@@ -272,7 +273,7 @@ export function resolveOudTabFingering(absQ, tuning) {
 export function renderMusicalStaffSVG(state, selectedPitch, highlightedStep, onStaffNoteSelect, octavePathNodes = [], customScore = null) {
   const svg = /** @type {SVGElement | null} */ (/** @type {unknown} */ (document.getElementById("oud-staff")));
   if (!svg) return;
-  svg.innerHTML = "";
+  svg.replaceChildren();
   const showOudTab = Boolean(state.showOudTab);
   const svgHeight = showOudTab ? 268 : 158;
   svg.setAttribute("viewBox", `0 0 1120 ${svgHeight}`);
@@ -846,12 +847,12 @@ export function updateStaffZahfaLive(detail) {
     ? `HAZZA ~ ±${vib}¢`
     : (detail.course ? `${t(liveLang, `courseOrd${detail.course}`)} ${t(liveLang, "courseWord")} · ${centsTxt}` : centsTxt);
 
-  layer.innerHTML = `
+  setSafeHtml(layer, `
     <rect x="866" y="10" width="242" height="134" rx="10" fill="${bgFill}" stroke="${accent}" stroke-width="2" />
     <text x="987" y="28" text-anchor="middle" fill="${accent}" font-size="9.5" font-weight="800" letter-spacing="0.6">ZAHFA · HAZZA LIVE</text>
     <text x="987" y="67" text-anchor="middle" fill="${detail.isMicro ? "#c49be0" : textMain}" font-size="27" font-weight="800">${pc.flat}${octNum}</text>
     <text x="987" y="88" text-anchor="middle" fill="${accent}" font-size="11.5" font-weight="700">${pc.arabic} · ${centsTxt}</text>
     <text x="987" y="110" text-anchor="middle" fill="${textMuted}" font-size="10" font-weight="700">${hazzaLine}</text>
     <text x="987" y="131" text-anchor="middle" fill="${accent}" font-size="9" font-weight="800" letter-spacing="0.4">${statusLine}</text>
-  `;
+  `);
 }

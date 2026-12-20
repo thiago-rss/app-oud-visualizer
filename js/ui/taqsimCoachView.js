@@ -15,6 +15,7 @@ import {
   createTaqsimSession
 } from "../core/taqsimArcEngine.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * @param {number} ms
  */
@@ -308,7 +309,7 @@ export function createTaqsimCoachController(deps) {
     const budgetSuffix = snap && snap.totalBudgetMs > 0 ? ` / ${formatClock(snap.totalBudgetMs)}` : "";
     const clockText = snap ? `${formatClock(snap.elapsedMs)}${budgetSuffix}` : "00:00";
 
-    bar.innerHTML = `
+    setSafeHtml(bar, `
       <div class="sa-tq-header">
         <div class="sa-tq-title-group">
           <span class="sa-tq-title">${uiIcon("dulab", { size: 15 })} <strong>${escapeHtml(toolT(lg, "tqTitle"))}</strong></span>
@@ -336,7 +337,7 @@ export function createTaqsimCoachController(deps) {
       </div>
       <div class="sa-tq-acts-grid">${actsHtml}</div>
       ${summaryHtml}
-    `;
+    `);
 
     // Aplica larguras das barras de progresso via DOM (CSP-safe)
     bar.querySelectorAll(".sa-tq-act-fill").forEach((el) => {

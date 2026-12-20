@@ -19,6 +19,7 @@ import { showToast } from "./toastView.js";
 import { escapeHtml as escapeLabHtml } from "../core/uiRuntime.js";
 import { TEMPERAMENT_PROFILES, SAMPLE_SCALA_TEXT, getActiveTemperamentId, setActiveTemperamentId, getSavedCustomScl, saveCustomSclFromText, getTemperamentOffsetForRelQ } from "../core/scalaTuning.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * @param {{
  *   getState: () => any,
@@ -203,7 +204,7 @@ export function createModalLabController(deps) {
       ? diff.shifts.map((s) => `${pcLabel((diff.rootQ + s.fromQ) % 24)} → ${pcLabel((diff.rootQ + s.toQ) % 24)} (${s.deltaCents > 0 ? "+" : ""}${s.deltaCents}¢)`).join(" · ")
       : (diff.summary.identical ? toolT(lg, "mlIdenticalShort") : "");
 
-    banner.innerHTML = `
+    setSafeHtml(banner, `
       <div class="sa-diff-banner-info">
         <span class="sa-diff-pill is-a">A: ${escapeLabHtml(maqamA.name)}</span>
         <span class="sa-diff-vs">vs</span>
@@ -219,7 +220,7 @@ export function createModalLabController(deps) {
         <button type="button" class="sa-mini-chip" id="sa-diff-reopen">${uiIcon("lab", { size: 14 })} ${toolT(lg, "mlLabShort")}</button>
         <button type="button" class="sa-mini-chip" id="sa-diff-clear">✕ ${toolT(lg, "mlExitDiff")}</button>
       </div>
-    `;
+    `);
 
     banner.querySelector("#sa-diff-swap")?.addEventListener("click", () => {
       const prevA = activeDiffOverlay.maqamAId;
@@ -464,7 +465,7 @@ export function createModalLabController(deps) {
       }
 
       const tabMeta = (LAB_TAB_INTRO[tab] && (LAB_TAB_INTRO[tab][lg] || LAB_TAB_INTRO[tab].en)) || { kicker: "", desc: "" };
-      modal.innerHTML = `
+      setSafeHtml(modal, `
         <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "mlTitle")}">
           <div class="sa-modal-header">
             <h3>${uiIcon("lab", { size: 17 })} ${toolT(lg, "mlTitle")}</h3>
@@ -487,7 +488,7 @@ export function createModalLabController(deps) {
           </div>
           <div class="sa-modal-body">${bodyHtml}</div>
         </div>
-      `;
+      `);
 
       modal.querySelector("#sa-lab-close")?.addEventListener("click", closeModal);
       modal.querySelectorAll("[data-sa-lab-tab]").forEach((btn) => {

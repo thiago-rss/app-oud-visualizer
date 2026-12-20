@@ -7,6 +7,7 @@ import { PITCH_CLASSES_24 } from "../core/database.js";
 import { getPhysicalX, getQFromPhysicalX, applyZahfaMagneticSnap } from "../core/modalEngine.js";
 import { startStringSlide } from "../audio/synthEngine.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** @type {any} */
@@ -224,7 +225,7 @@ export function bindZahfaSlideController(svg) {
       ? `<circle data-zahfa-snap="1" cx="${x2.toFixed(1)}" cy="${y2.toFixed(1)}" r="21" fill="none" stroke="#5cd69a" stroke-width="1.6" stroke-dasharray="3,2.5" opacity="0.88" />`
       : "";
 
-    layer.innerHTML = `
+    setSafeHtml(layer, `
       <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"
         stroke="${strokeCol}" stroke-width="6.5" stroke-linecap="round" opacity="0.24" />
       ${waveHtml}
@@ -236,7 +237,7 @@ export function bindZahfaSlideController(svg) {
         fill="rgba(16, 12, 10, 0.93)" stroke="${strokeCol}" stroke-width="1.35" />
       <text x="${pillX.toFixed(1)}" y="${(pillY + 3.5).toFixed(1)}" text-anchor="middle" fill="#fff8eb"
         font-size="10.6" font-weight="800" font-family="system-ui, -apple-system, sans-serif">${pillText}</text>
-    `;
+    `);
   };
 
   /** @type {((ev: PointerEvent) => { x: number, y: number }) | null} */

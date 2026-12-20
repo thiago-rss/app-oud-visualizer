@@ -15,6 +15,7 @@ import { showToast } from "./toastView.js";
 import { t } from "../core/i18n.js";
 import { getVisualPrefsFromHash } from "../core/urlState.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 const SHAPE_STORAGE_KEY = "sayr_arch_shape_v1";
 
 function loadSavedShapeOverride() {
@@ -105,12 +106,11 @@ function syncBrandMedallion(theme) {
   if (med.dataset.renderedMotif === motif) return;
   med.dataset.renderedMotif = motif;
   med.setAttribute("viewBox", "0 0 120 120");
-  med.innerHTML =
-    '<circle cx="60" cy="60" r="56" fill="var(--bg-elevated, #211c17)" stroke="var(--accent, #dfb86c)" stroke-opacity="0.58" stroke-width="2.4"/>' +
+  setSafeHtml(med, '<circle cx="60" cy="60" r="56" fill="var(--bg-elevated, #211c17)" stroke="var(--accent, #dfb86c)" stroke-opacity="0.58" stroke-width="2.4"/>' +
     '<circle cx="60" cy="60" r="49" fill="none" stroke="var(--accent, #dfb86c)" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="2.5 5"/>' +
     '<g transform="translate(14 14) scale(0.7667)" fill="none" stroke="var(--accent, #dfb86c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' +
     getMotifBodyMarkup(motif) +
-    "</g>";
+    "</g>");
 }
 
 const CYCLE_ICON_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>';
@@ -277,7 +277,7 @@ export function createThemePickerController(deps) {
         </button>`;
     };
 
-    host.innerHTML = `
+    setSafeHtml(host, `
       <div class="sayr-oud-gallery-head">
         <div class="sayr-oud-gallery-title">
           <strong>${isPt ? "Galeria Visual" : "Visual Gallery"}</strong>
@@ -301,7 +301,7 @@ export function createThemePickerController(deps) {
 
       <div class="sayr-oud-section-label">${t(lang, "themeSecLight")} (8)</div>
       <div class="sayr-oud-gallery-grid">${lights.map(renderCard).join("")}</div>
-    `;
+    `);
   }
 
   function selectPalette(themeId) {

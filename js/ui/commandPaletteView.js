@@ -14,6 +14,7 @@ import { uiIcon, setIconButtonContent } from "./icons.js";
 
 import { showToast } from "./toastView.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 function foldText(str) {
   return String(str || "")
     .normalize("NFD")
@@ -637,7 +638,7 @@ export function createCommandPaletteController(deps) {
 
     const lg = getLang();
     const en = lg !== "pt";
-    root.innerHTML = `
+    setSafeHtml(root, `
       <div class="sa-palette-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "cpTitle")}">
         <div class="sa-palette-input-row">
           <span class="sa-palette-search-icon" aria-hidden="true"></span>
@@ -658,7 +659,7 @@ export function createCommandPaletteController(deps) {
           <span><kbd class="sa-kbd">?</kbd> ${toolT(lg, "cpShortHint")}</span>
         </div>
       </div>
-    `;
+    `);
 
     const input = /** @type {HTMLInputElement | null} */ (document.getElementById("sa-palette-input"));
     const allCommands = buildCommandCatalog();
@@ -699,11 +700,11 @@ export function createCommandPaletteController(deps) {
       if (!resultsEl) return;
 
       if (!filteredCommands.length) {
-        resultsEl.innerHTML = `<div class="sa-palette-empty">${toolT(lg, "cpNoResults")}</div>`;
+        setSafeHtml(resultsEl, `<div class="sa-palette-empty">${toolT(lg, "cpNoResults")}</div>`);
         return;
       }
 
-      resultsEl.innerHTML = filteredCommands
+      setSafeHtml(resultsEl, filteredCommands
         .map((cmd, idx) => {
           const selected = idx === activeIndex ? "is-selected" : "";
           return `
@@ -717,7 +718,7 @@ export function createCommandPaletteController(deps) {
             </button>
           `;
         })
-        .join("");
+        .join(""));
 
       resultsEl.querySelectorAll("[data-pal-idx]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -808,7 +809,7 @@ export function createCommandPaletteController(deps) {
       )
       .join("");
 
-    modal.innerHTML = `
+    setSafeHtml(modal, `
       <div class="sa-modal-card sa-shortcuts-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "cpShortAria")}">
         <div class="sa-modal-header">
           <h3> ${toolT(lg, "cpShortTitle")}</h3>
@@ -816,7 +817,7 @@ export function createCommandPaletteController(deps) {
         </div>
         <div class="sa-shortcuts-list">${rowsHtml}</div>
       </div>
-    `;
+    `);
 
     modal.querySelector("#sa-close-shortcuts")?.addEventListener("click", closeShortcutsModal);
     shell.focusFirst();

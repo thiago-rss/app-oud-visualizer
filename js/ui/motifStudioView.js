@@ -35,6 +35,7 @@ import { buildMicrotonalMidiBytes, downloadMidiFile } from "../core/midiExporter
 import { buildMicrotonalMusicXml, downloadMusicXmlFile } from "../core/musicXmlExporter.js";
 import { parseMicrotonalMusicXml } from "../core/musicXmlImporter.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 const DULAB_SPEEDS = [0.5, 0.65, 0.85, 1.0];
 
 export function createMotifStudioController(deps) {
@@ -425,7 +426,7 @@ export function createMotifStudioController(deps) {
       <button type="button" class="sa-mini-chip ${playbackSpeed === sp ? "is-active" : ""}" data-sa-mot-speed="${sp}">${sp}×</button>
     `).join("");
 
-    dock.innerHTML = `
+    setSafeHtml(dock, `
       <div class="sa-motif-dock-head">
         <div class="sa-motif-dock-title">
           <strong>${uiIcon("mic", { size: 14 })} ${toolT(lg, "msRecorderTitle")}</strong>
@@ -456,7 +457,7 @@ export function createMotifStudioController(deps) {
         </div>
       </div>
       <div class="sa-risha-strip">${stepsHtml}</div>
-    `;
+    `);
 
     dock.querySelector("#sa-mot-rec-btn")?.addEventListener("click", () => {
       isRecording = !isRecording;
@@ -993,7 +994,7 @@ export function createMotifStudioController(deps) {
         `;
       }
 
-      modal.innerHTML = `
+      setSafeHtml(modal, `
         <div class="sa-modal-card sa-lab-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "msTitle")}">
           <div class="sa-modal-header">
             <h3>${uiIcon("note", { size: 14 })} ${toolT(lg, "msTitle")}</h3>
@@ -1015,7 +1016,7 @@ export function createMotifStudioController(deps) {
           </div>
           <div class="sa-modal-body">${bodyHtml}</div>
         </div>
-      `;
+      `);
 
       modal.querySelector("#sa-dulab-close")?.addEventListener("click", closeModal);
       modal.querySelectorAll("[data-sa-dulab-tab]").forEach((btn) => {

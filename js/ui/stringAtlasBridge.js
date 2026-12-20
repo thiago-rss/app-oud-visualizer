@@ -53,6 +53,7 @@ import { createLiveNeckFxController } from "./liveNeckFx.js";
 import { getAllStudyLessons, localizeStudyLesson } from "../core/studyGuide.js";
 import { syncStateToUrl } from "../core/urlState.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * @typedef {{
  *   getState: () => any,
@@ -374,7 +375,7 @@ export function initStringAtlasBridge(deps) {
 
     const staffVisible = (typeof deps?.getState === "function" ? deps.getState()?.showStaff !== false : (staffUserOverride !== false));
 
-    bar.innerHTML = `
+    setSafeHtml(bar, `
       <div class="sa-toolbar-group" role="group" aria-label="${toolT(getLang(), "sbClarityAria")}">
         <span class="sa-toolbar-label">${t(lang, "stageClarityLabel")}</span>
         <div class="sa-segmented">${clarityButtonsHtml}</div>
@@ -391,7 +392,7 @@ export function initStringAtlasBridge(deps) {
 
         <button type="button" id="sa-btn-palette" class="sa-mini-chip" title="${toolT(getLang(), "sbPaletteTitle")}">${uiIcon("command", { size: 14 })}K</button>
       </div>
-    `;
+    `);
 
     // Portal do popover de Ferramentas diretamente em document.body (evita containing block do backdrop-filter)
     let hubPop = document.getElementById("sa-studio-hub-popover");
@@ -404,7 +405,7 @@ export function initStringAtlasBridge(deps) {
     }
     hubPop.className = "sa-studio-hub-popover sa-tools-compact-popover";
     hubPop.hidden = !studioHubOpen;
-    hubPop.innerHTML = `
+    setSafeHtml(hubPop, `
       <div class="mobile-sheet-grabber" aria-hidden="true"></div>
       <div class="mobile-sheet-header">
         <strong class="mobile-sheet-title">${uiIcon("studio", { size: 16 })} ${t(lang, "stageStudioToolsTitle")}</strong>
@@ -457,12 +458,12 @@ export function initStringAtlasBridge(deps) {
           <small>${t(lang, "toolExportSub")}</small>
         </button>
       </div>
-    `;
+    `);
 
     // Popover 0 (Afinação & Qarar): botão contextual de Afinações Salvas
     const p0Slot = document.getElementById("popover-0-scordatura-slot");
     if (p0Slot) {
-      p0Slot.innerHTML = `<button type="button" id="sa-btn-save-tuning" class="sa-mini-chip" title="${toolT(getLang(), "sbSaveTuningTitle")}">${uiIcon("sparkle", { size: 14 })} ${t(lang, "btnSavedTunings")}</button>`;
+      setSafeHtml(p0Slot, `<button type="button" id="sa-btn-save-tuning" class="sa-mini-chip" title="${toolT(getLang(), "sbSaveTuningTitle")}">${uiIcon("sparkle", { size: 14 })} ${t(lang, "btnSavedTunings")}</button>`);
     }
 
     // Popover 3 (Ritmo & Áudio): Mixer Independente, Tap Tempo & Diapasão Global A4
@@ -475,7 +476,7 @@ export function initStringAtlasBridge(deps) {
         { id: "luthier", lbl: toolT(lang, "dcLuthier") }
       ].map((item) => `<button type="button" class="sa-mini-chip ${curDc === item.id ? "is-active" : ""}" data-sa-dc-mode="${item.id}">${item.lbl}</button>`).join("");
 
-      p3Slot.innerHTML = `
+      setSafeHtml(p3Slot, `
         <div class="sa-p3-quick-bar">
           <button type="button" id="sa-btn-popover-tap" class="sa-mini-chip" title="${toolT(getLang(), "sbTapTitle")}">${uiIcon("timer", { size: 14 })} Tap Tempo</button>
           <span class="sa-p3-quick-meta">A4 · <strong id="sa-a4-pop-val">${a4Label}</strong></span>
@@ -511,7 +512,7 @@ export function initStringAtlasBridge(deps) {
             </div>
           </div>
         </details>
-      `;
+      `);
     }
 
     const positionStudioHubPopover = () => {
@@ -941,12 +942,12 @@ export function initStringAtlasBridge(deps) {
 
     if (advSlot && !advSlot.dataset.mounted) {
       advSlot.dataset.mounted = "1";
-      advSlot.innerHTML = `
+      setSafeHtml(advSlot, `
         <button type="button" id="sa-btn-unison-mode" class="sa-mini-chip"></button>
         <button type="button" id="sa-btn-bass-bias" class="sa-mini-chip"></button>
         <button type="button" id="sa-btn-live-trail" class="sa-mini-chip"></button>
         <button type="button" id="sa-btn-unison-rings" class="sa-mini-chip"></button>
-      `;
+      `);
 
       const unisonBtn = document.getElementById("sa-btn-unison-mode");
       if (unisonBtn) {
@@ -1007,7 +1008,7 @@ export function initStringAtlasBridge(deps) {
     if (!addon.dataset.mounted) {
       addon.dataset.mounted = "1";
       const lang = getLang();
-      addon.innerHTML = `
+      setSafeHtml(addon, `
         <div class="sa-strobe-row">
           <div class="sa-strobe-heading">
             <span class="sa-strobe-badge" id="sa-strobe-label-text">${toolT(lang, "sbStrobeBtn")}</span>
@@ -1024,7 +1025,7 @@ export function initStringAtlasBridge(deps) {
           </div>
           <div id="sa-note-trail" class="sa-note-trail" aria-label="${toolT(lang, "sbTrailAria")}"></div>
         </div>
-      `;
+      `);
 
       const infoBtn = document.getElementById("sa-btn-strobe-info");
       const infoPop = document.getElementById("sa-strobe-info-popover");
@@ -1135,16 +1136,16 @@ export function initStringAtlasBridge(deps) {
   function renderTrailChips(container, items) {
     if (!container) return;
     if (!items.length) {
-      container.innerHTML = "";
+      container.replaceChildren();
       return;
     }
-    container.innerHTML = items
+    setSafeHtml(container, items
       .map((item, idx) => {
         const opacity = Math.max(0.35, 1 - idx * 0.16).toFixed(2);
         const signed = item.cents > 0 ? `+${item.cents}¢` : `${item.cents}¢`;
         return `<span class="sa-trail-chip sa-trail-chip--${item.status.toLowerCase()}" style="opacity:${opacity}">${item.label} <small>${signed}</small></span>`;
       })
-      .join("");
+      .join(""));
   }
 
   /**
@@ -1299,20 +1300,20 @@ export function initStringAtlasBridge(deps) {
     }
 
     if (currentClarity === NECK_CLARITY_MODES.FREE) {
-      leg.innerHTML = `
+      setSafeHtml(leg, `
         <span class="sa-legend-item"><i class="sa-dot sa-dot--free-semi"></i>${toolT(getLang(), "sbLegFreeSemi")}</span>
         <span class="sa-legend-item"><i class="sa-dot sa-dot--free-micro"></i>${toolT(getLang(), "sbLegFreeMicro")}</span>
         <span class="sa-legend-item">${toolT(getLang(), "sbLegFreeHint")}</span>
-      `;
+      `);
       return;
     }
     const showGhostItem = currentClarity === NECK_CLARITY_MODES.POSITION;
-    leg.innerHTML = `
+    setSafeHtml(leg, `
       <span class="sa-legend-item"><i class="sa-dot sa-dot--t1"></i>${toolT(getLang(), "sbLegRoot")}</span>
       <span class="sa-legend-item"><i class="sa-dot sa-dot--t2"></i>${toolT(getLang(), "sbLegPivot")}</span>
       <span class="sa-legend-item"><i class="sa-dot sa-dot--t3"></i>${toolT(getLang(), "sbLegTier3")}</span>
       ${showGhostItem ? `<span class="sa-legend-item"><i class="sa-dot sa-dot--ghost"></i>${toolT(getLang(), "sbLegGhost")}</span>` : ""}
-    `;
+    `);
   }
 
   /**
@@ -1933,7 +1934,7 @@ export function initStringAtlasBridge(deps) {
       const btnZenSl = document.createElement("button");
       btnZenSl.type = "button";
       btnZenSl.id = "sa-btn-zen-setlist";
-      btnZenSl.innerHTML = `${uiIcon("folder", { size: 14 })} ${toolT(getLang(), "slZenBtn")}`;
+      setSafeHtml(btnZenSl, `${uiIcon("folder", { size: 14 })} ${toolT(getLang(), "slZenBtn")}`);
       btnZenSl.addEventListener("click", () => openSetlistModal());
       const exitBtn = document.getElementById("btn-zen-exit");
       if (exitBtn && exitBtn.parentElement === zenHud) {

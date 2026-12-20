@@ -11,6 +11,7 @@ import { uiIcon, setIconButtonContent } from "./icons.js";
 import { showToast } from "./toastView.js";
 import { computeRootFreqHz } from "../core/uiRuntime.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 const EAR_DRILLS = Object.freeze([
   {
     id: "thirds_quality",
@@ -270,7 +271,7 @@ export function createEarTrainerController(deps) {
 
     const accPct = scoreTotal > 0 ? Math.round((scoreCorrect / scoreTotal) * 100) : 0;
 
-    modal.innerHTML = `
+    setSafeHtml(modal, `
       <div class="sa-modal-card" role="dialog" aria-modal="true" aria-label="${toolT(lg, "earTitle")}">
         <div class="sa-modal-header">
           <h3>${uiIcon("headphones", { size: 14 })} ${toolT(lg, "earTitle")}</h3>
@@ -308,7 +309,7 @@ export function createEarTrainerController(deps) {
           ${lastFeedback ? `<div class="sa-ear-feedback ${lastFeedback.ok ? "is-ok" : "is-err"}">${lastFeedback.text}</div>` : ""}
         </div>
       </div>
-    `;
+    `);
 
     modal.querySelector("#sa-close-ear-modal")?.addEventListener("click", closeModal);
 

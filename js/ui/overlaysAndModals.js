@@ -1,4 +1,5 @@
 import { toolT } from "../core/i18nToolsLocales.js";
+import { setSafeHtml } from '../core/safeDom.js';
 // @ts-check
 
 /**
@@ -153,7 +154,7 @@ export function createOverlaysAndModals(deps) {
       return;
     }
     delete listEl.dataset.glossaryDirty;
-    listEl.innerHTML = "";
+    listEl.replaceChildren();
 
     const st = deps.getState();
     const query = deps.getGlossaryQuery() || "";
@@ -176,7 +177,7 @@ export function createOverlaysAndModals(deps) {
     });
 
     if (!filtered.length) {
-      listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:24px; font-size:0.84rem;">${deps.escapeHtml(deps.t(st.lang, "glossaryEmpty"))} "${deps.escapeHtml(query)}".</div>`;
+      setSafeHtml(listEl, `<div style="text-align:center; color:var(--text-muted); padding:24px; font-size:0.84rem;">${deps.escapeHtml(deps.t(st.lang, "glossaryEmpty"))} "${deps.escapeHtml(query)}".</div>`);
       return;
     }
 
@@ -189,7 +190,7 @@ export function createOverlaysAndModals(deps) {
       const arabicBadge = st.lang === "ar" && entry.arabic
         ? `<span class="glossary-arabic" lang="ar">${deps.escapeHtml(entry.arabic)}</span>`
         : "";
-      card.innerHTML = `
+      setSafeHtml(card, `
         <div class="glossary-item-top">
           <span class="glossary-term-title">${deps.escapeHtml(entry.term)}</span>
           ${arabicBadge}
@@ -200,7 +201,7 @@ export function createOverlaysAndModals(deps) {
         </div>
         <p class="glossary-def">${deps.escapeHtml(entry.definition)}</p>
  <div class="glossary-app-note"> <strong>${deps.escapeHtml(deps.t(st.lang, "glossaryAppLbl"))}:</strong> ${deps.escapeHtml(entry.oudApplication)}</div>
-      `;
+      `);
       listEl.appendChild(card);
     });
 
@@ -275,7 +276,7 @@ export function createOverlaysAndModals(deps) {
     card.className = "term-quick-popover";
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-label", entry.term);
-    card.innerHTML = `
+    setSafeHtml(card, `
       <div class="term-quick-head">
         <div class="term-quick-title-row">
           <strong>${deps.escapeHtml(entry.term)}</strong>
@@ -291,7 +292,7 @@ export function createOverlaysAndModals(deps) {
  ${toolT(lg, "ovlOpenGlossary")}
         </button>
       </div>
-    `;
+    `);
     document.body.appendChild(card);
 
     // Posiciona próximo ao botão ⓘ respeitando as bordas da janela

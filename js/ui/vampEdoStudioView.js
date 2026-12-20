@@ -37,6 +37,7 @@ import {
 import { showToast } from "./toastView.js";
 import { createPhysicsLabView } from "./physicsLabView.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * @param {{
  *   getState: () => any,
@@ -252,7 +253,7 @@ export function openVampEdoStudioModal(ctx) {
       `;
     }
 
-    modal.innerHTML = `
+    setSafeHtml(modal, `
       <div class="sa-modal-card sa-vamp-edo-card" role="dialog" aria-modal="true" aria-label="${en ? "Vamp, EDO & Cells Studio" : "Estúdio Vamp, EDO & Células"}">
         <div class="sa-modal-header">
           <h3>${uiIcon("lab", { size: 16 })} ${en ? "Modal Vamp · N-EDO Lab · Parametric Cells" : "Vamp Modal · Lab N-EDO · Células Técnicas"}</h3>
@@ -261,7 +262,7 @@ export function openVampEdoStudioModal(ctx) {
         <div class="sa-ve-tabs">${tabBtns}</div>
         ${bodyHtml}
       </div>
-    `;
+    `);
 
     const physHost = /** @type {HTMLElement | null} */ (modal.querySelector('[data-ve-physics-host="1"]'));
     if (physHost) {

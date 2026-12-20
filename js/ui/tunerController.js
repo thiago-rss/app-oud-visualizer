@@ -2,6 +2,7 @@ import { toolT } from "../core/i18nToolsLocales.js";
 // @ts-check
 import { uiIcon, setIconButtonContent } from "./icons.js";
 
+import { setSafeHtml } from '../core/safeDom.js';
 /**
  * Converte nível RMS de gate em porcentagem visual do medidor VU.
  * @param {number} gateRms
@@ -87,7 +88,7 @@ export function createTunerController(deps) {
     const lg = deps.getState().lang || "pt";
     const currentId = deps.getPitchInputDeviceId();
     const devices = deps.getAvailableInputDevices() || [];
-    sel.innerHTML = "";
+    sel.replaceChildren();
 
     const defaultOpt = document.createElement("option");
     defaultOpt.value = "";
@@ -179,7 +180,7 @@ export function createTunerController(deps) {
       ? toolT(deps.getState().lang, "tunLine")
       : toolT(deps.getState().lang, "tunMobMic");
     if (icoEl && lblEl) {
-      icoEl.innerHTML = uiIcon(iconName, { size: 18 });
+      setSafeHtml(icoEl, uiIcon(iconName, { size: 18 }));
       lblEl.textContent = lbl;
     } else {
       btnMobMic.textContent = lbl;
@@ -189,7 +190,7 @@ export function createTunerController(deps) {
   function renderTunerCoursesList() {
     const container = document.getElementById("tuner-courses-list");
     if (!container) return;
-    container.innerHTML = "";
+    container.replaceChildren();
 
     const st = deps.getState();
     const tunings = deps.getTunings();
@@ -398,7 +399,7 @@ export function createTunerController(deps) {
       headerMicBtn.setAttribute("aria-label", micTip);
       const icoSlot = headerMicBtn.querySelector(".ui-ico-slot");
       if (icoSlot) {
-        icoSlot.innerHTML = uiIcon(isLine ? "lineIn" : "mic", { size: 17 });
+        setSafeHtml(icoSlot, uiIcon(isLine ? "lineIn" : "mic", { size: 17 }));
       }
     }
     const headerMicDot = document.getElementById("header-mic-dot");
@@ -416,8 +417,8 @@ export function createTunerController(deps) {
       btnSettings.classList.toggle("is-active", inputDrawerOpen);
       btnSettings.setAttribute("aria-expanded", inputDrawerOpen ? "true" : "false");
       const setIco = btnSettings.querySelector(".ui-ico-slot");
-      if (setIco && !setIco.innerHTML.trim()) {
-        setIco.innerHTML = uiIcon("sliders", { size: 13 });
+      if (setIco && !setIco.childNodes.length) {
+        setSafeHtml(setIco, uiIcon("sliders", { size: 13 }));
       }
       const lblSpan = btnSettings.querySelector(".tuner-settings-label");
       if (lblSpan) {

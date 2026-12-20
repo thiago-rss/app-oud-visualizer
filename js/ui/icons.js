@@ -1,3 +1,4 @@
+import { setSafeHtml } from '../core/safeDom.js';
 // @ts-check
 /**
  * icons.js — Sistema de ícones SVG autorais do Oud Visualizer (v4.8.0)
@@ -134,7 +135,7 @@ export function iconLabelHtml(iconName, label, size = 15) {
  */
 export function setIconButtonContent(el, iconName, label, size = 15) {
   if (!el) return;
-  el.innerHTML = iconLabelHtml(iconName, label, size);
+  setSafeHtml(el, iconLabelHtml(iconName, label, size));
 }
 
 export function hydrateStaticIcons(rootNode = typeof document !== "undefined" ? document : null) {
@@ -147,7 +148,7 @@ export function hydrateStaticIcons(rootNode = typeof document !== "undefined" ? 
     if (svgMarkup) {
       const isDedicatedSlot = el.classList.contains("ui-ico-slot") || el.classList.contains("ui-icon-slot") || (el.childNodes.length === 0);
       if (isDedicatedSlot) {
-        el.innerHTML = svgMarkup;
+        setSafeHtml(el, svgMarkup);
       } else {
         let slot = el.querySelector(":scope > .ui-ico-slot");
         if (!slot) {
@@ -156,7 +157,7 @@ export function hydrateStaticIcons(rootNode = typeof document !== "undefined" ? 
           slot.setAttribute("aria-hidden", "true");
           el.prepend(slot);
         }
-        slot.innerHTML = svgMarkup;
+        setSafeHtml(slot, svgMarkup);
       }
       count += 1;
     }
