@@ -1093,9 +1093,11 @@ function buildProgressEvolutionChartHtml(statsMap, journal, en) {
     const win = window.open("", "_blank");
     if (win) {
       try { win.opener = null; } catch {}
-      win.document.open();
-      win.document.write(reportHtml);
-      win.document.close();
+      const parsed = new DOMParser().parseFromString(reportHtml, "text/html");
+      win.document.replaceChild(
+        win.document.importNode(parsed.documentElement, true),
+        win.document.documentElement
+      );
       win.document.getElementById("btn-report-print")?.addEventListener("click", () => {
         try { win.print(); } catch {}
       });

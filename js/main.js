@@ -2741,7 +2741,7 @@ function initApp() {
       return;
     }
 
-    // Alterna entre 🎙 Mic e 🔌 Linha (DI / Interface de Áudio) em tempo real
+    // Alterna entre Mic e Linha (DI / Interface de Áudio) em tempo real
     const profileBtn = /** @type {HTMLElement | null} */ (target.closest(".tuner-profile-btn"));
     if (profileBtn) {
       e.preventDefault();
