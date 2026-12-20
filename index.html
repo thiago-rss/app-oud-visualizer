@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Oud Visualizer — Sayr Audio Labs</title>
@@ -55,7 +55,7 @@
           <div class="menu-section-label" data-i18n="menuSecStudy">Reprodução</div>
           <button data-ui-icon="dulab" data-ui-icon-size="14" id="btn-play-taqsim" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnPlayTaqsim"> Ouvir Fraseado (Taqsim)</button>
           <button data-ui-icon="oud" data-ui-icon-size="14" id="btn-play-rash" class="menu-item-btn" type="button" role="menuitem" data-i18n="btnPlayRash"> Ouvir Trêmolo (Rash)</button>
-          <button data-ui-icon="note" data-ui-icon-size="14" id="btn-arp-chord" class="menu-item-btn" type="button" role="menuitem" style="display:none;" data-i18n="btnArp"> Arpejar</button>
+          <button data-ui-icon="note" data-ui-icon-size="14" id="btn-arp-chord" class="menu-item-btn oud-u-hidden" type="button" role="menuitem" data-i18n="btnArp"> Arpejar</button>
           <div class="menu-divider"></div>
           <div class="menu-section-label">Som do Instrumento</div>
           <button data-ui-icon="volume" data-ui-icon-size="14" id="btn-drone" class="menu-item-btn mobile-hide-item" type="button" role="menuitem"> Drone: OFF</button>
@@ -67,7 +67,7 @@
       <!-- Botão Direto de Microfone & Afinador (Desktop) -->
       <button id="btn-header-mic" class="header-menu-btn header-mic-btn desktop-only-btn" type="button" aria-pressed="false" aria-label="Microfone e Afinador" title="Microfone, Escala Ativa & Afinador">
         <span class="ui-ico-slot" data-ui-icon="mic" data-ui-icon-size="17" aria-hidden="true"></span>
-        <span id="header-mic-dot" class="menu-status-dot menu-mic-dot" style="display:none;" aria-hidden="true"></span>
+        <span id="header-mic-dot" class="menu-status-dot menu-mic-dot oud-u-hidden" aria-hidden="true"></span>
       </button>
 
       <!-- Seletor Visual de 10 Temas Estéticos × 10 Formas Artísticas (v4.0.0) -->
@@ -89,7 +89,7 @@
       <div class="header-menu-shell" id="header-menu-shell">
         <button id="btn-header-menu" class="header-menu-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="Menu do aplicativo" title="Opções, Escuta, Afinador, Drone, Timbre & Preferências">
           <span class="menu-dots-icon ui-ico-slot" data-ui-icon="more" data-ui-icon-size="18" aria-hidden="true"></span>
-          <span id="menu-drone-dot" class="menu-status-dot" style="display:none;" title="Drone ativo"></span>
+          <span id="menu-drone-dot" class="menu-status-dot oud-u-hidden" title="Drone ativo"></span>
         </button>
 
         <div class="header-dropdown-popover header-menu-popover sayr-unified-menu" id="header-menu-popover" role="menu" aria-hidden="true">
@@ -250,7 +250,7 @@
             <button type="button" class="term-help-btn" data-term="sayr">ⓘ</button>
           </div>
 
-          <div id="chord-subcontrols" class="segmented-pills" style="display:none;">
+          <div id="chord-subcontrols" class="segmented-pills oud-u-hidden">
             <button type="button" id="btn-chord-voicing" class="selected" data-i18n="btnVoicing">1 Nota/Ordem</button>
             <button type="button" id="btn-chord-all" data-i18n="btnArpeggioAll">Arpejo Completo</button>
  <button data-ui-icon="chords" data-ui-icon-size="14" type="button" id="btn-open-chord-builder" class="plum-btn compact-btn"> Construir Acorde</button>
@@ -320,7 +320,7 @@
           </div>
         </div>
 
-        <div id="box-slider-group" class="field-block slider-field" style="display:none;">
+        <div id="box-slider-group" class="field-block slider-field oud-u-hidden">
           <label for="slider-box">
             <span data-i18n="lblFinger1">Âncora do Dedo 1:</span>
             <strong id="label-box-pos" class="accent-val">S1 (q=2)</strong>
@@ -408,7 +408,7 @@
         </div>
 
         <div class="iqa-transport-row">
-          <button type="button" id="btn-toggle-iqa" class="plum-btn" style="flex:1; justify-content:center;">▶ Tocar Ritmo</button>
+          <button type="button" id="btn-toggle-iqa" class="plum-btn oud-u-flex-center">▶ Tocar Ritmo</button>
           <div class="bpm-box">
             <span class="bpm-readout">BPM: <strong id="label-bpm" class="accent-val">96</strong></span>
             <input type="range" id="slider-bpm" min="50" max="175" step="1" value="96" />
@@ -468,8 +468,8 @@
           <span id="selection-ribbon-status" class="selection-ribbon-status"></span>
         </div>
         <div class="ribbon-right">
- <button data-ui-icon="target" data-ui-icon-size="14" type="button" id="btn-dock-set-tonic" class="primary compact-btn" style="display:none;"> Definir Tônica</button>
-          <button type="button" id="btn-dock-clear-note" class="ghost-btn compact-btn" style="display:none;">✕</button>
+ <button data-ui-icon="target" data-ui-icon-size="14" type="button" id="btn-dock-set-tonic" class="primary compact-btn oud-u-hidden"> Definir Tônica</button>
+          <button type="button" id="btn-dock-clear-note" class="ghost-btn compact-btn oud-u-hidden">✕</button>
         </div>
       </div>
 
@@ -484,9 +484,9 @@
             <button type="button" id="btn-staff-mode-scale" class="selected" data-i18n="btnStaffScale">Escala / Acorde</button>
             <button type="button" id="btn-staff-mode-sayr" data-i18n="btnStaffSayr">Frase Melódica</button>
             <button type="button" id="btn-staff-toggle-tab" data-i18n="btnStaffTab">Oud-Tab</button>
-            <button type="button" id="btn-clear-custom-score" class="plum-btn" style="display:none;" data-i18n="btnClearScore">✕ Fechar Partitura</button>
- <button data-ui-icon="target" data-ui-icon-size="14" type="button" id="btn-set-root-from-selection" class="primary" style="display:none;"> Definir Tônica</button>
-            <button type="button" id="btn-clear-staff-filter" class="plum-btn" style="display:none;" data-i18n="btnClearStaffFilter">✕ Limpar Filtro</button>
+            <button type="button" id="btn-clear-custom-score" class="plum-btn oud-u-hidden" data-i18n="btnClearScore">✕ Fechar Partitura</button>
+ <button data-ui-icon="target" data-ui-icon-size="14" type="button" id="btn-set-root-from-selection" class="primary oud-u-hidden"> Definir Tônica</button>
+            <button type="button" id="btn-clear-staff-filter" class="plum-btn oud-u-hidden" data-i18n="btnClearStaffFilter">✕ Limpar Filtro</button>
             <button type="button" id="btn-hide-staff-inline">— Ocultar Pauta</button>
           </div>
         </div>
@@ -496,7 +496,7 @@
       </div>
 
       <!-- Barra de Caminho de 1 Oitava Ancorado -->
-      <div id="octave-path-bar" class="octave-path-bar" style="display:none;">
+      <div id="octave-path-bar" class="octave-path-bar oud-u-hidden">
         <div class="octave-bar-group">
  <strong id="octave-bar-label" class="octave-bar-title"> Caminho da Tônica</strong>
           <div class="segmented-pills">
@@ -515,7 +515,7 @@
       </div>
 
       <!-- Faixa Retrátil de Escuta 24-TET & Afinador Cromático -->
-      <div id="live-tuner-bar" class="live-tuner-bar" style="display:none;" aria-live="polite">
+      <div id="live-tuner-bar" class="live-tuner-bar oud-u-hidden" aria-live="polite">
         <div class="tuner-top-row">
           <div class="tuner-title-cluster">
             <span id="tuner-status-pill" class="tuner-status-pill">● Microfone pausado</span>
@@ -612,7 +612,7 @@
         </div>
 
         <!-- Guia das 6 Ordens (exibido dentro do Afinador Cromático) -->
-        <div id="tuner-courses-strip" class="tuner-courses-strip" style="display:none;">
+        <div id="tuner-courses-strip" class="tuner-courses-strip oud-u-hidden">
           <span id="tuner-courses-guide-lbl" class="tuner-courses-guide-lbl">Guia 6 Ordens</span>
           <div id="tuner-courses-list" class="tuner-courses-list"></div>
           <button data-ui-icon="volume" data-ui-icon-size="14" type="button" id="btn-tuner-ref-tone" class="plum-btn compact-btn" data-i18n="btnTunerRefTone"> Ouvir Referência</button>
@@ -681,7 +681,7 @@
             <div class="deck-theory-main">
               <h2 id="info-title">Maqam Rast</h2>
               <p id="info-desc" class="info-description"></p>
-              <div id="sayr-detail-box" class="bridge-box sayr-highlight-box" style="display:none;"></div>
+              <div id="sayr-detail-box" class="bridge-box sayr-highlight-box oud-u-hidden"></div>
               <div id="bridge-container"></div>
             </div>
             <div class="deck-theory-meta">
