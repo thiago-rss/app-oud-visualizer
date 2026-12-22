@@ -1,3 +1,4 @@
+import { initSayrTrailBanner } from './ui/sayrTrailBanner.js';
 import { applyRuntimeProfileToDom } from './ui/runtimeProfile.js';
 import { initSayrTermPopover } from './ui/termPopover.js';
 import { createSayrSyncBridge } from "./core/sayrSyncBridge.js";
@@ -4057,3 +4058,5 @@ if (typeof document !== "undefined" && !document.body?.dataset.oudTabBound) {
 initSayrTermPopover();
 
 applyRuntimeProfileToDom();
+
+initSayrTrailBanner({ studioId: 'oud' });
