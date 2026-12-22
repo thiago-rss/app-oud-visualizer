@@ -1566,6 +1566,90 @@ repertoire: [
         "listenForEn": "The organic blend of Brazilian groove, modal phrasing, and harmonic-series color."
       }
     ]
+  },
+  "les_79_closed_positions_six_courses": {
+    "tagsPt": ["6 Ordens", "Posição Fechada", "Maqam Rast", "Homogeneidade Timbrística"],
+    "tagsEn": ["6 Courses", "Closed Position", "Maqam Rast", "Timbral Unity"],
+    "structurePt": "O mapeamento em caixa fechada distribui o Jins Rast (1–2–3♭/2–4–5) em três ordens adjacentes sem depender de cordas soltas, permitindo transposição imediata pelo braço.",
+    "structureEn": "Closed-box mapping distributes Jins Rast (1–2–3hb–4–5) across three adjacent courses without open strings, enabling immediate transposition along the neck.",
+    "temperamentPt": "Sem o apoio de cordas soltas, o ouvido regula a 3ª neutra (Sikah, ~350–360 cents) e a 7ª neutra (Awj) exclusivamente pela relação de batimento com o bordão.",
+    "temperamentEn": "Without open-string anchors, the ear tunes the neutral 3rd (Sikah, ~350–360 cents) and neutral 7th (Awj) strictly by beating against the tonic drone.",
+    "pitfallPt": "Tensionar o polegar esquerdo ao sustentar a posição fechada na 6ª ordem grave, perdendo agilidade nos deslocamentos para o registro médio.",
+    "pitfallEn": "Clamping the left thumb while holding closed positions on the low 6th course, sacrificing agility when shifting into the middle register.",
+    "repertoire": [
+      {
+        "title": "Longa Farahfaza (Closed-Position Study)",
+        "piece": "Longa Farahfaza (Closed-Position Study)",
+        "artist": "Riyad al-Sunbati / Munir Bashir",
+        "query": "Munir Bashir Oud closed position technique",
+        "searchUrl": "https://www.youtube.com/results?search_query=Munir+Bashir+Oud+closed+position+technique",
+        "listenForPt": "A igualdade de timbre entre graves e médios quando frases rápidas atravessam múltiplas ordens presas.",
+        "listenForEn": "Timbral evenness between bass and middle registers as rapid passages cross multiple stopped courses."
+      }
+    ]
+  },
+  "les_80_dulab_entry_risha_discipline": {
+    "tagsPt": ["Dulab", "Risha Sadd/Radd", "Maqam Bayati", "Abertura de Conjunto"],
+    "tagsEn": ["Dulab", "Risha Sadd/Radd", "Maqam Bayati", "Ensemble Opening"],
+    "structurePt": "O Dulab apresenta o percurso essencial (Sayr) de Maqam Bayati em 4 a 8 compassos regulares, ancorando a 2ª neutra (E♭/2 sobre D) e preparando a entrada do solista ou cantor.",
+    "structureEn": "The Dulab states the essential melodic path (Sayr) of Maqam Bayati in 4 to 8 steady bars, anchoring the neutral 2nd (Ehb over D) and setting up the soloist or vocalist.",
+    "temperamentPt": "Em Bayati sobre D, o 2º grau (E♭/2) costuma soar ligeiramente mais baixo (~140–150 cents acima de D) em escolas levantinas e egípcias; evite empurrá-lo para o semitom temperado.",
+    "temperamentEn": "In Bayati on D, the 2nd degree (Ehb) often sits slightly lower (~140–150 cents above D) in Levantine and Egyptian schools; avoid pushing it into equal-tempered semitones.",
+    "pitfallPt": "Tocar todas as notas com palhetada descendente (Sadd), quebrando o balanço do Maqsum e gerando rigidez no pulso.",
+    "pitfallEn": "Playing every note with downstrokes (Sadd), breaking the Maqsum sway and stiffening the rhythmic pulse.",
+    "repertoire": [
+      {
+        "title": "Dulab Bayati (Traditional Takht Opening)",
+        "piece": "Dulab Bayati (Traditional Takht Opening)",
+        "artist": "Muhammad al-Qasabgi / Simon Shaheen",
+        "query": "Dulab Bayati Oud Simon Shaheen",
+        "searchUrl": "https://www.youtube.com/results?search_query=Dulab+Bayati+Oud+Simon+Shaheen",
+        "listenForPt": "A precisão rítmica da Risha alternada e como a cadência final entrega o palco ao Taqsim.",
+        "listenForEn": "The crisp alternation of the Risha and how the closing cadence hands the stage over to the Taqsim."
+      }
+    ]
+  },
+  "les_81_taqsim_four_acts_nawa_athar": {
+    "tagsPt": ["Taqsim em 4 Atos", "Maqam Nawa Athar", "Waqfa", "Qafla"],
+    "tagsEn": ["Four-Act Taqsim", "Maqam Nawa Athar", "Waqfa", "Qafla"],
+    "structurePt": "Nawa Athar combina Jins Nikriz na base (C–D–Eb–F#–G) com Jins Hijazkar no topo (G–Ab–B–C), criando arquitetura simétrica ideal para os 4 atos clássicos do Taqsim.",
+    "structureEn": "Nawa Athar pairs Jins Nikriz at the base (C–D–Eb–F#–G) with Jins Hijazkar on top (G–Ab–B–C), creating a symmetrical frame ideal for the 4 classical Taqsim acts.",
+    "temperamentPt": "Embora todas as notas de Nawa Athar existam na grade de 12 semitons, a entonação expressiva aproxima F# de G e B de C, encurtando sutilmente as sensíveis.",
+    "temperamentEn": "Although Nawa Athar's pitch classes fit 12-TET, expressive intonation pulls F# closer to G and B closer to C, subtly tightening both leading tones.",
+    "pitfallPt": "Subir ao registro agudo (Jawāb) cedo demais sem antes esgotar o diálogo entre a tônica C e o Ghammaz G.",
+    "pitfallEn": "Climbing to the upper octave (Jawab) too early before exhausting the dialogue between tonic C and Ghammaz G.",
+    "repertoire": [
+      {
+        "title": "Taqsim Nawa Athar",
+        "piece": "Taqsim Nawa Athar",
+        "artist": "Farid al-Atrash / Naseer Shamma",
+        "query": "Taqsim Nawa Athar Oud",
+        "searchUrl": "https://www.youtube.com/results?search_query=Taqsim+Nawa+Athar+Oud",
+        "listenForPt": "O uso do silêncio estrutural (Waqfa) separando a exposição grave do clímax dramático na oitava superior.",
+        "listenForEn": "How structural silence (Waqfa) separates the low exposition from the dramatic upper-octave climax."
+      }
+    ]
+  },
+  "les_82_odd_meters_stage_transitions": {
+    "tagsPt": ["Sama'i Thaqil 10/8", "Compassos Ímpares", "Maqam Hijaz", "Taslim & Khana"],
+    "tagsEn": ["Sama'i Thaqil 10/8", "Odd Meters", "Maqam Hijaz", "Taslim & Khana"],
+    "structurePt": "A forma Sama'i alterna seções contrastantes (Khanat) com um refrão fixo (Taslim) em 10/8 (3+2+2+3), culminando na 4ª Khana que frequentemente modula para 3/8 ou 6/8.",
+    "structureEn": "The Sama'i form alternates contrasting sections (Khanat) with a recurring refrain (Taslim) in 10/8 (3+2+2+3), culminating in a 4th Khana that often shifts to 3/8 or 6/8.",
+    "temperamentPt": "No Jins Hijaz sobre D (D–Eb–F#–G), a entonação tradicional suaviza a 2ª aumentada: Eb sobe ligeiramente (~+15c) e F# desce levemente (~-15c) em relação ao 12-TET.",
+    "temperamentEn": "In Jins Hijaz on D (D–Eb–F#–G), traditional intonation softens the augmented 2nd: Eb sits slightly higher (~+15c) and F# slightly lower (~-15c) than 12-TET.",
+    "pitfallPt": "Acelerar o último agrupamento de 3 tempos (tempos 8–9–10), encurtando o ciclo de 10/8 para um 9/8 acidental.",
+    "pitfallEn": "Rushing the final 3-beat group (beats 8–9–10), accidentally collapsing the 10/8 cycle into 9/8.",
+    "repertoire": [
+      {
+        "title": "Sama'i Hijaz / Sama'i Bayati al-Aryan",
+        "piece": "Sama'i Hijaz / Sama'i Bayati al-Aryan",
+        "artist": "Ibrahim al-Aryan / Charbel Rouhana",
+        "query": "Samai Hijaz 10/8 Oud",
+        "searchUrl": "https://www.youtube.com/results?search_query=Samai+Hijaz+10%2F8+Oud",
+        "listenForPt": "Como a melodia respira sobre os dois Dums centrais (tempos 6 e 7) antes de girar no Taslim.",
+        "listenForEn": "How the melody breathes across the twin center Dums (beats 6 and 7) before turning back into the Taslim."
+      }
+    ]
   }
 };
 

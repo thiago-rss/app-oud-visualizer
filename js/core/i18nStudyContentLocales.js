@@ -5470,8 +5470,268 @@ export const STUDY_CONTENT_LOCALES = {
   }
 };
 
+
+const STUDY_CONTENT_CH27_LOCALES = {
+  "es": {
+    "modules": {
+      "mod_mastery_stage_forms_six_courses": {
+        "title": "Cap. 27 — Escenario, 6.ª Orden y Formas Clásicas",
+        "subtitle": "Posiciones cerradas móviles en 6 órdenes, disciplina de Dulab y Risha, Taqsim en 4 actos y transiciones en compases impares."
+      }
+    },
+    "lessons": {
+      "les_79_closed_positions_six_courses": {
+        "title": "Posiciones Cerradas Móviles en 6 Órdenes (Oud Árabe)",
+        "summary": "Domina el desplazamiento en caja cerrada sin cuerdas al aire para mantener timbre homogéneo en las 6 órdenes del Oud.",
+        "task": "Recorre Maqam Rast en C dentro de la caja cerrada anclada en D sin cuerdas al aire, manteniendo estable la 3.ª neutra (E♭/2).",
+        "earTip": "Compara la resonancia pisada con la cuerda al aire: la posición cerrada iguala el decaimiento y facilita vibratos y traslados."
+      },
+      "les_80_dulab_entry_risha_discipline": {
+        "title": "Apertura en Dulab y Disciplina de Risha (Sadd/Radd)",
+        "summary": "Estructura una introducción breve (Dulab) en Maqam Bayati con alternancia estricta de púa descendente (Sadd) y ascendente (Radd).",
+        "task": "Sobre Maqsum a 92 BPM, presenta Jins Bayati en D con Sadd en tiempos fuertes (Dum/Tak) y Radd en las subdivisiones de retorno.",
+        "earTip": "El Dulab no busca velocidad; fija el centro gravitacional del Maqam en menos de 30 segundos para todo el conjunto."
+      },
+      "les_81_taqsim_four_acts_nawa_athar": {
+        "title": "Arquitectura del Taqsim en 4 Actos (Maqam Nawa Athar)",
+        "summary": "Conduce un Taqsim completo en Nawa Athar: Apertura (Istihlal), desarrollo en el Ghammaz, clímax en la octava (Jawab) y Qafla final.",
+        "task": "Explora las dos segundas aumentadas de Nawa Athar en C, respirando 2 segundos entre actos (Waqfa) antes de resolver en la tónica.",
+        "earTip": "La tensión dramática de Nawa Athar nace de sus dos segundas aumentadas simétricas (Eb–F# y Ab–B); respira antes de cada salto."
+      },
+      "les_82_odd_meters_stage_transitions": {
+        "title": "Transiciones de Escenario en Compases Impares (Sama'i 10/8)",
+        "summary": "Integra frases en Maqam Hijaz sobre el ciclo asimétrico Sama'i Thaqil (10/8 = 3+2+2+3) preparando giros de Taslim y Khana.",
+        "task": "Activa Iqa' Sama'i Thaqil a 108 BPM en Hijaz D y apoya las frases en el Dum inicial (tiempo 1) y los dos Dums centrales (6 y 7).",
+        "earTip": "En lugar de contar hasta 10, siente el balanceo asimétrico 3+2+2+3: el último bloque de 3 impulsa la frase hacia el tiempo 1."
+      }
+    },
+    "dossiers": {
+      "les_79_closed_positions_six_courses": {
+        "tags": ["6 Órdenes", "Posición Cerrada", "Maqam Rast", "Unidad Tímbrica"],
+        "structure": "La caja cerrada distribuye Jins Rast en tres órdenes adyacentes sin cuerdas al aire, permitiendo transposición inmediata.",
+        "temperament": "Sin apoyo de cuerdas al aire, el oído afina la 3.ª neutra (~350–360 cents) frente al bordón.",
+        "pitfall": "Tensar el pulgar izquierdo en la 6.ª orden grave y perder agilidad al subir al registro medio.",
+        "repertoireListenFor": ["Igualdad tímbrica entre graves y medios en pasajes rápidos con cuerdas pisadas."]
+      },
+      "les_80_dulab_entry_risha_discipline": {
+        "tags": ["Dulab", "Risha Sadd/Radd", "Maqam Bayati", "Apertura"],
+        "structure": "El Dulab expone el Sayr de Maqam Bayati en 4 a 8 compases regulares, anclando la 2.ª neutra sobre D.",
+        "temperament": "En Bayati sobre D, el 2.º grado (E♭/2) suele situarse alrededor de 140–150 cents sobre D.",
+        "pitfall": "Tocar todas las notas con Sadd descendente, rompiendo el balanceo del Maqsum.",
+        "repertoireListenFor": ["Alternancia precisa de la Risha y cadencia limpia que abre paso al Taqsim."]
+      },
+      "les_81_taqsim_four_acts_nawa_athar": {
+        "tags": ["Taqsim 4 Actos", "Maqam Nawa Athar", "Waqfa", "Qafla"],
+        "structure": "Nawa Athar combina Jins Nikriz en la base con Jins Hijazkar en el registro superior.",
+        "temperament": "La entonación expresiva acerca sutilmente F# a G y B a C, tensando las sensibles.",
+        "pitfall": "Subir a la octava aguda (Jawab) demasiado pronto sin desarrollar el diálogo con el Ghammaz.",
+        "repertoireListenFor": ["Uso estructural del silencio (Waqfa) entre la exposición grave y el clímax agudo."]
+      },
+      "les_82_odd_meters_stage_transitions": {
+        "tags": ["Sama'i Thaqil 10/8", "Compases Impares", "Maqam Hijaz", "Taslim y Khana"],
+        "structure": "La forma Sama'i alterna secciones Khanat con un estribillo Taslim en 10/8 (3+2+2+3).",
+        "temperament": "En Jins Hijaz sobre D, la entonación tradicional suaviza la 2.ª aumentada (Eb ligeramente alto, F# ligeramente bajo).",
+        "pitfall": "Acelerar el último grupo de 3 tiempos, convirtiendo 10/8 en un 9/8 accidental.",
+        "repertoireListenFor": ["Respiración melódica sobre los dos Dums centrales (tiempos 6 y 7) antes del Taslim."]
+      }
+    }
+  },
+  "fr": {
+    "modules": {
+      "mod_mastery_stage_forms_six_courses": {
+        "title": "Ch. 27 — Scène, 6e Chœur & Formes Classiques",
+        "subtitle": "Positions fermées mobiles sur 6 chœurs, discipline de Dulab et Risha, Taqsim en 4 actes et transitions en mesures impaires."
+      }
+    },
+    "lessons": {
+      "les_79_closed_positions_six_courses": {
+        "title": "Positions Fermées Mobiles sur 6 Chœurs (Oud Arabe)",
+        "summary": "Maîtrisez le jeu en boîte fermée sans cordes à vide pour un timbre homogène sur les 6 chœurs du Oud.",
+        "task": "Parcourez Maqam Rast en C dans la position fermée ancrée sur D sans cordes à vide, en stabilisant la tierce neutre (E♭/2).",
+        "earTip": "Comparez corde appuyée et corde à vide : la position fermée unifie le timbre et libère le vibrato."
+      },
+      "les_80_dulab_entry_risha_discipline": {
+        "title": "Ouverture Dulab & Discipline de Risha (Sadd/Radd)",
+        "summary": "Construisez une courte ouverture (Dulab) en Maqam Bayati avec alternance rigoureuse Sadd (bas) et Radd (haut).",
+        "task": "Sur Maqsum à 92 BPM, exposez Jins Bayati en D avec Sadd sur les temps forts et Radd sur les retours.",
+        "earTip": "Le Dulab n'est pas une vitrine de vitesse : il fixe le centre modal en moins de 30 secondes pour tout l'ensemble."
+      },
+      "les_81_taqsim_four_acts_nawa_athar": {
+        "title": "Architecture du Taqsim en 4 Actes (Maqam Nawa Athar)",
+        "summary": "Menez un Taqsim complet en Nawa Athar : Istihlal, développement sur le Ghammaz, sommet à l'octave (Jawab) et Qafla.",
+        "task": "Explorez les deux secondes augmentées de Nawa Athar en C en ménageant une pause (Waqfa) de 2 secondes entre les actes.",
+        "earTip": "La tension dramatique de Nawa Athar repose sur ses deux secondes augmentées symétriques ; respirez avant chaque saut."
+      },
+      "les_82_odd_meters_stage_transitions": {
+        "title": "Transitions de Scène en Mesures Impaires (Sama'i 10/8)",
+        "summary": "Tissez des phrases en Maqam Hijaz sur le cycle asymétrique Sama'i Thaqil (10/8 = 3+2+2+3) pour réussir Taslim et Khana.",
+        "task": "Activez Sama'i Thaqil à 108 BPM en Hijaz D et alignez les sommets de phrase sur le Dum 1 et les Dums centraux 6 et 7.",
+        "earTip": "Ressentez le balancement 3+2+2+3 plutôt que de compter jusqu'à 10 : le dernier groupe de 3 relance vers le temps 1."
+      }
+    },
+    "dossiers": {
+      "les_79_closed_positions_six_courses": {
+        "tags": ["6 Chœurs", "Position Fermée", "Maqam Rast", "Homogénéité"],
+        "structure": "La boîte fermée répartit Jins Rast sur trois chœurs voisins sans cordes à vide pour transposer instantanément.",
+        "temperament": "Sans corde à vide, l'oreille règle la tierce neutre (~350–360 cents) directement contre le bourdon.",
+        "pitfall": "Crisper le pouce gauche sur le 6e chœur grave et perdre en souplesse lors des démanchés.",
+        "repertoireListenFor": ["Homogénéité du timbre entre graves et médiums dans les traits rapides."]
+      },
+      "les_80_dulab_entry_risha_discipline": {
+        "tags": ["Dulab", "Risha Sadd/Radd", "Maqam Bayati", "Ouverture"],
+        "structure": "Le Dulab présente le Sayr de Bayati en 4 à 8 mesures régulières autour de la seconde neutre sur D.",
+        "temperament": "En Bayati sur D, le 2e degré (E♭/2) se situe vers 140–150 cents au-dessus de D.",
+        "pitfall": "Jouer uniquement en coups vers le bas (Sadd), brisant le balancement du Maqsum.",
+        "repertoireListenFor": ["Précision de l'alternance de la Risha et cadence d'ouverture vers le Taqsim."]
+      },
+      "les_81_taqsim_four_acts_nawa_athar": {
+        "tags": ["Taqsim 4 Actes", "Maqam Nawa Athar", "Waqfa", "Qafla"],
+        "structure": "Nawa Athar associe Jins Nikriz à la base et Jins Hijazkar au sommet.",
+        "temperament": "L'intonation expressive resserre subtilement F# vers G et B vers C.",
+        "pitfall": "Monter trop tôt à l'octave supérieure sans avoir développé le dialogue avec le Ghammaz.",
+        "repertoireListenFor": ["Rôle structurel du silence (Waqfa) entre l'exposition grave et le sommet aigu."]
+      },
+      "les_82_odd_meters_stage_transitions": {
+        "tags": ["Sama'i Thaqil 10/8", "Mesures Impaires", "Maqam Hijaz", "Taslim & Khana"],
+        "structure": "La forme Sama'i alterne couplets (Khanat) et refrain (Taslim) sur un cycle de 10/8 (3+2+2+3).",
+        "temperament": "Dans Jins Hijaz sur D, l'intonation adoucit la seconde augmentée (Eb légèrement haut, F# légèrement bas).",
+        "pitfall": "Presser le dernier groupe de 3 temps et comprimer le 10/8 en 9/8.",
+        "repertoireListenFor": ["Respiration mélodique sur les deux Dums centraux (6 et 7) avant le retour du Taslim."]
+      }
+    }
+  },
+  "ar": {
+    "modules": {
+      "mod_mastery_stage_forms_six_courses": {
+        "title": "الفصل ٢٧ — المسرح، الوتر السادس والقوالب الكلاسيكية",
+        "subtitle": "المواضع المغلقة المتحركة على ٦ أوتار، انضباط الدولاب والريشة، التقسيم في ٤ فصول والانتقالات الإيقاعية الفردية."
+      }
+    },
+    "lessons": {
+      "les_79_closed_positions_six_courses": {
+        "title": "المواضع المغلقة المتحركة على ٦ أوتار (العود العربي)",
+        "summary": "أتقن العزف في الموضع المغلق دون أوتار مطلقة للحفاظ على تجانس الجرس عبر الأوتار الستة.",
+        "task": "اعزف مقام الراست على الدو داخل الموضع المغلق دون أوتار مطلقة مع تثبيت درجة السيكاه.",
+        "earTip": "قارن رنين الوتر المضغوط بالمطلق: الموضع المغلق يوحّد الصوت ويسهّل الاهتزاز والانتقال."
+      },
+      "les_80_dulab_entry_risha_discipline": {
+        "title": "مقدمة الدولاب وانضباط الريشة (صدّ / ردّ)",
+        "summary": "ابنِ مقدمة دولاب متماسكة في مقام البياتي مع تناوب دقيق بين الريشة الهابطة (صدّ) والصاعدة (ردّ).",
+        "task": "على إيقاع المقسوم بسرعة ٩٢، اعزف جنس البياتي على الري باستخدام الصدّ على النبضات القوية والردّ على العائدة.",
+        "earTip": "الدولاب ليس للاستعراض السريع؛ بل يرسّخ مركز المقام في أقل من نصف دقيقة للتخت كله."
+      },
+      "les_81_taqsim_four_acts_nawa_athar": {
+        "title": "بنية التقسيم في ٤ فصول (مقام نوى أثر)",
+        "summary": "قد تقسيماً كاملاً في نوى أثر: الاستهلال، التطوير حول الغماز، الذروة في الجواب والقفلة.",
+        "task": "استكشف المسافتين الزائدتين في نوى أثر على الدو مع وقفة صمت لثانيتين بين كل فصل وآخر.",
+        "earTip": "تأتي قوة نوى أثر من تناظر الثانيتين الزائدتين؛ تنفّس قبل كل قفزة لحنية."
+      },
+      "les_82_odd_meters_stage_transitions": {
+        "title": "انتقالات المسرح في الإيقاعات الفردية (سماعي ثقيل ١٠/٨)",
+        "summary": "انسج جملاً في مقام الحجاز فوق إيقاع السماعي الثقيل (١٠/٨ = ٣+٢+٢+٣) مع تسليم وخانات متقنة.",
+        "task": "فعّل إيقاع السماعي الثقيل بسرعة ١٠٨ في الحجاز على الري واضبط الذروة على الدم الأولى والدمّين ٦ و٧.",
+        "earTip": "اشعر بتقسيم ٣+٢+٢+٣ بدلاً من العد حتى ١٠؛ المجموعة الأخيرة تدفع الجملة نحو النبضة الأولى."
+      }
+    },
+    "dossiers": {
+      "les_79_closed_positions_six_courses": {
+        "tags": ["٦ أوتار", "موضع مغلق", "مقام الراست", "تجانس الجرس"],
+        "structure": "يوزّع الموضع المغلق جنس الراست على ثلاثة أوتار متجاورة دون أوتار مطلقة لتسهيل النقل الفوري.",
+        "temperament": "دون أوتار مطلقة تعتمد الأذن على علاقة السيكاه (~٣٥٠–٣٦٠ سنت) مع القرار المستمر.",
+        "pitfall": "شدّ الإبهام الأيسر على الوتر السادس الغليظ مما يبطئ الانتقال إلى المنطقة الوسطى.",
+        "repertoireListenFor": ["تساوي الجرس بين القرار والوسط في الجمل السريعة المغلقة."]
+      },
+      "les_80_dulab_entry_risha_discipline": {
+        "tags": ["دولاب", "ريشة صدّ وردّ", "مقام البياتي", "افتتاحية التخت"],
+        "structure": "يعرض الدولاب سير مقام البياتي في ٤ إلى ٨ موازير منتظمة مرسّخاً الدرجة الثانية المحايدة.",
+        "temperament": "في البياتي على الري تميل الدرجة الثانية (مي نصف بيمول) إلى نحو ١٤٠–١٥٠ سنت فوق الري.",
+        "pitfall": "العزف بالريشة الهابطة فقط مما يكسر انسيابية إيقاع المقسوم.",
+        "repertoireListenFor": ["انضباط تناوب الريشة والقفلة الممهدة للتقسيم."]
+      },
+      "les_81_taqsim_four_acts_nawa_athar": {
+        "tags": ["تقسيم ٤ فصول", "مقام نوى أثر", "وقفة", "قفلة"],
+        "structure": "يجمع نوى أثر بين جنس النكريز في القرار وجنس الحجازكار في الفرع.",
+        "temperament": "يميل الأداء التعبيري إلى تقريب الفا دييز من الصول والسي من الدو.",
+        "pitfall": "الصعود المبكر إلى الجواب قبل استنفاد الحوار بين القرار والغماز.",
+        "repertoireListenFor": ["استخدام الصمت البنائي (الوقفة) بين القرار والذروة العالية."]
+      },
+      "les_82_odd_meters_stage_transitions": {
+        "tags": ["سماعي ثقيل ١٠/٨", "إيقاعات فردية", "مقام الحجاز", "تسليم وخانة"],
+        "structure": "يتناوب قالب السماعي بين الخانات والتسليم على ميزان ١٠/٨ (٣+٢+٢+٣).",
+        "temperament": "في جنس الحجاز على الري يُلطّف الأداء التقليدي الثانية الزائدة قليلاً مقارنة بالتعديل المتساوي.",
+        "pitfall": "استعجال المجموعة الأخيرة من ٣ نبضات مما يختصر الدورة إلى ٩/٨.",
+        "repertoireListenFor": ["تنفّس الجملة فوق الدمّين الوسطيين (٦ و٧) قبل العودة إلى التسليم."]
+      }
+    }
+  },
+  "tr": {
+    "modules": {
+      "mod_mastery_stage_forms_six_courses": {
+        "title": "Bölüm 27 — Sahne, 6. Tel & Klasik Formlar",
+        "subtitle": "6 telli udda hareketli kapalı pozisyonlar, Dulab ve mızrap disiplini, 4 perdeli Taksim ve aksak sahne geçişleri."
+      }
+    },
+    "lessons": {
+      "les_79_closed_positions_six_courses": {
+        "title": "6 Telde Hareketli Kapalı Pozisyonlar (Arap Udu)",
+        "summary": "Açık tel kullanmadan kapalı kutu geçişleriyle 6 tel boyunca homojen tını ve projeksiyon kazanın.",
+        "task": "Do kararlı Rast makamını açık tel kullanmadan kapalı pozisyonda çalın ve nötr üçlüyü (Segâh) sabit tutun.",
+        "earTip": "Basılı tel ile açık telin rezonansını kıyaslayın: kapalı pozisyon tınıyı eşitler ve vibratoyu kolaylaştırır."
+      },
+      "les_80_dulab_entry_risha_discipline": {
+        "title": "Dulab Açılışı & Mızrap Disiplini (Üst/Alt Vuruş)",
+        "summary": "Bayati makamında sıkı üst/alt mızrap (Sadd/Radd) değişimiyle kısa bir Dulab girişi kurun.",
+        "task": "92 BPM Maksum üzerinde Re kararlı Bayati cinsini güçlü vuruşlarda üst, dönüşlerde alt mızrapla sunun.",
+        "earTip": "Dulab hız gösterisi değildir; 30 saniyeden kısa sürede tüm topluluk için makam merkezini kurar."
+      },
+      "les_81_taqsim_four_acts_nawa_athar": {
+        "title": "4 Perdeli Taksim Mimarisi (Neveser / Nawa Athar)",
+        "summary": "Nawa Athar makamında tam Taksim kurun: Giriş (İstihlal), Gammaz gelişimi, Tiz doruk (Cevap) ve Karar (Kafle).",
+        "task": "Do kararlı Nawa Athar'daki iki artık ikiliyi keşfedin ve her bölüm arasında 2 saniye nefes (Vakfe) bırakın.",
+        "earTip": "Nawa Athar'ın dramatik gerilimi simetrik artık ikililerden gelir; her atlamadan önce nefes alın."
+      },
+      "les_82_odd_meters_stage_transitions": {
+        "title": "Aksak Usullerde Sahne Geçişleri (Semaî 10/8)",
+        "summary": "10/8 (3+2+2+3) Ağır Semaî usulü üzerinde Hicaz cümleleri kurarak Hane ve Teslim dönüşlerini hazırlayın.",
+        "task": "108 BPM'de 10/8 Semaî'yi açın ve Hicaz Re cümlelerini 1. vuruş ile 6–7. orta Düm vuruşlarına hizalayın.",
+        "earTip": "10'a kadar saymak yerine 3+2+2+3 salınımını hissedin: son 3'lü blok cümleyi 1. vuruşa iter."
+      }
+    },
+    "dossiers": {
+      "les_79_closed_positions_six_courses": {
+        "tags": ["6 Tel", "Kapalı Pozisyon", "Rast Makamı", "Tını Birliği"],
+        "structure": "Kapalı kutu, Rast cinsini açık tel olmadan üç komşu tele yayarak anında göçürme sağlar.",
+        "temperament": "Açık tel desteği olmadan kulak, nötr üçlüyü (~350–360 sent) doğrudan dem sesine göre ayarlar.",
+        "pitfall": "6. pest telde sol başparmağı sıkarak orta bölge geçişlerinde akıcılığı kaybetmek.",
+        "repertoireListenFor": ["Hızlı kapalı pasajlarda pest ve orta teller arasındaki tını eşitliği."]
+      },
+      "les_80_dulab_entry_risha_discipline": {
+        "tags": ["Dulab", "Üst/Alt Mızrap", "Bayati Makamı", "Topluluk Girişi"],
+        "structure": "Dulab, Bayati seyrini 4–8 düzenli ölçüde özetleyerek soliste veya hanendeye zemini hazırlar.",
+        "temperament": "Re kararlı Bayati'de 2. derece (Mi çeyrek bemol) genellikle 140–150 sent civarında tınlar.",
+        "pitfall": "Tüm notaları üst mızrapla çalarak Maksum salınımını sertleştirmek.",
+        "repertoireListenFor": ["Dengeli üst/alt mızrap akışı ve Taksim'e açılan temiz karar."]
+      },
+      "les_81_taqsim_four_acts_nawa_athar": {
+        "tags": ["4 Perdeli Taksim", "Nawa Athar", "Vakfe", "Kafle"],
+        "structure": "Nawa Athar, pestte Nikriz ve tizde Hicazkâr cinslerini birleştiren simetrik bir yapı sunar.",
+        "temperament": "İfadeli entonasyon Fa#'ı Sol'e ve Si'yi Do'ya hafifçe yaklaştırarak yeden çekimini güçlendirir.",
+        "pitfall": "Gammaz diyaloğunu olgunlaştırmadan tiz oktava (Cevap) erken çıkmak.",
+        "repertoireListenFor": ["Pest serim ile tiz doruk arasındaki yapısal sessizlik (Vakfe)."]
+      },
+      "les_82_odd_meters_stage_transitions": {
+        "tags": ["Ağır Semaî 10/8", "Aksak Usuller", "Hicaz Makamı", "Teslim & Hane"],
+        "structure": "Semaî formu, 10/8 (3+2+2+3) usulünde Haneler ile sabit Teslim nakaratını nöbetleşe işler.",
+        "temperament": "Re kararlı Hicaz cinsinde geleneksel icra artık ikiliyi 12-TET'e göre hafifçe yumuşatır.",
+        "pitfall": "Son 3'lü grubu hızlandırarak 10/8 döngüsünü yanlışlıkla 9/8'e sıkıştırmak.",
+        "repertoireListenFor": ["Teslim dönüşü öncesi 6. ve 7. Düm vuruşları üzerinde melodik nefeslenme."]
+      }
+    }
+  }
+};
+
 for (const lg of ["es", "fr", "ar", "tr"]) {
-  for (const pack of [STUDY_CONTENT_CH5_LOCALES, STUDY_CONTENT_CH6_LOCALES]) {
+  for (const pack of [STUDY_CONTENT_CH5_LOCALES, STUDY_CONTENT_CH6_LOCALES, STUDY_CONTENT_CH27_LOCALES]) {
     if (STUDY_CONTENT_LOCALES[lg] && pack[lg]) {
       Object.assign(STUDY_CONTENT_LOCALES[lg].modules, pack[lg].modules);
       Object.assign(STUDY_CONTENT_LOCALES[lg].lessons, pack[lg].lessons);
